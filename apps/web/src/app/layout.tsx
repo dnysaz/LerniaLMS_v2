@@ -54,6 +54,8 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#0A0D17" },
   ],
   colorScheme: "light dark",
+  // Prevents mobile browser zoom when focusing on form inputs
+  // combined with touch-action: manipulation in globals.css
 };
 
 export default function RootLayout({
