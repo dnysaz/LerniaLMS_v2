@@ -16,6 +16,9 @@ import type { CourseMaterialDto, CreateCourseDto } from "./dto/create-course.dto
 import type { QueryCoursesDto } from "./dto/query-courses.dto.js";
 import type { UpdateCourseDto } from "./dto/update-course.dto.js";
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type CourseMaterialSummary = {
   id: string;
   title: string;
@@ -222,31 +225,67 @@ export class CoursesService {
         ? normalizeHttpUrl(dto.curriculumUrl)
         : undefined;
 
-    const updated = await this.prisma.course.update({
-      where: { id },
-      data: {
-        ...(title !== undefined ? { title } : {}),
-        ...(dto.description !== undefined
-          ? { description: dto.description?.trim() || null }
-          : {}),
-        ...(dto.status !== undefined ? { status: dto.status } : {}),
-        ...(dto.classId !== undefined ? { classId: dto.classId } : {}),
-        ...(teacherId !== existing.teacherId ? { teacherId } : {}),
-        ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
-        ...(dto.curriculumUrl !== undefined ? { curriculumUrl } : {}),
-        ...(dto.curriculumName !== undefined
-          ? { curriculumName: dto.curriculumName?.trim() || null }
-          : {}),
-        ...(materials !== null
-          ? { lessons: { deleteMany: {}, create: materials } }
-          : {}),
-      },
-      include: {
-        teacher: { select: { id: true, name: true } },
-        class: { select: { id: true, name: true } },
-        lessons: { orderBy: { order: "asc" } },
-        _count: { select: { lessons: true } },
-      },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (materials !== null) {
+        const current = await tx.lesson.findMany({
+          where: { courseId: id },
+          select: { id: true },
+        });
+        const currentIds = new Set(current.map((lesson) => lesson.id));
+        const keepIds = new Set(
+          materials
+            .map((material) => material.id)
+            .filter(
+              (materialId): materialId is string =>
+                Boolean(materialId && currentIds.has(materialId)),
+            ),
+        );
+
+        // Delete only lessons that are no longer present, then update the
+        // existing ones in place so their ids (and class-session references)
+        // survive a course edit.
+        await tx.lesson.deleteMany({
+          where: { courseId: id, id: { notIn: [...keepIds] } },
+        });
+
+        for (const material of materials) {
+          const { id: materialId, ...data } = material;
+          if (materialId && keepIds.has(materialId)) {
+            await tx.lesson.update({
+              where: { id: materialId },
+              data,
+            });
+          } else {
+            await tx.lesson.create({
+              data: { ...data, courseId: id },
+            });
+          }
+        }
+      }
+
+      return tx.course.update({
+        where: { id },
+        data: {
+          ...(title !== undefined ? { title } : {}),
+          ...(dto.description !== undefined
+            ? { description: dto.description?.trim() || null }
+            : {}),
+          ...(dto.status !== undefined ? { status: dto.status } : {}),
+          ...(dto.classId !== undefined ? { classId: dto.classId } : {}),
+          ...(teacherId !== existing.teacherId ? { teacherId } : {}),
+          ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
+          ...(dto.curriculumUrl !== undefined ? { curriculumUrl } : {}),
+          ...(dto.curriculumName !== undefined
+            ? { curriculumName: dto.curriculumName?.trim() || null }
+            : {}),
+        },
+        include: {
+          teacher: { select: { id: true, name: true } },
+          class: { select: { id: true, name: true } },
+          lessons: { orderBy: { order: "asc" } },
+          _count: { select: { lessons: true } },
+        },
+      });
     });
 
     if (teacherId && teacherId !== existing.teacherId) {
@@ -287,6 +326,10 @@ export class CoursesService {
         );
       }
       return {
+        id:
+          material.id && UUID_PATTERN.test(material.id)
+            ? material.id
+            : undefined,
         title: material.title.trim(),
         type: material.type,
         url: resolved.url,

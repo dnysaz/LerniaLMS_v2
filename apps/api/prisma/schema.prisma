@@ -84,6 +84,7 @@ model School {
   paymentOrders         PaymentOrder[]
   settings              SchoolSetting[]
   customPricingRequests CustomPricingRequest[]
+  todos                 Todo[]
 
   @@map("schools")
 }
@@ -125,6 +126,7 @@ model User {
   authTokens        AuthToken[]
   notifications     Notification[] @relation("NotificationRecipient")
   sentNotifications Notification[] @relation("NotificationActor")
+  todos             Todo[]
 
   @@index([schoolId, role])
   @@index([schoolId, status])
@@ -396,7 +398,7 @@ model Attendance {
   class   Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
   student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-  @@unique([studentId, date])
+  @@unique([classId, studentId, date])
   @@index([schoolId])
   @@index([classId])
   @@map("attendances")
@@ -478,6 +480,7 @@ model Subscription {
 
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   plan   Plan   @relation(fields: [planId], references: [id])
+  invoices Invoice[]
 
   @@map("subscriptions")
 }
@@ -525,11 +528,12 @@ model Invoice {
   subscriptionId String?
   orderId        String?       @unique
   amount         Int
-  status         InvoiceStatus @default(PAID)
+  status         InvoiceStatus @default(PENDING)
   issuedAt       DateTime      @default(now())
   paidAt         DateTime?
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  school       School        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
 
   @@index([schoolId])
   @@map("invoices")
@@ -588,4 +592,11 @@ model Todo {
   createdAt DateTime @default(now())
   userId    String?
   schoolId  String?
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school School? @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([schoolId])
+  @@map("todos")
 }

@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+
+import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import { CreateTodoDto } from "./dto/create-todo.dto.js";
@@ -12,48 +14,44 @@ export class TodosService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  async list(userId?: string, schoolId?: string) {
-    const where: Prisma.TodoWhereInput = {};
+  async list(actor: AuthenticatedUser, schoolId?: string) {
+    const where: Prisma.TodoWhereInput = { userId: actor.id };
 
-    if (userId) where.userId = userId;
-    if (schoolId) where.schoolId = schoolId;
+    if (actor.role === "SUPERADMIN" && schoolId) {
+      where.schoolId = schoolId;
+    } else if (actor.schoolId) {
+      where.schoolId = actor.schoolId;
+    }
 
     return this.prisma.todo.findMany({ where, orderBy: { createdAt: "desc" } });
   }
 
-  async create(actor: any, dto: CreateTodoDto) {
+  async create(actor: AuthenticatedUser, dto: CreateTodoDto) {
     const data: Prisma.TodoCreateInput = {
       title: dto.title,
       completed: dto.completed ?? false,
+      user: { connect: { id: actor.id } },
+      ...(actor.schoolId ? { school: { connect: { id: actor.schoolId } } } : {}),
     };
 
-    if (actor?.schoolId) data.schoolId = actor.schoolId;
-    if (actor?.userId) data.userId = actor.userId;
-
     const created = await this.prisma.todo.create({ data });
-    const schoolId = (actor as any)?.schoolId;
-    if (schoolId && (actor as any)?.role === "STUDENT") {
-      await this.notifications.notifyTeachers(schoolId, {
-        actorId: (actor as any)?.id,
+
+    if (actor.schoolId && actor.role === "STUDENT") {
+      await this.notifications.notifyTeachers(actor.schoolId, {
+        actorId: actor.id,
         type: "todo_created",
         title: "New task",
-        body: `${(actor as any)?.name ?? "A student"} added task "${dto.title}".`,
+        body: `${actor.name || "A student"} added task "${dto.title}".`,
         link: "/teacher",
       });
     }
+
     return created;
   }
 
-  async toggle(id: string, actor: any) {
+  async toggle(id: string, actor: AuthenticatedUser) {
     const existing = await this.prisma.todo.findUnique({ where: { id } });
-    if (!existing) throw new NotFoundException("Todo not found");
-
-    // Only allow own todo or superadmin
-    if (existing.userId && existing.userId !== actor?.id && actor?.role !== "SUPERADMIN") {
-      throw new NotFoundException("Todo not found");
-    }
-
-    if (existing.schoolId && existing.schoolId !== actor?.schoolId && actor?.role !== "SUPERADMIN") {
+    if (!existing || !this.canAccess(existing, actor)) {
       throw new NotFoundException("Todo not found");
     }
 
@@ -63,19 +61,22 @@ export class TodosService {
     });
   }
 
-  async remove(id: string, actor: any) {
+  async remove(id: string, actor: AuthenticatedUser) {
     const existing = await this.prisma.todo.findUnique({ where: { id } });
-    if (!existing) throw new NotFoundException("Todo not found");
-
-    // Only allow own todo or superadmin
-    if (existing.userId && existing.userId !== actor?.id && actor?.role !== "SUPERADMIN") {
-      throw new NotFoundException("Todo not found");
-    }
-
-    if (existing.schoolId && existing.schoolId !== actor?.schoolId && actor?.role !== "SUPERADMIN") {
+    if (!existing || !this.canAccess(existing, actor)) {
       throw new NotFoundException("Todo not found");
     }
 
     return this.prisma.todo.delete({ where: { id } });
+  }
+
+  private canAccess(
+    todo: { userId: string | null; schoolId: string | null },
+    actor: AuthenticatedUser,
+  ): boolean {
+    if (actor.role === "SUPERADMIN") return true;
+    if (todo.userId && todo.userId !== actor.id) return false;
+    if (todo.schoolId && todo.schoolId !== actor.schoolId) return false;
+    return true;
   }
 }

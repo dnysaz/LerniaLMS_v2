@@ -525,15 +525,15 @@ export class UsersService {
     const password = generateInitialPassword();
     const passwordHash = await bcrypt.hash(password, PASSWORD_ROUNDS);
 
-    const studentCode =
+    const nextStudentCode = async (): Promise<string | null> =>
       input.role === "STUDENT"
         ? classroom
           ? await this.generateStudentCode(classroom.id, classroom.code)
           : await this.generatePendingStudentCode()
         : null;
 
-    try {
-      const user = await this.prisma.user.create({
+    const createUser = (studentCode: string | null) =>
+      this.prisma.user.create({
         data: {
           email,
           name,
@@ -547,46 +547,65 @@ export class UsersService {
         include: USER_INCLUDE,
       });
 
-      await this.notifications.notifySuperadmins({
-        actorId: actor.id,
-        type: "user_created",
-        title: "New account created",
-        body: `${actor.name} created a ${input.role} account: ${email} in ${school.name}.`,
-        link: "/sys-admin/users",
-      });
+    let user: Prisma.UserGetPayload<{ include: typeof USER_INCLUDE }> | null =
+      null;
+    let studentCode = await nextStudentCode();
 
-      const delivery = await this.mail.sendAccountCredentials({
-        to: email,
-        name: user.name,
-        role: input.role,
-        password,
-      });
+    // Concurrent creates can compute the same student code. Retry with a
+    // freshly generated code instead of surfacing a 500 to the admin.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        user = await createUser(studentCode);
+        break;
+      } catch (error) {
+        if (this.isUniqueViolation(error, "studentCode") && attempt < 4) {
+          studentCode = await nextStudentCode();
+          continue;
+        }
 
-      return {
-        user: toUserProfile(user),
-        credentialsEmailPending: !delivery.sent,
-        emailError: delivery.error ?? null,
-      };
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
-        throw new ConflictException("Email is already registered");
+        if (this.isUniqueViolation(error)) {
+          throw new ConflictException("Email is already registered");
+        }
+
+        throw error;
       }
-
-      throw error;
     }
+
+    if (!user) {
+      throw new ConflictException(
+        "Could not allocate a unique student code. Please try again.",
+      );
+    }
+
+    await this.notifications.notifySuperadmins({
+      actorId: actor.id,
+      type: "user_created",
+      title: "New account created",
+      body: `${actor.name} created a ${input.role} account: ${email} in ${school.name}.`,
+      link: "/sys-admin/users",
+    });
+
+    const delivery = await this.mail.sendAccountCredentials({
+      to: email,
+      name: user.name,
+      role: input.role,
+      password,
+    });
+
+    return {
+      user: toUserProfile(user),
+      credentialsEmailPending: !delivery.sent,
+      emailError: delivery.error ?? null,
+    };
   }
 
   private async assertPlanCapacity(
     schoolId: string,
     role: "ADMIN" | "TEACHER" | "STUDENT",
   ): Promise<void> {
-    const subscription = await this.prisma.subscription.findFirst({
+    const subscription = await this.prisma.subscription.findUnique({
       where: { schoolId },
       include: { plan: true },
-      orderBy: { createdAt: "desc" },
     });
     if (!subscription) return;
 
@@ -646,6 +665,22 @@ export class UsersService {
     }
 
     return classroom;
+  }
+
+  private isUniqueViolation(error: unknown, field?: string): boolean {
+    if (
+      !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+      error.code !== "P2002"
+    ) {
+      return false;
+    }
+
+    if (!field) return true;
+
+    const target = error.meta?.target;
+    return Array.isArray(target)
+      ? target.includes(field)
+      : target === field;
   }
 
   private async generateStudentCode(

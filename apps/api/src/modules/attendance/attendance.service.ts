@@ -124,7 +124,13 @@ export class AttendanceService {
     }
 
     const created = await this.prisma.attendance.upsert({
-      where: { studentId_date: { studentId: dto.studentId, date: new Date(dto.date) } },
+      where: {
+        classId_studentId_date: {
+          classId: dto.classId,
+          studentId: dto.studentId,
+          date: new Date(dto.date),
+        },
+      },
       update: { status: dto.status, classId: dto.classId, schoolId: actor.schoolId },
       create: {
         schoolId: actor.schoolId,
@@ -203,7 +209,11 @@ export class AttendanceService {
       dto.records.map((record) =>
         this.prisma.attendance.upsert({
           where: {
-            studentId_date: { studentId: record.studentId, date },
+            classId_studentId_date: {
+              classId: classroom.id,
+              studentId: record.studentId,
+              date,
+            },
           },
           update: {
             status: record.status,

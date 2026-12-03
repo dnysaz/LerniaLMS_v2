@@ -134,7 +134,7 @@ export class InvoicesService {
       data: {
         schoolId: dto.schoolId,
         amount: dto.amount,
-        status: dto.status ?? "PAID",
+        status: dto.status ?? "PENDING",
       },
     });
     return {

@@ -16,10 +16,9 @@ export class SubscriptionsService {
     if (!actor.schoolId) {
       throw new ForbiddenException("Account not linked to a school");
     }
-    const subscription = await this.prisma.subscription.findFirst({
+    const subscription = await this.prisma.subscription.findUnique({
       where: { schoolId: actor.schoolId },
       include: { plan: true },
-      orderBy: { createdAt: "desc" },
     });
     return subscription;
   }
@@ -44,7 +43,7 @@ export class SubscriptionsService {
       );
     }
 
-    const existing = await this.prisma.subscription.findFirst({
+    const existing = await this.prisma.subscription.findUnique({
       where: { schoolId: actor.schoolId },
       select: { id: true },
     });

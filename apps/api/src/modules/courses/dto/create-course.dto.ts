@@ -14,6 +14,14 @@ import { CourseStatus } from "@prisma/client";
 import { MATERIAL_TYPES, type MaterialType } from "@lernialms/shared";
 
 export class CourseMaterialDto {
+  @ApiPropertyOptional({
+    description:
+      "Existing lesson id. Omit (or send a draft id) when creating a new material.",
+  })
+  @IsOptional()
+  @IsString()
+  id?: string;
+
   @ApiProperty()
   @IsString()
   @MinLength(1)
