@@ -19,7 +19,7 @@ const sora = Sora({
   display: "swap",
 });
 
-const viewport: Viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
