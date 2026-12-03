@@ -11,6 +11,7 @@ import type { Prisma } from "@prisma/client";
 import { normalizeHttpUrl } from "../../common/safe-url.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CourseMaterialDto, CreateCourseDto } from "./dto/create-course.dto.js";
 import type { QueryCoursesDto } from "./dto/query-courses.dto.js";
@@ -56,6 +57,7 @@ export class CoursesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -211,6 +213,26 @@ export class CoursesService {
       await this.notifyTeacherAssignedCourse(actor, teacherId, created.id, created.title);
     }
 
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: actor.schoolId ?? undefined,
+      action: "CREATE",
+      entity: "Course",
+      entityId: created.id,
+      after: {
+        id: created.id,
+        title: created.title,
+        status: created.status,
+        teacherId: created.teacherId,
+        classId: created.classId,
+        imageUrl: created.imageUrl,
+        curriculumUrl: created.curriculumUrl,
+        curriculumName: created.curriculumName,
+        updatedAt: created.updatedAt,
+      },
+      metadata: { title: created.title },
+    });
+
     return this.toSummary(created);
   }
 
@@ -319,6 +341,37 @@ export class CoursesService {
       await this.notifyTeacherAssignedCourse(actor, teacherId, updated.id, updated.title);
     }
 
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: updated.schoolId,
+      action: "UPDATE",
+      entity: "Course",
+      entityId: updated.id,
+      before: {
+        id: existing.id,
+        title: existing.title,
+        status: existing.status,
+        teacherId: existing.teacherId,
+        classId: existing.classId,
+        imageUrl: existing.imageUrl,
+        curriculumUrl: existing.curriculumUrl,
+        curriculumName: existing.curriculumName,
+        updatedAt: existing.updatedAt,
+      },
+      after: {
+        id: updated.id,
+        title: updated.title,
+        status: updated.status,
+        teacherId: updated.teacherId,
+        classId: updated.classId,
+        imageUrl: updated.imageUrl,
+        curriculumUrl: updated.curriculumUrl,
+        curriculumName: updated.curriculumName,
+        updatedAt: updated.updatedAt,
+      },
+      metadata: { materials: materials?.length },
+    });
+
     return {
       ...this.toSummary(updated),
       materials: updated.lessons.map((lesson) => ({
@@ -338,6 +391,24 @@ export class CoursesService {
     if (!existing) throw new NotFoundException("Course not found");
     this.assertCourseAccess(actor, existing);
     await this.prisma.course.delete({ where: { id } });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: existing.schoolId,
+      action: "DELETE",
+      entity: "Course",
+      entityId: id,
+      before: {
+        id: existing.id,
+        title: existing.title,
+        status: existing.status,
+        teacherId: existing.teacherId,
+        classId: existing.classId,
+        imageUrl: existing.imageUrl,
+        curriculumUrl: existing.curriculumUrl,
+        curriculumName: existing.curriculumName,
+        updatedAt: existing.updatedAt,
+      },
+    });
     return { id };
   }
 

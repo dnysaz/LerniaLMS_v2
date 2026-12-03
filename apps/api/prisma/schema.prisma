@@ -73,6 +73,13 @@ enum EnrollmentStatus {
   CANCELLED
 }
 
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  RESTORE
+}
+
 model School {
   id        String   @id @default(uuid(7))
   name      String
@@ -93,6 +100,7 @@ model School {
   todos                 Todo[]
   enrollments           Enrollment[]
   certificates          Certificate[]
+  auditLogs             AuditLog[]
 
   @@map("schools")
 }
@@ -119,6 +127,7 @@ model User {
   entryYear       Int?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
 
   school            School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   class             Class?         @relation("ClassStudents", fields: [classId], references: [id], onDelete: SetNull)
@@ -141,6 +150,7 @@ model User {
   @@index([schoolId, role])
   @@index([schoolId, status])
   @@index([classId])
+  @@index([deletedAt])
   @@map("users")
 }
 
@@ -183,18 +193,19 @@ model RefreshToken {
 }
 
 model Class {
-  id                String   @id @default(uuid(7))
+  id                String    @id @default(uuid(7))
   code              String
   name              String
   description       String?
   imageUrl          String?
   maxStudents       Int?
-  isActive          Boolean  @default(true)
-  scheduleDays      Int[]    @default([])
+  isActive          Boolean   @default(true)
+  scheduleDays      Int[]     @default([])
   schoolId          String
   homeroomTeacherId String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
 
   school          School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   homeroomTeacher User?          @relation("ClassHomeroom", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
@@ -207,6 +218,7 @@ model Class {
 
   @@unique([schoolId, code])
   @@index([schoolId])
+  @@index([deletedAt])
   @@map("classes")
 }
 
@@ -223,6 +235,7 @@ model Course {
   curriculumName String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
 
   school       School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   teacher      User?          @relation("CourseTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
@@ -236,25 +249,28 @@ model Course {
 
   @@index([schoolId])
   @@index([teacherId])
+  @@index([deletedAt])
   @@map("courses")
 }
 
 model Lesson {
-  id        String   @id @default(uuid(7))
+  id        String    @id @default(uuid(7))
   courseId  String
   title     String
-  type      String   @default("VIDEO")
+  type      String    @default("VIDEO")
   url       String?
   embedUrl  String?
   content   String?
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  order     Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
   course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   progress LessonProgress[]
 
   @@index([courseId])
+  @@index([deletedAt])
   @@map("lessons")
 }
 
@@ -270,6 +286,7 @@ model Quiz {
   status      CourseStatus @default(DRAFT)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
 
   course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
   teacher     User?          @relation("QuizTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
@@ -279,6 +296,7 @@ model Quiz {
 
   @@index([courseId])
   @@index([teacherId])
+  @@index([deletedAt])
   @@map("quizzes")
 }
 
@@ -325,11 +343,13 @@ model Assignment {
   status      CourseStatus @default(DRAFT)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
 
   course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
   submissions Submission[]
 
   @@index([courseId])
+  @@index([deletedAt])
   @@map("assignments")
 }
 
@@ -345,6 +365,7 @@ model Submission {
   status       SubmissionStatus @default(SUBMITTED)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
+  deletedAt    DateTime?
 
   student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
   quiz       Quiz?       @relation(fields: [quizId], references: [id], onDelete: Cascade)
@@ -353,21 +374,23 @@ model Submission {
   @@index([studentId])
   @@index([quizId])
   @@index([assignmentId])
+  @@index([deletedAt])
   @@map("submissions")
 }
 
 model ClassSession {
-  id          String   @id @default(uuid(7))
+  id          String    @id @default(uuid(7))
   classId     String
   date        DateTime
   topic       String
   notes       String?
   courseId    String?
   quizId      String?
-  lessonIds   String[] @default([])
+  lessonIds   String[]  @default([])
   createdById String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
 
   class     Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
   course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
@@ -376,6 +399,7 @@ model ClassSession {
 
   @@unique([classId, date])
   @@index([classId, date])
+  @@index([deletedAt])
   @@map("class_sessions")
 }
 
@@ -406,6 +430,7 @@ model Attendance {
   status    AttendanceStatus @default(PRESENT)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+  deletedAt DateTime?
 
   school  School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   class   Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
@@ -414,6 +439,7 @@ model Attendance {
   @@unique([classId, studentId, date])
   @@index([schoolId])
   @@index([classId])
+  @@index([deletedAt])
   @@map("attendances")
 }
 
@@ -624,6 +650,7 @@ model Enrollment {
   completedAt DateTime?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
 
   school      School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   student     User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -634,6 +661,7 @@ model Enrollment {
   @@unique([studentId, courseId])
   @@index([schoolId, courseId])
   @@index([studentId])
+  @@index([deletedAt])
   @@map("enrollments")
 }
 
@@ -646,12 +674,14 @@ model LessonProgress {
   lastViewedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   lesson     Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([enrollmentId, lessonId])
   @@index([lessonId])
+  @@index([deletedAt])
   @@map("lesson_progress")
 }
 
@@ -664,6 +694,7 @@ model Certificate {
   serial       String    @unique
   issuedAt     DateTime  @default(now())
   revokedAt    DateTime?
+  deletedAt    DateTime?
 
   school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -673,5 +704,25 @@ model Certificate {
   @@index([schoolId])
   @@index([studentId])
   @@index([courseId])
+  @@index([deletedAt])
   @@map("certificates")
+}
+
+model AuditLog {
+  id        String      @id @default(uuid(7))
+  actorId   String?
+  schoolId  String?
+  action    AuditAction
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  school School? @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
 }

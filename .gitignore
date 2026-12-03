@@ -33,3 +33,6 @@ next-env.d.ts
 
 # testing
 coverage/
+
+# local database dumps
+backups/

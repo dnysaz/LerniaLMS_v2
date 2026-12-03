@@ -45,7 +45,7 @@ function serviceWithCourse(value: unknown): CoursesService {
     enrollment: { findUnique: async () => null },
   };
 
-  return new CoursesService(prisma as never, {} as never);
+  return new CoursesService(prisma as never, {} as never, {} as never);
 }
 
 describe("CoursesService tenant isolation", () => {

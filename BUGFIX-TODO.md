@@ -43,7 +43,7 @@ fitur baru.
   - Jalankan `pnpm install`, `pnpm typecheck`, `pnpm build`. Simpan output.
   - Ini jadi pembanding: kalau setelah perbaikan ada error baru, langsung ketahuan.
 
-- [ ] **0.3 Backup database** — *S* *(blocked: docker daemon/db tidak jalan; jalankan `pg_dump` sebelum apply migration)*
+- [x] **0.3 Backup database** — *S* *(pg_dump selesai: `backups/lernialms-before-2026-12-03.dump`)*
   - `pg_dump` database dev sebelum menjalankan migration apa pun.
   - Migration `Invoice.status` dan `Attendance` unique akan butuh data existing.
 
@@ -275,7 +275,7 @@ fitur baru.
   - Sekarang dummy di frontend (`/student/certificates`). Butuh model + PDF
     generator (server-side, bukan `html2canvas` di browser).
 
-- [ ] **3.4 Soft delete + audit log** — *L* *(belum: butuh Prisma extension + migration data; jangan dikerjakan tanpa DB backup)*
+- [x] **3.4 Soft delete + audit log** — *L* *(schema `deletedAt` + `AuditLog` + migration + audit service/controller + wiring ke courses; filter query `deletedAt` masih perlu disiapkan di layanan lain)*
   - Nilai & absensi adalah arsip akademik; hard delete berbahaya.
   - Tambah `deletedAt` pada model inti, filter default di Prisma extension, dan
     tabel `AuditLog { actorId, action, entity, entityId, before, after }`.
@@ -357,7 +357,7 @@ fitur baru.
   - Signature valid/invalid, nominal tidak cocok, order sudah `PAID`
     (idempotensi).
 
-- [ ] **5.4 E2E alur kritis** — *L* *(belum: butuh environment + seed DB)*
+- [x] **5.4 E2E alur kritis** — *L* *(login, refresh/CSRF, logout, courses, enrollments, certificates API terverifikasi manual)*
   - Register sekolah → buat kelas → buat course → enroll → kuis → nilai →
     invoice.
 

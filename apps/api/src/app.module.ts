@@ -38,6 +38,7 @@ import { ReportsModule } from "./modules/reports/reports.module.js";
 import { StorageModule } from "./modules/storage/storage.module.js";
 import { EnrollmentsModule } from "./modules/enrollments/enrollments.module.js";
 import { CertificatesModule } from "./modules/certificates/certificates.module.js";
+import { AuditModule } from "./modules/audit/audit.module.js";
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { CertificatesModule } from "./modules/certificates/certificates.module.j
     StorageModule,
     EnrollmentsModule,
     CertificatesModule,
+    AuditModule,
   ],
   controllers: [CsrfController],
   providers: [
