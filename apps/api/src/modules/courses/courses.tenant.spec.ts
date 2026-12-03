@@ -42,6 +42,7 @@ function course(overrides: Record<string, unknown> = {}) {
 function serviceWithCourse(value: unknown): CoursesService {
   const prisma = {
     course: { findUnique: async () => value },
+    enrollment: { findUnique: async () => null },
   };
 
   return new CoursesService(prisma as never, {} as never);

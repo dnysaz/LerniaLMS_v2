@@ -36,6 +36,8 @@ import { NotificationsModule } from "./modules/notifications/notifications.modul
 import { SearchModule } from "./modules/search/search.module.js";
 import { ReportsModule } from "./modules/reports/reports.module.js";
 import { StorageModule } from "./modules/storage/storage.module.js";
+import { EnrollmentsModule } from "./modules/enrollments/enrollments.module.js";
+import { CertificatesModule } from "./modules/certificates/certificates.module.js";
 
 @Module({
   imports: [
@@ -72,6 +74,8 @@ import { StorageModule } from "./modules/storage/storage.module.js";
     SearchModule,
     ReportsModule,
     StorageModule,
+    EnrollmentsModule,
+    CertificatesModule,
   ],
   controllers: [CsrfController],
   providers: [

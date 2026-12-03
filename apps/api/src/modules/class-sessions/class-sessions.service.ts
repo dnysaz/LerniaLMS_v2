@@ -94,6 +94,7 @@ export class ClassSessionsService {
         where: { id: { in: lessonIds } },
         select: {
           id: true,
+          courseId: true,
           course: { select: { schoolId: true, teacherId: true } },
         },
       });
@@ -103,6 +104,11 @@ export class ClassSessionsService {
       for (const lesson of lessons) {
         if (lesson.course.schoolId !== classroom.schoolId) {
           throw new BadRequestException("A material belongs to another school");
+        }
+        if (dto.courseId && lesson.courseId !== dto.courseId) {
+          throw new BadRequestException(
+            "Every material must belong to the selected course",
+          );
         }
         if (
           actor.role === "TEACHER" &&

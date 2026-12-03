@@ -552,6 +552,35 @@ export const coursesApi = {
   },
 };
 
+export type ApiCertificate = {
+  id: string;
+  serial: string;
+  issuedAt: string;
+  revokedAt: string | null;
+  student: { id: string; name: string; email: string };
+  course: { id: string; title: string };
+  school: { id: string; name: string };
+};
+
+export const certificatesApi = {
+  list(token: string | null) {
+    return request<ApiCertificate[]>("/certificates", { token });
+  },
+  async download(token: string | null, id: string): Promise<Blob> {
+    const response = await fetch(
+      `${API_URL}/certificates/${encodeURIComponent(id)}/download`,
+      {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        credentials: "include",
+      },
+    );
+    if (!response.ok) {
+      throw new ApiError("Certificate download failed", response.status);
+    }
+    return response.blob();
+  },
+};
+
 export const quizzesApi = {
   list(token: string | null, courseId?: string) {
     const qs = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";

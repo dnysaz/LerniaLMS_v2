@@ -39,6 +39,9 @@ const envSchema = z.object({
   ACCESS_KEY_ID: z.string().optional(),
   SECRET_ACCESS_KEY: z.string().optional(),
   BUCKET_NAME: z.string().optional(),
+  // Optional error monitoring. Leave empty to disable.
+  SENTRY_DSN: z.string().optional(),
+  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

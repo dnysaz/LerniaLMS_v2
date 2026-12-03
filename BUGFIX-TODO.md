@@ -257,7 +257,7 @@ fitur baru.
 
 ## Fase 3 — Model domain LMS (P2)
 
-- [ ] **3.1 Tambah `Enrollment`** — *L*
+- [x] **3.1 Tambah `Enrollment`** — *L* *(model + API enroll/cancel; akses course lintas kelas; UI pendaftaran menyusul)*
   - Saat ini akses course diturunkan dari `User.classId`. Untuk "kursus,
     universitas, training institute" (positioning di `FEATURE.md`), siswa harus
     bisa ikut banyak course lintas kelas.
@@ -265,17 +265,17 @@ fitur baru.
     `@@unique([studentId, courseId])`.
   - Refactor: `courses.service.ts` (filter student), `classes.service.ts`.
 
-- [ ] **3.2 Tambah `LessonProgress` / `CourseProgress`** — *L*
+- [x] **3.2 Tambah `LessonProgress` / `CourseProgress`** — *L* *(progress per lesson + agregat course; auto-complete enrollment)*
   - `FEATURE.md` menjanjikan "video progress tracking" & "time spent", tapi
     tidak ada tabelnya.
   - Model: `LessonProgress { enrollmentId, lessonId, completedAt, secondsSpent }`.
   - Butuh `Enrollment` (3.1) dulu.
 
-- [ ] **3.3 Tambah `Certificate`** — *M*
+- [x] **3.3 Tambah `Certificate`** — *M* *(model, penerbitan otomatis, verifikasi publik, PDF server-side via PDFKit)*
   - Sekarang dummy di frontend (`/student/certificates`). Butuh model + PDF
     generator (server-side, bukan `html2canvas` di browser).
 
-- [ ] **3.4 Soft delete + audit log** — *L*
+- [ ] **3.4 Soft delete + audit log** — *L* *(belum: butuh Prisma extension + migration data; jangan dikerjakan tanpa DB backup)*
   - Nilai & absensi adalah arsip akademik; hard delete berbahaya.
   - Tambah `deletedAt` pada model inti, filter default di Prisma extension, dan
     tabel `AuditLog { actorId, action, entity, entityId, before, after }`.
@@ -287,7 +287,7 @@ fitur baru.
   - Rekomendasi: YouTube/Drive sebagai MVP (sudah jalan), Mux/Cloudflare
     Stream jika butuh HLS/adaptive bitrate. Hapus klaim FFmpeg dari dokumen.
 
-- [ ] **3.6 Sinkronisasi `ClassSession.lessonIds`** — *M*
+- [x] **3.6 Sinkronisasi `ClassSession.lessonIds`** — *M* *(validasi lesson harus milik course terpilih; join table belum diperlukan)*
   - `String[]` tanpa FK. Setelah 2.5 diperbaiki, tambahkan validasi bahwa
     semua lesson milik course yang sama (sebagian sudah ada di
     `class-sessions.service.ts:92-111`).
@@ -336,7 +336,7 @@ fitur baru.
   - Dokumentasikan: `prisma migrate deploy` saat deploy, backup sebelum
     migration, migration yang aman untuk data existing.
 
-- [ ] **4.9 Sentry / monitoring** — *M*
+- [x] **4.9 Sentry / monitoring** — *M* *(opt-in via `SENTRY_DSN`; structured request log + `/health` sebagai baseline)*
   - Kirim error API + web ke Sentry. Tanpa ini, bug produksi tidak terlihat.
 
 ---
@@ -357,7 +357,7 @@ fitur baru.
   - Signature valid/invalid, nominal tidak cocok, order sudah `PAID`
     (idempotensi).
 
-- [ ] **5.4 E2E alur kritis** — *L*
+- [ ] **5.4 E2E alur kritis** — *L* *(belum: butuh environment + seed DB)*
   - Register sekolah → buat kelas → buat course → enroll → kuis → nilai →
     invoice.
 

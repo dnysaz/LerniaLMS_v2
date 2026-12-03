@@ -9,6 +9,8 @@ import {
 import { Prisma } from "@prisma/client";
 import type { Request, Response } from "express";
 
+import { captureException } from "../monitoring.js";
+
 type ErrorBody = {
   statusCode: number;
   message: string | string[];
@@ -57,12 +59,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
           `Prisma error ${exception.code} on ${request.method} ${request.url}`,
           exception.stack,
         );
+        captureException(exception);
       }
     } else {
       this.logger.error(
         `Unhandled error on ${request.method} ${request.url}`,
         exception instanceof Error ? exception.stack : String(exception),
       );
+      captureException(exception);
     }
 
     const body: ErrorBody = {

@@ -67,6 +67,12 @@ enum SubscriptionStatus {
   EXPIRED
 }
 
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
 model School {
   id        String   @id @default(uuid(7))
   name      String
@@ -85,6 +91,8 @@ model School {
   settings              SchoolSetting[]
   customPricingRequests CustomPricingRequest[]
   todos                 Todo[]
+  enrollments           Enrollment[]
+  certificates          Certificate[]
 
   @@map("schools")
 }
@@ -127,6 +135,8 @@ model User {
   notifications     Notification[] @relation("NotificationRecipient")
   sentNotifications Notification[] @relation("NotificationActor")
   todos             Todo[]
+  enrollments       Enrollment[]
+  certificates      Certificate[]
 
   @@index([schoolId, role])
   @@index([schoolId, status])
@@ -201,26 +211,28 @@ model Class {
 }
 
 model Course {
-  id          String       @id @default(uuid(7))
-  title       String
-  description String?
-  schoolId    String
-  teacherId   String?
-  classId     String?
+  id             String       @id @default(uuid(7))
+  title          String
+  description    String?
+  schoolId       String
+  teacherId      String?
+  classId        String?
   status         CourseStatus @default(DRAFT)
   imageUrl       String?
   curriculumUrl  String?
   curriculumName String?
   createdAt      DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  updatedAt      DateTime     @updatedAt
 
-  school      School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  teacher     User?        @relation("CourseTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
-  class       Class?       @relation(fields: [classId], references: [id], onDelete: SetNull)
-  lessons     Lesson[]
-  quizzes     Quiz[]
-  assignments Assignment[]
-  sessions    ClassSession[]
+  school       School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  teacher      User?          @relation("CourseTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  class        Class?         @relation(fields: [classId], references: [id], onDelete: SetNull)
+  lessons      Lesson[]
+  quizzes      Quiz[]
+  assignments  Assignment[]
+  sessions     ClassSession[]
+  enrollments  Enrollment[]
+  certificates Certificate[]
 
   @@index([schoolId])
   @@index([teacherId])
@@ -239,7 +251,8 @@ model Lesson {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
 
   @@index([courseId])
   @@map("lessons")
@@ -270,17 +283,17 @@ model Quiz {
 }
 
 model QuizQuestion {
-  id          String           @id @default(uuid(7))
-  quizId      String
+  id               String           @id @default(uuid(7))
+  quizId           String
   prompt           String
   type             QuizQuestionType @default(MULTIPLE_CHOICE)
   points           Int              @default(1)
   answerKey        String?
   allowedPlatforms String[]         @default([])
   explanation      String?
-  order       Int              @default(0)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  order            Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
   options QuizOption[]
@@ -356,10 +369,10 @@ model ClassSession {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  class     Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class     Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
   course    Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
   quiz      Quiz?   @relation(fields: [quizId], references: [id], onDelete: SetNull)
-  createdBy User?  @relation("SessionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy User?   @relation("SessionAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@unique([classId, date])
   @@index([classId, date])
@@ -478,8 +491,8 @@ model Subscription {
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 
-  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  plan   Plan   @relation(fields: [planId], references: [id])
+  school   School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  plan     Plan      @relation(fields: [planId], references: [id])
   invoices Invoice[]
 
   @@map("subscriptions")
@@ -599,4 +612,66 @@ model Todo {
   @@index([userId])
   @@index([schoolId])
   @@map("todos")
+}
+
+model Enrollment {
+  id          String           @id @default(uuid(7))
+  schoolId    String
+  studentId   String
+  courseId    String
+  status      EnrollmentStatus @default(ACTIVE)
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  school      School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student     User             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  certificate Certificate?
+
+  @@unique([studentId, courseId])
+  @@index([schoolId, courseId])
+  @@index([studentId])
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id           String    @id @default(uuid(7))
+  enrollmentId String
+  lessonId     String
+  secondsSpent Int       @default(0)
+  completedAt  DateTime?
+  lastViewedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId])
+  @@index([lessonId])
+  @@map("lesson_progress")
+}
+
+model Certificate {
+  id           String    @id @default(uuid(7))
+  schoolId     String
+  studentId    String
+  courseId     String
+  enrollmentId String    @unique
+  serial       String    @unique
+  issuedAt     DateTime  @default(now())
+  revokedAt    DateTime?
+
+  school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course     Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+  @@index([studentId])
+  @@index([courseId])
+  @@map("certificates")
 }

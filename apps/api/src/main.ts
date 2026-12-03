@@ -9,8 +9,11 @@ import helmet from "helmet";
 
 import { AppModule } from "./app.module.js";
 import { requestLogger } from "./common/middleware/request-logger.middleware.js";
+import { initMonitoring } from "./common/monitoring.js";
 
 async function bootstrap(): Promise<void> {
+  initMonitoring();
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const isProduction = process.env.NODE_ENV === "production";
 

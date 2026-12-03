@@ -77,9 +77,9 @@
 - Completion certificates (PDF)
 
 ## Real-time Features
-- Live progress updates (WebSocket)
-- Live quiz timer
-- Chat/announcement
+- WebSocket/live updates — **belum diimplementasikan** (masih REST)
+- Live quiz timer — timer berjalan di klien
+- Chat/announcement — announcement via REST, belum real-time
 
 ## Notifications
 - Email via Brevo (welcome, password reset, course updates)

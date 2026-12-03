@@ -71,11 +71,21 @@ export class CoursesService {
     if (actor.role === "TEACHER") where.teacherId = actor.id;
     if (actor.role === "STUDENT") {
       where.status = "PUBLISHED";
-      // Students only see courses for their own class, plus school-wide
-      // courses that are not tied to a specific class.
-      where.OR = actor.classId
-        ? [{ classId: actor.classId }, { classId: null }]
-        : [{ classId: null }];
+      // Students see courses for their own class, school-wide courses without
+      // a class, and courses they are explicitly enrolled in (which may cross
+      // classes).
+      where.OR = [
+        ...(actor.classId ? [{ classId: actor.classId }] : []),
+        { classId: null },
+        {
+          enrollments: {
+            some: {
+              studentId: actor.id,
+              status: { in: ["ACTIVE", "COMPLETED"] },
+            },
+          },
+        },
+      ];
     }
     if (query.search) {
       where.title = { contains: query.search.trim(), mode: "insensitive" };
@@ -115,7 +125,24 @@ export class CoursesService {
       },
     });
     if (!course) throw new NotFoundException("Course not found");
-    this.assertCourseAccess(actor, course);
+
+    let enrolled = false;
+    if (
+      actor.role === "STUDENT" &&
+      course.classId &&
+      course.classId !== actor.classId
+    ) {
+      const enrollment = await this.prisma.enrollment.findUnique({
+        where: {
+          studentId_courseId: { studentId: actor.id, courseId: course.id },
+        },
+        select: { status: true },
+      });
+      enrolled =
+        enrollment?.status === "ACTIVE" || enrollment?.status === "COMPLETED";
+    }
+
+    this.assertCourseAccess(actor, { ...course, enrolled });
     return {
       ...this.toSummary(course),
       materials: course.lessons.map((lesson) => ({
@@ -397,6 +424,7 @@ export class CoursesService {
       teacherId: string | null;
       status?: string;
       classId?: string | null;
+      enrolled?: boolean;
     },
   ): void {
     if (actor.role === "SUPERADMIN") return;
@@ -410,7 +438,11 @@ export class CoursesService {
       if (course.status !== "PUBLISHED") {
         throw new ForbiddenException("Access denied");
       }
-      if (course.classId && course.classId !== actor.classId) {
+      if (
+        course.classId &&
+        course.classId !== actor.classId &&
+        !course.enrolled
+      ) {
         throw new ForbiddenException("Access denied");
       }
     }

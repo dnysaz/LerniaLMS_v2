@@ -13,10 +13,12 @@ import {
   assignmentsApi,
   attendanceApi,
   authApi,
+  certificatesApi,
   coursesApi,
   quizzesApi,
   submissionsApi,
   uploadsApi,
+  type ApiCertificate,
 } from "@/lib/api";
 import { compressImageToWebp, formatBytes, ImageCompressionError } from "@/lib/image";
 import type { ReportData } from "@/lib/reportExport";
@@ -1542,106 +1544,88 @@ export function StudentGradesPage() {
 /* ---------------- Certificates ---------------- */
 export function StudentCertificatesPage() {
   const { accessToken: token } = useAuth();
-  const [courses, setCourses] = useState<ApiCourse[] | null>(null);
-  const [quizzes, setQuizzes] = useState<ApiQuiz[]>([]);
-  const [assignments, setAssignments] = useState<ApiAssignment[]>([]);
-  const [submissions, setSubmissions] = useState<ApiSubmission[]>([]);
+  const toast = useToast();
+  const [certificates, setCertificates] = useState<ApiCertificate[] | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
-    Promise.all([
-      coursesApi.list(token, { limit: 100 }),
-      quizzesApi.list(token),
-      assignmentsApi.list(token),
-      submissionsApi.list(token),
-    ])
-      .then(([courseRes, quizRes, assignmentRes, submissionRes]: any[]) => {
-        if (cancelled) return;
-        setCourses(courseRes?.items ?? []);
-        setQuizzes(quizRes?.items ?? []);
-        setAssignments(assignmentRes?.items ?? []);
-        setSubmissions(submissionRes?.items ?? []);
+    certificatesApi
+      .list(token)
+      .then((items) => {
+        if (!cancelled) setCertificates(items);
       })
       .catch(() => {
-        if (!cancelled) {
-          setCourses([]);
-          setQuizzes([]);
-          setAssignments([]);
-          setSubmissions([]);
-        }
+        if (!cancelled) setCertificates([]);
       });
     return () => {
       cancelled = true;
     };
   }, [token]);
 
-  const submittedQuizIds = new Set(
-    submissions.map((submission) => submission.quizId).filter(Boolean),
-  );
-  const submittedAssignmentIds = new Set(
-    submissions.map((submission) => submission.assignmentId).filter(Boolean),
-  );
-
-  const completed = (courses ?? []).flatMap((course) => {
-    const courseQuizzes = quizzes.filter((quiz) => quiz.courseId === course.id);
-    const courseAssignments = assignments.filter(
-      (assignment) => assignment.courseId === course.id,
-    );
-    const items = courseQuizzes.length + courseAssignments.length;
-    if (items === 0) return [];
-    const done =
-      courseQuizzes.every((quiz) => submittedQuizIds.has(quiz.id)) &&
-      courseAssignments.every((assignment) =>
-        submittedAssignmentIds.has(assignment.id),
-      );
-    if (!done) return [];
-    const courseSubmissionDates = submissions
-      .filter(
-        (submission) =>
-          (submission.quizId &&
-            courseQuizzes.some((quiz) => quiz.id === submission.quizId)) ||
-          (submission.assignmentId &&
-            courseAssignments.some(
-              (assignment) => assignment.id === submission.assignmentId,
-            )),
-      )
-      .map((submission) => new Date(submission.createdAt).getTime());
-    const finishedAt = courseSubmissionDates.length
-      ? new Date(Math.max(...courseSubmissionDates))
-      : null;
-    return [{ course, finishedAt }];
-  });
+  async function download(certificate: ApiCertificate) {
+    if (!token) return;
+    setDownloading(certificate.id);
+    try {
+      const blob = await certificatesApi.download(token, certificate.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `certificate-${certificate.serial}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error: any) {
+      toast.error(error?.message ?? "Could not download the certificate.");
+    } finally {
+      setDownloading(null);
+    }
+  }
 
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
       title="Certificates"
-      subtitle="Courses you have completed."
+      subtitle="Official certificates issued for completed courses."
     >
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {courses === null ? (
+        {certificates === null ? (
           <p className="text-sm text-mute">Loading certificates…</p>
         ) : null}
-        {courses !== null && completed.length === 0 ? (
-          <p className="text-sm text-mute">No completed courses yet.</p>
+        {certificates !== null && certificates.length === 0 ? (
+          <p className="text-sm text-mute">No certificates yet.</p>
         ) : null}
-        {completed.map(({ course, finishedAt }) => (
+        {(certificates ?? []).map((certificate) => (
           <SectionCard
-            key={course.id}
-            title={course.title}
-            description={course.teacherName ?? "LerniaLMS"}
+            key={certificate.id}
+            title={certificate.course.title}
+            description={certificate.school.name}
           >
             <div className="flex items-center gap-3">
               <IconBubble icon="award" tone="sun" />
               <div>
-                <p className="text-xs text-mute">Completed</p>
-                <p className="text-sm font-bold">{formatDate(finishedAt)}</p>
+                <p className="text-xs text-mute">Issued</p>
+                <p className="text-sm font-bold">
+                  {formatDate(certificate.issuedAt)}
+                </p>
+                <p className="mt-1 font-mono text-[11px] text-mute">
+                  {certificate.serial}
+                </p>
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-p inline-flex px-3 py-2 text-xs"
+                disabled={downloading === certificate.id}
+                onClick={() => download(certificate)}
+              >
+                {downloading === certificate.id
+                  ? "Preparing…"
+                  : "Download PDF"}
+              </button>
               <Link
-                href={`/student/courses/${course.id}`}
+                href={`/student/courses/${certificate.course.id}`}
                 className="btn btn-o inline-flex px-3 py-2 text-xs"
               >
                 View course
@@ -1651,8 +1635,8 @@ export function StudentCertificatesPage() {
         ))}
       </div>
       <EmptyHint>
-        A course is marked complete when every published quiz and assignment in
-        it has been submitted. Your school issues the official certificate.
+        A certificate is issued automatically when every lesson in an enrolled
+        course is completed.
       </EmptyHint>
     </RoleDashboardPage>
   );
