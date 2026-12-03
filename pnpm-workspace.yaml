@@ -21,6 +21,6 @@ allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
   '@scarf/scarf': true
-  core-js: set this to true or false
+  core-js: true
   esbuild: true
   prisma: true

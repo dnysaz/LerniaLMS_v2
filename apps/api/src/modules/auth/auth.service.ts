@@ -170,13 +170,28 @@ export class AuthService {
       include: { user: { include: { school: true, class: { select: { id: true, name: true } } } } },
     });
 
-    if (
-      !stored ||
-      stored.revokedAt ||
-      stored.expiresAt.getTime() <= Date.now()
-    ) {
+    if (!stored) {
       throw new UnauthorizedException(
         "Session has expired. Please sign in again.",
+      );
+    }
+
+    if (stored.expiresAt.getTime() <= Date.now()) {
+      throw new UnauthorizedException(
+        "Session has expired. Please sign in again.",
+      );
+    }
+
+    // A rotated refresh token must never be used twice. Seeing one again means
+    // the token was likely stolen, so revoke every session for that user.
+    if (stored.revokedAt) {
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+
+      throw new UnauthorizedException(
+        "This session is no longer valid. Please sign in again.",
       );
     }
 
@@ -494,8 +509,11 @@ export class AuthService {
       });
 
       if (adminCount <= 1) {
-        await this.prisma.school.delete({ where: { id: user.schoolId } });
-        return;
+        // Deleting the last admin would orphan the whole school. Require a
+        // second admin (ownership transfer) instead of cascading the delete.
+        throw new BadRequestException(
+          "You are the last admin of this school. Add another admin before deleting your account.",
+        );
       }
     }
 

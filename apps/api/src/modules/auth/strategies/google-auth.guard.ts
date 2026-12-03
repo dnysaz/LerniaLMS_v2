@@ -24,4 +24,9 @@ export class GoogleAuthGuard extends AuthGuard("google") {
 
     return super.canActivate(context);
   }
+
+  /** The API is stateless (JWT + refresh cookie), so OAuth must not use a session. */
+  override getAuthenticateOptions() {
+    return { session: false };
+  }
 }

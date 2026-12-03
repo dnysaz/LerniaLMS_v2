@@ -166,7 +166,10 @@ export const authApi = {
   },
 
   refresh() {
-    return request<AuthSession>("/auth/refresh", { method: "POST" });
+    return request<AuthSession>("/auth/refresh", {
+      method: "POST",
+      csrfToken: getStoredCsrfToken(),
+    });
   },
 
   forgotPassword(email: string, csrfToken?: string) {
@@ -203,7 +206,11 @@ export const authApi = {
   },
 
   logout(token: string | null) {
-    return request<void>("/auth/logout", { method: "POST", token });
+    return request<void>("/auth/logout", {
+      method: "POST",
+      token,
+      csrfToken: getStoredCsrfToken(),
+    });
   },
 
   me(token: string) {
@@ -458,6 +465,14 @@ export type UploadedImage = {
   contentType: string;
 };
 
+export type PresignedUpload = {
+  key: string;
+  uploadUrl: string;
+  url: string;
+  contentType: string;
+  expiresIn: number;
+};
+
 export const uploadsApi = {
   uploadImage(
     token: string | null,
@@ -480,6 +495,34 @@ export const uploadsApi = {
       body: { dataUrl, folder },
       token,
     });
+  },
+  /** Uploads a file straight to object storage using a presigned PUT. */
+  async uploadFile(
+    token: string | null,
+    file: File,
+    folder: "curriculum" | "avatar" | "logo" | "cover" | "misc" = "misc",
+  ): Promise<PresignedUpload> {
+    const presigned = await request<PresignedUpload>("/storage/presign", {
+      method: "POST",
+      body: {
+        contentType: file.type,
+        size: file.size,
+        folder,
+      },
+      token,
+    });
+
+    const response = await fetch(presigned.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+
+    if (!response.ok) {
+      throw new ApiError("File upload failed. Please try again.", response.status);
+    }
+
+    return presigned;
   },
 };
 
@@ -1256,6 +1299,6 @@ export const schoolsApi = {
 };
 
 // Keep googleAuthUrl export
-export const googleAuthUrl = `${API_URL}/auth/google}` as const;
+export const googleAuthUrl = `${API_URL}/auth/google`;
 
 export type { RegisterInput };

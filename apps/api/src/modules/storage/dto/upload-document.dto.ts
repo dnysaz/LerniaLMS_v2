@@ -6,7 +6,7 @@ export class UploadDocumentDto {
     description: "Base64 data URL of the PDF document.",
   })
   @IsString()
-  @MaxLength(8_000_000)
+  @MaxLength(1_000_000)
   @Matches(/^data:application\/pdf;base64,/, {
     message: "Document must be a PDF data URL",
   })

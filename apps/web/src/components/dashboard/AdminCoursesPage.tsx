@@ -326,15 +326,10 @@ export function AdminCoursesPage({
     setUploadingCurriculum(true);
     setError(null);
     try {
-      const dataUrl = await readFileAsDataUrl(file);
-      const uploaded = await uploadsApi.uploadDocument(
-        token,
-        dataUrl,
-        "curriculum",
-      );
+      const uploaded = await uploadsApi.uploadFile(token, file, "curriculum");
       setCurriculumUrl(uploaded.url);
       setCurriculumName(file.name);
-      setCurriculumInfo(`${file.name} · ${formatBytes(uploaded.size)}`);
+      setCurriculumInfo(`${file.name} · ${formatBytes(file.size)}`);
     } catch (uploadError: any) {
       setError(uploadError?.message ?? "Failed to upload the curriculum PDF.");
     } finally {
@@ -359,12 +354,12 @@ export function AdminCoursesPage({
       return;
     }
     try {
-      const dataUrl = await readFileAsDataUrl(file);
-      const resolved = resolveMaterialLink({ url: dataUrl, type: "PDF" });
-      if (resolved.error) {
-        setMaterialError(resolved.error);
+      if (!token) {
+        setMaterialError("You need to be signed in to upload a PDF.");
         return;
       }
+
+      const uploaded = await uploadsApi.uploadFile(token, file, "curriculum");
 
       // Attach the uploaded PDF immediately so it cannot be lost when the
       // teacher saves the course without pressing "Add material" first.
@@ -376,13 +371,15 @@ export function AdminCoursesPage({
           title:
             materialTitle.trim() || file.name.replace(/\.pdf$/i, ""),
           type: "PDF",
-          url: resolved.url,
-          embedUrl: resolved.embedUrl,
+          url: uploaded.url,
+          embedUrl: uploaded.url,
         },
       ]);
       resetMaterialEditor();
-    } catch {
-      setMaterialError("This file could not be read. Please choose another PDF.");
+    } catch (uploadError: any) {
+      setMaterialError(
+        uploadError?.message ?? "This PDF could not be uploaded. Please try again.",
+      );
     } finally {
       if (pdfInputRef.current) pdfInputRef.current.value = "";
     }
@@ -443,6 +440,7 @@ export function AdminCoursesPage({
         curriculumUrl: curriculumUrl ?? null,
         curriculumName: curriculumName || null,
         materials: materials.map((material) => ({
+          id: material.id,
           title: material.title,
           type: material.type,
           url: material.url,
@@ -1247,15 +1245,6 @@ function summariseLink(url: string | null | undefined): string {
   if (!url) return "No link";
   if (isDataUrl(url)) return "Uploaded file";
   return url.length > 72 ? `${url.slice(0, 69)}…` : url;
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("Failed to read file"));
-    reader.readAsDataURL(file);
-  });
 }
 
 /**

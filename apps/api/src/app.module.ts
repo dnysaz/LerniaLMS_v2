@@ -1,11 +1,13 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { APP_GUARD } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
+import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
+import { CsrfController } from "./common/csrf.controller.js";
+import { CsrfGuard } from "./common/guards/csrf.guard.js";
 import { JwtAuthGuard } from "./common/guards/jwt-auth.guard.js";
 import { RolesGuard } from "./common/guards/roles.guard.js";
-import { CsrfController } from "./common/csrf.csrf.controller.js";
 import { validateEnv } from "./config/env.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
@@ -73,6 +75,8 @@ import { StorageModule } from "./modules/storage/storage.module.js";
   ],
   controllers: [CsrfController],
   providers: [
+    CsrfGuard,
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

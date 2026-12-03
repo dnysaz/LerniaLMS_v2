@@ -23,12 +23,38 @@ import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { UploadDocumentDto } from "./dto/upload-document.dto.js";
 import { UploadImageDto } from "./dto/upload-image.dto.js";
+import { PresignUploadDto } from "./dto/presign-upload.dto.js";
 import { StorageService } from "./storage.service.js";
 
 @ApiTags("storage")
 @Controller("storage")
 export class StorageController {
   constructor(private readonly storage: StorageService) {}
+
+  @Post("presign")
+  @ApiBearerAuth()
+  @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
+  @ApiOperation({
+    summary: "Create a presigned PUT URL for direct file upload",
+  })
+  @ApiCreatedResponse({ description: "Presigned upload URL" })
+  async presignUpload(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Body() dto: PresignUploadDto,
+    @Req() request: Request,
+  ) {
+    const presigned = await this.storage.presignUpload(dto, actor);
+    const origin = `${request.protocol}://${request.get("host")}`;
+    const isDocument = presigned.key.startsWith("documents/");
+
+    return {
+      ...presigned,
+      url: isDocument
+        ? `${origin}/v1/storage/files?key=${encodeURIComponent(presigned.key)}`
+        : presigned.url ||
+          `${origin}/v1/storage/files?key=${encodeURIComponent(presigned.key)}`,
+    };
+  }
 
   @Post("images")
   @ApiBearerAuth()
@@ -71,9 +97,9 @@ export class StorageController {
     );
 
     const origin = `${request.protocol}://${request.get("host")}`;
-    const url =
-      this.storage.publicUrl(stored.key) ||
-      `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`;
+    // Documents are always served through the API, never through a public
+    // bucket URL, even when R2_PUBLIC_URL is configured.
+    const url = `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`;
 
     return { ...stored, url };
   }
@@ -91,6 +117,7 @@ export class StorageController {
     }
 
     const file = await this.storage.getObject(key);
+    const isDocument = key.startsWith("documents/");
 
     response.setHeader("Content-Type", file.contentType);
     response.setHeader("Content-Length", String(file.body.length));
@@ -100,7 +127,10 @@ export class StorageController {
       "Content-Disposition",
       `inline; filename="${key.split("/").pop() ?? "file"}"`,
     );
-    response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    response.setHeader(
+      "Cache-Control",
+      isDocument ? "private, max-age=3600" : "public, max-age=31536000, immutable",
+    );
     response.end(file.body);
   }
 }

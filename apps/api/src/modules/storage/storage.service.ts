@@ -10,6 +10,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
@@ -24,10 +25,26 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "image/gif": "gif",
 };
 
+const PDF_MIME = "application/pdf";
+
 export type StoredImage = {
   key: string;
   size: number;
   contentType: string;
+};
+
+export type PresignedUpload = {
+  key: string;
+  uploadUrl: string;
+  url: string;
+  contentType: string;
+  expiresIn: number;
+};
+
+export type PresignUploadInput = {
+  contentType: string;
+  folder?: string;
+  size: number;
 };
 
 @Injectable()
@@ -85,6 +102,68 @@ export class StorageService {
     return this.publicBaseUrl
       ? `${this.publicBaseUrl}/${key}`
       : null;
+  }
+
+  /**
+   * Creates a short-lived presigned PUT so the browser uploads large files
+   * (PDFs) straight to object storage instead of buffering them in the API.
+   * Content-Type and Content-Length are signed, so the stored object must match
+   * the declared type and size.
+   */
+  async presignUpload(
+    input: PresignUploadInput,
+    actor: AuthenticatedUser,
+  ): Promise<PresignedUpload> {
+    if (!this.client || !this.bucket) {
+      throw new ServiceUnavailableException(
+        "File storage is not configured on the server.",
+      );
+    }
+
+    const isPdf = input.contentType === PDF_MIME;
+    const extension = isPdf ? "pdf" : MIME_EXTENSIONS[input.contentType];
+
+    if (!extension) {
+      throw new BadRequestException(
+        "Only PNG, JPG, WebP, GIF or PDF files are supported",
+      );
+    }
+
+    const maxBytes = isPdf ? MAX_DOCUMENT_BYTES : MAX_IMAGE_BYTES;
+    if (!Number.isInteger(input.size) || input.size <= 0) {
+      throw new BadRequestException("File size is required");
+    }
+    if (input.size > maxBytes) {
+      throw new BadRequestException(
+        `File must be ${Math.round(maxBytes / (1024 * 1024))} MB or smaller`,
+      );
+    }
+
+    const folder = input.folder && /^[a-z0-9-]{1,32}$/i.test(input.folder)
+      ? input.folder
+      : "misc";
+    const category = isPdf ? "documents" : "images";
+    const owner = actor.schoolId || actor.id;
+    const key = `${category}/${owner}/${folder}/${Date.now()}-${randomUUID().slice(0, 8)}.${extension}`;
+
+    const uploadUrl = await getSignedUrl(
+      this.client,
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ContentType: input.contentType,
+        ContentLength: input.size,
+      }),
+      { expiresIn: 10 * 60 },
+    );
+
+    return {
+      key,
+      uploadUrl,
+      url: this.publicUrl(key) ?? "",
+      contentType: input.contentType,
+      expiresIn: 10 * 60,
+    };
   }
 
   async uploadImageDataUrl(

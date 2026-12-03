@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { authApi, getCsrfToken, getStoredCsrfToken, clearCsrfToken, type RegisterInput } from "./api";
+import { authApi, ensureCsrfToken, getStoredCsrfToken, clearCsrfToken, type RegisterInput } from "./api";
 import { redirectAfterAuth } from "@/lib/redirect";
 
 const CACHE_KEY = "lernia.user";
@@ -105,19 +105,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    // Fetch CSRF token on startup if not already fetched
-    if (!getStoredCsrfToken()) {
-      getCsrfToken()
-        .then(() => {
-          // CSRF token is now stored in the api module's internal state
-        })
-        .catch((err) => {
-          if (!cancelled) {
-            console.error("Failed to fetch CSRF token:", err);
-          }
-        });
-    }
-
     const cached = readCachedUser();
     if (cached) {
       setUser(cached);
@@ -130,29 +117,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         (prefix) => path === prefix || path.startsWith(`${prefix}/`),
       );
 
-    if (!needsRestore) {
-      setReady(true);
-      return () => {
-        cancelled = true;
-      };
-    }
+    void (async () => {
+      // Make sure the CSRF token is available before any cookie-authenticated
+      // request (refresh/logout) is sent.
+      await ensureCsrfToken();
+      if (cancelled) return;
 
-    refreshSession()
-      .then((session) => {
+      if (!needsRestore) {
+        setReady(true);
+        return;
+      }
+
+      try {
+        const session = await refreshSession();
         if (!cancelled) {
           applySession(session);
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           clearSession();
         }
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) {
           setReady(true);
         }
-      });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [applySession, clearSession]);
 
   const login = useCallback(

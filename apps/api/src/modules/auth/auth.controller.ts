@@ -26,6 +26,7 @@ import type { Request, Response } from "express";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Public } from "../../common/decorators/public.decorator.js";
+import { CsrfGuard } from "../../common/guards/csrf.guard.js";
 import type {
   AuthenticatedUser,
   SessionMeta,
@@ -137,6 +138,7 @@ export class AuthController {
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @UseGuards(CsrfGuard)
   @ApiCookieAuth(REFRESH_COOKIE_NAME)
   @ApiOperation({ summary: "Refresh the access token using the refresh cookie" })
   @ApiOkResponse({ type: AuthResponseDto })
@@ -163,6 +165,7 @@ export class AuthController {
   @Public()
   @Post("logout")
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(CsrfGuard)
   @ApiCookieAuth(REFRESH_COOKIE_NAME)
   @ApiOperation({ summary: "Sign out and revoke the refresh token" })
   async logout(
