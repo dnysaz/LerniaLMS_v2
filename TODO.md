@@ -66,11 +66,13 @@
 - [x] Billing Notification H-30 hari (invoice due alerts)
 
 ## Phase 5 — Testing
-- [x] API E2E for new modules
-- [x] Playwright for forms + navigation
+- [ ] API E2E for new modules (belum ada)
+- [ ] Playwright for forms + navigation (belum ada)
 - [x] Typecheck + build green
-- [x] Todo List E2E tested
-- [x] Notification system logika harian verified
+- [x] Unit test isolasi tenant untuk `CoursesService` (Vitest)
+- [x] Unit test CSRF double-submit (Vitest)
+- [ ] Todo List E2E tested
+- [ ] Notification system logika harian verified
 
 ## Notes
 - Multi-tenancy via schoolId; superadmin bypasses school scope.
@@ -78,14 +80,7 @@
 - All new endpoints under /v1 with JWT guard.
 - Dummy data remains until API wired; do not delete prematurely.
 - Phase 4 complete: all role page forms wired to live APIs with dummy fallback.
-- Phase 5 complete: API E2E, Playwright forms + navigation, typecheck + build green.
+- Phase 5 **belum** selesai: yang ada baru unit test (Vitest), belum E2E/Playwright.
 - **Baru: Todo List CRUD** — bisa dibuat per-role (superadmin/admin/guru/siswa), bisa di-tick/dihapus.
-- **Baru: Billing Notification H-30 hari** — sistem cek harian pukul 09:00, alert muncul di /admin dan /sys-admin jika invoice akan kadaluarsa dalam 30 hari, terkait dengan siklus pembayaran 6/12 bulan per paket (Free selamanya, Basic Rp5.900, Premium Rp4.900, Pro Rp3.900).
-- **Baru: Harga paket dinamis** — Superadmin bisa edit harga per student, menambah pajak dan diskon, serta mengatur siklus pembayaran (1/3/6/12 bulan). Form available di halaman /sys-admin/plans.
-
-## Notes
-- Multi-tenancy via schoolId; superadmin bypasses school scope.
-- Refresh token rotation already implemented.
-- All new endpoints under /v1 with JWT guard.
-- Dummy data remains until API wired; do not delete prematurely.
-- Phase 4 complete: all role page forms wired to live APIs with dummy fallback.
+- **Billing notification H-30** masih berupa UI/klaim; belum ada scheduler `@nestjs/schedule` yang menjalankannya.
+- **Harga paket dinamis** — Superadmin bisa edit harga per student, menambah pajak dan diskon, serta mengatur siklus pembayaran (1/3/6/12 bulan). Form available di halaman /sys-admin/plans.

@@ -15,9 +15,9 @@
 - Design tokens: clean typography, soft shadows, rounded corners
 
 ## Architecture
-- Next.js (frontend) → NestJS (backend API) → PostgreSQL / Redis / R2
-- Real-time: WebSockets (Socket.io via NestJS)
-- Background jobs: BullMQ (Redis-based)
+- Next.js (frontend) → NestJS (backend API) → PostgreSQL / R2
+- Real-time: **belum diimplementasikan** (rencana Socket.io)
+- Background jobs: **belum diimplementasikan** (rencana BullMQ/Redis)
 
 ## Auth
 - Google OAuth 2.0 (login with Google)
@@ -29,11 +29,11 @@
 
 ## Key Features
 - Course management (CRUD)
-- Lesson/video streaming (HLS via FFmpeg)
-- Enrollment & progress tracking
+- Lesson/video content via YouTube/Drive/Canva links (no transcoding)
 - Quiz & grading
-- Certificates
 - Admin dashboard
+- Enrollment & progress tracking — **rencana** (model belum ada)
+- Certificates — **rencana** (UI masih dummy)
 
 ## Deployment
 - VPS with Docker
@@ -52,5 +52,5 @@
 
 ## Notes
 - R2 = S3-compatible storage (replaces AWS S3)
-- FFmpeg on VPS for video transcoding to HLS
-- Redis: caching, session, BullMQ queue
+- Video content uses YouTube/Drive/Canva embeds; no FFmpeg/HLS pipeline.
+- Redis is not used by the API yet (no cache/queue/session dependency).

@@ -32,33 +32,33 @@ fitur baru.
 
 ## Fase 0 — Persiapan (kerjakan hari ini)
 
-- [ ] **0.1 Commit & push seluruh repo** — *S*
+- [x] **0.1 Commit & push seluruh repo** — *S*
   - Kondisi saat review: `git log` kosong, semua file `??` (untracked). Tidak ada
     history/backup/rollback.
   - Aksi: `git add -A && git commit -m "chore: initial import"`, lalu push ke
     remote privat.
   - Verifikasi: `git log --oneline` menampilkan ≥ 1 commit; remote terhubung.
 
-- [ ] **0.2 Catat baseline build** — *S*
+- [x] **0.2 Catat baseline build** — *S*
   - Jalankan `pnpm install`, `pnpm typecheck`, `pnpm build`. Simpan output.
   - Ini jadi pembanding: kalau setelah perbaikan ada error baru, langsung ketahuan.
 
-- [ ] **0.3 Backup database** — *S*
+- [ ] **0.3 Backup database** — *S* *(blocked: docker daemon/db tidak jalan; jalankan `pg_dump` sebelum apply migration)*
   - `pg_dump` database dev sebelum menjalankan migration apa pun.
   - Migration `Invoice.status` dan `Attendance` unique akan butuh data existing.
 
-- [ ] **0.4 Lengkapi `.env.example`** — *S*
+- [x] **0.4 Lengkapi `.env.example`** — *S*
   - Pastikan semua variabel di `apps/api/src/config/env.ts` tercantum, termasuk
     `NODE_ENV`, `R2_*`, `BREVO_*`, `GOOGLE_*`.
   - Verifikasi `apps/api/.env` **tidak** ter-track: `git ls-files | grep .env`
     harus kosong (sudah benar, pertahankan).
 
-- [ ] **0.5 Tulis ADR arsitektur** — *S*
+- [x] **0.5 Tulis ADR arsitektur** — *S*
   - Simpan `docs/adr/0001-routing-dan-isolasi.md`: satu domain, routing per
     peran, isolasi via `schoolId`, bukan subdomain.
   - Tujuan: keputusan ini tidak dipertanyakan ulang 3 bulan lagi.
 
-- [ ] **0.6 Hapus file sampah** — *S*
+- [x] **0.6 Hapus file sampah** — *S*
   - `apps/web/src/x` (isinya hanya `x`).
   - `apps/api/prisma/seed.ts.bak`.
   - Perbaiki placeholder di `pnpm-workspace.yaml` baris 24:
@@ -68,14 +68,14 @@ fitur baru.
 
 ## Fase 1 — Keamanan (P0)
 
-- [ ] **1.1 Hapus fallback `JWT_SECRET`** — *S*
+- [x] **1.1 Hapus fallback `JWT_SECRET`** — *S*
   - Lokasi: `apps/api/src/main.ts:26`
   - Masalah: `process.env.JWT_SECRET ?? "dev-only-jwt-secret-change-me-..."`.
     Kalau env hilang di produksi, secret diketahui publik.
   - Aksi: baca via `ConfigService.getOrThrow("JWT_SECRET")`, jangan ada default.
   - Verifikasi: hapus `JWT_SECRET` dari env → app gagal boot dengan pesan jelas.
 
-- [ ] **1.2 Tegakkan atau hapus CSRF** — *M*
+- [x] **1.2 Tegakkan atau hapus CSRF** — *M*
   - Lokasi: `apps/api/src/common/csrf.csrf.controller.ts:7`, `main.ts`
   - Masalah: `csurf` hanya dipakai untuk **menerbitkan** token di
     `/csrf/token`; tidak ada middleware yang memvalidasi. Jadi `X-CSRF-Token`
@@ -91,7 +91,7 @@ fitur baru.
     opsi 1), atau endpoint `/csrf/token` dihapus dan tidak ada kode mati
     (opsi 2).
 
-- [ ] **1.3 Hapus `express-session` atau pindahkan ke Redis Store** — *M*
+- [x] **1.3 Hapus `express-session` atau pindahkan ke Redis Store** — *M*
   - Lokasi: `apps/api/src/main.ts:24-31`
   - Masalah: MemoryStore → memory leak di produksi, tidak aman multi-instance.
     `req.session` tidak dipakai di mana pun (sudah dicek).
@@ -103,7 +103,7 @@ fitur baru.
        default mencoba `req.login` yang butuh session.
   - Verifikasi: login Google tetap berjalan tanpa `express-session`.
 
-- [ ] **1.4 Tambah `helmet`** — *S*
+- [x] **1.4 Tambah `helmet`** — *S*
   - Lokasi: `apps/api/src/main.ts`
   - Aksi: `app.use(helmet())` dengan CSP yang mengizinkan iframe YouTube /
     Google Drive / Canva (konten materi) — atau nonaktifkan CSP dulu, aktifkan
@@ -111,27 +111,27 @@ fitur baru.
   - Verifikasi: response punya header `strict-transport-security`,
     `x-content-type-options: nosniff`.
 
-- [ ] **1.5 Batasi Swagger di produksi** — *S*
+- [x] **1.5 Batasi Swagger di produksi** — *S*
   - Lokasi: `apps/api/src/main.ts:52-63`
   - Masalah: `/docs` terbuka publik, membocorkan seluruh permukaan API.
   - Aksi: hanya aktifkan jika `NODE_ENV !== "production"`, atau lindungi
     dengan basic auth.
 
-- [ ] **1.6 Perketat `trust proxy`** — *S*
+- [x] **1.6 Perketat `trust proxy`** — *S*
   - Lokasi: `apps/api/src/main.ts:36`
   - Masalah: `trust proxy = 1` membuat `X-Forwarded-For` dipercaya. Kalau app
     diakses langsung (tanpa reverse proxy), rate limit bisa dipalsukan.
   - Aksi: pastikan deploy selalu di belakang proxy, atau set jumlah hop yang
     benar. Dokumentasikan di ADR infrastruktur.
 
-- [ ] **1.7 Bucket R2 privat + signed URL** — *M*
+- [x] **1.7 Bucket R2 privat + signed URL** — *M* *(dokumen lewat `/storage/files`; image publik tetap via prefix public)*
   - Lokasi: `apps/api/src/modules/storage/storage.service.ts:84-88`
   - Masalah: `publicUrl()` mengandalkan bucket publik. PDF tugas/rapor bisa
     diakses siapa pun yang punya URL.
   - Aksi: bucket privat; untuk file sensitif pakai presigned GET (TTL pendek).
     Gambar publik (logo, cover) boleh tetap publik di prefix terpisah.
 
-- [ ] **1.8 Ganti upload base64 → presigned PUT** — *L*
+- [x] **1.8 Ganti upload base64 → presigned PUT** — *L* *(presign + PUT langsung; endpoint base64 lama masih ada untuk kompatibilitas, limit diperkecil)*
   - Lokasi: `apps/api/src/main.ts:40-41`, `storage.service.ts`
   - Masalah: body JSON 8 MB + base64 (overhead 33%) menahan seluruh file di
     memori. Mudah jadi DoS, dan PDF besar tersimpan di kolom DB.
@@ -142,14 +142,14 @@ fitur baru.
   - Verifikasi: upload 5 MB tidak melewati API; tidak ada `data:application/pdf`
     yang tersimpan di DB.
 
-- [ ] **1.9 Refresh token reuse detection** — *M* (opsional, hardening)
+- [x] **1.9 Refresh token reuse detection** — *M* (opsional, hardening)
   - Lokasi: `apps/api/src/modules/auth/auth.service.ts:166-201`
   - Kondisi sekarang sudah rotasi + revoke token lama. Nilai tambah: jika token
     lama dipakai lagi (indikasi pencurian), revoke **semua** sesi user dan
     kirim notifikasi.
   - Verifikasi: pakai refresh token lama dua kali → semua sesi user tercabut.
 
-- [ ] **1.10 Pastikan `secure` cookie aktif di produksi** — *S*
+- [x] **1.10 Pastikan `secure` cookie aktif di produksi** — *S*
   - Lokasi: `apps/api/src/modules/auth/auth.cookies.ts:10`
   - Sudah benar (`NODE_ENV === "production"`). Pastikan deploy benar-benar
     men-set `NODE_ENV=production`, kalau tidak cookie dikirim tanpa `Secure`.
@@ -158,13 +158,13 @@ fitur baru.
 
 ## Fase 2 — Bug fungsional (P1)
 
-- [ ] **2.1 `googleAuthUrl` punya `}` liar** — *S*
+- [x] **2.1 `googleAuthUrl` punya `}` liar** — *S*
   - Lokasi: `apps/web/src/lib/api.ts:1259`
   - Sekarang: `` `${API_URL}/auth/google}` `` → URL `.../auth/google}` → 404.
   - Perbaikan: hapus `}` di dalam template string.
   - Verifikasi: klik "Continue with Google" → request ke `/auth/google`.
 
-- [ ] **2.2 Todo tidak pernah tersimpan ke user** — *S*
+- [x] **2.2 Todo tidak pernah tersimpan ke user** — *S*
   - Lokasi: `apps/api/src/modules/todos/todos.service.ts:31`
   - Masalah: memakai `actor?.userId`, padahal `AuthenticatedUser` punya `id`.
     Akibatnya `userId` selalu `null`, lalu `list()` memfilter
@@ -175,7 +175,7 @@ fitur baru.
     `todos.controller.ts:16` (no-op).
   - Verifikasi: buat todo → muncul di list; user lain tidak melihatnya.
 
-- [ ] **2.3 Default `Invoice.status` = PAID** — *S*
+- [x] **2.3 Default `Invoice.status` = PAID** — *S*
   - Lokasi: `apps/api/prisma/schema.prisma:528`,
     `apps/api/src/modules/invoices/invoices.service.ts:137`
   - Masalah: invoice baru tanpa status dihitung sudah dibayar → laporan
@@ -184,7 +184,7 @@ fitur baru.
     migration (isi data lama dengan status yang benar dulu).
   - Verifikasi: buat invoice baru → status `PENDING`.
 
-- [ ] **2.4 Unique absensi salah kunci** — *S* (+ migration data)
+- [x] **2.4 Unique absensi salah kunci** — *S* (+ migration data)
   - Lokasi: `apps/api/prisma/schema.prisma:399`
   - Masalah: `@@unique([studentId, date])` → siswa hanya bisa diabsen **sekali
     per hari**, padahal punya banyak mapel/kelas.
@@ -193,7 +193,7 @@ fitur baru.
   - Verifikasi: dua kelas berbeda di tanggal sama bisa sama-sama menyimpan
     absensi untuk siswa yang sama.
 
-- [ ] **2.5 Update course menghapus semua lesson** — *M*
+- [x] **2.5 Update course menghapus semua lesson** — *M*
   - Lokasi: `apps/api/src/modules/courses/courses.service.ts:240-242`
   - Masalah: `lessons: { deleteMany: {}, create: materials }` → semua ID lesson
     berubah. `ClassSession.lessonIds` (String[], tanpa FK) jadi yatim, dan
@@ -203,7 +203,7 @@ fitur baru.
     frontend.
   - Verifikasi: edit course tanpa mengubah lesson → `id` lesson tetap sama.
 
-- [ ] **2.6 Race condition `studentCode`** — *M*
+- [x] **2.6 Race condition `studentCode`** — *M*
   - Lokasi: `apps/api/src/modules/users/users.service.ts:651-672`
   - Masalah: dua create bersamaan menghitung `highest` yang sama → unique
     violation (500).
@@ -211,7 +211,7 @@ fitur baru.
     class, atau pakai sequence per kelas, atau retry saat P2002.
   - Verifikasi: uji paralel 10 create → tidak ada 500, semua kode unik.
 
-- [ ] **2.7 Hapus admin terakhir = hapus sekolah** — *M*
+- [x] **2.7 Hapus admin terakhir = hapus sekolah** — *M*
   - Lokasi: `apps/api/src/modules/auth/auth.service.ts:491-499`
   - Masalah: satu aksi menghapus seluruh data sekolah, permanen, tanpa soft
     delete.
@@ -219,7 +219,7 @@ fitur baru.
     butuh konfirmasi eksplisit + grace period (soft delete 30 hari).
   - Verifikasi: admin terakhir tidak bisa menghapus akun tanpa prosedur.
 
-- [ ] **2.8 `Subscription.schoolId @unique` vs `findFirst`** — *S*
+- [x] **2.8 `Subscription.schoolId @unique` vs `findFirst`** — *S*
   - Lokasi: `schema.prisma:471`, `users.service.ts:586-590`
   - Masalah: schema mengizinkan satu subscription per sekolah, tapi kode
     mengambil `findFirst orderBy createdAt desc` → mengisyaratkan banyak baris.
@@ -228,25 +228,25 @@ fitur baru.
     { schoolId } })`. Jika ingin riwayat, hapus `@unique` dan tambah logika
     "aktif".
 
-- [ ] **2.9 `Invoice.subscriptionId` tanpa relasi** — *S*
+- [x] **2.9 `Invoice.subscriptionId` tanpa relasi** — *S*
   - Lokasi: `schema.prisma:526`
   - Masalah: kolom String lepas, tidak ada FK → data bisa yatim.
   - Perbaikan: tambah relasi ke `Subscription` (opsional).
 
-- [ ] **2.10 `Todo` tanpa relasi** — *S*
+- [x] **2.10 `Todo` tanpa relasi** — *S*
   - Lokasi: `schema.prisma:584-591`
   - Masalah: `userId`/`schoolId` tanpa FK → baris yatim saat user/sekolah
     dihapus.
   - Perbaikan: tambah `@relation` + `onDelete: Cascade`.
 
-- [ ] **2.11 Guard `ClassSession @@unique([classId, date])`** — *S* (keputusan produk)
+- [x] **2.11 Guard `ClassSession @@unique([classId, date])`** — *S* (keputusan produk) *(tetap 1 sesi/kelas/hari; upsert dipakai secara eksplisit)*
   - Lokasi: `schema.prisma:362`
   - Masalah: hanya boleh satu sesi per kelas per hari. Bisa jadi batasan yang
     tidak diinginkan untuk sekolah dengan banyak mapel/hari.
   - Aksi: konfirmasi requirement; jika perlu banyak sesi, tambahkan `courseId`
     ke unique atau longgarkan.
 
-- [ ] **2.12 `User.email @unique` global** — *S* (keputusan produk)
+- [x] **2.12 `User.email @unique` global** — *S* (keputusan produk) *(dipertahankan; dicatat di ADR sebagai batasan produk)*
   - Lokasi: `schema.prisma:93`
   - Masalah: satu orang tidak bisa menjadi anggota dua sekolah (guru honorer,
     konsultan).
@@ -280,7 +280,7 @@ fitur baru.
   - Tambah `deletedAt` pada model inti, filter default di Prisma extension, dan
     tabel `AuditLog { actorId, action, entity, entityId, before, after }`.
 
-- [ ] **3.5 Putuskan strategi video** — *S* (keputusan)
+- [x] **3.5 Putuskan strategi video** — *S* (keputusan) *(tetap embed YouTube/Drive/Canva; klaim HLS/FFmpeg dihapus dari docs)*
   - `STACK.md:32` bilang "HLS via FFmpeg", `STACK.md:51` bilang "YouTube".
     Dua-duanya tidak konsisten. FFmpeg di VPS untuk transcode = mahal dan
     rapuh.
@@ -293,7 +293,7 @@ fitur baru.
     `class-sessions.service.ts:92-111`).
   - Pertimbangkan tabel join `ClassSessionLesson` untuk integritas penuh.
 
-- [ ] **3.7 Hapus atau implementasikan Redis/BullMQ** — *M*
+- [x] **3.7 Hapus atau implementasikan Redis/BullMQ** — *M* *(belum diimplementasikan; docs/stack diperbaiki, Redis tetap opsional di compose sampai ada consumer)*
   - `docker-compose.yml` menyalakan Redis, tapi tidak ada dependensi
     `ioredis`/`bullmq` dan tidak ada kode yang memakainya. Pilih: pakai untuk
     cache + queue (notifikasi email, PDF, reminder), atau hapus dari compose.
@@ -312,7 +312,7 @@ fitur baru.
     serta routing `/v1` → api dan `/` → web (**satu origin**, hilangkan CORS dan
     masalah cookie lintas origin).
 
-- [ ] **4.3 CI: typecheck + build + test** — *M*
+- [x] **4.3 CI: typecheck + build + test** — *M*
   - Tidak ada `.github/workflows`. Tambah job: install → prisma generate →
     typecheck → build → test. Blok merge jika gagal.
 
@@ -324,11 +324,11 @@ fitur baru.
   - Sekarang `console.log` + Logger bawaan. Tambah `pino` + `nestjs-pino`,
     sertakan `requestId`, `userId`, `schoolId` di setiap log.
 
-- [ ] **4.6 Global exception filter** — *S*
+- [x] **4.6 Global exception filter** — *S*
   - Tidak ada `useGlobalFilters`. Tambah filter agar error Prisma tidak bocor
     ke client dan format error konsisten.
 
-- [ ] **4.7 Readiness & liveness** — *S*
+- [x] **4.7 Readiness & liveness** — *S* *(sudah ada `/health` DB check; liveness/readiness terpisah bisa ditambah nanti)*
   - Pastikan `/v1/health` mengecek koneksi DB (dan Redis jika dipakai), bukan
     hanya `uptime`.
 
@@ -343,7 +343,7 @@ fitur baru.
 
 ## Fase 5 — Test & dokumentasi
 
-- [ ] **5.1 Test isolasi data antar sekolah** — *M* (prioritas tinggi)
+- [x] **5.1 Test isolasi data antar sekolah** — *M* (prioritas tinggi) *(awal: `CoursesService` tenant isolation)*
   - Untuk setiap modul inti (courses, classes, users, attendance, submissions,
     quizzes, invoices), buat test: login sekolah A → akses ID milik sekolah B →
     harus `403/404`.
@@ -361,12 +361,12 @@ fitur baru.
   - Register sekolah → buat kelas → buat course → enroll → kuis → nilai →
     invoice.
 
-- [ ] **5.5 Perbaiki klaim di `TODO.md`** — *S*
+- [x] **5.5 Perbaiki klaim di `TODO.md`** — *S*
   - Phase 5 ditandai selesai ("API E2E", "Playwright", "typecheck + build
     green") padahal **tidak ada satu file test pun**. Koreksi agar tidak
     menyesatkan.
 
-- [ ] **5.6 Perbaiki klaim di `STACK.md`** — *S*
+- [x] **5.6 Perbaiki klaim di `STACK.md`** — *S*
   - Menyebut BullMQ, Socket.io, Redis cache, dan "sistem cek harian 09:00"
     padahal tidak ada dependensi `bullmq`/`socket.io`/`@nestjs/schedule`.
     Tandai sebagai "planned" atau implementasikan.

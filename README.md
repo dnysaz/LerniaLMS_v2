@@ -56,7 +56,7 @@ pnpm dev            # web + api + shared
 - Swagger: <http://localhost:4000/docs>
 
 Tanpa Docker, arahkan `DATABASE_URL` di `apps/api/.env` ke PostgreSQL yang
-sudah berjalan, ago jalankan `pnpm db:migrate` dan `pnpm db:seed`.
+sudah berjalan, lalu jalankan `pnpm db:migrate` dan `pnpm db:seed`.
 
 ## Perintah
 
