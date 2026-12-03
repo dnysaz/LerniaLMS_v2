@@ -39,8 +39,8 @@ export async function parseStudentImportFile(
     const cells = (Array.isArray(rawRow) ? rawRow : [rawRow]).map(normalizeCell);
     if (!cells.some(Boolean)) return;
 
-    let name = "";
-    let email = "";
+    let name: string;
+    let email: string;
 
     if (cells.length === 1 || !cells[1]) {
       const [namePart = "", emailPart = ""] = cells[0]!.split("|");

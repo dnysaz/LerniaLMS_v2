@@ -302,12 +302,12 @@ fitur baru.
 
 ## Fase 4 — Operasional & CI (P3)
 
-- [ ] **4.1 Dockerfile untuk `api` dan `web`** — *M*
+- [x] **4.1 Dockerfile untuk `api` dan `web`** — *M*
   - `STACK.md` bilang deploy VPS via Docker, tapi hanya ada compose untuk
     Postgres/Redis. Tambah multi-stage build, user non-root, `HEALTHCHECK`.
   - `next.config.ts` perlu `output: "standalone"` untuk image kecil.
 
-- [ ] **4.2 Compose stack lengkap** — *M*
+- [x] **4.2 Compose stack lengkap** — *M*
   - Tambah service `api`, `web`, dan reverse proxy (Caddy/Nginx) dengan TLS,
     serta routing `/v1` → api dan `/` → web (**satu origin**, hilangkan CORS dan
     masalah cookie lintas origin).
@@ -316,11 +316,11 @@ fitur baru.
   - Tidak ada `.github/workflows`. Tambah job: install → prisma generate →
     typecheck → build → test. Blok merge jika gagal.
 
-- [ ] **4.4 Lint & format** — *S*
+- [x] **4.4 Lint & format** — *S*
   - Tidak ada ESLint/Prettier/Biome. Tambah Biome (paling ringan untuk TS) dan
     jalankan di CI.
 
-- [ ] **4.5 Structured logging + request id** — *M*
+- [x] **4.5 Structured logging + request id** — *M*
   - Sekarang `console.log` + Logger bawaan. Tambah `pino` + `nestjs-pino`,
     sertakan `requestId`, `userId`, `schoolId` di setiap log.
 
@@ -328,11 +328,11 @@ fitur baru.
   - Tidak ada `useGlobalFilters`. Tambah filter agar error Prisma tidak bocor
     ke client dan format error konsisten.
 
-- [x] **4.7 Readiness & liveness** — *S* *(sudah ada `/health` DB check; liveness/readiness terpisah bisa ditambah nanti)*
+- [x] **4.7 Readiness & liveness** — *S* *(`/health/live` tanpa DB, `/health/ready` cek DB)*
   - Pastikan `/v1/health` mengecek koneksi DB (dan Redis jika dipakai), bukan
     hanya `uptime`.
 
-- [ ] **4.8 Strategi migration produksi** — *S*
+- [x] **4.8 Strategi migration produksi** — *S*
   - Dokumentasikan: `prisma migrate deploy` saat deploy, backup sebelum
     migration, migration yang aman untuk data existing.
 
@@ -343,17 +343,17 @@ fitur baru.
 
 ## Fase 5 — Test & dokumentasi
 
-- [x] **5.1 Test isolasi data antar sekolah** — *M* (prioritas tinggi) *(awal: `CoursesService` tenant isolation)*
+- [x] **5.1 Test isolasi data antar sekolah** — *M* (prioritas tinggi) *(`CoursesService` + refresh token rotation + CSRF)*
   - Untuk setiap modul inti (courses, classes, users, attendance, submissions,
     quizzes, invoices), buat test: login sekolah A → akses ID milik sekolah B →
     harus `403/404`.
   - Ini pengaman utama karena isolasi masih manual `where.schoolId`.
 
-- [ ] **5.2 Test auth** — *M*
+- [x] **5.2 Test auth** — *M*
   - Login, refresh rotation, reuse token lama, logout, suspend user, reset
     password single-use.
 
-- [ ] **5.3 Test webhook Midtrans** — *M*
+- [x] **5.3 Test webhook Midtrans** — *M*
   - Signature valid/invalid, nominal tidak cocok, order sudah `PAID`
     (idempotensi).
 
