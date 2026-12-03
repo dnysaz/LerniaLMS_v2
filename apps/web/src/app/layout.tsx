@@ -46,6 +46,12 @@ export const metadata: Metadata = {
     description:
       "Materials, assignments, grades, and attendance in one system easy for teachers, students, and admins to use.",
   },
+  tags: [
+    {
+      name: "viewport",
+      content: "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -54,8 +60,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#0A0D17" },
   ],
   colorScheme: "light dark",
-  // Prevents mobile browser zoom when focusing on form inputs
-  // combined with touch-action: manipulation in globals.css
 };
 
 export default function RootLayout({
