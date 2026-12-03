@@ -10,9 +10,9 @@ import type { GoogleProfilePayload } from "../auth.types.js";
 export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
   constructor(config: ConfigService) {
     super({
-      clientID: config.get<string>("GOOGLE_CLIENT_ID") ?? "not-configured",
+      clientID: config.get<string>("GOOGLE_CLIENT_ID") || "not-configured",
       clientSecret:
-        config.get<string>("GOOGLE_CLIENT_SECRET") ?? "not-configured",
+        config.get<string>("GOOGLE_CLIENT_SECRET") || "not-configured",
       callbackURL: config.getOrThrow<string>("GOOGLE_CALLBACK_URL"),
       scope: ["email", "profile"],
     });

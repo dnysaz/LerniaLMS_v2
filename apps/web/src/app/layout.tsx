@@ -46,15 +46,14 @@ export const metadata: Metadata = {
     description:
       "Materials, assignments, grades, and attendance in one system easy for teachers, students, and admins to use.",
   },
-  tags: [
-    {
-      name: "viewport",
-      content: "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
-    },
-  ],
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
     { media: "(prefers-color-scheme: dark)", color: "#0A0D17" },
