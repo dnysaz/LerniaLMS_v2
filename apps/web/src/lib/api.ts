@@ -1,0 +1,1261 @@
+import type { AuthSession, UserProfile } from "@lernialms/shared";
+
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1"
+).replace(/\/$/, "");
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  token?: string | null;
+  csrfToken?: string | null;
+};
+
+type ErrorPayload = {
+  message?: string | string[];
+};
+
+type RegisterInput = {
+  schoolName: string;
+  name: string;
+  email: string;
+  password: string;
+};
+
+// Store CSRF token in memory
+let csrfToken: string | null = null;
+
+async function request<T>(
+  path: string,
+  { method = "GET", body, token, csrfToken: providedCsrfToken }: RequestOptions = {},
+): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Use provided CSRF token, otherwise fall back to stored token
+  const csrfToUse = providedCsrfToken || csrfToken;
+
+  if (csrfToUse) {
+    headers["X-CSRF-Token"] = csrfToUse;
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      credentials: "include",
+      cache: "no-store",
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(
+      "Unable to reach the server. Check your connection and try again.",
+      0,
+    );
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | (ErrorPayload & Record<string, unknown>)
+    | null;
+
+  if (!response.ok) {
+    const rawMessage = payload?.message;
+    const message = Array.isArray(rawMessage)
+      ? rawMessage.join(", ")
+      : rawMessage;
+
+    throw new ApiError(
+      message || "Something went wrong on the server. Please try again shortly.",
+      response.status,
+    );
+  }
+
+  return payload as T;
+}
+
+/**
+ * Fetch a new CSRF token from the server.
+ * This sets the csrf cookie and returns the token.
+ */
+export async function getCsrfToken(): Promise<string | null> {
+  const response = await fetch(`${API_URL}/csrf/token`, {
+    method: "GET",
+    credentials: "include",
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch CSRF token");
+  }
+
+  const data = await response.json() as { csrfToken: string };
+  csrfToken = data.csrfToken;
+  return csrfToken;
+}
+
+/**
+ * Get the current CSRF token if already stored.
+ */
+export function getStoredCsrfToken(): string | null {
+  return csrfToken;
+}
+
+/**
+ * Clear the stored CSRF token (e.g., after a successful login).
+ */
+export function clearCsrfToken(): void {
+  csrfToken = null;
+}
+
+/**
+ * Returns the stored CSRF token, fetching one when the page has not done it
+ * yet. Public auth forms (forgot/reset/verify) can run before the provider
+ * has fetched the token.
+ */
+export async function ensureCsrfToken(): Promise<string | undefined> {
+  if (csrfToken) {
+    return csrfToken;
+  }
+
+  try {
+    return (await getCsrfToken()) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Export all original API modules
+export const authApi = {
+  login(email: string, password: string, csrfToken?: string) {
+    return request<AuthSession>("/auth/login", {
+      method: "POST",
+      body: { email, password },
+      csrfToken,
+    });
+  },
+
+  register(input: RegisterInput, csrfToken?: string) {
+    return request<AuthSession>("/auth/register", {
+      method: "POST",
+      body: input,
+      csrfToken,
+    });
+  },
+
+  refresh() {
+    return request<AuthSession>("/auth/refresh", { method: "POST" });
+  },
+
+  forgotPassword(email: string, csrfToken?: string) {
+    return request<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+      csrfToken,
+    });
+  },
+
+  resetPasswordWithToken(token: string, newPassword: string, csrfToken?: string) {
+    return request<{ email: string }>("/auth/reset-password", {
+      method: "POST",
+      body: { token, newPassword },
+      csrfToken,
+    });
+  },
+
+  verifyEmail(token: string, csrfToken?: string) {
+    return request<{ email: string; verified: boolean }>("/auth/verify-email", {
+      method: "POST",
+      body: { token },
+      csrfToken,
+    });
+  },
+
+  resendVerification(token: string | null, userId?: string, csrfToken?: string) {
+    const body: { userId?: string } = {};
+    if (userId) body.userId = userId;
+    return request<{ sent: boolean; alreadyVerified: boolean }>(
+      "/auth/verify-email/resend",
+      { method: "POST", token, body, csrfToken },
+    );
+  },
+
+  logout(token: string | null) {
+    return request<void>("/auth/logout", { method: "POST", token });
+  },
+
+  me(token: string) {
+    return request<UserProfile>("/auth/me", { token });
+  },
+
+  updateMe(
+    token: string | null,
+    body: {
+      name?: string;
+      avatarUrl?: string | null;
+      phone?: string | null;
+      bio?: string | null;
+      address?: string | null;
+      parentName?: string | null;
+      previousSchool?: string | null;
+      entryYear?: number | null;
+    },
+    csrfToken?: string,
+  ) {
+    return request<UserProfile>("/auth/me", { method: "PATCH", body, token, csrfToken });
+  },
+
+  changePassword(
+    token: string | null,
+    body: { currentPassword: string; newPassword: string; confirmPassword?: string },
+    csrfToken?: string,
+  ) {
+    return request<{ id: string }>("/auth/password", {
+      method: "PATCH",
+      body,
+      token,
+      csrfToken,
+    });
+  },
+
+  deleteMe(token: string | null, password: string) {
+    return request<void>("/auth/me", {
+      method: "DELETE",
+      body: { password },
+      token,
+    });
+  },
+};
+
+export type ClassDayLesson = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  type: string;
+  url: string | null;
+  embedUrl: string | null;
+  content: string | null;
+  order: number;
+};
+
+export type ClassDayQuiz = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  kind: string;
+  status: string;
+  dueDate: string | null;
+  questionCount: number;
+};
+
+export type ClassDayCourse = {
+  id: string;
+  title: string;
+  status: string;
+  classId: string | null;
+  className: string | null;
+  lessonCount: number;
+};
+
+export type ClassDayStudent = {
+  id: string;
+  name: string;
+  email: string;
+  studentCode: string | null;
+  status: string;
+  lastLoginAt: string | null;
+  attendanceId: string | null;
+  attendanceStatus: string | null;
+};
+
+export type ClassSessionDay = {
+  id: string;
+  classId: string;
+  date: string;
+  topic: string;
+  notes: string | null;
+  courseId: string | null;
+  courseTitle: string | null;
+  quizId: string | null;
+  quizTitle: string | null;
+  quizKind: string | null;
+  lessonIds: string[];
+  lessons: ClassDayLesson[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ClassDay = {
+  classroom: {
+    id: string;
+    code: string;
+    name: string;
+    description: string | null;
+    imageUrl: string | null;
+    maxStudents: number | null;
+    isActive: boolean;
+    schoolId: string;
+    homeroomTeacherId: string | null;
+    homeroomTeacherName: string | null;
+    studentCount: number;
+    scheduleDays: number[];
+    createdAt: string;
+    updatedAt: string;
+  };
+  date: string;
+  session: ClassSessionDay | null;
+  recentSessions: ClassSessionDay[];
+  students: ClassDayStudent[];
+  courses: ClassDayCourse[];
+  lessons: ClassDayLesson[];
+  quizzes: ClassDayQuiz[];
+  attendanceSummary: {
+    present: number;
+    late: number;
+    absent: number;
+    unrecorded: number;
+    total: number;
+  };
+  myAttendance: { id: string; status: string } | null;
+};
+
+export const classesApi = {
+  list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
+    const params = new URLSearchParams();
+    if (query?.search) params.set("search", query.search);
+    if (query?.page) params.set("page", String(query.page));
+    if (query?.limit) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number; page: number; limit: number }>(
+      `/classes${qs ? `?${qs}` : ""}`,
+      { token },
+    );
+  },
+  create(token: string | null, body: unknown) {
+    return request("/classes", { method: "POST", body, token });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/classes/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/classes/${id}`, { method: "DELETE", token });
+  },
+  day(token: string | null, id: string, date?: string) {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : "";
+    return request<ClassDay>(`/classes/${id}/day${qs}`, { token });
+  },
+  setCourse(token: string | null, id: string, courseId: string, attach: boolean) {
+    return request<{ courseId: string; classId: string | null }>(
+      `/classes/${id}/courses`,
+      { method: "PUT", body: { courseId, attach }, token },
+    );
+  },
+};
+
+export const usersApi = {
+  list(
+    token: string | null,
+    query?: {
+      search?: string;
+      page?: number;
+      limit?: number;
+      role?: string;
+      status?: string;
+      classId?: string;
+    },
+  ) {
+    const params = new URLSearchParams();
+    if (query?.search) params.set("search", query.search);
+    if (query?.page) params.set("page", String(query.page));
+    if (query?.limit) params.set("limit", String(query.limit));
+    if (query?.role) params.set("role", query.role);
+    if (query?.status) params.set("status", query.status);
+    if (query?.classId) params.set("classId", query.classId);
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number; page: number; limit: number }>(
+      `/users${qs ? `?${qs}` : ""}`,
+      { token },
+    );
+  },
+  create(token: string | null, body: unknown) {
+    return request("/users", { method: "POST", body, token });
+  },
+  createStudent(token: string | null, body: unknown) {
+    return request("/users/students", { method: "POST", body, token });
+  },
+  bulkCreateStudents(token: string | null, students: Array<{ name: string; email: string }>) {
+    return request("/users/students/bulk", {
+      method: "POST",
+      body: { students },
+      token,
+    });
+  },
+  createTeacher(token: string | null, body: unknown) {
+    return request("/users/teachers", { method: "POST", body, token });
+  },
+  assignClass(token: string | null, id: string, classId: string | null) {
+    return request(`/users/${id}/class`, {
+      method: "PATCH",
+      body: { classId },
+      token,
+    });
+  },
+  resetPassword(token: string | null, id: string) {
+    return request<{
+      id: string;
+      email: string;
+      resetLinkEmailPending: boolean;
+      emailError: string | null;
+    }>(`/users/${id}/reset-password`, { method: "POST", token });
+  },
+  emailStatus(token: string | null) {
+    return request<{
+      configured: boolean;
+      provider: string | null;
+      message: string;
+      lastError: string | null;
+    }>("/users/email-status", { token });
+  },
+  findOne(token: string | null, id: string) {
+    return request<unknown>(`/users/${id}`, { token });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/users/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/users/${id}`, { method: "DELETE", token });
+  },
+};
+
+export type UploadedImage = {
+  key: string;
+  url: string;
+  size: number;
+  contentType: string;
+};
+
+export const uploadsApi = {
+  uploadImage(
+    token: string | null,
+    dataUrl: string,
+    folder: "avatar" | "logo" | "cover" | "misc" = "misc",
+  ) {
+    return request<UploadedImage>("/storage/images", {
+      method: "POST",
+      body: { dataUrl, folder },
+      token,
+    });
+  },
+  uploadDocument(
+    token: string | null,
+    dataUrl: string,
+    folder: "curriculum" | "misc" = "curriculum",
+  ) {
+    return request<UploadedImage>("/storage/documents", {
+      method: "POST",
+      body: { dataUrl, folder },
+      token,
+    });
+  },
+};
+
+export const coursesApi = {
+  list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
+    const params = new URLSearchParams();
+    if (query?.search) params.set("search", query.search);
+    if (query?.page) params.set("page", String(query.page));
+    if (query?.limit) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number; page: number; limit: number }>(
+      `/courses${qs ? `?${qs}` : ""}`,
+      { token },
+    );
+  },
+  create(token: string | null, body: unknown) {
+    return request("/courses", { method: "POST", body, token });
+  },
+  get(token: string | null, id: string) {
+    return request<Record<string, unknown>>(`/courses/${id}`, { token });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/courses/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/courses/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const quizzesApi = {
+  list(token: string | null, courseId?: string) {
+    const qs = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
+    return request<{ items: unknown[]; total: number }>(`/quizzes${qs}`, { token });
+  },
+  get(token: string | null, id: string) {
+    return request<Record<string, unknown>>(`/quizzes/${id}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/quizzes", { method: "POST", body, token });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/quizzes/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/quizzes/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const reportsApi = {
+  teacherRecap(
+    token: string | null,
+    query?: {
+      courseId?: string;
+      quizId?: string;
+      assignmentId?: string;
+      from?: string;
+      to?: string;
+    },
+  ) {
+    const params = new URLSearchParams();
+    if (query?.courseId) params.set("courseId", query.courseId);
+    if (query?.quizId) params.set("quizId", query.quizId);
+    if (query?.assignmentId) params.set("assignmentId", query.assignmentId);
+    if (query?.from) params.set("from", query.from);
+    if (query?.to) params.set("to", query.to);
+    const qs = params.toString();
+    return request<TeacherRecap>(`/reports/teacher-recap${qs ? `?${qs}` : ""}`, {
+      token,
+    });
+  },
+  sendTeacherRecap(
+    token: string | null,
+    body: {
+      courseId?: string;
+      quizId?: string;
+      assignmentId?: string;
+      from?: string;
+      to?: string;
+      note?: string;
+    },
+  ) {
+    return request<{
+      delivered: boolean;
+      recipients: number;
+      recap: TeacherRecap;
+    }>("/reports/teacher-recap/send", { method: "POST", body, token });
+  },
+};
+
+export type TeacherRecapAssignment = {
+  id: string;
+  kind: "QUIZ" | "ASSIGNMENT";
+  title: string;
+  courseId: string;
+  courseTitle: string;
+  dueDate: string | null;
+  submissions: number;
+  graded: number;
+  pending: number;
+  averageScore: number | null;
+  status: string;
+};
+
+export type TeacherRecapWeek = {
+  weekStart: string;
+  label: string;
+  submissions: number;
+  graded: number;
+  averageScore: number | null;
+};
+
+export type TeacherRecap = {
+  generatedAt: string;
+  teacher: { id: string; name: string };
+  period: { from: string | null; to: string | null };
+  summary: {
+    assignments: number;
+    submissions: number;
+    graded: number;
+    pending: number;
+    averageScore: number | null;
+  };
+  assignments: TeacherRecapAssignment[];
+  weeks: TeacherRecapWeek[];
+};
+
+export const assignmentsApi = {
+  list(token: string | null, courseId?: string) {
+    const qs = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
+    return request<{ items: unknown[]; total: number }>(`/assignments${qs}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/assignments", { method: "POST", body, token });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/assignments/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/assignments/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const attendanceApi = {
+  list(token: string | null, query?: { classId?: string; date?: string; page?: number; limit?: number }) {
+    const params = new URLSearchParams();
+    if (query?.classId) params.set("classId", query.classId);
+    if (query?.date) params.set("date", query.date);
+    if (query?.page) params.set("page", String(query.page));
+    if (query?.limit) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number }>(`/attendance${qs ? `?${qs}` : ""}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/attendance", { method: "POST", body, token });
+  },
+  bulk(
+    token: string | null,
+    body: {
+      classId: string;
+      date: string;
+      records: Array<{ studentId: string; status: string }>;
+    },
+  ) {
+    return request<{ items: unknown[]; total: number }>("/attendance/bulk", {
+      method: "PUT",
+      body,
+      token,
+    });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/attendance/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/attendance/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const classSessionsApi = {
+  save(
+    token: string | null,
+    body: {
+      classId: string;
+      date: string;
+      topic: string;
+      notes?: string | null;
+      courseId?: string | null;
+      quizId?: string | null;
+      lessonIds?: string[];
+    },
+  ) {
+    return request<unknown>("/class-sessions", { method: "PUT", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/class-sessions/${id}`, { method: "DELETE", token });
+  },
+};
+
+export type BoardNote = {
+  id: string;
+  classId: string;
+  authorId: string | null;
+  authorName: string | null;
+  title: string | null;
+  content: string;
+  color: string;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const boardApi = {
+  list(token: string | null, classId: string) {
+    return request<{ items: BoardNote[]; total: number }>(
+      `/board?classId=${encodeURIComponent(classId)}`,
+      { token },
+    );
+  },
+  create(
+    token: string | null,
+    body: {
+      classId: string;
+      title?: string | null;
+      content: string;
+      color?: string;
+      pinned?: boolean;
+    },
+  ) {
+    return request<BoardNote>("/board", { method: "POST", body, token });
+  },
+  update(
+    token: string | null,
+    id: string,
+    body: { title?: string | null; content?: string; color?: string; pinned?: boolean },
+  ) {
+    return request<BoardNote>(`/board/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/board/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const announcementsApi = {
+  list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
+    const params = new URLSearchParams();
+    if (query?.search) params.set("search", query.search);
+    if (query?.page) params.set("page", String(query.page));
+    if (query?.limit) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number }>(`/announcements${qs ? `?${qs}` : ""}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/announcements", { method: "POST", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/announcements/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const healthApi = {
+  check() {
+    return request<{
+      status: string;
+      service: string;
+      uptime: number;
+      timestamp: string;
+    }>("/health");
+  },
+};
+
+export const notificationsApi = {
+  list(token: string | null, query?: { unreadOnly?: boolean; limit?: number; page?: number }) {
+    const params = new URLSearchParams();
+    if (query?.unreadOnly) params.set("unreadOnly", "true");
+    if (query?.limit) params.set("limit", String(query.limit));
+    if (query?.page) params.set("page", String(query.page));
+    const qs = params.toString();
+    return request<{ items: NotificationSummary[]; total: number; page: number; limit: number }>(
+      `/notifications${qs ? `?${qs}` : ""}`,
+      { token },
+    );
+  },
+  unreadCount(token: string | null) {
+    return request<{ count: number }>("/notifications/unread-count", { token });
+  },
+  markRead(token: string | null, id: string) {
+    return request<NotificationSummary>(`/notifications/${id}/read`, {
+      method: "PATCH",
+      token,
+    });
+  },
+  markAllRead(token: string | null) {
+    return request<{ updated: number }>("/notifications/read-all", {
+      method: "POST",
+      token,
+    });
+  },
+  remove(token: string | null, id: string) {
+    return request<{ id: string }>(`/notifications/${id}`, { method: "DELETE", token });
+  },
+};
+
+export type SearchResults = {
+  users: SearchResultItem[];
+  schools: SearchResultItem[];
+  classes: SearchResultItem[];
+  courses: SearchResultItem[];
+  lessons: SearchResultItem[];
+  quizzes: SearchResultItem[];
+  assignments: SearchResultItem[];
+  announcements: SearchResultItem[];
+  plans: SearchResultItem[];
+};
+
+export type SearchResultItem = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  link: string;
+};
+
+export const searchApi = {
+  search(token: string | null, q: string) {
+    return request<SearchResults>(`/search?q=${encodeURIComponent(q)}`, { token });
+  },
+};
+
+export type NotificationSummary = {
+  id: string;
+  recipientId: string;
+  actorId: string | null;
+  actorName: string | null;
+  schoolId: string | null;
+  type: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  readAt: string | null;
+  createdAt: string;
+};
+
+export const plansApi = {
+  list(token: string | null = null, publicOnly = false) {
+    return request<unknown[]>(`/plans${publicOnly ? "?public=true" : ""}`, {
+      token,
+    });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/plans", { method: "POST", body, token });
+  },
+  update(token: string | null, id: string, body: unknown) {
+    return request(`/plans/${id}`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/plans/${id}`, { method: "DELETE", token });
+  },
+};
+
+export type CustomPricingRequestSummary = {
+  id: string;
+  code: string;
+  status: string;
+  institution: string;
+  contactName: string;
+  contactEmail: string;
+  phone: string | null;
+  students: number;
+  teachers: number;
+  cycle: string;
+  needs: string | null;
+  proposedPrice: number | null;
+  counterPrice: number | null;
+  finalPrice: number | null;
+  planId: string | null;
+  planName: string | null;
+  planPrice: number | null;
+  taxPercentage: number;
+  discountPercentage: number;
+  schoolId: string | null;
+  schoolName: string | null;
+  createdAt: string;
+  approvedAt: string | null;
+  redeemedAt: string | null;
+};
+
+export type PaymentHistoryItem = {
+  id: string;
+  invoiceId: string | null;
+  orderId: string | null;
+  planId: string | null;
+  planName: string;
+  amount: number;
+  status: string;
+  issuedAt: string;
+  paidAt: string | null;
+  expiresAt: string | null;
+  snapToken: string | null;
+  redirectUrl: string | null;
+};
+
+export type InvoiceDetail = {
+  id: string;
+  schoolId: string;
+  orderId: string | null;
+  amount: number;
+  status: string;
+  issuedAt: string;
+  paidAt: string | null;
+  school: { id: string; name: string; slug: string };
+  plan: {
+    id: string;
+    name: string;
+    pricePerStudent: number;
+    maxStudents: number;
+    maxTeachers: number;
+    cycle: string;
+    taxPercentage: number;
+    discountPercentage: number;
+    features: string | null;
+  } | null;
+  order: { orderId: string; amount: number; status: string } | null;
+  breakdown: {
+    unitPrice: number;
+    students: number;
+    months: number;
+    subtotal: number;
+    discount: number;
+    tax: number;
+    total: number;
+  } | null;
+};
+
+export const paymentsApi = {
+  history(token: string | null) {
+    return request<PaymentHistoryItem[]>("/payments/history", { token });
+  },
+  removeOrder(token: string | null, orderId: string) {
+    return request<{ orderId: string }>(
+      `/payments/orders/${encodeURIComponent(orderId)}`,
+      { method: "DELETE", token },
+    );
+  },
+  config(token: string | null) {
+    return request<{ clientKey: string | null; isProduction: boolean; snapUrl: string }>(
+      "/payments/config",
+      { token },
+    );
+  },
+  createSnap(token: string | null, planId: string) {
+    return request<{
+      token: string;
+      redirectUrl: string;
+      orderId: string;
+      expiresAt: string;
+    }>("/payments/snap", { method: "POST", body: { planId }, token });
+  },
+  confirm(token: string | null, planId: string, orderId?: string) {
+    return request<{ subscription: any; invoice: any; plan: any }>(
+      "/payments/confirm",
+      { method: "POST", body: { planId, orderId }, token },
+    );
+  },
+};
+
+export const customPricingApi = {
+  create(token: string | null, body: unknown) {
+    return request<CustomPricingRequestSummary>("/custom-pricing", {
+      method: "POST",
+      body,
+      token,
+    });
+  },
+  list(token: string | null) {
+    return request<CustomPricingRequestSummary[]>("/custom-pricing", { token });
+  },
+  get(token: string | null, id: string) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/${encodeURIComponent(id)}`,
+      { token },
+    );
+  },
+  mine(token: string | null) {
+    return request<CustomPricingRequestSummary[]>("/custom-pricing/mine", { token });
+  },
+  getByCode(token: string | null, code: string) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/code/${encodeURIComponent(code)}`,
+      { token },
+    );
+  },
+  counter(token: string | null, id: string, body: unknown) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/${id}/counter`,
+      { method: "POST", body, token },
+    );
+  },
+  accept(token: string | null, id: string) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/${id}/accept`,
+      { method: "POST", body: {}, token },
+    );
+  },
+  counterOffer(token: string | null, id: string, body: unknown) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/${id}/counter-offer`,
+      { method: "POST", body, token },
+    );
+  },
+  approve(token: string | null, id: string, body: { price?: number; taxPercentage?: number; discountPercentage?: number } = {}) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/${id}/approve`,
+      { method: "POST", body, token },
+    );
+  },
+  reject(token: string | null, id: string) {
+    return request<CustomPricingRequestSummary>(
+      `/custom-pricing/${id}/reject`,
+      { method: "POST", body: {}, token },
+    );
+  },
+  remove(token: string | null, id: string) {
+    return request(`/custom-pricing/${id}`, { method: "DELETE", token });
+  },
+  redeem(token: string | null, code: string) {
+    return request<{
+      request: CustomPricingRequestSummary;
+      paymentRequired: boolean;
+      plan: {
+        id: string;
+        name: string;
+        pricePerStudent: number;
+        maxStudents: number;
+        maxTeachers: number;
+        cycle: string;
+        taxPercentage: number;
+        discountPercentage: number;
+      } | null;
+    }>("/custom-pricing/redeem", { method: "POST", body: { code }, token });
+  },
+};
+
+export const subscriptionsApi = {
+  current(token: string | null) {
+    return request<{
+      id: string;
+      planId: string;
+      status: string;
+      renewsAt: string | null;
+      plan: {
+        id: string;
+        name: string;
+        pricePerStudent: number;
+        maxStudents: number;
+        maxTeachers: number;
+        maxAdmins: number;
+        cycle: string;
+        taxPercentage: number;
+        discountPercentage: number;
+      } | null;
+    } | null>("/subscriptions/me", { token });
+  },
+  update(token: string | null, body: unknown) {
+    return request("/subscriptions/me", { method: "PATCH", body, token });
+  },
+};
+
+export type PlatformAnalytics = {
+  totals: {
+    schools: number;
+    students: number;
+    teachers: number;
+    activeSubscriptions: number;
+  };
+  mrr: number;
+  revenue: {
+    thisMonth: number;
+    lastMonth: number;
+    bars: { month: string; total: number }[];
+  };
+  plans: {
+    id: string;
+    name: string;
+    pricePerStudent: number;
+    maxStudents: number;
+    schoolCount: number;
+  }[];
+  schools: {
+    id: string;
+    name: string;
+    slug: string;
+    planName: string;
+    planPrice: number;
+    planMaxStudents: number;
+    subscriptionStatus: string | null;
+    students: number;
+    teachers: number;
+    createdAt: string;
+  }[];
+  pending: {
+    id: string;
+    name: string;
+    code: string;
+    status: string;
+    students: number;
+    createdAt: string;
+  }[];
+  activity: {
+    type: "school" | "user" | "invoice" | "pricing" | "class";
+    title: string;
+    detail: string;
+    createdAt: string;
+  }[];
+};
+
+export const analyticsApi = {
+  overview(token: string | null) {
+    return request<Record<string, number>>("/analytics/overview", { token });
+  },
+  platform(token: string | null) {
+    return request<PlatformAnalytics>("/analytics/platform", { token });
+  },
+};
+
+export const settingsApi = {
+  list(token: string | null) {
+    return request<unknown[]>("/settings", { token });
+  },
+  upsert(token: string | null, body: unknown) {
+    return request("/settings", { method: "POST", body, token });
+  },
+  listPlatform(token: string | null) {
+    return request<unknown[]>("/settings/platform", { token });
+  },
+  upsertPlatform(token: string | null, body: unknown) {
+    return request("/settings/platform", { method: "POST", body, token });
+  },
+};
+
+export const invoicesApi = {
+  list(token: string | null, schoolId?: string) {
+    const qs = schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : "";
+    return request<{ items: unknown[]; total: number }>(`/invoices${qs}`, { token });
+  },
+  detail(token: string | null, id: string) {
+    return request<InvoiceDetail>(`/invoices/${id}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/invoices", { method: "POST", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/invoices/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const lessonsApi = {
+  list(token: string | null, courseId?: string) {
+    const qs = courseId ? `?courseId=${encodeURIComponent(courseId)}` : "";
+    return request<{ items: unknown[]; total: number }>(`/lessons${qs}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/lessons", { method: "POST", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/lessons/${id}`, { method: "DELETE", token });
+  },
+};
+
+export const submissionsApi = {
+  list(token: string | null, filters?: { quizId?: string; assignmentId?: string; studentId?: string }) {
+    const params = new URLSearchParams();
+    if (filters?.quizId) params.set("quizId", filters.quizId);
+    if (filters?.assignmentId) params.set("assignmentId", filters.assignmentId);
+    if (filters?.studentId) params.set("studentId", filters.studentId);
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number }>(`/submissions${qs ? `?${qs}` : ""}`, { token });
+  },
+  create(token: string | null, body: unknown) {
+    return request("/submissions", { method: "POST", body, token });
+  },
+  grade(token: string | null, id: string, body: { score: number; feedback?: string }) {
+    return request(`/submissions/${id}/grade`, { method: "PATCH", body, token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/submissions/${id}`, { method: "DELETE", token });
+  },
+};
+
+export type SchoolDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  createdAt: string;
+  updatedAt: string;
+  profile: {
+    logoUrl: string | null;
+    address: string | null;
+    city: string | null;
+    bio: string | null;
+    email: string | null;
+    phone: string | null;
+    academicYear: string | null;
+    semester: string | null;
+  };
+  counts: {
+    students: number;
+    teachers: number;
+    classes: number;
+    courses: number;
+  };
+  admins: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    avatarUrl: string | null;
+    status: string;
+    lastLoginAt: string | null;
+    createdAt: string;
+  }[];
+  subscription: {
+    status: string;
+    startedAt: string | null;
+    renewsAt: string | null;
+    createdAt: string;
+    plan: {
+      id: string;
+      name: string;
+      pricePerStudent: number;
+      maxStudents: number;
+      maxTeachers: number;
+      maxAdmins: number;
+      cycle: string;
+      taxPercentage: number;
+      discountPercentage: number;
+      features: string | null;
+      isPublic: boolean;
+    };
+  } | null;
+};
+
+export const schoolsApi = {
+  current(token: string | null) {
+    return request<{
+      id: string;
+      name: string;
+      slug: string;
+      userCount: number;
+      createdAt: string;
+      updatedAt: string;
+    }>("/schools/me", { token });
+  },
+  updateMe(token: string | null, body: { name: string }) {
+    return request("/schools/me", { method: "PATCH", body, token });
+  },
+  list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
+    const params = new URLSearchParams();
+    if (query?.search) params.set("search", query.search);
+    if (query?.page) params.set("page", String(query.page));
+    if (query?.limit) params.set("limit", String(query.limit));
+    const qs = params.toString();
+    return request<{ items: unknown[]; total: number; page: number; limit: number }>(
+      `/schools${qs ? `?${qs}` : ""}`,
+      { token },
+    );
+  },
+  detail(token: string | null, id: string) {
+    return request<SchoolDetail>(`/schools/${id}`, { token });
+  },
+  remove(token: string | null, id: string) {
+    return request(`/schools/${id}`, { method: "DELETE", token });
+  },
+  update(token: string | null, id: string, body: { name: string }) {
+    return request(`/schools/${id}`, { method: "PATCH", body, token });
+  },
+};
+
+// Keep googleAuthUrl export
+export const googleAuthUrl = `${API_URL}/auth/google}` as const;
+
+export type { RegisterInput };

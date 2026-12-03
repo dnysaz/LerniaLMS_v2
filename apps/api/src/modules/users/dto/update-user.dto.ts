@@ -1,0 +1,86 @@
+import { ApiPropertyOptional } from "@nestjs/swagger";
+import {
+  IsEmail,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from "class-validator";
+
+const EDITABLE_STATUS = ["ACTIVE", "SUSPENDED"] as const;
+
+export class UpdateUserDto {
+  @ApiPropertyOptional({ example: "Jordan Lee" })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  name?: string;
+
+  @ApiPropertyOptional({ example: "jordan@example.com" })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(160)
+  email?: string;
+
+  @ApiPropertyOptional({ enum: EDITABLE_STATUS })
+  @IsOptional()
+  @IsIn(EDITABLE_STATUS)
+  status?: (typeof EDITABLE_STATUS)[number];
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description:
+      "Student class id, or null to remove the class assignment. Only students can be assigned.",
+  })
+  @IsOptional()
+  @IsString()
+  classId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2_000_000)
+  avatarUrl?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: "+62 812-3456-7890" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  phone?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  bio?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  address?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  parentName?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  previousSchool?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: 2024 })
+  @IsOptional()
+  @IsInt()
+  @Min(1900)
+  @Max(2100)
+  entryYear?: number | null;
+}

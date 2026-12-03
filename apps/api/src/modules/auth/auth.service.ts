@@ -1,0 +1,662 @@
+import { createHash, randomBytes } from "node:crypto";
+
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { JwtService } from "@nestjs/jwt";
+import type { UserProfile } from "@lernialms/shared";
+import { Prisma } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+import type {
+  JwtPayload,
+  SessionMeta,
+} from "../../common/types/authenticated-user.js";
+import { PrismaService } from "../../prisma/prisma.service.js";
+import { MailService } from "../mail/mail.service.js";
+import { toUserProfile, type UserWithSchool } from "./auth.mapper.js";
+import type { GoogleProfilePayload } from "./auth.types.js";
+import type { ChangePasswordDto } from "./dto/change-password.dto.js";
+import type { LoginDto } from "./dto/login.dto.js";
+import type { RegisterDto } from "./dto/register.dto.js";
+import type { UpdateProfileDto } from "./dto/update-profile.dto.js";
+
+const PASSWORD_ROUNDS = 12;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const EMAIL_VERIFICATION_TTL_MS = DAY_MS;
+const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
+
+export type IssuedSession = {
+  accessToken: string;
+  refreshToken: string;
+  refreshMaxAgeMs: number;
+  user: UserProfile;
+};
+
+export type RegisteredSession = IssuedSession & {
+  verificationEmailPending: boolean;
+};
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+    private readonly config: ConfigService,
+    private readonly mail: MailService,
+  ) {}
+
+  async register(
+    dto: RegisterDto,
+    meta: SessionMeta,
+  ): Promise<RegisteredSession> {
+    const email = dto.email.trim().toLowerCase();
+
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new ConflictException("Email is already registered");
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, PASSWORD_ROUNDS);
+    const slug = await this.uniqueSchoolSlug(dto.schoolName);
+
+    try {
+      const user = await this.prisma.$transaction(async (tx) => {
+        const school = await tx.school.create({
+          data: { name: dto.schoolName.trim(), slug },
+        });
+
+        // Create default school settings
+        await tx.schoolSetting.createMany({
+          data: [
+            { schoolId: school.id, key: "schoolName", value: dto.schoolName.trim() },
+            { schoolId: school.id, key: "address", value: "" },
+            { schoolId: school.id, key: "bio", value: "" },
+            { schoolId: school.id, key: "city", value: "" },
+            { schoolId: school.id, key: "email", value: email },
+            { schoolId: school.id, key: "phone", value: "" },
+            { schoolId: school.id, key: "academicYear", value: "2026/2027" },
+            { schoolId: school.id, key: "semester", value: "Odd" },
+            { schoolId: school.id, key: "attendanceEmail", value: "true" },
+            { schoolId: school.id, key: "assignmentReminders", value: "true" },
+            { schoolId: school.id, key: "schoolNews", value: "false" },
+            { schoolId: school.id, key: "forcePasswordChange", value: "true" },
+            { schoolId: school.id, key: "twoFactorLogin", value: "false" },
+          ],
+        });
+
+        return tx.user.create({
+          data: {
+            email,
+            name: dto.name.trim(),
+            passwordHash,
+            role: "ADMIN",
+            status: "ACTIVE",
+            schoolId: school.id,
+            emailVerifiedAt: null,
+            lastLoginAt: new Date(),
+          },
+          include: { school: true, class: { select: { id: true, name: true } } },
+        });
+      });
+
+      const session = await this.issueSession(user, meta);
+      const verificationSent = await this.sendVerificationEmail(user);
+
+      return {
+        ...session,
+        verificationEmailPending: !verificationSent,
+      };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException("Email or school already registered");
+      }
+
+      throw error;
+    }
+  }
+
+  async login(dto: LoginDto, meta: SessionMeta): Promise<IssuedSession> {
+    const email = dto.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      include: { school: true, class: { select: { id: true, name: true } } },
+    });
+
+    if (!user?.passwordHash) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
+
+    if (!passwordMatches) {
+      throw new UnauthorizedException("Invalid email or password");
+    }
+
+    if (user.status === "SUSPENDED") {
+      throw new ForbiddenException(
+        "Account deactivated. Contact your school admin.",
+      );
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        lastLoginAt: new Date(),
+        ...(user.status === "INVITED" ? { status: "ACTIVE" } : {}),
+      },
+      include: { school: true, class: { select: { id: true, name: true } } },
+    });
+
+    return this.issueSession(updated, meta);
+  }
+
+  async refresh(rawToken: string, meta: SessionMeta): Promise<IssuedSession> {
+    const tokenHash = this.hashToken(rawToken);
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: { include: { school: true, class: { select: { id: true, name: true } } } } },
+    });
+
+    if (
+      !stored ||
+      stored.revokedAt ||
+      stored.expiresAt.getTime() <= Date.now()
+    ) {
+      throw new UnauthorizedException(
+        "Session has expired. Please sign in again.",
+      );
+    }
+
+    if (stored.user.status === "SUSPENDED") {
+      throw new ForbiddenException(
+        "Account deactivated. Contact your school admin.",
+      );
+    }
+
+    const revoked = await this.prisma.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+
+    if (revoked.count === 0) {
+      throw new UnauthorizedException(
+        "Session has expired. Please sign in again.",
+      );
+    }
+
+    return this.issueSession(stored.user, meta);
+  }
+
+  async logout(rawToken: string): Promise<void> {
+    if (!rawToken) {
+      return;
+    }
+
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash: this.hashToken(rawToken), revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async verifyEmail(
+    rawToken: string,
+  ): Promise<{ email: string; verified: boolean }> {
+    const stored = await this.prisma.authToken.findUnique({
+      where: { tokenHash: this.hashToken(rawToken) },
+      include: { user: true },
+    });
+
+    if (
+      !stored ||
+      stored.type !== "EMAIL_VERIFICATION" ||
+      stored.usedAt ||
+      stored.expiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestException(
+        "This confirmation link is invalid or has expired. Request a new one.",
+      );
+    }
+
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.authToken.update({
+        where: { id: stored.id },
+        data: { usedAt: now },
+      }),
+      this.prisma.authToken.updateMany({
+        where: {
+          userId: stored.userId,
+          type: "EMAIL_VERIFICATION",
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      }),
+      this.prisma.user.update({
+        where: { id: stored.userId },
+        data: { emailVerifiedAt: stored.user.emailVerifiedAt ?? now },
+      }),
+    ]);
+
+    return { email: stored.user.email, verified: true };
+  }
+
+  async resendVerification(
+    userId: string,
+  ): Promise<{ sent: boolean; alreadyVerified: boolean }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
+
+    if (user.emailVerifiedAt) {
+      return { sent: false, alreadyVerified: true };
+    }
+
+    return {
+      sent: await this.sendVerificationEmail(user),
+      alreadyVerified: false,
+    };
+  }
+
+  async requestPasswordReset(rawEmail: string): Promise<{ message: string }> {
+    const email = rawEmail.trim().toLowerCase();
+    // The same answer is returned for unknown addresses so the endpoint cannot
+    // be used to check which emails are registered.
+    const response = {
+      message:
+        "If an account exists for that email, a password reset link is on its way.",
+    };
+
+    const user = await this.prisma.user.findUnique({ where: { email } });
+
+    if (!user || user.status === "SUSPENDED") {
+      return response;
+    }
+
+    await this.sendPasswordResetLink(user.id);
+
+    return response;
+  }
+
+  async resetPasswordWithToken(
+    rawToken: string,
+    newPassword: string,
+  ): Promise<{ email: string }> {
+    const stored = await this.prisma.authToken.findUnique({
+      where: { tokenHash: this.hashToken(rawToken) },
+      include: { user: true },
+    });
+
+    if (
+      !stored ||
+      stored.type !== "PASSWORD_RESET" ||
+      stored.usedAt ||
+      stored.expiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestException(
+        "This reset link is invalid or has expired. Request a new one.",
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, PASSWORD_ROUNDS);
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: stored.userId },
+        data: {
+          passwordHash,
+          emailVerifiedAt: stored.user.emailVerifiedAt ?? now,
+        },
+      }),
+      this.prisma.authToken.update({
+        where: { id: stored.id },
+        data: { usedAt: now },
+      }),
+      this.prisma.authToken.updateMany({
+        where: {
+          userId: stored.userId,
+          type: "PASSWORD_RESET",
+          usedAt: null,
+        },
+        data: { usedAt: now },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+    ]);
+
+    return { email: stored.user.email };
+  }
+
+  /** Creates a single-use reset token and emails the link to the user. */
+  async sendPasswordResetLink(
+    userId: string,
+  ): Promise<{ sent: boolean; error: string | null }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
+
+    await this.prisma.authToken.deleteMany({
+      where: { userId, type: "PASSWORD_RESET", usedAt: null },
+    });
+
+    const rawToken = randomBytes(32).toString("base64url");
+
+    await this.prisma.authToken.create({
+      data: {
+        userId,
+        type: "PASSWORD_RESET",
+        tokenHash: this.hashToken(rawToken),
+        expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS),
+      },
+    });
+
+    const delivery = await this.mail.sendPasswordResetLink({
+      to: user.email,
+      name: user.name,
+      url: this.actionUrl("/reset-password", rawToken),
+    });
+
+    return { sent: delivery.sent, error: delivery.error ?? null };
+  }
+
+  private async sendVerificationEmail(user: {
+    id: string;
+    email: string;
+    name: string;
+  }): Promise<boolean> {
+    await this.prisma.authToken.deleteMany({
+      where: { userId: user.id, type: "EMAIL_VERIFICATION", usedAt: null },
+    });
+
+    const rawToken = randomBytes(32).toString("base64url");
+
+    await this.prisma.authToken.create({
+      data: {
+        userId: user.id,
+        type: "EMAIL_VERIFICATION",
+        tokenHash: this.hashToken(rawToken),
+        expiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS),
+      },
+    });
+
+    const delivery = await this.mail.sendEmailVerification({
+      to: user.email,
+      name: user.name,
+      url: this.actionUrl("/verify-email", rawToken),
+    });
+
+    return delivery.sent;
+  }
+
+  private actionUrl(path: string, token: string): string {
+    const base = (
+      this.config.get<string>("WEB_URL") ?? "http://localhost:3000"
+    ).replace(/\/$/, "");
+
+    return `${base}${path}?token=${encodeURIComponent(token)}`;
+  }
+
+  async me(userId: string): Promise<UserProfile> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { school: true, class: { select: { id: true, name: true } } },
+    });
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
+
+    return toUserProfile(user);
+  }
+
+  async updateProfile(
+    userId: string,
+    dto: UpdateProfileDto,
+  ): Promise<UserProfile> {
+    const data: Prisma.UserUpdateInput = {};
+
+    if (dto.name !== undefined) {
+      data.name = dto.name.trim();
+    }
+
+    if (dto.avatarUrl !== undefined) {
+      data.avatarUrl = dto.avatarUrl;
+    }
+    if (dto.phone !== undefined) {
+      data.phone = dto.phone?.trim() || null;
+    }
+    if (dto.bio !== undefined) {
+      data.bio = dto.bio?.trim() || null;
+    }
+    if (dto.address !== undefined) {
+      data.address = dto.address?.trim() || null;
+    }
+    if (dto.parentName !== undefined) {
+      data.parentName = dto.parentName?.trim() || null;
+    }
+    if (dto.previousSchool !== undefined) {
+      data.previousSchool = dto.previousSchool?.trim() || null;
+    }
+    if (dto.entryYear !== undefined) {
+      data.entryYear = dto.entryYear;
+    }
+
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data,
+      include: { school: true, class: { select: { id: true, name: true } } },
+    });
+
+    return toUserProfile(user);
+  }
+
+  async deleteProfile(userId: string, password: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
+
+    const passwordMatches =
+      user.passwordHash !== null &&
+      (await bcrypt.compare(password, user.passwordHash));
+
+    if (!passwordMatches) {
+      throw new UnauthorizedException("Password is incorrect");
+    }
+
+    // A school must always keep at least one admin. When the last admin
+    // deletes their own account, the institution (and all of its data) is
+    // removed as well.
+    if (user.role === "ADMIN" && user.schoolId) {
+      const adminCount = await this.prisma.user.count({
+        where: { schoolId: user.schoolId, role: "ADMIN" },
+      });
+
+      if (adminCount <= 1) {
+        await this.prisma.school.delete({ where: { id: user.schoolId } });
+        return;
+      }
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.deleteMany({ where: { userId } }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
+  }
+
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+  ): Promise<{ id: string }> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
+
+    const valid =
+      user.passwordHash !== null &&
+      (await bcrypt.compare(dto.currentPassword, user.passwordHash));
+
+    if (!valid) {
+      throw new UnauthorizedException("Current password is incorrect");
+    }
+
+    if (
+      dto.confirmPassword !== undefined &&
+      dto.confirmPassword !== dto.newPassword
+    ) {
+      throw new BadRequestException("New password and confirmation do not match");
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, PASSWORD_ROUNDS);
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { passwordHash },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
+
+    return { id: userId };
+  }
+
+  async loginWithGoogle(
+    profile: GoogleProfilePayload,
+    meta: SessionMeta,
+  ): Promise<IssuedSession> {
+    const email = profile.email.trim().toLowerCase();
+    let user = await this.prisma.user.findFirst({
+      where: { OR: [{ googleId: profile.googleId }, { email }] },
+      include: { school: true, class: { select: { id: true, name: true } } },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException(
+        "This Google account is not registered. Contact your school admin.",
+      );
+    }
+
+    if (user.status === "SUSPENDED") {
+      throw new ForbiddenException(
+        "Account deactivated. Contact your school admin.",
+      );
+    }
+
+    user = await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        googleId: user.googleId ?? profile.googleId,
+        avatarUrl: user.avatarUrl ?? profile.avatarUrl,
+        emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+        lastLoginAt: new Date(),
+        ...(user.status === "INVITED" ? { status: "ACTIVE" } : {}),
+      },
+      include: { school: true, class: { select: { id: true, name: true } } },
+    });
+
+    return this.issueSession(user, meta);
+  }
+
+  private async issueSession(
+    user: UserWithSchool,
+    meta: SessionMeta,
+  ): Promise<IssuedSession> {
+    const payload: JwtPayload = {
+      sub: user.id,
+      role: user.role as JwtPayload["role"],
+      schoolId: user.schoolId,
+    };
+
+    const accessToken = await this.jwt.signAsync(payload);
+    const { rawToken, maxAgeMs } = await this.createRefreshToken(
+      user.id,
+      meta,
+    );
+
+    return {
+      accessToken,
+      refreshToken: rawToken,
+      refreshMaxAgeMs: maxAgeMs,
+      user: toUserProfile(user),
+    };
+  }
+
+  private async createRefreshToken(
+    userId: string,
+    meta: SessionMeta,
+  ): Promise<{ rawToken: string; maxAgeMs: number }> {
+    const rawToken = randomBytes(48).toString("base64url");
+    const ttlDays =
+      this.config.get<number>("REFRESH_TOKEN_TTL_DAYS") ?? 7;
+    const maxAgeMs = ttlDays * DAY_MS;
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId,
+        tokenHash: this.hashToken(rawToken),
+        expiresAt: new Date(Date.now() + maxAgeMs),
+        userAgent: meta.userAgent?.slice(0, 255),
+        ip: meta.ip,
+      },
+    });
+
+    return { rawToken, maxAgeMs };
+  }
+
+  private hashToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex");
+  }
+
+  private async uniqueSchoolSlug(name: string): Promise<string> {
+    const base =
+      name
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "school";
+
+    let slug = base;
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const existing = await this.prisma.school.findUnique({
+        where: { slug },
+      });
+
+      if (!existing) {
+        return slug;
+      }
+
+      slug = `${base}-${randomBytes(2).toString("hex")}`;
+    }
+
+    return `${base}-${randomBytes(4).toString("hex")}`;
+  }
+}

@@ -1,0 +1,737 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import type { Paginated } from "@lernialms/shared";
+import type { Prisma } from "@prisma/client";
+import { randomBytes } from "node:crypto";
+
+import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { PrismaService } from "../../prisma/prisma.service.js";
+import type { CreateClassDto } from "./dto/create-class.dto.js";
+import type { QueryClassesDto } from "./dto/query-classes.dto.js";
+import type { UpdateClassDto } from "./dto/update-class.dto.js";
+
+export type ClassSummary = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  maxStudents: number | null;
+  isActive: boolean;
+  schoolId: string;
+  homeroomTeacherId: string | null;
+  homeroomTeacherName: string | null;
+  studentCount: number;
+  scheduleDays: number[];
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type ClassDayCourse = {
+  id: string;
+  title: string;
+  status: string;
+  classId: string | null;
+  className: string | null;
+  lessonCount: number;
+};
+
+export type ClassDayLesson = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  type: string;
+  url: string | null;
+  embedUrl: string | null;
+  content: string | null;
+  order: number;
+};
+
+export type ClassDayQuiz = {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  title: string;
+  kind: string;
+  status: string;
+  dueDate: Date | null;
+  questionCount: number;
+};
+
+export type ClassDayStudent = {
+  id: string;
+  name: string;
+  email: string;
+  studentCode: string | null;
+  status: string;
+  lastLoginAt: Date | null;
+  attendanceId: string | null;
+  attendanceStatus: string | null;
+};
+
+export type ClassSessionDay = {
+  id: string;
+  classId: string;
+  date: Date;
+  topic: string;
+  notes: string | null;
+  courseId: string | null;
+  courseTitle: string | null;
+  quizId: string | null;
+  quizTitle: string | null;
+  quizKind: string | null;
+  lessonIds: string[];
+  lessons: ClassDayLesson[];
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type ClassDay = {
+  classroom: ClassSummary;
+  date: string;
+  session: ClassSessionDay | null;
+  recentSessions: ClassSessionDay[];
+  students: ClassDayStudent[];
+  courses: ClassDayCourse[];
+  lessons: ClassDayLesson[];
+  quizzes: ClassDayQuiz[];
+  attendanceSummary: {
+    present: number;
+    late: number;
+    absent: number;
+    unrecorded: number;
+    total: number;
+  };
+  myAttendance: { id: string; status: string } | null;
+};
+
+const CLASS_INCLUDE = {
+  homeroomTeacher: { select: { id: true, name: true } },
+  _count: { select: { students: true } },
+} satisfies Prisma.ClassInclude;
+
+type ClassWithCounts = Prisma.ClassGetPayload<{
+  include: typeof CLASS_INCLUDE;
+}>;
+
+@Injectable()
+export class ClassesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async list(
+    actor: AuthenticatedUser,
+    query: QueryClassesDto,
+  ): Promise<Paginated<ClassSummary>> {
+    if (!actor.schoolId && actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("Account not linked to a school");
+    }
+    const schoolId = actor.schoolId ?? undefined;
+
+    const where: Prisma.ClassWhereInput = {};
+    if (schoolId) where.schoolId = schoolId;
+
+    const filters: Prisma.ClassWhereInput[] = [];
+    if (query.search) {
+      filters.push({
+        OR: [
+          { name: { contains: query.search.trim(), mode: "insensitive" } },
+          { code: { contains: query.search.trim(), mode: "insensitive" } },
+        ],
+      });
+    }
+
+    if (actor.role === "TEACHER") {
+      filters.push({
+        OR: [
+          { homeroomTeacherId: actor.id },
+          { courses: { some: { teacherId: actor.id } } },
+        ],
+      });
+    }
+
+    if (filters.length > 0) where.AND = filters;
+
+    const [classes, total] = await this.prisma.$transaction([
+      this.prisma.class.findMany({
+        where,
+        include: CLASS_INCLUDE,
+        orderBy: [{ isActive: "desc" }, { name: "asc" }],
+        skip: query.skip,
+        take: query.limit,
+      }),
+      this.prisma.class.count({ where }),
+    ]);
+
+    return {
+      items: classes.map((c) => this.toSummary(c)),
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
+  async create(
+    actor: AuthenticatedUser,
+    dto: CreateClassDto,
+  ): Promise<ClassSummary> {
+    if (!actor.schoolId) {
+      throw new ForbiddenException("Account not linked to a school");
+    }
+
+    await this.assertHomeroomTeacher(
+      actor.schoolId,
+      dto.homeroomTeacherId ?? null,
+    );
+
+    const name = dto.name.trim();
+    const code = await this.uniqueClassCode(actor.schoolId, name);
+
+    const created = await this.prisma.class.create({
+      data: {
+        name,
+        code,
+        description: dto.description?.trim() || null,
+        imageUrl: dto.imageUrl || null,
+        maxStudents: dto.maxStudents ?? null,
+        isActive: dto.isActive ?? true,
+        scheduleDays: dto.scheduleDays ?? [],
+        schoolId: actor.schoolId,
+        homeroomTeacherId: dto.homeroomTeacherId ?? null,
+      },
+      include: CLASS_INCLUDE,
+    });
+    return this.toSummary(created);
+  }
+
+  async update(
+    actor: AuthenticatedUser,
+    id: string,
+    dto: UpdateClassDto,
+  ): Promise<ClassSummary> {
+    const existing = await this.prisma.class.findUnique({
+      where: { id },
+      include: CLASS_INCLUDE,
+    });
+    if (!existing) throw new NotFoundException("Class not found");
+    if (actor.role !== "SUPERADMIN" && existing.schoolId !== actor.schoolId) {
+      throw new ForbiddenException("Access denied");
+    }
+
+    if (
+      dto.maxStudents !== undefined &&
+      dto.maxStudents !== null &&
+      dto.maxStudents < existing._count.students
+    ) {
+      throw new BadRequestException(
+        `Maximum students cannot be lower than the current roster (${existing._count.students}).`,
+      );
+    }
+
+    if (
+      dto.homeroomTeacherId !== undefined &&
+      dto.homeroomTeacherId !== null
+    ) {
+      await this.assertHomeroomTeacher(
+        existing.schoolId,
+        dto.homeroomTeacherId,
+      );
+    }
+
+    const name = dto.name?.trim();
+    const nextCode =
+      name && name !== existing.name
+        ? await this.uniqueClassCode(existing.schoolId, name, id)
+        : existing.code;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.class.update({
+        where: { id },
+        data: {
+          ...(name ? { name } : {}),
+          ...(nextCode !== existing.code ? { code: nextCode } : {}),
+          ...(dto.description !== undefined
+            ? { description: dto.description?.trim() || null }
+            : {}),
+          ...(dto.imageUrl !== undefined
+            ? { imageUrl: dto.imageUrl || null }
+            : {}),
+          ...(dto.maxStudents !== undefined
+            ? { maxStudents: dto.maxStudents ?? null }
+            : {}),
+          ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+          ...(dto.scheduleDays !== undefined
+            ? { scheduleDays: dto.scheduleDays }
+            : {}),
+          ...(dto.homeroomTeacherId !== undefined
+            ? { homeroomTeacherId: dto.homeroomTeacherId || null }
+            : {}),
+        },
+        include: CLASS_INCLUDE,
+      });
+
+      if (nextCode !== existing.code) {
+        await this.regenerateStudentCodes(tx, id, nextCode);
+      }
+
+      return row;
+    });
+
+    return this.toSummary(updated);
+  }
+
+  async remove(actor: AuthenticatedUser, id: string): Promise<{ id: string }> {
+    const existing = await this.prisma.class.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException("Class not found");
+    if (actor.role !== "SUPERADMIN" && existing.schoolId !== actor.schoolId) {
+      throw new ForbiddenException("Access denied");
+    }
+
+    const students = await this.prisma.user.findMany({
+      where: { classId: id },
+      select: { id: true },
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      for (const student of students) {
+        await tx.user.update({
+          where: { id: student.id },
+          data: {
+            classId: null,
+            studentCode: `std-pending-${randomBytes(4).toString("hex")}`,
+          },
+        });
+      }
+      await tx.class.delete({ where: { id } });
+    });
+
+    return { id };
+  }
+
+  async day(
+    actor: AuthenticatedUser,
+    id: string,
+    dateInput?: string,
+  ): Promise<ClassDay> {
+    const classroom = await this.prisma.class.findUnique({
+      where: { id },
+      include: CLASS_INCLUDE,
+    });
+    if (!classroom) throw new NotFoundException("Class not found");
+    await this.assertClassView(actor, classroom);
+
+    const date = this.utcDay(dateInput);
+    const dateKey = date.toISOString().slice(0, 10);
+
+    const courseWhere: Prisma.CourseWhereInput = {
+      schoolId: classroom.schoolId,
+    };
+    if (actor.role === "TEACHER") {
+      courseWhere.teacherId = actor.id;
+    } else if (actor.role === "STUDENT") {
+      courseWhere.status = "PUBLISHED";
+      courseWhere.OR = [{ classId: classroom.id }, { classId: null }];
+    } else {
+      courseWhere.classId = classroom.id;
+    }
+
+    const courseRows = await this.prisma.course.findMany({
+      where: courseWhere,
+      include: {
+        class: { select: { id: true, name: true } },
+        _count: { select: { lessons: true } },
+      },
+      orderBy: { title: "asc" },
+    });
+    const courseIds = courseRows.map((course) => course.id);
+
+    const lessonWhere: Prisma.LessonWhereInput =
+      actor.role === "TEACHER"
+        ? { course: { teacherId: actor.id } }
+        : { courseId: { in: courseIds } };
+
+    const quizWhere: Prisma.QuizWhereInput =
+      actor.role === "TEACHER"
+        ? {
+            OR: [
+              { teacherId: actor.id },
+              { teacherId: null, course: { teacherId: actor.id } },
+            ],
+          }
+        : {
+            courseId: { in: courseIds },
+            ...(actor.role === "STUDENT" ? { status: "PUBLISHED" as const } : {}),
+          };
+
+    const studentRows = await this.prisma.user.findMany({
+      where: { classId: classroom.id, role: "STUDENT" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        studentCode: true,
+        status: true,
+        lastLoginAt: true,
+      },
+      orderBy: { name: "asc" },
+    });
+
+    const [attendance, session, recent, lessonRows, quizRows] =
+      await Promise.all([
+        this.prisma.attendance.findMany({
+          where: { classId: classroom.id, date },
+          select: { id: true, studentId: true, status: true },
+        }),
+        this.prisma.classSession.findUnique({
+          where: { classId_date: { classId: classroom.id, date } },
+          include: {
+            course: { select: { id: true, title: true } },
+            quiz: { select: { id: true, title: true, kind: true } },
+          },
+        }),
+        this.prisma.classSession.findMany({
+          where: { classId: classroom.id, date: { lte: date } },
+          orderBy: { date: "desc" },
+          take: 10,
+          include: {
+            course: { select: { id: true, title: true } },
+            quiz: { select: { id: true, title: true, kind: true } },
+          },
+        }),
+        this.prisma.lesson.findMany({
+          where: lessonWhere,
+          include: { course: { select: { title: true } } },
+          orderBy: [{ courseId: "asc" }, { order: "asc" }],
+          take: 500,
+        }),
+        this.prisma.quiz.findMany({
+          where: quizWhere,
+          include: {
+            course: { select: { title: true } },
+            _count: { select: { questions: true } },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 200,
+        }),
+      ]);
+
+    const lessons: ClassDayLesson[] = lessonRows.map((lesson) => ({
+      id: lesson.id,
+      courseId: lesson.courseId,
+      courseTitle: lesson.course.title,
+      title: lesson.title,
+      type: lesson.type,
+      url: lesson.url,
+      embedUrl: lesson.embedUrl,
+      content: lesson.content,
+      order: lesson.order,
+    }));
+
+    const attendanceByStudent = new Map(
+      attendance.map((record) => [record.studentId, record]),
+    );
+    const students: ClassDayStudent[] = studentRows.map((student) => ({
+      id: student.id,
+      name: student.name,
+      email: student.email,
+      studentCode: student.studentCode,
+      status: student.status,
+      lastLoginAt: student.lastLoginAt,
+      attendanceId: attendanceByStudent.get(student.id)?.id ?? null,
+      attendanceStatus: attendanceByStudent.get(student.id)?.status ?? null,
+    }));
+
+    const present = attendance.filter((a) => a.status === "PRESENT").length;
+    const late = attendance.filter((a) => a.status === "LATE").length;
+    const absent = attendance.filter((a) => a.status === "ABSENT").length;
+    const total = classroom._count.students;
+
+    const sessionLessons: ClassDayLesson[] = [];
+    if (session && session.lessonIds.length > 0) {
+      const rows = await this.prisma.lesson.findMany({
+        where: { id: { in: session.lessonIds } },
+        include: { course: { select: { title: true } } },
+      });
+      const byId = new Map(
+        rows.map((lesson) => [
+          lesson.id,
+          {
+            id: lesson.id,
+            courseId: lesson.courseId,
+            courseTitle: lesson.course.title,
+            title: lesson.title,
+            type: lesson.type,
+            url: lesson.url,
+            embedUrl: lesson.embedUrl,
+            content: lesson.content,
+            order: lesson.order,
+          } satisfies ClassDayLesson,
+        ]),
+      );
+      for (const lessonId of session.lessonIds) {
+        const lesson = byId.get(lessonId);
+        if (lesson) sessionLessons.push(lesson);
+      }
+    }
+
+    return {
+      classroom: this.toSummary(classroom),
+      date: dateKey,
+      session: session
+        ? this.toDaySession(session, sessionLessons)
+        : null,
+      recentSessions: recent.map((item) => this.toDaySession(item, [])),
+      students,
+      courses: courseRows.map((course) => ({
+        id: course.id,
+        title: course.title,
+        status: course.status,
+        classId: course.classId,
+        className: course.class?.name ?? null,
+        lessonCount: course._count.lessons,
+      })),
+      lessons,
+      quizzes: quizRows.map((quiz) => ({
+        id: quiz.id,
+        courseId: quiz.courseId,
+        courseTitle: quiz.course.title,
+        title: quiz.title,
+        kind: quiz.kind,
+        status: quiz.status,
+        dueDate: quiz.dueDate,
+        questionCount: quiz._count.questions,
+      })),
+      attendanceSummary: {
+        present,
+        late,
+        absent,
+        unrecorded: Math.max(0, total - present - late - absent),
+        total,
+      },
+      myAttendance:
+        actor.role === "STUDENT"
+          ? (() => {
+              const mine = attendance.find((a) => a.studentId === actor.id);
+              return mine ? { id: mine.id, status: mine.status } : null;
+            })()
+          : null,
+    };
+  }
+
+  async setCourse(
+    actor: AuthenticatedUser,
+    classId: string,
+    courseId: string,
+    attach: boolean,
+  ): Promise<{ courseId: string; classId: string | null }> {
+    const [classroom, course] = await Promise.all([
+      this.prisma.class.findUnique({
+        where: { id: classId },
+        select: { id: true, schoolId: true, homeroomTeacherId: true },
+      }),
+      this.prisma.course.findUnique({
+        where: { id: courseId },
+        select: { id: true, schoolId: true, teacherId: true },
+      }),
+    ]);
+    if (!classroom) throw new NotFoundException("Class not found");
+    if (!course) throw new NotFoundException("Course not found");
+    if (
+      actor.role !== "SUPERADMIN" &&
+      (!actor.schoolId ||
+        classroom.schoolId !== actor.schoolId ||
+        course.schoolId !== actor.schoolId)
+    ) {
+      throw new ForbiddenException("Access denied");
+    }
+    if (actor.role === "TEACHER") {
+      if (course.teacherId !== actor.id) {
+        throw new ForbiddenException(
+          "You can only attach courses that you teach",
+        );
+      }
+      if (
+        classroom.homeroomTeacherId !== actor.id &&
+        (await this.prisma.course.count({
+          where: { classId: classroom.id, teacherId: actor.id },
+        })) === 0
+      ) {
+        throw new ForbiddenException("You can only manage your own classes");
+      }
+    }
+
+    await this.prisma.course.update({
+      where: { id: courseId },
+      data: { classId: attach ? classId : null },
+    });
+
+    return { courseId, classId: attach ? classId : null };
+  }
+
+  private async assertClassView(
+    actor: AuthenticatedUser,
+    classroom: {
+      id: string;
+      schoolId: string;
+      homeroomTeacherId: string | null;
+    },
+  ): Promise<void> {
+    if (actor.role === "SUPERADMIN") return;
+    if (!actor.schoolId || classroom.schoolId !== actor.schoolId) {
+      throw new ForbiddenException("Access denied");
+    }
+    if (actor.role === "STUDENT" && actor.classId !== classroom.id) {
+      throw new ForbiddenException("You can only view your own class");
+    }
+    if (actor.role === "TEACHER") {
+      if (classroom.homeroomTeacherId === actor.id) return;
+      const teaches = await this.prisma.course.count({
+        where: { classId: classroom.id, teacherId: actor.id },
+      });
+      if (teaches === 0) {
+        throw new ForbiddenException("You can only open your own classes");
+      }
+    }
+  }
+
+  private utcDay(value?: string): Date {
+    const parsed = value ? new Date(value) : new Date();
+    if (Number.isNaN(parsed.getTime())) {
+      throw new BadRequestException("Invalid date");
+    }
+    return new Date(
+      Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()),
+    );
+  }
+
+  private toDaySession(
+    session: {
+      id: string;
+      classId: string;
+      date: Date;
+      topic: string;
+      notes: string | null;
+      courseId: string | null;
+      quizId: string | null;
+      lessonIds: string[];
+      createdAt: Date;
+      updatedAt: Date;
+      course: { id: string; title: string } | null;
+      quiz: { id: string; title: string; kind: string } | null;
+    },
+    lessons: ClassDayLesson[],
+  ): ClassSessionDay {
+    return {
+      id: session.id,
+      classId: session.classId,
+      date: session.date,
+      topic: session.topic,
+      notes: session.notes,
+      courseId: session.courseId,
+      courseTitle: session.course?.title ?? null,
+      quizId: session.quizId,
+      quizTitle: session.quiz?.title ?? null,
+      quizKind: session.quiz?.kind ?? null,
+      lessonIds: session.lessonIds,
+      lessons,
+      createdAt: session.createdAt,
+      updatedAt: session.updatedAt,
+    };
+  }
+
+  private async regenerateStudentCodes(
+    tx: Prisma.TransactionClient,
+    classId: string,
+    classCode: string,
+  ): Promise<void> {
+    const students = await tx.user.findMany({
+      where: { classId },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true },
+    });
+
+    let sequence = 1;
+    for (const student of students) {
+      await tx.user.update({
+        where: { id: student.id },
+        data: {
+          studentCode: `std-${classCode}-${String(sequence).padStart(3, "0")}`,
+        },
+      });
+      sequence += 1;
+    }
+  }
+
+  private async assertHomeroomTeacher(
+    schoolId: string,
+    teacherId: string | null,
+  ): Promise<void> {
+    if (!teacherId) return;
+
+    const teacher = await this.prisma.user.findFirst({
+      where: { id: teacherId, schoolId, role: "TEACHER" },
+      select: { id: true },
+    });
+
+    if (!teacher) {
+      throw new BadRequestException(
+        "Homeroom teacher must be a teacher account in this school",
+      );
+    }
+  }
+
+  private async uniqueClassCode(
+    schoolId: string,
+    name: string,
+    excludeId?: string,
+  ): Promise<string> {
+    const base =
+      name
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 32) || "class";
+
+    let candidate = base;
+    let suffix = 2;
+
+    for (;;) {
+      const existing = await this.prisma.class.findFirst({
+        where: {
+          schoolId,
+          code: candidate,
+          ...(excludeId ? { id: { not: excludeId } } : {}),
+        },
+        select: { id: true },
+      });
+
+      if (!existing) return candidate;
+      candidate = `${base}-${suffix}`;
+      suffix += 1;
+    }
+  }
+
+  private toSummary(c: ClassWithCounts): ClassSummary {
+    return {
+      id: c.id,
+      code: c.code,
+      name: c.name,
+      description: c.description,
+      imageUrl: c.imageUrl,
+      maxStudents: c.maxStudents,
+      isActive: c.isActive,
+      schoolId: c.schoolId,
+      homeroomTeacherId: c.homeroomTeacherId,
+      homeroomTeacherName: c.homeroomTeacher?.name ?? null,
+      studentCount: c._count.students,
+      scheduleDays: c.scheduleDays,
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt,
+    };
+  }
+}

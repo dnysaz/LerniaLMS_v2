@@ -1,0 +1,134 @@
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import type { Paginated } from "@lernialms/shared";
+import type { Prisma } from "@prisma/client";
+
+import { normalizeHttpUrl } from "../../common/safe-url.js";
+import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { PrismaService } from "../../prisma/prisma.service.js";
+import { NotificationsService } from "../notifications/notifications.service.js";
+import type { CreateLessonDto } from "./dto/create-lesson.dto.js";
+
+export type LessonSummary = {
+  id: string;
+  courseId: string;
+  title: string;
+  type: string;
+  url: string | null;
+  embedUrl: string | null;
+  content: string | null;
+  order: number;
+  createdAt: Date;
+};
+
+@Injectable()
+export class LessonsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
+
+  async list(actor: AuthenticatedUser, courseId?: string): Promise<Paginated<LessonSummary>> {
+    if (!actor.schoolId && actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("Account not linked to a school");
+    }
+    const where: Prisma.LessonWhereInput = {};
+    if (courseId) where.courseId = courseId;
+    if (actor.role === "STUDENT") {
+      where.course = {
+        schoolId: actor.schoolId ?? undefined,
+        status: "PUBLISHED",
+        ...(actor.classId
+          ? { OR: [{ classId: actor.classId }, { classId: null }] }
+          : { classId: null }),
+      };
+    } else if (actor.role === "TEACHER") {
+      where.course = { schoolId: actor.schoolId ?? undefined, teacherId: actor.id };
+    } else if (actor.role !== "SUPERADMIN" && actor.schoolId) {
+      where.course = { schoolId: actor.schoolId };
+    }
+
+    const items = await this.prisma.lesson.findMany({
+      where,
+      orderBy: { order: "asc" },
+    });
+
+    return {
+      items: items.map((l) => ({
+        id: l.id,
+        courseId: l.courseId,
+        title: l.title,
+        type: l.type,
+        url: l.url,
+        embedUrl: l.embedUrl,
+        content: l.content,
+        order: l.order,
+        createdAt: l.createdAt,
+      })),
+      total: items.length,
+      page: 1,
+      limit: items.length || 20,
+    };
+  }
+
+  async create(actor: AuthenticatedUser, dto: CreateLessonDto): Promise<LessonSummary> {
+    const course = await this.prisma.course.findUnique({ where: { id: dto.courseId } });
+    if (!course) throw new NotFoundException("Course not found");
+    if (actor.role !== "SUPERADMIN" && course.schoolId !== actor.schoolId) {
+      throw new ForbiddenException("Access denied");
+    }
+    if (actor.role === "TEACHER" && course.teacherId !== actor.id) {
+      throw new ForbiddenException(
+        "You can only add materials to courses you teach",
+      );
+    }
+    const created = await this.prisma.lesson.create({
+      data: {
+        courseId: dto.courseId,
+        title: dto.title.trim(),
+        type: dto.type ?? "VIDEO",
+        url: normalizeHttpUrl(dto.url),
+        content: dto.content,
+        order: dto.order ?? 0,
+      },
+    });
+    if (course.schoolId) {
+      await this.notifications.notifyStudents(course.schoolId, {
+        actorId: actor.id,
+        type: "lesson_created",
+        title: "New material",
+        body: `${actor.name} added material "${created.title}".`,
+        link: "/student/courses",
+      });
+    }
+    return {
+      id: created.id,
+      courseId: created.courseId,
+      title: created.title,
+      type: created.type,
+      url: created.url,
+      embedUrl: created.embedUrl,
+      content: created.content,
+      order: created.order,
+      createdAt: created.createdAt,
+    };
+  }
+
+  async remove(actor: AuthenticatedUser, id: string): Promise<{ id: string }> {
+    const existing = await this.prisma.lesson.findUnique({ where: { id }, include: { course: true } });
+    if (!existing) throw new NotFoundException("Lesson not found");
+    if (actor.role !== "SUPERADMIN" && existing.course.schoolId !== actor.schoolId) {
+      throw new ForbiddenException("Access denied");
+    }
+    if (actor.role === "TEACHER" && existing.course.teacherId !== actor.id) {
+      throw new ForbiddenException(
+        "You can only remove materials from courses you teach",
+      );
+    }
+    await this.prisma.lesson.delete({ where: { id } });
+    return { id };
+  }
+}

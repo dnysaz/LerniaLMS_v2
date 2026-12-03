@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LerniaLMS – Belajar online yang rapi untuk setiap sekolah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Manrope','system-ui','sans-serif'],display:['Sora','system-ui','sans-serif']},colors:{bg:'var(--bg)',alt:'var(--alt)',surface:'var(--surface)',ink:'var(--ink)',mute:'var(--mute)',line:'var(--line)',brand:'var(--brand)',onb:'var(--onb)',sun:'#FF7A1A'}}}}
+</script>
+<style>
+:root{--bg:#FFFFFF;--alt:#F5F6FA;--surface:#fff;--ink:#0D1220;--mute:#5A6378;--line:#E6E9F1;--brand:#2548F5;--onb:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0D17;--alt:#111625;--surface:#151B2D;--ink:#EEF1FA;--mute:#98A2BC;--line:#232B42;--brand:#7C93FF;--onb:#0A0D17}}
+:root[data-theme="dark"]{--bg:#0A0D17;--alt:#111625;--surface:#151B2D;--ink:#EEF1FA;--mute:#98A2BC;--line:#232B42;--brand:#7C93FF;--onb:#0A0D17}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 90px)}
+body{background:var(--bg);color:var(--ink)}
+h1,h2,h3,.f{font-family:Sora,system-ui,sans-serif;letter-spacing:-.035em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.85rem 1.5rem;font-weight:700;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-p{background:var(--brand);color:var(--onb)}
+.btn-o{border:1.5px solid var(--line);background:var(--surface)}
+.tile{border-radius:28px;padding:1.75rem;background:var(--surface);border:1px solid var(--line);overflow:hidden}.tile .panel{background:var(--alt)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.ico{display:inline-grid;place-items:center;border-radius:12px;background:var(--surface);color:var(--brand);width:42px;height:42px;border:1px solid var(--line);flex:none}
+.ico svg{width:20px;height:20px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:8px}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details[open] .pl{transform:rotate(45deg)}.pl{transition:transform .2s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+:root{--t1:#EEF2FF;--t2:#FFF2E6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t1:#0F1635;--t2:#20150B}}
+:root[data-theme="dark"]{--t1:#0F1635;--t2:#20150B}
+.band{position:relative;overflow:hidden}.band>.wrap{position:relative;z-index:1}
+.b-hero{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:28px 28px}
+.b-fitur,.b-faq{background:var(--t1)}.b-peran{background:var(--t2)}.b-harga{background:var(--alt)}.b-quote{background:#FF7A1A;color:#0D1220}
+.blob{position:absolute;border-radius:9999px;filter:blur(70px);opacity:.28;pointer-events:none;will-change:transform}
+.rv{opacity:0;transform:translateY(32px) scale(.98);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.dd{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+.grp:hover .dd,.grp:focus-within .dd{opacity:1;visibility:visible;transform:none}
+.grp:hover>a,.grp:focus-within>a{color:var(--ink)}
+#pbar{position:fixed;top:0;left:0;height:3px;width:0;background:#FF7A1A;z-index:70}
+</style>
+</head>
+<body class="font-sans antialiased">
+
+<div id="pbar"></div>
+<header class="fixed left-1/2 z-50 flex h-14 w-[min(94%,1240px)] -translate-x-1/2 items-stretch justify-between rounded-full border border-line pl-5 pr-2  shadow backdrop-blur" style="top:calc(env(safe-area-inset-top,0px) + 12px);background:color-mix(in srgb,var(--bg) 85%,transparent)">
+  <a href="#" class="f flex items-center gap-2 text-lg font-extrabold"><span class="grid h-7 w-7 place-items-center rounded-lg bg-brand text-onb"><span class="h-4 w-4" data-i="cap"></span></span>LerniaLMS</a>
+  <nav id="nav" class="hidden items-stretch md:flex" aria-label="Menu utama"></nav>
+  <div class="flex items-center gap-1">
+    <a href="/app" class="hidden px-3 text-sm font-bold sm:block">Masuk</a>
+    <a href="#harga" class="btn btn-p !px-5 !py-2 text-sm">Coba gratis</a>
+    <details class="relative md:hidden"><summary class="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-line" aria-label="Menu"><span class="h-5 w-5" data-i="menu"></span></summary><div class="panel absolute right-0 top-12 w-56 space-y-1 p-2 text-sm font-semibold"><a class="block rounded-lg px-3 py-2 hover:bg-alt" href="#fitur">Fitur</a><a class="block rounded-lg px-3 py-2 hover:bg-alt" href="#peran">Peran</a><a class="block rounded-lg px-3 py-2 hover:bg-alt" href="#harga">Harga</a><a class="block rounded-lg px-3 py-2 hover:bg-alt" href="#faq">FAQ</a><a class="block rounded-lg px-3 py-2 hover:bg-alt" href="/app">Masuk</a></div></details>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="band b-hero"><i class="blob" data-s="-.08" style="width:420px;height:420px;background:#FF7A1A;left:-120px;top:80px"></i><i class="blob" data-s=".06" style="width:480px;height:480px;background:var(--brand);right:-140px;top:300px"></i><div class="wrap relative mx-auto max-w-[1600px] px-6 lg:px-14 pb-10 pt-36 text-center sm:pt-44">
+  <span class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-mute"><i class="h-2 w-2 rounded-full bg-sun"></i>Gratis untuk 10 siswa pertama</span>
+  <h1 class="mx-auto mt-6 max-w-6xl text-[2.5rem] font-bold leading-[1.03] sm:text-7xl lg:text-[5.5rem]">Belajar online yang rapi untuk setiap sekolah.</h1>
+  <p class="mx-auto mt-6 max-w-xl text-lg text-mute">Materi, tugas, nilai, dan absensi dalam satu sistem yang mudah dipakai guru, siswa, dan admin.</p>
+  <div class="mt-9 flex flex-wrap justify-center gap-3">
+    <a href="/app" class="btn btn-p">Mulai gratis <span class="h-5 w-5" data-i="arrow"></span></a>
+    <a href="#fitur" class="btn btn-o">Lihat fitur</a>
+  </div>
+
+  <div class="relative mt-16" aria-hidden="true">
+    <div class="absolute -top-8 left-1/2 h-64 w-3/4 -translate-x-1/2 rounded-full opacity-30 blur-3xl" style="background:var(--brand)"></div>
+    <div class="panel relative mx-auto max-w-6xl overflow-hidden rounded-3xl text-left shadow-[0_40px_80px_-40px_rgba(37,72,245,.5)]">
+      <div class="flex items-center gap-3 border-b border-line px-4 py-3"><span class="flex gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i><i class="h-2.5 w-2.5 rounded-full bg-line"></i></span><span class="mx-auto rounded-full bg-alt px-4 py-1 text-xs text-mute">lernialms.com/teacher</span></div>
+      <div class="grid sm:grid-cols-[64px_1fr]">
+        <div id="rail" class="hidden flex-col items-center gap-3 border-r border-line py-5 sm:flex"></div>
+        <div class="p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><p class="text-sm text-mute">Kursus</p><p class="f text-2xl font-bold">Matematika XI IPA 2</p></div><span class="rounded-full bg-alt px-3 py-1 text-xs font-bold">Terbit</span></div>
+          <div class="mt-5 grid gap-4 md:grid-cols-[1.5fr_1fr]">
+            <div class="space-y-2.5" id="lessons"></div>
+            <div class="space-y-3">
+              <div class="rounded-2xl bg-alt p-4"><p class="text-xs text-mute">Progres kelas</p><p class="f text-3xl font-bold">68%</p><div class="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div class="h-full w-[68%] rounded-full bg-brand"></div></div></div>
+              <div class="rounded-2xl p-4 text-onb" style="background:var(--brand)"><p class="text-xs opacity-80">Kuis berjalan</p><p class="f text-3xl font-bold">12:40</p><p class="text-xs opacity-80">27 siswa mengerjakan</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<p class="mx-auto max-w-3xl px-5 py-12 text-center text-sm font-semibold text-mute">Dipercaya sekolah, madrasah, dan lembaga kursus (data contoh): 120+ lembaga, 18.400 siswa aktif.</p>
+
+<!-- FITUR -->
+<section id="fitur" class="band b-fitur"><i class="blob" data-s="-.1" style="width:380px;height:380px;background:#2548F5;right:-100px;top:8%"></i><div class="wrap mx-auto max-w-[1600px] px-6 lg:px-14 py-16">
+  <h2 class="max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">Semua yang kelas butuhkan, tanpa ribet.</h2>
+  <div class="mt-12 grid gap-4 md:grid-cols-12">
+    <div class="tile md:col-span-7">
+      <span class="ico" data-i="quiz"></span>
+      <h3 class="mt-4 text-2xl font-bold">Kuis dan tugas</h3>
+      <p class="mt-1 max-w-md text-mute">Lima jenis soal dan tugas. Pilihan ganda dinilai otomatis.</p>
+      <div class="panel mt-5 p-4" aria-hidden="true">
+        <p class="text-sm font-bold">Turunan dari f(x) = 3x² adalah...</p>
+        <div class="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
+          <span class="rounded-lg border border-line px-3 py-2">A. 3x</span>
+          <span class="rounded-lg border-2 px-3 py-2" style="border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent)">B. 6x</span>
+          <span class="rounded-lg border border-line px-3 py-2">C. 6x²</span>
+          <span class="rounded-lg border border-line px-3 py-2">D. 3</span>
+        </div>
+      </div>
+      <p class="mt-4 text-sm text-mute">Pilihan ganda, jawaban singkat, tugas video, tugas tautan, dan unggah file.</p>
+    </div>
+    <div class="tile md:col-span-5 text-onb" style="background:var(--brand)">
+      <span class="ico" data-i="ok"></span>
+      <h3 class="mt-4 text-2xl font-bold">Absensi</h3>
+      <p class="mt-1 opacity-85">Catat kehadiran per sesi atau sekaligus. Ekspor ke PDF dan Excel.</p>
+      <div class="mt-6 flex flex-wrap gap-2" id="att" aria-hidden="true"></div>
+    </div>
+    <div class="tile md:col-span-4">
+      <span class="ico" data-i="book"></span>
+      <h3 class="mt-4 text-xl font-bold">Kursus dan materi</h3>
+      <p class="mt-1 text-mute">Modul, pelajaran, video YouTube, dan lampiran dokumen. Terbit saat siap.</p>
+    </div>
+    <div class="tile md:col-span-4">
+      <span class="ico" data-i="mega"></span>
+      <h3 class="mt-4 text-xl font-bold">Pengumuman</h3>
+      <p class="mt-1 text-mute">Sematkan info penting dan jadwalkan waktu tayang.</p>
+      <div class="panel mt-4 flex items-start gap-3 p-3 text-sm" aria-hidden="true"><i class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sun"></i><span class="font-semibold">Ujian tengah semester dimulai Senin depan.</span></div>
+    </div>
+    <div class="tile md:col-span-4">
+      <span class="ico" data-i="award"></span>
+      <h3 class="mt-4 text-xl font-bold">Progres dan sertifikat</h3>
+      <p class="mt-1 text-mute">Pantau progres tiap pelajaran. Sertifikat PDF otomatis saat kursus selesai.</p>
+    </div>
+    <div class="tile grid gap-6 md:col-span-12 md:grid-cols-3">
+      <div class="flex gap-4"><span class="ico" data-i="user"></span><div><h3 class="font-bold">Masuk dengan Google</h3><p class="mt-1 text-sm text-mute">Atau email dan kata sandi. Langsung diarahkan ke dasbor sesuai peran.</p></div></div>
+      <div class="flex gap-4"><span class="ico" data-i="upload"></span><div><h3 class="font-bold">Akun massal</h3><p class="mt-1 text-sm text-mute">Unggah CSV untuk membuat akun siswa. Kata sandi awal dikirim lewat email.</p></div></div>
+      <div class="flex gap-4"><span class="ico" data-i="shield"></span><div><h3 class="font-bold">Akses per peran</h3><p class="mt-1 text-sm text-mute">Setiap pengguna hanya melihat dasbor miliknya.</p></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- PERAN -->
+<section id="peran" class="band b-peran"><i class="blob" data-s=".1" style="width:380px;height:380px;background:#FF7A1A;left:-100px;bottom:0"></i><div class="wrap mx-auto max-w-[1600px] px-6 lg:px-14 py-16">
+  <h2 class="max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">Satu login, tiga dasbor.</h2>
+  <div id="roles" class="mt-12 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3"></div>
+</div></section>
+
+<!-- HARGA -->
+<section id="harga" class="band b-harga"><i class="blob" data-s="-.08" style="width:360px;height:360px;background:var(--brand);right:-80px;top:20%"></i><div class="wrap mx-auto max-w-[1600px] px-6 lg:px-14 py-16">
+  <h2 class="max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">Harga sederhana, per siswa.</h2>
+  <p class="mt-4 max-w-xl text-mute">Harga per sekolah, tagihan tahunan tersedia. Makin banyak siswa, makin murah per siswa.</p>
+  <div id="plans" class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
+  <p class="mt-8 text-sm text-mute">Lebih dari 240 siswa? <a href="mailto:halo@lernialms.com" class="font-bold text-brand underline">Minta harga khusus</a></p>
+</div></section>
+
+<!-- QUOTE -->
+<section class="band b-quote"><div class="wrap mx-auto max-w-5xl px-6 py-20 text-center">
+  <blockquote class="f text-2xl font-semibold leading-snug sm:text-4xl">“Rekap absensi yang dulu makan satu sore sekarang selesai dalam beberapa klik.”</blockquote>
+  <p class="mt-6 font-semibold opacity-75">Ibu Made Sari, Admin SMP Cahaya Bangsa</p>
+</div></section>
+
+<!-- FAQ -->
+<section id="faq" class="band b-faq"><i class="blob" data-s=".08" style="width:340px;height:340px;background:#FF7A1A;left:-90px;top:10%"></i><div class="wrap mx-auto max-w-5xl px-6 py-16">
+  <h2 class="text-center text-3xl font-bold sm:text-5xl">Pertanyaan umum</h2>
+  <div id="faq-l" class="mt-10 divide-y divide-line border-y border-line"></div>
+</div></section>
+
+<!-- CTA -->
+<section class="band b-cta"><div class="wrap mx-auto max-w-[1600px] px-6 lg:px-14 py-20">
+  <div class="rounded-[32px] px-6 py-16 text-center text-onb sm:py-20" style="background:var(--brand)">
+    <h2 class="mx-auto max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">Pindahkan kelasmu ke LerniaLMS hari ini.</h2>
+    <p class="mx-auto mt-4 max-w-md opacity-85">Akun admin siap dalam hitungan menit.</p>
+    <a href="/app" class="btn mt-8 bg-sun text-[#0D1220]">Buat akun gratis <span class="h-5 w-5" data-i="arrow"></span></a>
+  </div>
+</div></section>
+</main>
+
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-mute sm:flex-row">
+    <p>© 2026 LerniaLMS. Semua hak dilindungi.</p>
+    <nav class="flex gap-6 font-semibold"><a href="#fitur">Fitur</a><a href="#harga">Harga</a><a href="mailto:halo@lernialms.com">Kontak</a><a href="/app">Masuk</a></nav>
+  </div>
+</footer>
+
+<script>
+var P={cap:"M22 10 12 5 2 10l10 5zM6 12v5c3 2 9 2 12 0v-5",arrow:"M5 12h14M12 5l7 7-7 7",check:"M20 6 9 17l-5-5",home:"M3 12 12 3l9 9M5 10v10h14V10",book:"M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zM20 17v4H6.5",quiz:"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9zM9 14l2 2 4-4",ok:"M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",mega:"M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12",chart:"M3 3v18h18M7 15l4-4 3 3 5-6",award:"M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9 7 23l5-3 5 3-1.2-9.1",users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",school:"M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",shield:"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",play:"M6 4l14 8-14 8z",chev:"M6 9l6 6 6-6",menu:"M3 6h18M3 12h18M3 18h18",file:"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6",upload:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"};
+function svg(n){return '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+P[n]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(function(e){e.innerHTML=svg(e.dataset.i)});
+var $=function(i){return document.getElementById(i)};
+$('rail').innerHTML=["home","book","users","ok","chart"].map(function(n,i){return '<span class="grid h-9 w-9 place-items-center rounded-xl '+(i===1?'bg-brand text-onb':'text-mute')+'"><span class="h-[18px] w-[18px]">'+svg(n)+'</span></span>'}).join('');
+$('lessons').innerHTML=[["play","Pengantar Fungsi","Video · 12 menit"],["file","Latihan Soal Bab 1","PDF · 1,2 MB"],["quiz","Kuis Bab 1","Pilihan ganda · 20 soal"],["play","Fungsi Kuadrat","Video · 18 menit"]].map(function(l){return '<div class="flex items-center gap-3 rounded-2xl border border-line p-3"><span class="ico !h-10 !w-10">'+svg(l[0])+'</span><div><p class="text-sm font-bold">'+l[1]+'</p><p class="text-xs text-mute">'+l[2]+'</p></div></div>'}).join('');
+$('att').innerHTML=["AD","BR","CN","DK","EP","FH","GA","HS","IM","JT"].map(function(a,i){var x=i===3||i===8;return '<span class="grid h-11 w-11 place-items-center rounded-full text-sm font-bold" style="'+(x?'background:#FF7A1A;color:#0D1220':'background:rgba(255,255,255,.2)')+'">'+a+'</span>'}).join('');
+var R=[["school","Admin sekolah","lernialms.com/app",["Buat akun guru dan siswa","Lihat rekap absensi dan analitik","Atur paket dan pengaturan"]],["cap","Guru","lernialms.com/teacher",["Buat kursus, kuis, dan tugas","Nilai jawaban dan catat absensi","Kirim pengumuman"]],["user","Siswa","lernialms.com/student",["Daftar dan ikuti kursus","Kerjakan kuis dengan timer","Dapat sertifikat PDF"]]];
+$('roles').innerHTML=R.map(function(r){return '<div class="bg-surface p-7"><span class="ico">'+svg(r[0])+'</span><h3 class="mt-5 text-xl font-bold">'+r[1]+'</h3><p class="mt-1 text-sm font-bold text-brand">'+r[2]+'</p><ul class="mt-5 space-y-2.5 text-[15px] text-mute">'+r[3].map(function(x){return '<li class="flex gap-2"><span class="mt-1 h-4 w-4 shrink-0 text-sun">'+svg("check")+'</span>'+x+'</li>'}).join('')+'</ul></div>'}).join('');
+var L=[["Free","Rp0","untuk mencoba",["Hingga 10 siswa","1 guru","1 akun admin","Fitur dasar"],0],["Basic","Rp5.900","per siswa",["Hingga 30 siswa","3 guru","1 akun admin","30 siswa ≈ Rp177.000"],0],["Premium","Rp4.900","per siswa",["Hingga 120 siswa","12 guru","1 akun admin","120 siswa ≈ Rp588.000"],1],["Pro","Rp3.900","per siswa",["Hingga 240 siswa","24 guru","1 akun admin","240 siswa ≈ Rp936.000"],0]];
+$('plans').innerHTML=L.map(function(p){var h=p[4];return '<div class="flex flex-col rounded-3xl p-7 '+(h?'text-bg':'panel')+'" style="'+(h?'background:var(--ink)':'')+'"><h3 class="flex items-center gap-2 text-lg font-bold">'+p[0]+(h?'<span class="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-[#0D1220]">Populer</span>':'')+'</h3><p class="f mt-5 text-4xl font-bold">'+p[1]+'</p><p class="text-sm opacity-70">'+p[2]+'</p><ul class="mt-6 flex-1 space-y-2.5 text-[15px] font-medium">'+p[3].map(function(x){return '<li class="flex gap-2"><span class="mt-0.5 h-4 w-4 shrink-0 '+(h?'text-sun':'text-brand')+'">'+svg("check")+'</span>'+x+'</li>'}).join('')+'</ul><a href="/app" class="btn mt-7 '+(h?'bg-sun text-[#0D1220]':'btn-o')+'">Pilih '+p[0]+'</a></div>'}).join('');
+var Q=[["Siapa yang membuat akun guru dan siswa?","Admin sekolah, satu per satu atau massal lewat CSV. Setiap akun baru menerima email berisi kata sandi awal, dan siswa bisa menggantinya setelah masuk."],["Bagaimana dengan video pelajaran?","Guru mengunggah video ke YouTube lalu menempel tautannya di pelajaran. Siswa menonton langsung di LerniaLMS dan progresnya tercatat."],["Berapa batas ukuran file?","Unggahan langsung maksimal 2 MB per file. Untuk file lebih besar, tempel tautan Google Drive."],["Apakah ada uji coba gratis?","Ada. Paket Free mencakup 10 siswa, 1 guru, dan 1 admin tanpa kartu kredit."],["Bisa dipakai lewat ponsel?","Bisa, lewat browser ponsel. Aplikasi mobile masuk rencana pengembangan."]];
+$('faq-l').innerHTML=Q.map(function(q){return '<details class="py-5"><summary class="flex items-center justify-between gap-4 text-lg font-bold">'+q[0]+'<span class="pl text-2xl text-brand">+</span></summary><p class="mt-3 text-mute">'+q[1]+'</p></details>'}).join('');
+var M=[["Fitur","#fitur",3,[["book","Kursus dan materi","Modul, pelajaran, video, dokumen","#fitur"],["quiz","Kuis dan tugas","Lima jenis soal, nilai otomatis","#fitur"],["ok","Absensi","Catat dan ekspor PDF atau Excel","#fitur"],["mega","Pengumuman","Sematkan dan jadwalkan info","#fitur"],["award","Progres dan sertifikat","Pantau belajar, cetak sertifikat","#fitur"],["upload","Akun massal","Buat akun siswa lewat CSV","#fitur"]]],["Peran","#peran",3,[["school","Admin sekolah","lernialms.com/app","#peran"],["cap","Guru","lernialms.com/teacher","#peran"],["user","Siswa","lernialms.com/student","#peran"]]],["Harga","#harga",4,[["user","Free","Rp0, hingga 10 siswa","#harga"],["users","Basic","Rp5.900 per siswa","#harga"],["chart","Premium","Rp4.900 per siswa","#harga"],["award","Pro","Rp3.900 per siswa","#harga"]]],["Bantuan","#faq",3,[["file","Pertanyaan umum","Jawaban cepat seputar LerniaLMS","#faq"],["mega","Hubungi kami","halo@lernialms.com","mailto:halo@lernialms.com"],["arrow","Mulai gratis","Daftarkan sekolahmu","#harga"],["school","Masuk admin","Dasbor sekolah","/app"],["cap","Masuk guru","Dasbor guru","/teacher"],["user","Masuk siswa","Dasbor siswa","/student"]]]];
+$('nav').innerHTML=M.map(function(m){return '<div class="grp flex items-center"><a href="'+m[1]+'" class="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold text-mute" aria-haspopup="true">'+m[0]+'<span class="h-4 w-4">'+svg("chev")+'</span></a><div class="dd absolute left-0 right-0 top-full pt-3"><div class="panel grid gap-1 rounded-3xl p-3  shadow grid-cols-'+m[2]+'">'+m[3].map(function(i){return '<a href="'+i[3]+'" class="flex gap-3 rounded-2xl p-3 hover:bg-alt"><span class="ico">'+svg(i[0])+'</span><span><b class="block text-sm">'+i[1]+'</b><span class="text-xs text-mute">'+i[2]+'</span></span></a>'}).join('')+'</div></div></div>'}).join('');
+var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.b-hero .wrap>*,main h2,main .tile,#plans>div,#roles>div,#faq-l details,main blockquote,.b-cta .wrap>div').forEach(function(el){var i=Array.prototype.indexOf.call(el.parentNode.children,el);el.style.transitionDelay=(i%4)*90+'ms';el.classList.add('rv');rm?el.classList.add('in'):io.observe(el)});
+var bl=document.querySelectorAll('.blob'),pb=$('pbar'),tk=0;
+function frame(){tk=0;var vh=innerHeight;pb.style.width=(scrollY/Math.max(1,document.documentElement.scrollHeight-vh)*100)+'%';if(!rm)bl.forEach(function(b){var r=b.parentNode.getBoundingClientRect();b.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*parseFloat(b.dataset.s))+'px,0)'})}
+addEventListener('scroll',function(){if(!tk)tk=requestAnimationFrame(frame)},{passive:true});frame();
+</script>
+</body>
+</html>

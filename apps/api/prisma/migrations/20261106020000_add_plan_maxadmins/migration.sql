@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "plans" ADD COLUMN "maxAdmins" INTEGER NOT NULL DEFAULT 1;

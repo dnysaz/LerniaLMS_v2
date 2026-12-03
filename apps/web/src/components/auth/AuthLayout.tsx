@@ -1,0 +1,114 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { Icon } from "@/components/ui/Icon";
+
+type AuthLayoutProps = {
+  title: string;
+  description: string;
+  children: ReactNode;
+  footer?: ReactNode;
+};
+
+const HIGHLIGHTS = [
+  "Materials, assignments, quizzes, and grades in one place",
+  "Neat attendance and announcements",
+  "Four roles: superadmin, admin, teacher, student",
+];
+
+export function AuthLayout({
+  title,
+  description,
+  children,
+  footer,
+}: AuthLayoutProps) {
+  return (
+    <div className="band b-hero flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <div className="w-full max-w-5xl">
+        <div className="panel grid w-full overflow-hidden rounded-[32px] shadow-[0_40px_80px_-48px_rgba(13,18,32,.45)] lg:grid-cols-[1.05fr_1fr]">
+          <aside
+            className="relative hidden flex-col justify-between gap-12 p-10 lg:flex"
+            style={{ background: "var(--brand)", color: "var(--onb)" }}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-20"
+              style={{ background: "currentColor" }}
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full opacity-10"
+              style={{ background: "currentColor" }}
+            />
+
+            <div className="relative">
+              <Link
+                href="/"
+                className="f flex items-center gap-2 text-lg font-extrabold"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15">
+                  <Icon name="cap" className="h-4 w-4" />
+                </span>
+                LerniaLMS
+              </Link>
+
+              <h2 className="f mt-14 max-w-sm text-4xl font-bold leading-[1.1]">
+                Neat classes, focused learning.
+              </h2>
+              <p className="mt-4 max-w-sm text-[15px] opacity-85">
+                One platform for the whole school — from admin, teacher, to
+                student.
+              </p>
+
+              <ul className="mt-8 space-y-3 text-sm font-medium">
+                {HIGHLIGHTS.map((item) => (
+                  <li key={item} className="flex gap-2.5">
+                    <span className="mt-0.5 h-4 w-4 shrink-0">
+                      <Icon name="check" className="h-4 w-4" />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="relative text-xs opacity-70">
+              © {new Date().getFullYear()} LerniaLMS
+            </p>
+          </aside>
+
+          <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
+            <Link
+              href="/"
+              className="f mb-8 inline-flex items-center gap-2 text-lg font-extrabold lg:hidden"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-onb">
+                <Icon name="cap" className="h-4 w-4" />
+              </span>
+              LerniaLMS
+            </Link>
+
+            <div>
+              <h1 className="f text-2xl font-bold sm:text-3xl">{title}</h1>
+              <p className="mt-2 text-sm text-mute">{description}</p>
+            </div>
+
+            <div className="mt-7">{children}</div>
+
+            {footer ? (
+              <div className="mt-7 border-t border-line pt-5 text-sm text-mute">
+                {footer}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <p className="mt-5 text-center text-xs text-mute">
+          <Link href="/" className="hover:text-ink">
+            ← Back to home
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}

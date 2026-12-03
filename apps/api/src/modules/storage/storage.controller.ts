@@ -1,0 +1,106 @@
+import {
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Post,
+  Query,
+  Req,
+  Res,
+} from "@nestjs/common";
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
+import type { Request, Response } from "express";
+
+import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { Public } from "../../common/decorators/public.decorator.js";
+import { Roles } from "../../common/decorators/roles.decorator.js";
+import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { UploadDocumentDto } from "./dto/upload-document.dto.js";
+import { UploadImageDto } from "./dto/upload-image.dto.js";
+import { StorageService } from "./storage.service.js";
+
+@ApiTags("storage")
+@Controller("storage")
+export class StorageController {
+  constructor(private readonly storage: StorageService) {}
+
+  @Post("images")
+  @ApiBearerAuth()
+  @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
+  @ApiOperation({ summary: "Upload a compressed image to object storage" })
+  @ApiCreatedResponse({ description: "Image stored" })
+  async uploadImage(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Body() dto: UploadImageDto,
+    @Req() request: Request,
+  ) {
+    const stored = await this.storage.uploadImageDataUrl(
+      dto.dataUrl,
+      dto.folder || "misc",
+      actor,
+    );
+
+    const origin = `${request.protocol}://${request.get("host")}`;
+    const url =
+      this.storage.publicUrl(stored.key) ||
+      `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`;
+
+    return { ...stored, url };
+  }
+
+  @Post("documents")
+  @ApiBearerAuth()
+  @Roles("ADMIN", "SUPERADMIN")
+  @ApiOperation({ summary: "Upload a PDF document to object storage" })
+  @ApiCreatedResponse({ description: "Document stored" })
+  async uploadDocument(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Body() dto: UploadDocumentDto,
+    @Req() request: Request,
+  ) {
+    const stored = await this.storage.uploadDocumentDataUrl(
+      dto.dataUrl,
+      dto.folder || "curriculum",
+      actor,
+    );
+
+    const origin = `${request.protocol}://${request.get("host")}`;
+    const url =
+      this.storage.publicUrl(stored.key) ||
+      `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`;
+
+    return { ...stored, url };
+  }
+
+  @Public()
+  @Get("files")
+  @ApiOperation({ summary: "Serve a stored file" })
+  @ApiOkResponse({ description: "File contents" })
+  async serveFile(
+    @Query("key") key: string | undefined,
+    @Res() response: Response,
+  ) {
+    if (!key || key.includes("..") || key.startsWith("/")) {
+      throw new NotFoundException("File not found");
+    }
+
+    const file = await this.storage.getObject(key);
+
+    response.setHeader("Content-Type", file.contentType);
+    response.setHeader("Content-Length", String(file.body.length));
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Content-Security-Policy", "sandbox");
+    response.setHeader(
+      "Content-Disposition",
+      `inline; filename="${key.split("/").pop() ?? "file"}"`,
+    );
+    response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    response.end(file.body);
+  }
+}

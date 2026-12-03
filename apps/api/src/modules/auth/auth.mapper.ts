@@ -1,0 +1,31 @@
+import type { UserProfile } from "@lernialms/shared";
+import type { Prisma } from "@prisma/client";
+
+export type UserWithSchool = Prisma.UserGetPayload<{
+  include: { school: true };
+}> & {
+  class?: { id: string; name: string } | null;
+};
+
+export function toUserProfile(user: UserWithSchool): UserProfile {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role as UserProfile["role"],
+    status: user.status as UserProfile["status"],
+    schoolId: user.schoolId,
+    schoolName: user.school?.name ?? null,
+    avatarUrl: user.avatarUrl,
+    classId: user.classId,
+    className: user.class?.name ?? null,
+    studentCode: user.studentCode,
+    emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+    phone: (user as any).phone ?? null,
+    bio: (user as any).bio ?? null,
+    address: (user as any).address ?? null,
+    parentName: (user as any).parentName ?? null,
+    previousSchool: (user as any).previousSchool ?? null,
+    entryYear: (user as any).entryYear ?? null,
+  };
+}

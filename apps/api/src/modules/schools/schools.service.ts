@@ -1,0 +1,273 @@
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import type { Paginated } from "@lernialms/shared";
+import type { Prisma } from "@prisma/client";
+
+import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { PrismaService } from "../../prisma/prisma.service.js";
+import type { QuerySchoolsDto } from "./dto/query-schools.dto.js";
+import type { UpdateSchoolDto } from "./dto/update-school.dto.js";
+
+export type SchoolSummary = {
+  id: string;
+  name: string;
+  slug: string;
+  userCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+export type SchoolListSummary = SchoolSummary & {
+  logoUrl: string | null;
+  plan: {
+    id: string;
+    name: string;
+    status: string;
+    pricePerStudent: number;
+    maxStudents: number;
+    cycle: string;
+  } | null;
+};
+
+@Injectable()
+export class SchoolsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async current(actor: AuthenticatedUser): Promise<SchoolSummary> {
+    if (!actor.schoolId) {
+      throw new ForbiddenException("Account not linked to a school");
+    }
+
+    const school = await this.prisma.school.findUnique({
+      where: { id: actor.schoolId },
+      include: { _count: { select: { users: true } } },
+    });
+
+    if (!school) {
+      throw new NotFoundException("School not found");
+    }
+
+    return this.toSummary(school);
+  }
+
+  async update(
+    actor: AuthenticatedUser,
+    dto: UpdateSchoolDto,
+  ): Promise<SchoolSummary> {
+    if (!actor.schoolId) {
+      throw new ForbiddenException("Account not linked to a school");
+    }
+
+    const name = dto.name.trim();
+
+    const [school] = await this.prisma.$transaction([
+      this.prisma.school.update({
+        where: { id: actor.schoolId },
+        data: { name },
+        include: { _count: { select: { users: true } } },
+      }),
+      this.prisma.schoolSetting.upsert({
+        where: {
+          schoolId_key: { schoolId: actor.schoolId, key: "schoolName" },
+        },
+        update: { value: name },
+        create: {
+          schoolId: actor.schoolId,
+          key: "schoolName",
+          value: name,
+        },
+      }),
+    ]);
+
+    return this.toSummary(school);
+  }
+
+  async rename(
+    actor: AuthenticatedUser,
+    id: string,
+    dto: UpdateSchoolDto,
+  ): Promise<SchoolSummary> {
+    if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("Only superadmin can edit schools");
+    }
+
+    const name = dto.name.trim();
+
+    const [school] = await this.prisma.$transaction([
+      this.prisma.school.update({
+        where: { id },
+        data: { name },
+        include: { _count: { select: { users: true } } },
+      }),
+      this.prisma.schoolSetting.upsert({
+        where: { schoolId_key: { schoolId: id, key: "schoolName" } },
+        update: { value: name },
+        create: { schoolId: id, key: "schoolName", value: name },
+      }),
+    ]);
+
+    return this.toSummary(school);
+  }
+
+  async remove(
+    actor: AuthenticatedUser,
+    id: string,
+  ): Promise<{ id: string }> {
+    if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("Only superadmin can delete schools");
+    }
+
+    const existing = await this.prisma.school.findUnique({ where: { id } });
+
+    if (!existing) {
+      throw new NotFoundException("School not found");
+    }
+
+    await this.prisma.school.delete({ where: { id } });
+
+    return { id };
+  }
+
+  async detail(actor: AuthenticatedUser, id: string) {
+    if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("Only superadmin can view school details");
+    }
+
+    const school = await this.prisma.school.findUnique({
+      where: { id },
+      include: {
+        subscription: { include: { plan: true } },
+        users: {
+          where: { role: "ADMIN" },
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            avatarUrl: true,
+            status: true,
+            lastLoginAt: true,
+            createdAt: true,
+          },
+        },
+        settings: true,
+      },
+    });
+
+    if (!school) {
+      throw new NotFoundException("School not found");
+    }
+
+    const [students, teachers, classes, courses] = await Promise.all([
+      this.prisma.user.count({ where: { schoolId: id, role: "STUDENT" } }),
+      this.prisma.user.count({ where: { schoolId: id, role: "TEACHER" } }),
+      this.prisma.class.count({ where: { schoolId: id } }),
+      this.prisma.course.count({ where: { schoolId: id } }),
+    ]);
+
+    const settings = new Map(
+      school.settings.map((setting) => [setting.key, setting.value]),
+    );
+    const value = (key: string) => settings.get(key)?.trim() || null;
+
+    return {
+      id: school.id,
+      name: school.name,
+      slug: school.slug,
+      createdAt: school.createdAt,
+      updatedAt: school.updatedAt,
+      profile: {
+        logoUrl: value("logoUrl"),
+        address: value("address"),
+        city: value("city"),
+        bio: value("bio"),
+        email: value("email"),
+        phone: value("phone"),
+        academicYear: value("academicYear"),
+        semester: value("semester"),
+      },
+      counts: { students, teachers, classes, courses },
+      admins: school.users,
+      subscription: school.subscription
+        ? {
+            status: school.subscription.status,
+            startedAt: school.subscription.startedAt,
+            renewsAt: school.subscription.renewsAt,
+            createdAt: school.subscription.createdAt,
+            plan: school.subscription.plan,
+          }
+        : null,
+    };
+  }
+
+  async list(query: QuerySchoolsDto): Promise<Paginated<SchoolListSummary>> {
+    const where: Prisma.SchoolWhereInput = {};
+
+    if (query.search) {
+      const search = query.search.trim();
+      where.OR = [
+        { name: { contains: search, mode: "insensitive" } },
+        { slug: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    const [schools, total] = await this.prisma.$transaction([
+      this.prisma.school.findMany({
+        where,
+        include: {
+          _count: { select: { users: true } },
+          subscription: { include: { plan: true } },
+          settings: {
+            where: { key: "logoUrl" },
+            select: { key: true, value: true },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        skip: query.skip,
+        take: query.limit,
+      }),
+      this.prisma.school.count({ where }),
+    ]);
+
+    return {
+      items: schools.map((school) => ({
+        ...this.toSummary(school),
+        logoUrl:
+          school.settings.find((setting) => setting.key === "logoUrl")?.value ||
+          null,
+        plan: school.subscription
+          ? {
+              id: school.subscription.plan.id,
+              name: school.subscription.plan.name,
+              status: school.subscription.status,
+              pricePerStudent: school.subscription.plan.pricePerStudent,
+              maxStudents: school.subscription.plan.maxStudents,
+              cycle: school.subscription.plan.cycle,
+            }
+          : null,
+      })),
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
+  }
+
+  private toSummary(
+    school: Prisma.SchoolGetPayload<{
+      include: { _count: { select: { users: true } } };
+    }>,
+  ): SchoolSummary {
+    return {
+      id: school.id,
+      name: school.name,
+      slug: school.slug,
+      userCount: school._count.users,
+      createdAt: school.createdAt,
+      updatedAt: school.updatedAt,
+    };
+  }
+}
