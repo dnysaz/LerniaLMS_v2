@@ -26,12 +26,6 @@ function rupiah(value: number): string {
   return `Rp${Math.round(value).toLocaleString("id-ID")}`;
 }
 
-function discountedPrice(plan: ApiPlan): number {
-  const tax = (plan.taxPercentage || 0) / 100;
-  const discount = (plan.discountPercentage || 0) / 100;
-  return Math.round(plan.pricePerStudent * (1 + tax) * (1 - discount));
-}
-
 const MAX_VISIBLE = 4;
 
 type PricingProps = {
@@ -251,7 +245,6 @@ export function PlanCard({
   }
 
   const showDiscount = Boolean(plan.showDiscount && plan.discountPercentage > 0);
-  const finalPrice = discountedPrice(plan);
   const isRecommended = Boolean(plan.recommended || plan.isPopular);
 
   const months = Number(plan.cycle) || 1;
@@ -295,7 +288,7 @@ export function PlanCard({
               {rupiah(plan.pricePerStudent)}
             </p>
           ) : null}
-          <p className="f text-3xl font-bold">{rupiah(finalPrice)}</p>
+          <p className="f text-3xl font-bold">{rupiah(plan.pricePerStudent)}</p>
         </div>
         <p className="text-sm opacity-70">per student / month</p>
         {isFree ? (
@@ -379,7 +372,7 @@ export function PlanCard({
           <Link
             href="/register"
             className={`btn mt-6 ${
-              isRecommended ? "bg-sun text-[#0D1220]" : "btn-o"
+              isRecommended ? "bg-sun text-[#0D1220]" : isFree ? "bg-ink text-onb" : "btn-o"
             }`}
           >
             {isFree ? "Try Now!" : `Choose ${plan.name}`}
