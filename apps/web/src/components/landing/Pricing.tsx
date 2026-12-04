@@ -75,7 +75,7 @@ export function Pricing({ showIntro = true }: PricingProps) {
   // Sort plans: Free Package (pricePerStudent === 0) first, then others by price
   const freePlan = plans.find((p) => p.pricePerStudent === 0);
   const otherPlans = plans.filter((p) => p.pricePerStudent > 0);
-  otherPlans.sort((a, b) => a.pricePerStudent - b.pricePerStudent);
+  otherPlans.sort((a, b) => b.pricePerStudent - a.pricePerStudent);
   const sortedPlans = freePlan ? [freePlan, ...otherPlans] : plans;
   const visiblePlans = sortedPlans.slice(0, 6);
   const useCarousel = visiblePlans.length > MAX_VISIBLE;

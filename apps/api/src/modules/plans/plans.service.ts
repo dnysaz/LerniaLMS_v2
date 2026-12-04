@@ -21,6 +21,7 @@ export type PlanSummary = {
   discountPercentage: number;
   features: string | null;
   recommended: boolean;
+  isPopular: boolean;
   showDiscount: boolean;
   isPublic: boolean;
   schoolCount: number;
@@ -55,6 +56,7 @@ export class PlansService {
       discountPercentage: p.discountPercentage,
       features: p.features ?? null,
       recommended: p.recommended ?? false,
+      isPopular: p.isPopular ?? false,
       showDiscount: p.showDiscount ?? false,
       isPublic: p.isPublic ?? true,
       schoolCount: p._count?.subscriptions ?? 0,
@@ -84,6 +86,7 @@ export class PlansService {
       discountPercentage: created.discountPercentage,
       features: created.features ?? null,
       recommended: created.recommended ?? false,
+      isPopular: created.isPopular ?? false,
       showDiscount: created.showDiscount ?? false,
       isPublic: created.isPublic ?? true,
       schoolCount: created._count?.subscriptions ?? 0,
@@ -111,6 +114,7 @@ export class PlansService {
       discountPercentage: updated.discountPercentage,
       features: updated.features ?? null,
       recommended: updated.recommended ?? false,
+      isPopular: updated.isPopular ?? false,
       showDiscount: updated.showDiscount ?? false,
       isPublic: updated.isPublic ?? true,
       schoolCount: updated._count?.subscriptions ?? 0,

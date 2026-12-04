@@ -46,6 +46,11 @@ export class CreatePlanDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
+  isPopular?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
   isPublic?: boolean;
 
   @ApiPropertyOptional()
