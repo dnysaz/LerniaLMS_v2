@@ -120,6 +120,8 @@ async function main(): Promise<void> {
       pricePerStudent: 9900,  // Rp. 9.900 per student per month
       maxStudents: 50,
       maxTeachers: 5,
+      taxPercentage: 11,
+      isPopular: false,
       features: "Email Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
       cycle: "1", // monthly
     },
@@ -128,6 +130,8 @@ async function main(): Promise<void> {
       pricePerStudent: 7900,  // Rp. 7.900 per student per month
       maxStudents: 150,
       maxTeachers: 15,
+      taxPercentage: 11,
+      isPopular: true,
       features: "Email Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
       cycle: "1", // monthly
     },
@@ -136,6 +140,8 @@ async function main(): Promise<void> {
       pricePerStudent: 5900,  // Rp. 5.900 per student per month
       maxStudents: 350,
       maxTeachers: 35,
+      taxPercentage: 11,
+      isPopular: false,
       features: "Priority Support, Free Trainee App via Zoom, Free 1 times Trainee on locations, Pay 6month / 12 Month",
       cycle: "1", // monthly
     },
@@ -144,7 +150,9 @@ async function main(): Promise<void> {
       pricePerStudent: 0,  // Rp. 0 per student per month
       maxStudents: 10,
       maxTeachers: 1,
-      features: "In App Support, Free Trainee App via Zoom",
+      taxPercentage: 11,
+      isPopular: true,
+      features: "In App Support, Free Trainee App via Zoom"
       cycle: "1", // monthly
     },
   ];
