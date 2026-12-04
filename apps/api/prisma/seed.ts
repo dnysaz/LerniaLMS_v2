@@ -122,7 +122,7 @@ async function main(): Promise<void> {
       maxTeachers: 5,
       taxPercentage: 11,
       isPopular: false,
-      features: "Email Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
+      features: "Email Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
       cycle: "1", // monthly
     },
     {
@@ -132,7 +132,7 @@ async function main(): Promise<void> {
       maxTeachers: 15,
       taxPercentage: 11,
       isPopular: true,
-      features: "Email Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
+      features: "Email Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
       cycle: "1", // monthly
     },
     {
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
       maxTeachers: 35,
       taxPercentage: 11,
       isPopular: false,
-      features: "Priority Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
+      features: "Priority Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
       cycle: "1", // monthly
     },
     {
@@ -152,7 +152,7 @@ async function main(): Promise<void> {
       maxTeachers: 1,
       taxPercentage: 11,
       isPopular: true,
-      features: "In App Support, Free Trainee App via Zoom",
+      features: "In App Support\nFree Trainee App via Zoom",
       cycle: "1", // monthly
     },
   ];

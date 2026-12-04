@@ -274,7 +274,11 @@ export function PlanCard({
         className={`relative flex h-full flex-col overflow-hidden rounded-2xl p-6 ${
           isRecommended ? "text-bg" : "panel"
         }`}
-        style={isRecommended ? { background: "var(--ink)" } : undefined}
+        style={
+  plan.isPopular
+    ? { background: "linear-gradient(135deg, var(--ink) 0%, #0a1020 100%)" }
+    : isRecommended ? { background: "var(--ink)" } : undefined
+}
       >
         <h3 className="flex items-center gap-2 text-base font-bold">
           {plan.name}
@@ -378,7 +382,7 @@ export function PlanCard({
               isRecommended ? "bg-sun text-[#0D1220]" : "btn-o"
             }`}
           >
-            Choose {plan.name}
+            {isFree ? "Try Now!" : `Choose ${plan.name}`}
           </Link>
         )}
       </div>
