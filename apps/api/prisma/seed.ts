@@ -177,7 +177,14 @@ async function main(): Promise<void> {
       });
       console.log(`Created plan: ${plan.name}`);
     } else {
-      console.log(`Plan already exists: ${plan.name}`);
+      await prisma.plan.update({
+        where: { name: plan.name },
+        data: {
+          taxPercentage: plan.taxPercentage,
+          isPopular: plan.isPopular,
+        },
+      });
+      console.log(`Updated plan: ${plan.name}`);
     }
   }
 }
