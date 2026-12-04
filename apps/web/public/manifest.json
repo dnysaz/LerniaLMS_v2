@@ -1,7 +1,7 @@
 {
   "name": "LerniaLMS",
   "short_name": "LerniaLMS",
-  "description": "Learning management system untuk school, madrasah, dan lembaga kursus",
+  "description": "Learning management system for schools, madrasas, and course providers",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

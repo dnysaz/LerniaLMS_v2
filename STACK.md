@@ -16,8 +16,8 @@
 
 ## Architecture
 - Next.js (frontend) → NestJS (backend API) → PostgreSQL / R2
-- Real-time: **belum diimplementasikan** (rencana Socket.io)
-- Background jobs: **belum diimplementasikan** (rencana BullMQ/Redis)
+- Real-time: **not implemented yet** (Socket.io planned)
+- Background jobs: **not implemented yet** (BullMQ/Redis planned)
 
 ## Auth
 - Google OAuth 2.0 (login with Google)
@@ -32,8 +32,8 @@
 - Lesson/video content via YouTube/Drive/Canva links (no transcoding)
 - Quiz & grading
 - Admin dashboard
-- Enrollment & progress tracking — **rencana** (model belum ada)
-- Certificates — **rencana** (UI masih dummy)
+- Enrollment & progress tracking — **planned** (model does not exist yet)
+- Certificates — **planned** (UI is still a dummy)
 
 ## Deployment
 - VPS with Docker

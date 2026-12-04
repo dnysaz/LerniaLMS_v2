@@ -99,7 +99,7 @@ export function Pricing({ showIntro = true }: PricingProps) {
   `.trim();
 
   return (
-    <section id="harga" className="band b-harga">
+    <section id="pricing" className="band b-pricing">
       <span
         aria-hidden="true"
         className="blob"

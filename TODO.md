@@ -63,16 +63,16 @@
 - [x] Replace dummy data with API calls + loading/error states
 - [x] Keep dummy fallback where API not ready
 - [x] Todo List CRUD (create/toggle/delete per role)
-- [x] Billing Notification H-30 hari (invoice due alerts)
+- [x] Billing notification 30 days ahead (invoice due alerts)
 
 ## Phase 5 — Testing
-- [ ] API E2E for new modules (belum ada)
-- [ ] Playwright for forms + navigation (belum ada)
+- [ ] API E2E for new modules (not yet)
+- [ ] Playwright for forms + navigation (not yet)
 - [x] Typecheck + build green
-- [x] Unit test isolasi tenant untuk `CoursesService` (Vitest)
+- [x] Tenant isolation unit test for `CoursesService` (Vitest)
 - [x] Unit test CSRF double-submit (Vitest)
 - [ ] Todo List E2E tested
-- [ ] Notification system logika harian verified
+- [ ] Daily notification logic verified
 
 ## Notes
 - Multi-tenancy via schoolId; superadmin bypasses school scope.
@@ -80,7 +80,7 @@
 - All new endpoints under /v1 with JWT guard.
 - Dummy data remains until API wired; do not delete prematurely.
 - Phase 4 complete: all role page forms wired to live APIs with dummy fallback.
-- Phase 5 **belum** selesai: yang ada baru unit test (Vitest), belum E2E/Playwright.
-- **Baru: Todo List CRUD** — bisa dibuat per-role (superadmin/admin/guru/siswa), bisa di-tick/dihapus.
-- **Billing notification H-30** masih berupa UI/klaim; belum ada scheduler `@nestjs/schedule` yang menjalankannya.
-- **Harga paket dinamis** — Superadmin bisa edit harga per student, menambah pajak dan diskon, serta mengatur siklus pembayaran (1/3/6/12 bulan). Form available di halaman /sys-admin/plans.
+- Phase 5 is **not** complete: only unit tests (Vitest) exist; there is no E2E/Playwright yet.
+- **New: Todo List CRUD** — can be created per role (superadmin/admin/teacher/student), checked off, and deleted.
+- **Billing notification 30 days ahead** is still UI/a claim; there is no `@nestjs/schedule` scheduler running it yet.
+- **Dynamic plan pricing** — Superadmin can edit the per-student price, add taxes and discounts, and set the billing cycle (1/3/6/12 months). The form is available at `/sys-admin/plans`.

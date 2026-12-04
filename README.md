@@ -1,53 +1,53 @@
 # LerniaLMS
 
-Learning management system untuk school, madrasah, dan lembaga kursus.
-Satu platform, empat peran: superadmin, admin school, teacher, dan student.
+A learning management system for schools, madrasahs, and course providers.
+One platform, four roles: superadmin, school admin, teacher, and student.
 
 ## Status
 
-| Bagian | Status |
+| Area | Status |
 | --- | --- |
-| Perencanaan produk | ✅ `FEATURE.md`, `PRICE.md`, `STACK.md` |
+| Product planning | ✅ `FEATURE.md`, `PRICE.md`, `STACK.md` |
 | Monorepo | ✅ Turborepo + pnpm workspaces |
 | Frontend (landing page) | ✅ Next.js App Router |
-| Frontend (dashboard) | 🚧 dasbor dummy + auth |
-| Backend (NestJS) | 🚧 fondasi + auth + RBAC |
-| Fitur akademik (kursus, kuis, absensi) | ⏳ belum dimulai |
+| Frontend (dashboard) | 🚧 dummy dashboard + auth |
+| Backend (NestJS) | 🚧 foundation + auth + RBAC |
+| Academic features (courses, quizzes, attendance) | ⏳ not started |
 
-## Struktur
+## Structure
 
 ```
 .
 ├── apps/
 │   ├── api/                 # NestJS + Prisma
-│   │   ├── prisma/          # schema, migration, seed
+│   │   ├── prisma/          # schema, migrations, seed
 │   │   └── src/
-│   │       ├── common/      # guard, decorator, util
-│   │       ├── config/      # validasi environment
+│   │       ├── common/      # guards, decorators, utilities
+│   │       ├── config/      # environment validation
 │   │       └── modules/     # auth, users, schools, health
 │   └── web/                 # Next.js frontend
 │       └── src/
 │           ├── app/         # App Router
-│           ├── components/  # komponen landing & UI
-│           └── data/        # konten landing
+│           ├── components/  # landing and UI components
+│           └── data/        # landing content
 ├── packages/
-│   └── shared/              # tipe & konstanta bersama
+│   └── shared/              # shared types and constants
 ├── docker-compose.yml       # PostgreSQL + Redis
-├── FEATURE.md               # spesifikasi fitur
-├── PRICE.md                 # model harga
-├── STACK.md                 # stack & arsitektur
-├── landingpage.html         # referensi desain awal (statis)
+├── FEATURE.md               # feature specification
+├── PRICE.md                 # pricing model
+├── STACK.md                 # stack and architecture
+├── landingpage.html         # initial static design reference
 └── turbo.json
 ```
 
-## Menjalankan
+## Getting Started
 
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
 pnpm db:up          # PostgreSQL + Redis via Docker
-pnpm db:migrate     # terapkan migration
-pnpm db:seed        # akun demo
+pnpm db:migrate     # apply migrations
+pnpm db:seed        # demo accounts
 pnpm dev            # web + api + shared
 ```
 
@@ -55,62 +55,65 @@ pnpm dev            # web + api + shared
 - API: <http://localhost:4000/v1>
 - Swagger: <http://localhost:4000/docs>
 
-Tanpa Docker, arahkan `DATABASE_URL` di `apps/api/.env` ke PostgreSQL yang
-sudah berjalan, lalu jalankan `pnpm db:migrate` dan `pnpm db:seed`.
+Without Docker, point `DATABASE_URL` in `apps/api/.env` at a PostgreSQL
+instance that is already running, then run `pnpm db:migrate` and
+`pnpm db:seed`.
 
-## Perintah
+## Commands
 
-| Perintah | Keterangan |
+| Command | Description |
 | --- | --- |
-| `pnpm dev` | Jalankan semua app dalam mode watch |
-| `pnpm build` | Build semua app |
-| `pnpm start` | Jalankan hasil build |
-| `pnpm typecheck` | Cek tipe seluruh workspace |
-| `pnpm db:up` / `db:down` | Nyalakan / matikan PostgreSQL + Redis |
-| `pnpm db:migrate` | Terapkan migration Prisma |
-| `pnpm db:seed` | Content akun dan school demo |
-| `pnpm clean` | Bersihkan artefak build |
+| `pnpm dev` | Run all apps in watch mode |
+| `pnpm build` | Build all apps |
+| `pnpm start` | Run the built output |
+| `pnpm typecheck` | Type-check the whole workspace |
+| `pnpm db:up` / `db:down` | Start / stop PostgreSQL + Redis |
+| `pnpm db:migrate` | Apply Prisma migrations |
+| `pnpm db:seed` | Seed demo accounts and school |
+| `pnpm clean` | Remove build artifacts |
 
-## Rute frontend
+## Frontend Routes
 
-| Rute | Keterangan |
+| Route | Description |
 | --- | --- |
-| `/` | Landing page publik |
-| `/price` | Halaman harga |
-| `/login` | Masuk (admin, teacher, student, superadmin) |
-| `/register` | Daftarkan school + admin pertama |
-| `/app` | Admin dashboard (data contoh) |
-| `/sys-admin` | Superadmin dashboard (data contoh) |
-| `/teacher` | Teacher dashboard (data contoh) |
-| `/student` | Student dashboard (data contoh) |
+| `/` | Public landing page |
+| `/price` | Pricing page |
+| `/login` | Sign in (admin, teacher, student, superadmin) |
+| `/register` | Register a school + first admin |
+| `/app` | Admin dashboard (sample data) |
+| `/sys-admin` | Superadmin dashboard (sample data) |
+| `/teacher` | Teacher dashboard (sample data) |
+| `/student` | Student dashboard (sample data) |
 
-Dashboard per peran sudah punya tampilan lengkap dengan data statis di
-`apps/web/src/data/dashboard.ts`. Angka, nama, dan activity di dalamnya masih
-contoh — belum tersambung ke API.
+Role dashboards already have complete layouts backed by static data in
+`apps/web/src/data/dashboard.ts`. The numbers, names, and activity inside them
+are still examples — they are not yet wired to the API.
 
 ## API
 
-| Method | Path | Akses |
+| Method | Path | Access |
 | --- | --- | --- |
-| GET | `/v1/health` | publik |
-| POST | `/v1/auth/register` | publik |
-| POST | `/v1/auth/login` | publik |
-| POST | `/v1/auth/refresh` | cookie refresh |
-| POST | `/v1/auth/logout` | cookie refresh |
-| GET | `/v1/auth/me` | terautentikasi |
-| GET | `/v1/auth/google` | publik (opsional) |
+| GET | `/v1/health` | public |
+| POST | `/v1/auth/register` | public |
+| POST | `/v1/auth/login` | public |
+| POST | `/v1/auth/refresh` | refresh cookie |
+| POST | `/v1/auth/logout` | refresh cookie |
+| GET | `/v1/auth/me` | authenticated |
+| GET | `/v1/auth/google` | public (optional) |
 | GET | `/v1/users` | admin, superadmin |
 | POST | `/v1/users` | admin, superadmin |
 | PATCH | `/v1/users/:id` | admin, superadmin |
-| GET | `/v1/schools/me` | terautentikasi |
+| GET | `/v1/schools/me` | authenticated |
 | PATCH | `/v1/schools/me` | admin |
 | GET | `/v1/schools` | superadmin |
+| POST | `/v1/contact` | public |
 
-Detail auth, akun demo, dan status fitur ada di `apps/api/README.md`.
+Auth details, demo accounts, and feature status are documented in
+`apps/api/README.md`.
 
-## Langkah berikutnya
+## Next Steps
 
-1. Model akademik: kursus, modul, pelajaran, enrollment, progres.
-2. Quizzes/tugas: 5 tipe soal, attempt, timer server-side, auto-grading.
-3. Attendance, pengumuman, notifikasi in-app + Brevo.
-4. R2 (presigned upload), BullMQ, Socket.io, sertifikat PDF.
+1. Academic model: courses, modules, lessons, enrollment, progress.
+2. Quizzes/assignments: 5 question types, attempts, server-side timer, auto-grading.
+3. Attendance, announcements, in-app + Brevo notifications.
+4. R2 (presigned upload), BullMQ, Socket.io, PDF certificates.

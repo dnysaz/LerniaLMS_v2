@@ -1,5 +1,5 @@
 # Security Audit Report - LerniaLMS
-**Tanggal Audit:** 4 Desember 2026  
+**Audit Date:** December 4, 2026  
 **Auditor:** Claude (AI Security Reviewer)  
 **Scope:** Backend API (NestJS) & Frontend Web (Next.js)
 
@@ -7,9 +7,9 @@
 
 ## 📊 Executive Summary
 
-LerniaLMS adalah Learning Management System berbasis NestJS (backend) dan Next.js (frontend). Secara keseluruhan, sistem ini memiliki **fondasi keamanan yang baik** dengan implementasi proteksi terhadap serangan umum. Namun, ditemukan beberapa **celah keamanan kritis dan medium** yang perlu diperbaiki segera.
+LerniaLMS is a Learning Management System built with NestJS (backend) and Next.js (frontend). Overall, the system has a **solid security foundation** with protections against common attacks. However, several **critical and medium security gaps** were found and need to be fixed promptly.
 
-**Status Keamanan:** ⚠️ **MEDIUM RISK**
+**Security Status:** ⚠️ **MEDIUM RISK**
 
 ---
 
@@ -22,43 +22,43 @@ LerniaLMS adalah Learning Management System berbasis NestJS (backend) dan Next.j
 - `apps/api/src/modules/auth/auth.controller.ts`
 - Multiple controllers (users, classes, courses, etc.)
 
-**Deskripsi:**  
-CSRF protection hanya diterapkan pada endpoint `/auth/refresh` dan `/auth/logout`, tetapi **tidak ada pada endpoint state-changing lainnya** seperti:
-- POST `/auth/register` - Registrasi akun baru
-- POST `/auth/login` - Login (meskipun public)
+**Description:**  
+CSRF protection is only applied to the `/auth/refresh` and `/auth/logout` endpoints, but is **missing on other state-changing endpoints** such as:
+- POST `/auth/register` - Register a new account
+- POST `/auth/login` - Login (even though public)
 - POST `/users` - Create user accounts
 - POST `/classes` - Create classes
-- DELETE endpoints - Hapus data
+- DELETE endpoints - Delete data
 - PATCH endpoints - Update data
 
-**Bukti:**
+**Evidence:**
 ```typescript
 // File: auth.controller.ts
 @Public()
-@Post("register")  // ❌ Tidak ada CsrfGuard
+@Post("register")  // ❌ No CsrfGuard
 @Throttle({ default: { limit: 5, ttl: 60_000 } })
 async register(...)
 
 @Public()
 @Post("refresh")
-@UseGuards(CsrfGuard)  // ✅ Ada CsrfGuard
+@UseGuards(CsrfGuard)  // ✅ CsrfGuard present
 async refresh(...)
 ```
 
 **Impact:**  
-Attacker dapat membuat request otomatis dari situs lain untuk:
-- Membuat akun admin/user baru
-- Mengubah/menghapus data
-- Melakukan aksi atas nama user yang sedang login
+An attacker can make automated requests from another site to:
+- Create new admin/user accounts
+- Change/delete data
+- Perform actions on behalf of a logged-in user
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Tambahkan CsrfGuard pada semua state-changing endpoints
+// Add CsrfGuard to all state-changing endpoints
 @Post("register")
-@UseGuards(CsrfGuard)  // Tambahkan ini
+@UseGuards(CsrfGuard)  // Add this
 async register(...)
 
-// Atau, gunakan global CSRF protection
+// Or use global CSRF protection
 @Module({
   providers: [
     { provide: APP_GUARD, useClass: CsrfGuard },  // Global
@@ -71,21 +71,21 @@ async register(...)
 ### 2. Weak Password Reset Token Generation
 **Severity:** 🔴 CRITICAL  
 **CWE:** CWE-330 (Use of Insufficiently Random Values)  
-**Lokasi:** Tidak ditemukan implementasi token generation di file yang diaudit
+**Location:** No token generation implementation found in the audited files
 
 **Deskripsi:**  
-Sistem menggunakan `AuthToken` untuk password reset dan email verification, tetapi **tidak terlihat implementasi random token generation yang aman**. Jika menggunakan `uuid(7)` dari Prisma, ini **kurang aman** untuk token sensitif.
+The system uses `AuthToken` for password reset and email verification, but **no secure random token generation implementation is visible**. If it uses Prisma's `uuid(7)`, that is **not secure enough** for sensitive tokens.
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
 import { randomBytes } from "node:crypto";
 
 function generateSecureToken(): string {
-  // Minimal 32 bytes (256 bits) untuk security token
+  // At least 32 bytes (256 bits) for security tokens
   return randomBytes(32).toString("base64url");
 }
 
-// Hash token sebelum disimpan di database
+// Hash the token before storing it in the database
 const tokenHash = createHash("sha256")
   .update(token)
   .digest("hex");
@@ -101,11 +101,11 @@ const tokenHash = createHash("sha256")
 - Multiple service files
 
 **Deskripsi:**  
-Meskipun ada authorization checks, beberapa endpoint memiliki **risiko IDOR** karena:
-1. User ID diambil langsung dari parameter URL
-2. Authorization check kadang hanya berdasarkan role, bukan ownership
+Although authorization checks exist, some endpoints carry **IDOR risk** because:
+1. The user ID is taken directly from a URL parameter
+2. Authorization checks are sometimes based only on role, not ownership
 
-**Bukti:**
+**Evidence:**
 ```typescript
 // File: users.service.ts:74
 async findOne(actor: AuthenticatedUser, idOrCode: string): Promise<UserProfile> {
@@ -113,7 +113,7 @@ async findOne(actor: AuthenticatedUser, idOrCode: string): Promise<UserProfile> 
     where: { id: idOrCode },  // ❌ Direct parameter usage
   });
   
-  // Authorization check ada tapi setelah fetch
+  // Authorization check exists but only after the fetch
   if (actor.role !== "ADMIN" || actor.schoolId !== user.schoolId) {
     throw new ForbiddenException();
   }
@@ -121,17 +121,17 @@ async findOne(actor: AuthenticatedUser, idOrCode: string): Promise<UserProfile> 
 ```
 
 **Impact:**  
-Attacker dapat:
-- Mengakses data user lain dengan menebak/bruteforce UUID
-- Mengubah data user lain jika authorization lemah
+An attacker can:
+- Access another user's data by guessing/brute-forcing a UUID
+- Modify another user's data if authorization is weak
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Tambahkan schoolId ke WHERE clause sejak awal
+// Add schoolId to the WHERE clause from the start
 async findOne(actor: AuthenticatedUser, idOrCode: string) {
   const where: Prisma.UserWhereInput = { id: idOrCode };
   
-  // Batasi sejak awal, bukan setelah fetch
+  // Restrict from the start, not after the fetch
   if (actor.role === "ADMIN" && actor.schoolId) {
     where.schoolId = actor.schoolId;
   }
@@ -152,15 +152,15 @@ async findOne(actor: AuthenticatedUser, idOrCode: string) {
 **Lokasi:** `apps/api/src/modules/auth/auth.controller.ts`
 
 **Deskripsi:**  
-Meskipun ada `@Throttle` decorator, konfigurasi rate limiting **terlalu permisif**:
-- Login: 10 requests/60s = **1 login attempt setiap 6 detik**
+Although there is a `@Throttle` decorator, the rate limiting configuration is **too permissive**:
+- Login: 10 requests/60s = **1 login attempt every 6 seconds**
 - Forgot Password: 5 requests/60s
 - Register: 5 requests/60s
 
-**Bukti:**
+**Evidence:**
 ```typescript
 @Post("login")
-@Throttle({ default: { limit: 10, ttl: 60_000 } })  // ⚠️ Terlalu tinggi
+@Throttle({ default: { limit: 10, ttl: 60_000 } })  // ⚠️ Too high
 async login(...)
 ```
 
@@ -169,14 +169,14 @@ async login(...)
 - Password spraying attacks
 - Account enumeration
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Implementasi progressive delay atau captcha setelah N attempts
+// Implement progressive delay or a captcha after N attempts
 @Throttle({ default: { limit: 3, ttl: 300_000 } })  // 3 attempts per 5 minutes
 async login(...)
 
-// Atau gunakan IP-based + account-based rate limiting
-// Tambahkan Redis untuk tracking failed attempts per user
+// Or use IP-based + account-based rate limiting
+// Add Redis to track failed attempts per user
 ```
 
 ---
@@ -190,24 +190,24 @@ async login(...)
 - `apps/api/src/modules/lessons/*` - Lesson content
 
 **Deskripsi:**  
-User-generated content seperti board notes, announcements, dan lesson content **tidak di-sanitize** sebelum disimpan atau ditampilkan. Meskipun ada `ValidationPipe`, tidak ada HTML sanitization.
+User-generated content such as board notes, announcements, and lesson content is **not sanitized** before being stored or displayed. Although there is a `ValidationPipe`, there is no HTML sanitization.
 
-**Bukti:**
+**Evidence:**
 ```typescript
-// Tidak ada sanitization pada content field
+// No sanitization on the content field
 @Post()
 create(@Body() dto: { content: string }) {
-  // ❌ Langsung disimpan tanpa sanitization
+  // ❌ Stored directly without sanitization
   return this.prisma.boardNote.create({ data: dto });
 }
 ```
 
 **Impact:**
 - Stored XSS attacks
-- Attacker dapat inject malicious scripts
+- An attacker can inject malicious scripts
 - Session hijacking melalui XSS
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
 import DOMPurify from "isomorphic-dompurify";
 
@@ -218,7 +218,7 @@ function sanitizeHtml(dirty: string): string {
   });
 }
 
-// Atau gunakan markdown dengan sanitization
+// Or use markdown with sanitization
 ```
 
 ---
@@ -229,35 +229,35 @@ function sanitizeHtml(dirty: string): string {
 **Lokasi:** `apps/api/src/modules/storage/storage.controller.ts`
 
 **Deskripsi:**  
-File upload endpoint memiliki **validasi yang tidak cukup**:
-1. Hanya validasi content-type dari client (mudah di-spoof)
-2. Tidak ada magic byte validation
-3. Ukuran file hanya dibatasi di body parser (1MB), tapi presigned upload bisa bypass
+The file upload endpoint has **insufficient validation**:
+1. It only validates the content-type from the client (easy to spoof)
+2. There is no magic-byte validation
+3. File size is only limited in the body parser (1MB), but presigned uploads can bypass it
 
-**Bukti:**
+**Evidence:**
 ```typescript
 // File: storage.controller.ts:107-118
 @Get("files")
 async serveFile(@Query("key") key: string) {
-  // ⚠️ Hanya check ".." dan "/", tidak ada whitelist
+  // ⚠️ Only checks ".." and "/", no whitelist
   if (!key || key.includes("..") || key.startsWith("/")) {
     throw new NotFoundException();
   }
   
-  // ❌ Langsung serve file tanpa validasi ulang tipe file
+  // ❌ Serves the file directly without re-validating the file type
   const file = await this.storage.getObject(key);
   response.setHeader("Content-Type", file.contentType);
 }
 ```
 
 **Impact:**
-- Upload file executable/malicious
-- Path traversal (meskipun ada basic check)
-- Serve malicious content dengan MIME type yang salah
+- Upload executable/malicious files
+- Path traversal (even with a basic check)
+- Serve malicious content with the wrong MIME type
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Validasi magic bytes, bukan hanya extension/content-type
+// Validate magic bytes, not just extension/content-type
 import fileType from "file-type";
 
 async validateUpload(buffer: Buffer, allowedTypes: string[]) {
@@ -287,17 +287,17 @@ if (!ALLOWED_KEY_PATTERN.test(key)) {
 **Lokasi:** `apps/api/src/config/env.ts:9`
 
 **Deskripsi:**  
-JWT secret minimal hanya **32 karakter**, seharusnya **minimal 64 karakter (512 bits)** untuk HS512.
+The minimum JWT secret is only **32 characters**; it should be **at least 64 characters (512 bits)** for HS512.
 
-**Bukti:**
+**Evidence:**
 ```typescript
-JWT_SECRET: z.string().min(32, "JWT_SECRET minimal 32 karakter"),
-// ⚠️ Terlalu pendek untuk production
+JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+// ⚠️ Too short for production
 ```
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-JWT_SECRET: z.string().min(64, "JWT_SECRET minimal 64 karakter (512 bits)"),
+JWT_SECRET: z.string().min(64, "JWT_SECRET must be at least 64 characters (512 bits)"),
 ```
 
 ---
@@ -308,20 +308,20 @@ JWT_SECRET: z.string().min(64, "JWT_SECRET minimal 64 karakter (512 bits)"),
 **Lokasi:** `apps/api/src/main.ts:28-36`
 
 **Deskripsi:**  
-Helmet configuration menonaktifkan CSP dan menggunakan CORP yang terlalu permissive.
+The Helmet configuration disables CSP and uses a CORP that is too permissive.
 
-**Bukti:**
+**Evidence:**
 ```typescript
 app.use(
   helmet({
-    crossOriginResourcePolicy: { policy: "cross-origin" },  // ⚠️ Terlalu permissive
+    crossOriginResourcePolicy: { policy: "cross-origin" },  // ⚠️ Too permissive
     contentSecurityPolicy: false,  // ❌ CSP disabled
     hsts: isProduction,
   }),
 );
 ```
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
 app.use(
   helmet({
@@ -346,15 +346,15 @@ app.use(
 **Lokasi:** `apps/api/src/modules/auth/auth.controller.ts:206-211`
 
 **Deskripsi:**  
-Ketika user mengubah password, **refresh token tidak di-revoke**. Session lama masih valid.
+When a user changes their password, **refresh tokens are not revoked**. Old sessions remain valid.
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
 @Patch("password")
 async changePassword(@CurrentUser() user, @Body() dto) {
   await this.auth.changePassword(user.id, dto);
   
-  // Revoke semua refresh token kecuali current session
+  // Revoke all refresh tokens except the current session
   await this.prisma.refreshToken.updateMany({
     where: { 
       userId: user.id,
@@ -372,15 +372,15 @@ async changePassword(@CurrentUser() user, @Body() dto) {
 **CWE:** CWE-307 (Improper Restriction of Excessive Authentication Attempts)
 
 **Deskripsi:**  
-Tidak ada mekanisme lockout akun setelah multiple failed login attempts.
+There is no account lockout mechanism after multiple failed login attempts.
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Implementasi failed attempt tracking
+// Implement failed attempt tracking
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
-// Track di database atau Redis
+// Track in the database or Redis
 await prisma.user.update({
   where: { id: user.id },
   data: {
@@ -402,17 +402,17 @@ await prisma.user.update({
 **Lokasi:** Multiple controllers
 
 **Deskripsi:**  
-Error messages terlalu detail, bisa digunakan untuk enumeration.
+Error messages are too detailed and can be used for enumeration.
 
-**Contoh:**
+**Example:**
 ```typescript
 throw new ConflictException("Email is already registered");
-// ⚠️ Mengkonfirmasi bahwa email ada di sistem
+// ⚠️ Confirms that the email exists in the system
 ```
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Gunakan pesan yang lebih generic di production
+// Use a more generic message in production
 throw new ConflictException("Unable to complete registration");
 ```
 
@@ -423,11 +423,11 @@ throw new ConflictException("Unable to complete registration");
 **CWE:** CWE-319 (Cleartext Transmission of Sensitive Information)
 
 **Deskripsi:**  
-Tidak terlihat enforcement SSL/TLS untuk koneksi database.
+There is no visible SSL/TLS enforcement for the database connection.
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// DATABASE_URL harus include sslmode
+// DATABASE_URL must include sslmode
 DATABASE_URL=postgresql://user:pass@host:5432/db?sslmode=require
 ```
 
@@ -439,43 +439,43 @@ DATABASE_URL=postgresql://user:pass@host:5432/db?sslmode=require
 **Lokasi:** `apps/api/src/modules/auth/auth.controller.ts:226-257`
 
 **Deskripsi:**  
-Google OAuth callback tidak memvalidasi state parameter untuk mencegah CSRF.
+The Google OAuth callback does not validate the state parameter to prevent CSRF.
 
-**Rekomendasi:**
+**Recommendation:**
 ```typescript
-// Generate dan validate state parameter
+// Generate and validate the state parameter
 const state = randomBytes(32).toString("base64url");
-// Store di session/cookie
-// Validate di callback
+// Store in session/cookie
+// Validate in the callback
 ```
 
 ---
 
 ## ✅ POSITIVE FINDINGS (Good Practices)
 
-1. ✅ **CSRF Protection Implemented** - Double-submit cookie pattern dengan timing-safe comparison
-2. ✅ **Password Hashing** - Menggunakan bcrypt dengan 12 rounds (cukup kuat)
-3. ✅ **Input Validation** - ValidationPipe dengan whitelist dan forbidNonWhitelisted
-4. ✅ **SQL Injection Protection** - Menggunakan Prisma ORM (parameterized queries)
-5. ✅ **Role-Based Access Control** - Guards untuk authorization
+1. ✅ **CSRF Protection Implemented** - Double-submit cookie pattern with timing-safe comparison
+2. ✅ **Password Hashing** - Uses bcrypt with 12 rounds (strong enough)
+3. ✅ **Input Validation** - ValidationPipe with whitelist and forbidNonWhitelisted
+4. ✅ **SQL Injection Protection** - Uses Prisma ORM (parameterized queries)
+5. ✅ **Role-Based Access Control** - Guards for authorization
 6. ✅ **JWT Implementation** - Refresh token rotation pattern
 7. ✅ **Helmet.js** - Basic security headers
 8. ✅ **CORS Configuration** - Properly configured
-9. ✅ **Rate Limiting** - ThrottlerModule enabled (meskipun perlu tuning)
-10. ✅ **Safe URL Validation** - `safe-url.ts` untuk mencegah javascript: protocol
+9. ✅ **Rate Limiting** - ThrottlerModule enabled (although it needs tuning)
+10. ✅ **Safe URL Validation** - `safe-url.ts` to prevent javascript: protocol
 
 ---
 
 ## 🛠️ SQL INJECTION ANALYSIS
 
-**Status:** ✅ **AMAN**
+**Status:** ✅ **SAFE**
 
-Aplikasi menggunakan **Prisma ORM** yang otomatis melakukan parameterized queries. Tidak ditemukan:
-- Raw SQL queries (`prisma.$queryRaw` tanpa parameter)
-- String concatenation untuk query building
+The application uses **Prisma ORM**, which automatically performs parameterized queries. None of the following were found:
+- Raw SQL queries (`prisma.$queryRaw` without parameters)
+- String concatenation for query building
 - Unsafe dynamic queries
 
-**Contoh Safe Query:**
+**Safe Query Example:**
 ```typescript
 // ✅ Safe - Prisma automatically parameterizes
 await this.prisma.user.findMany({
@@ -491,35 +491,35 @@ await this.prisma.user.findMany({
 
 **Status:** ⚠️ **MEDIUM RISK**
 
-### Reflected XSS: ✅ Aman
-- Input validation dengan class-validator
-- Tidak ada direct echo dari user input di error messages
+### Reflected XSS: ✅ Safe
+- Input validation with class-validator
+- No direct echo of user input in error messages
 
 ### Stored XSS: ⚠️ **VULNERABLE**
-Lokasi rentan:
-1. **Board Notes** (`content` field) - User dapat menyimpan HTML/JS
-2. **Announcements** (`body` field) - Konten pengumuman
-3. **Lesson Content** (`content` field) - Konten pembelajaran
-4. **Quiz Questions** (`prompt`, `explanation`) - Soal dan penjelasan
+Vulnerable locations:
+1. **Board Notes** (`content` field) - Users can store HTML/JS
+2. **Announcements** (`body` field) - Announcement content
+3. **Lesson Content** (`content` field) - Learning content
+4. **Quiz Questions** (`prompt`, `explanation`) - Questions and explanations
 
-**Tidak ditemukan:**
+**Not found:**
 - `dangerouslySetInnerHTML` usage (Good!)
-- `eval()` atau `Function()` calls (Good!)
+- `eval()` or `Function()` calls (Good!)
 
-**Rekomendasi:**
-- Implementasi HTML sanitization dengan DOMPurify
-- Atau gunakan markdown dengan sanitization
-- Implementasi Content Security Policy yang ketat
+**Recommendation:**
+- Implement HTML sanitization with DOMPurify
+- Or use markdown with sanitization
+- Implement a strict Content Security Policy
 
 ---
 
 ## 🔐 AUTHENTICATION & SESSION MANAGEMENT
 
-**Status:** ✅ **BAIK** (dengan catatan minor)
+**Status:** ✅ **GOOD** (with minor notes)
 
-### Strength:
+### Strengths:
 - ✅ JWT + Refresh Token rotation
-- ✅ HttpOnly cookies untuk refresh token
+- ✅ HttpOnly cookies for the refresh token
 - ✅ SameSite=strict cookies
 - ✅ Secure flag in production
 - ✅ Token expiration (15 minutes access, 7 days refresh)
@@ -527,7 +527,7 @@ Lokasi rentan:
 - ✅ Password reset with single-use tokens
 
 ### Weaknesses:
-- ⚠️ No session revocation on password change (kecuali suspend)
+- ⚠️ No session revocation on password change (except suspend)
 - ⚠️ No device tracking
 - ⚠️ No suspicious login detection
 
@@ -535,47 +535,47 @@ Lokasi rentan:
 
 ## 📝 AUTHORIZATION & ACCESS CONTROL
 
-**Status:** ✅ **BAIK**
+**Status:** ✅ **GOOD**
 
-- ✅ Role-based access control (RBAC) dengan Guards
+- ✅ Role-based access control (RBAC) with guards
 - ✅ School-scoped data isolation
-- ✅ Proper permission checks sebelum data access
-- ⚠️ Beberapa endpoint berisiko IDOR (sudah dijelaskan di atas)
+- ✅ Proper permission checks before data access
+- ⚠️ Some endpoints are at risk of IDOR (explained above)
 
 ---
 
 ## 🗄️ DATA PROTECTION
 
-**Status:** ✅ **BAIK**
+**Status:** ✅ **GOOD**
 
-- ✅ Password di-hash dengan bcrypt (12 rounds)
-- ✅ Tidak ada plaintext password storage
+- ✅ Passwords are hashed with bcrypt (12 rounds)
+- ✅ No plaintext password storage
 - ✅ Soft delete pattern (deletedAt timestamp)
-- ✅ Audit log untuk tracking changes
-- ⚠️ Missing encryption at rest (tergantung database config)
-- ⚠️ Missing field-level encryption untuk PII sensitif
+- ✅ Audit log for tracking changes
+- ⚠️ Missing encryption at rest (depends on the database config)
+- ⚠️ Missing field-level encryption for sensitive PII
 
 ---
 
 ## 🎯 PRIORITY ACTION ITEMS
 
-### Immediate (Fix dalam 1-2 minggu):
-1. ✅ Implement CSRF protection pada semua state-changing endpoints
-2. ✅ Fix rate limiting configuration untuk login/auth endpoints
-3. ✅ Implement HTML sanitization untuk user content
-4. ✅ Improve file upload validation dengan magic byte checking
+### Immediate (fix within 1–2 weeks):
+1. ✅ Implement CSRF protection on all state-changing endpoints
+2. ✅ Fix the rate limiting configuration for login/auth endpoints
+3. ✅ Implement HTML sanitization for user content
+4. ✅ Improve file upload validation with magic-byte checking
 
-### Short-term (Fix dalam 1 bulan):
+### Short-term (fix within 1 month):
 5. ✅ Implement account lockout mechanism
-6. ✅ Add session revocation pada password change
+6. ✅ Add session revocation on password change
 7. ✅ Strengthen JWT secret minimum length
 8. ✅ Add security headers (CSP, etc.)
 
-### Long-term (Fix dalam 2-3 bulan):
+### Long-term (fix within 2–3 months):
 9. ✅ Implement comprehensive audit logging
 10. ✅ Add suspicious activity detection
 11. ✅ Implement 2FA/MFA
-12. ✅ Add field-level encryption untuk PII sensitif
+12. ✅ Add field-level encryption for sensitive PII
 
 ---
 
@@ -616,7 +616,7 @@ Lokasi rentan:
    - Bot detection
 
 4. **Monitoring:**
-   - Sentry (sudah ada)
+   - Sentry (already present)
    - Application Performance Monitoring
    - Security event logging
 
@@ -625,7 +625,7 @@ Lokasi rentan:
 ## 📄 TESTING RECOMMENDATIONS
 
 ```typescript
-// Unit tests untuk security
+// Unit tests for security
 describe("CSRF Protection", () => {
   it("should reject requests without CSRF token", async () => {
     const response = await request(app)
@@ -646,26 +646,26 @@ describe("Authorization", () => {
 
 ---
 
-## 🎓 KESIMPULAN
+## 🎓 CONCLUSION
 
-LerniaLMS memiliki **fondasi keamanan yang solid** dengan implementasi best practices seperti:
+LerniaLMS has a **solid security foundation** with best-practice implementations such as:
 - Proper authentication & authorization
 - SQL injection protection via ORM
-- CSRF protection (meskipun tidak lengkap)
+- CSRF protection (although incomplete)
 - Input validation
 - Password hashing
 
-**Namun**, ada beberapa **celah keamanan yang perlu segera diperbaiki**, terutama:
-1. CSRF protection yang incomplete
-2. XSS vulnerability pada stored content
+**However**, several **security gaps need to be fixed promptly**, especially:
+1. Incomplete CSRF protection
+2. XSS vulnerability in stored content
 3. Weak rate limiting
 4. IDOR risks
 
-**Rekomendasi:** Fix critical dan high severity issues dalam 1-2 minggu ke depan. Lakukan security testing reguler dan implementasi security monitoring.
+**Recommendation:** Fix the critical and high-severity issues within the next 1–2 weeks. Perform regular security testing and implement security monitoring.
 
-**Risk Rating:** ⚠️ **MEDIUM** → Bisa ditingkatkan menjadi ✅ **LOW** setelah perbaikan
+**Risk Rating:** ⚠️ **MEDIUM** → Can be improved to ✅ **LOW** after the fixes
 
 ---
 
-**Report Generated:** 4 Desember 2026, 03:31 UTC  
-**Next Review:** Disarankan 3 bulan setelah perbaikan diimplementasikan
+**Report Generated:** December 4, 2026, 03:31 UTC  
+**Next Review:** Recommended 3 months after the fixes are implemented

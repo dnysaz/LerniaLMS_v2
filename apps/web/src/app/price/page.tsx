@@ -19,7 +19,7 @@ export default function PricePage() {
       <LandingEffects />
       <Header />
       <main>
-        <section className="band b-harga">
+        <section className="band b-pricing">
           <div className="wrap mx-auto max-w-[1600px] px-6 pb-4 pt-36 sm:pt-44 lg:px-14">
             <span className="rv inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-mute">
               <i className="h-2 w-2 rounded-full bg-sun" />

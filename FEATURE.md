@@ -70,16 +70,16 @@
 - Course completion & certificates
 - Learning history
 
-## Progresss Tracking
+## Progress Tracking
 - Per-lesson progress
 - Overall course progress
 - Time spent tracking
 - Completion certificates (PDF)
 
 ## Real-time Features
-- WebSocket/live updates — **belum diimplementasikan** (masih REST)
-- Live quiz timer — timer berjalan di klien
-- Chat/announcement — announcement via REST, belum real-time
+- WebSocket/live updates — **not implemented yet** (still REST)
+- Live quiz timer — the timer runs on the client
+- Chat/announcement — announcements via REST, not real-time yet
 
 ## Notifications
 - Email via Brevo (welcome, password reset, course updates)

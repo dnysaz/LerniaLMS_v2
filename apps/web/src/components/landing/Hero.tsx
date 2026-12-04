@@ -50,7 +50,7 @@ export function Hero() {
           <Link href="/register" className="btn btn-p">
             Start free <Icon name="arrow" className="h-5 w-5" />
           </Link>
-          <Link href="/#fitur" className="btn btn-o">
+          <Link href="/#features" className="btn btn-o">
             View features
           </Link>
         </div>

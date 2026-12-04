@@ -6,7 +6,7 @@ const envSchema = z.object({
     .default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  JWT_SECRET: z.string().min(64, "JWT_SECRET minimal 64 karakter (512 bits)"),
+  JWT_SECRET: z.string().min(64, "JWT_SECRET must be at least 64 characters (512 bits)"),
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),

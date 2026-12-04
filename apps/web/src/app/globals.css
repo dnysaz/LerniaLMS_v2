@@ -174,7 +174,7 @@ h3,
   background-size: 28px 28px;
 }
 
-.b-fitur,
+.b-features,
 .b-faq {
   background: var(--t1);
 }
@@ -183,7 +183,7 @@ h3,
   background: var(--t2);
 }
 
-.b-harga {
+.b-pricing {
   background: var(--alt);
 }
 

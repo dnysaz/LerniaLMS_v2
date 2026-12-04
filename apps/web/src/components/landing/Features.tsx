@@ -2,7 +2,7 @@ import { Icon } from "@/components/ui/Icon";
 
 export function Features() {
   return (
-    <section id="fitur" className="band b-fitur">
+    <section id="features" className="band b-features">
       <span
         aria-hidden="true"
         className="blob"

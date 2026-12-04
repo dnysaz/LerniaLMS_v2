@@ -13,7 +13,7 @@ const columns = [
   {
     title: "Product",
     links: [
-      { label: "Features", href: "/#fitur" },
+      { label: "Features", href: "/#features" },
       { label: "Pricing", href: "/price" },
       { label: "What is Lernia?", href: "/what-is-lernia" },
       { label: "Why Lernia?", href: "/why-lernia" },
