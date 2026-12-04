@@ -122,8 +122,8 @@ export function PWA() {
         <p className="text-sm font-bold text-ink">Install LerniaLMS</p>
         <p className="text-xs text-mute">
           {showIosGuide
-            ? "Ketuk ikon Bagikan lalu pilih “Tambahkan ke Layar Utama”."
-            : "Akses lebih cepat, seperti aplikasi."}
+            ? "Tap the Share icon, then choose “Add to Home Screen”."
+            : "Faster access, just like an app."}
         </p>
       </div>
       <button
@@ -131,7 +131,7 @@ export function PWA() {
         onClick={dismiss}
         className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-mute hover:text-ink"
       >
-        Nanti
+        Not now
       </button>
       <button
         type="button"
