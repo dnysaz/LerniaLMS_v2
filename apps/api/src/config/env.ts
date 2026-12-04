@@ -22,7 +22,7 @@ const envSchema = z.object({
   BREVO_SENDER_EMAIL: z.string().optional(),
   BREVO_SENDER_NAME: z.string().optional(),
   // Inbox that receives public contact-form submissions. Defaults to
-  // hello@lernialms.com when unset or invalid.
+  // lernialms@gmail.com when unset or invalid.
   CONTACT_INBOX_EMAIL: z.string().trim().optional(),
   // Brevo SMTP relay credentials are only kept for reference; the API uses the
   // v3 API key above. LOGIN doubles as the default sender address.

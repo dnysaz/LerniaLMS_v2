@@ -228,7 +228,7 @@ export class MailService {
       this.config.get<string>("CONTACT_INBOX_EMAIL")?.trim() ?? "";
     const inbox = isEmail(configuredInbox)
       ? configuredInbox
-      : "hello@lernialms.com";
+      : "lernialms@gmail.com";
 
     return this.send({
       to: inbox,
