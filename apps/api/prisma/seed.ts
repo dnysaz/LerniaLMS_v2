@@ -113,6 +113,63 @@ async function main(): Promise<void> {
   }
 
   console.log(`Seeding complete. Found ${schools.length} schools.`);
+  // Seed default plans/packages
+  const defaultPlans = [
+    {
+      name: "Mini Package",
+      pricePerStudent: 9900,  // Rp. 9.900 per student per month
+      maxStudents: 50,
+      maxTeachers: 5,
+      features: "Email Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
+      cycle: "1", // monthly
+    },
+    {
+      name: "Normal Package",
+      pricePerStudent: 7900,  // Rp. 7.900 per student per month
+      maxStudents: 150,
+      maxTeachers: 15,
+      features: "Email Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
+      cycle: "1", // monthly
+    },
+    {
+      name: "Pro Package",
+      pricePerStudent: 5900,  // Rp. 5.900 per student per month
+      maxStudents: 350,
+      maxTeachers: 35,
+      features: "Priority Support, Free Trainee App via Zoom, Free 1 times Trainee on locations, Pay 6month / 12 Month",
+      cycle: "1", // monthly
+    },
+    {
+      name: "Free Package",
+      pricePerStudent: 0,  // Rp. 0 per student per month
+      maxStudents: 10,
+      maxTeachers: 1,
+      features: "In App Support, Free Trainee App via Zoom",
+      cycle: "1", // monthly
+    },
+  ];
+
+  for (const plan of defaultPlans) {
+    const existingPlan = await prisma.plan.findFirst({
+      where: { name: plan.name },
+    });
+
+    if (!existingPlan) {
+      await prisma.plan.create({
+        data: {
+          name: plan.name,
+          pricePerStudent: plan.pricePerStudent,
+          maxStudents: plan.maxStudents,
+          maxTeachers: plan.maxTeachers,
+          features: plan.features,
+          cycle: plan.cycle,
+        },
+      });
+      console.log(`Created plan: ${plan.name}`);
+    } else {
+      console.log(`Plan already exists: ${plan.name}`);
+    }
+  }
 }
 
 main()
