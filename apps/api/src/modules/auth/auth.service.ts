@@ -32,6 +32,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const EMAIL_VERIFICATION_TTL_MS = DAY_MS;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
+// Account lockout settings
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+const FAILED_ATTEMPT_WINDOW_MS = 60 * 60 * 1000; // 1 hour window
+
 export type IssuedSession = {
   accessToken: string;
   refreshToken: string;
@@ -136,12 +141,24 @@ export class AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
+    // Check if account is locked
+    if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+      const remainingMinutes = Math.ceil(
+        (user.lockedUntil.getTime() - Date.now()) / 60000,
+      );
+      throw new ForbiddenException(
+        `Account is locked due to too many failed login attempts. Please try again in ${remainingMinutes} minute(s).`,
+      );
+    }
+
     const passwordMatches = await bcrypt.compare(
       dto.password,
       user.passwordHash,
     );
 
     if (!passwordMatches) {
+      // Track failed login attempt
+      await this.recordFailedLogin(user.id, user.failedLoginAttempts);
       throw new UnauthorizedException("Invalid email or password");
     }
 
@@ -151,16 +168,50 @@ export class AuthService {
       );
     }
 
+    // Reset failed login attempts on successful login
     const updated = await this.prisma.user.update({
       where: { id: user.id },
       data: {
         lastLoginAt: new Date(),
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+        lastFailedLogin: null,
         ...(user.status === "INVITED" ? { status: "ACTIVE" } : {}),
       },
       include: { school: true, class: { select: { id: true, name: true } } },
     });
 
     return this.issueSession(updated, meta);
+  }
+
+  /**
+   * Record a failed login attempt and lock the account if threshold is reached
+   */
+  private async recordFailedLogin(
+    userId: string,
+    currentAttempts: number,
+  ): Promise<void> {
+    const now = new Date();
+    const newAttempts = currentAttempts + 1;
+
+    const updateData: {
+      failedLoginAttempts: number;
+      lastFailedLogin: Date;
+      lockedUntil?: Date;
+    } = {
+      failedLoginAttempts: newAttempts,
+      lastFailedLogin: now,
+    };
+
+    // Lock account if max attempts reached
+    if (newAttempts >= MAX_FAILED_ATTEMPTS) {
+      updateData.lockedUntil = new Date(now.getTime() + LOCKOUT_DURATION_MS);
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: updateData,
+    });
   }
 
   async refresh(rawToken: string, meta: SessionMeta): Promise<IssuedSession> {

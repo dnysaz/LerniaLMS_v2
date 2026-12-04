@@ -7,6 +7,7 @@ import {
 import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { sanitizeHtml, sanitizePlainText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import type { CreateBoardNoteDto } from "./dto/create-board-note.dto.js";
 import type { UpdateBoardNoteDto } from "./dto/update-board-note.dto.js";
@@ -67,12 +68,20 @@ export class BoardService {
     const classroom = await this.getClassroom(dto.classId);
     await this.assertCanManage(actor, classroom);
 
+    // Sanitize user input to prevent XSS
+    const sanitizedTitle = sanitizePlainText(dto.title);
+    const sanitizedContent = sanitizeHtml(dto.content);
+
+    if (!sanitizedContent) {
+      throw new BadRequestException("Note content cannot be empty");
+    }
+
     const created = await this.prisma.boardNote.create({
       data: {
         classId: classroom.id,
         authorId: actor.id,
-        title: dto.title?.trim() || null,
-        content: dto.content.trim(),
+        title: sanitizedTitle,
+        content: sanitizedContent,
         color: dto.color ?? "yellow",
         pinned: dto.pinned ?? false,
       },
@@ -113,14 +122,32 @@ export class BoardService {
     if (!existing) throw new NotFoundException("Board note not found");
     await this.assertCanManage(actor, existing.class);
 
+    // Sanitize user input to prevent XSS
+    const data: Prisma.BoardNoteUpdateInput = {};
+
+    if (dto.title !== undefined) {
+      data.title = sanitizePlainText(dto.title);
+    }
+
+    if (dto.content !== undefined) {
+      const sanitizedContent = sanitizeHtml(dto.content);
+      if (!sanitizedContent) {
+        throw new BadRequestException("Note content cannot be empty");
+      }
+      data.content = sanitizedContent;
+    }
+
+    if (dto.color !== undefined) {
+      data.color = dto.color;
+    }
+
+    if (dto.pinned !== undefined) {
+      data.pinned = dto.pinned;
+    }
+
     const updated = await this.prisma.boardNote.update({
       where: { id },
-      data: {
-        ...(dto.title !== undefined ? { title: dto.title?.trim() || null } : {}),
-        ...(dto.content !== undefined ? { content: dto.content.trim() } : {}),
-        ...(dto.color !== undefined ? { color: dto.color } : {}),
-        ...(dto.pinned !== undefined ? { pinned: dto.pinned } : {}),
-      },
+      data,
       include: NOTE_INCLUDE,
     });
 

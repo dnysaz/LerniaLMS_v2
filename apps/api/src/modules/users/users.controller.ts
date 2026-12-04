@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -18,6 +19,7 @@ import {
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
+import { CsrfGuard } from "../../common/guards/csrf.guard.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { AssignClassDto } from "./dto/assign-class.dto.js";
 import { BulkCreateStudentsResponseDto } from "./dto/bulk-create-students-response.dto.js";
@@ -63,6 +65,7 @@ export class UsersController {
 
   @Post()
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Create an account (school admin only)" })
   @ApiCreatedResponse({ type: CreateUserResponseDto })
   create(
@@ -74,6 +77,7 @@ export class UsersController {
 
   @Post("students")
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Create a single student account" })
   @ApiCreatedResponse({ type: CreateUserResponseDto })
   createStudent(
@@ -85,6 +89,7 @@ export class UsersController {
 
   @Post("students/bulk")
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Create student accounts in bulk" })
   @ApiCreatedResponse({ type: BulkCreateStudentsResponseDto })
   createStudentsBulk(
@@ -96,6 +101,7 @@ export class UsersController {
 
   @Post("teachers")
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Create a teacher account" })
   @ApiCreatedResponse({ type: CreateUserResponseDto })
   createTeacher(
@@ -107,6 +113,7 @@ export class UsersController {
 
   @Patch(":id")
   @Roles("ADMIN", "SUPERADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Update user name or status" })
   @ApiOkResponse({ description: "User profile after update" })
   update(
@@ -119,6 +126,7 @@ export class UsersController {
 
   @Patch(":id/class")
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Assign a student to a class" })
   @ApiOkResponse({ description: "Updated student profile" })
   assignClass(
@@ -131,6 +139,7 @@ export class UsersController {
 
   @Post(":id/reset-password")
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({
     summary: "Email a password reset link to a student or teacher",
   })
@@ -147,6 +156,7 @@ export class UsersController {
 
   @Delete(":id")
   @Roles("ADMIN", "SUPERADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Delete a user account" })
   @ApiOkResponse({ description: "User deleted" })
   remove(@CurrentUser() actor: AuthenticatedUser, @Param("id") id: string) {

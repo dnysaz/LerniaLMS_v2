@@ -21,6 +21,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Public } from "../../common/decorators/public.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { validateFileKey } from "../../common/utils/file-validation.js";
 import { UploadDocumentDto } from "./dto/upload-document.dto.js";
 import { UploadImageDto } from "./dto/upload-image.dto.js";
 import { PresignUploadDto } from "./dto/presign-upload.dto.js";
@@ -112,8 +113,13 @@ export class StorageController {
     @Query("key") key: string | undefined,
     @Res() response: Response,
   ) {
-    if (!key || key.includes("..") || key.startsWith("/")) {
-      throw new NotFoundException("File not found");
+    if (!key) {
+      throw new NotFoundException("File key is required");
+    }
+
+    // Validate key to prevent path traversal and ensure safe pattern
+    if (!validateFileKey(key)) {
+      throw new NotFoundException("Invalid file key");
     }
 
     const file = await this.storage.getObject(key);

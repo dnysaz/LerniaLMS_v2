@@ -59,6 +59,7 @@ export class AuthController {
 
   @Public()
   @Post("register")
+  @UseGuards(CsrfGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({
     summary: "Register new school with first admin account",
@@ -82,7 +83,8 @@ export class AuthController {
   @Public()
   @Post("login")
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
   @ApiOperation({ summary: "Sign in with email and password" })
   @ApiOkResponse({ type: AuthResponseDto })
   async login(
@@ -99,7 +101,8 @@ export class AuthController {
   @Public()
   @Post("forgot-password")
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
   @ApiOperation({ summary: "Email a password reset link" })
   forgotPassword(@Body() dto: ForgotPasswordDto) {
     return this.auth.requestPasswordReset(dto.email);
@@ -108,7 +111,8 @@ export class AuthController {
   @Public()
   @Post("reset-password")
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
   @ApiOperation({ summary: "Set a new password with a reset link token" })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.auth.resetPasswordWithToken(dto.token, dto.newPassword);
@@ -117,7 +121,8 @@ export class AuthController {
   @Public()
   @Post("verify-email")
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
   @ApiOperation({
     summary: "Confirm an email address with a confirmation token",
   })
@@ -127,7 +132,8 @@ export class AuthController {
 
   @Post("verify-email/resend")
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
   @ApiBearerAuth()
   @ApiOperation({ summary: "Resend the email confirmation link" })
   resendVerification(@CurrentUser() user: AuthenticatedUser) {
@@ -190,6 +196,7 @@ export class AuthController {
 
   @Patch("me")
   @ApiBearerAuth()
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Update the signed-in user's profile" })
   @ApiOkResponse({ type: UserProfileDto })
   updateMe(
@@ -201,6 +208,7 @@ export class AuthController {
 
   @Patch("password")
   @ApiBearerAuth()
+  @UseGuards(CsrfGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Change the signed-in user's password" })
   changePassword(
@@ -213,6 +221,7 @@ export class AuthController {
   @Delete("me")
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Delete the signed-in user's own account" })
   async deleteMe(
     @CurrentUser() user: AuthenticatedUser,

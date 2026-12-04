@@ -30,9 +30,27 @@ async function bootstrap(): Promise<void> {
       // The API is consumed cross-origin by the web app and serves stored
       // files (avatars, PDFs), so CORP must stay cross-origin.
       crossOriginResourcePolicy: { policy: "cross-origin" },
-      // The API returns JSON/files only; the web app owns the page CSP.
-      contentSecurityPolicy: false,
-      hsts: isProduction,
+      // Basic CSP for API endpoints
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          imgSrc: ["'self'", "data:", "https:"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          objectSrc: ["'none'"],
+          upgradeInsecureRequests: isProduction ? [] : null,
+        },
+      },
+      hsts: isProduction
+        ? {
+            maxAge: 31536000,
+            includeSubDomains: true,
+            preload: true,
+          }
+        : false,
+      frameguard: { action: "deny" },
+      noSniff: true,
+      xssFilter: true,
     }),
   );
   app.enableCors({

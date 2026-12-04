@@ -72,25 +72,30 @@ export class UsersService {
   }
 
   async findOne(actor: AuthenticatedUser, idOrCode: string): Promise<UserProfile> {
-    let user = await this.prisma.user.findUnique({
-      where: { id: idOrCode },
+    // Build where clause with authorization scope from the start
+    const where: Prisma.UserWhereInput = {
+      OR: [
+        { id: idOrCode },
+        { studentCode: idOrCode },
+      ],
+    };
+
+    // Apply authorization scope upfront to prevent IDOR
+    if (actor.role === "ADMIN" && actor.schoolId) {
+      where.schoolId = actor.schoolId;
+    } else if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("You do not have access to this user");
+    }
+
+    const user = await this.prisma.user.findFirst({
+      where,
       include: USER_INCLUDE,
     });
-    if (!user) {
-      user = await this.prisma.user.findUnique({
-        where: { studentCode: idOrCode },
-        include: USER_INCLUDE,
-      });
-    }
+
     if (!user) {
       throw new NotFoundException("User not found");
     }
-    if (actor.role === "SUPERADMIN") {
-      return toUserProfile(user);
-    }
-    if (actor.role !== "ADMIN" || !actor.schoolId || actor.schoolId !== user.schoolId) {
-      throw new ForbiddenException("You do not have access to this user");
-    }
+
     return toUserProfile(user);
   }
 
@@ -228,16 +233,25 @@ export class UsersService {
     userId: string,
     dto: UpdateUserDto,
   ): Promise<UserProfile> {
-    let target = await this.prisma.user.findUnique({
-      where: { id: userId },
+    // Build where clause with authorization scope from the start
+    const where: Prisma.UserWhereInput = {
+      OR: [
+        { id: userId },
+        { studentCode: userId },
+      ],
+    };
+
+    // Apply authorization scope upfront to prevent IDOR
+    if (actor.role === "ADMIN" && actor.schoolId) {
+      where.schoolId = actor.schoolId;
+    } else if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("You do not have access to this user");
+    }
+
+    const target = await this.prisma.user.findFirst({
+      where,
       include: USER_INCLUDE,
     });
-    if (!target) {
-      target = await this.prisma.user.findUnique({
-        where: { studentCode: userId },
-        include: USER_INCLUDE,
-      });
-    }
 
     if (!target) {
       throw new NotFoundException("User not found");
@@ -338,8 +352,18 @@ export class UsersService {
     userId: string,
     classId: string | null,
   ): Promise<UserProfile> {
-    const target = await this.prisma.user.findUnique({
-      where: { id: userId },
+    // Build where clause with authorization scope from the start
+    const where: Prisma.UserWhereInput = { id: userId };
+
+    // Apply authorization scope upfront to prevent IDOR
+    if (actor.role === "ADMIN" && actor.schoolId) {
+      where.schoolId = actor.schoolId;
+    } else if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("You do not have access to this user");
+    }
+
+    const target = await this.prisma.user.findFirst({
+      where,
       include: USER_INCLUDE,
     });
 
@@ -398,7 +422,17 @@ export class UsersService {
     resetLinkEmailPending: boolean;
     emailError: string | null;
   }> {
-    const target = await this.prisma.user.findUnique({ where: { id: userId } });
+    // Build where clause with authorization scope from the start
+    const where: Prisma.UserWhereInput = { id: userId };
+
+    // Apply authorization scope upfront to prevent IDOR
+    if (actor.role === "ADMIN" && actor.schoolId) {
+      where.schoolId = actor.schoolId;
+    } else if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("You do not have access to this user");
+    }
+
+    const target = await this.prisma.user.findFirst({ where });
 
     if (!target) {
       throw new NotFoundException("User not found");
@@ -428,10 +462,22 @@ export class UsersService {
     actor: AuthenticatedUser,
     userId: string,
   ): Promise<{ id: string }> {
-    const target = await this.prisma.user.findUnique({ where: { id: userId } });
+    // Build where clause with authorization scope from the start
+    const where: Prisma.UserWhereInput = { id: userId };
+
+    // Apply authorization scope upfront to prevent IDOR
+    if (actor.role === "ADMIN" && actor.schoolId) {
+      where.schoolId = actor.schoolId;
+    } else if (actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("You do not have access to this user");
+    }
+
+    const target = await this.prisma.user.findFirst({ where });
+
     if (!target) {
       throw new NotFoundException("User not found");
     }
+
     this.assertCanDelete(actor, target);
     await this.prisma.$transaction([
       this.prisma.refreshToken.deleteMany({ where: { userId: target.id } }),
