@@ -18,6 +18,7 @@ export type ApiPlan = {
   discountPercentage: number;
   features?: string | null;
   recommended?: boolean;
+  isPopular?: boolean;
   showDiscount?: boolean;
 };
 
@@ -71,7 +72,12 @@ export function Pricing({ showIntro = true }: PricingProps) {
   }, [pathname]);
 
   const plans = apiPlans ?? [];
-  const visiblePlans = plans.slice(0, 6);
+  // Sort plans: Free Package (pricePerStudent === 0) first, then others by price
+  const freePlan = plans.find((p) => p.pricePerStudent === 0);
+  const otherPlans = plans.filter((p) => p.pricePerStudent > 0);
+  otherPlans.sort((a, b) => a.pricePerStudent - b.pricePerStudent);
+  const sortedPlans = freePlan ? [freePlan, ...otherPlans] : plans;
+  const visiblePlans = sortedPlans.slice(0, 6);
   const useCarousel = visiblePlans.length > MAX_VISIBLE;
 
   // Add Custom Pricing card at the end
@@ -93,7 +99,7 @@ export function Pricing({ showIntro = true }: PricingProps) {
   const useCarouselAll = allPlans.length > MAX_VISIBLE;
 
   const gridClass = `
-    grid gap-4 md:grid-cols-2
+    grid gap-4
     ${allPlans.length >= 4 ? "lg:grid-cols-4" : allPlans.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}
     ${showIntro ? "mt-12" : ""}
   `.trim();
@@ -113,16 +119,16 @@ export function Pricing({ showIntro = true }: PricingProps) {
         }}
       />
 
-      <div className="wrap mx-auto max-w-[1600px] px-6 py-16 lg:px-14">
+      <div className="wrap max-w-[1600px] mx-auto px-8 py-16 md:px-14">
         {showIntro ? (
           <>
 
             <h2 className="rv max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
-              Simple pricing, per student, per month.
+              Simple pricing — per student, per month.
             </h2>
             <p className="rv mt-4 max-w-xl text-mute">
-              Pricing per student per month. The more students, the cheaper per
-              student.
+              Simple, per-student pricing. The more students, the lower the cost per
+              student. No hidden fees — all prices are open from the start.
             </p>
           </>
         ) : null}
@@ -208,11 +214,11 @@ export function PlanCard({
 
           <ul className="mt-5 flex-1 space-y-2 text-sm font-medium">
             {customFeatures.map((feature, index) => (
-              <li key={`custom-${index}`} className="flex gap-2">
-                <span className="mt-0.5 h-4 w-4 shrink-0 text-brand">
-                  <Icon name="check" className="h-4 w-4" />
+              <li key={`custom-${index}`} className="flex items-start gap-2">
+                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-brand text-brand text-xs">
+                  <Icon name="check" className="h-3.5 w-3.5" />
                 </span>
-                {feature}
+                <span className="text-onbg/90">{feature}</span>
               </li>
             ))}
           </ul>
@@ -246,7 +252,7 @@ export function PlanCard({
 
   const showDiscount = Boolean(plan.showDiscount && plan.discountPercentage > 0);
   const finalPrice = discountedPrice(plan);
-  const isRecommended = Boolean(plan.recommended);
+  const isRecommended = Boolean(plan.recommended || plan.isPopular);
 
   const months = Number(plan.cycle) || 1;
   const students = plan.maxStudents || 1;
@@ -298,16 +304,16 @@ export function PlanCard({
           {perks.map((perk, index) => (
             <li
               key={`${plan.id}-${index}`}
-              className="flex gap-2"
+              className="flex items-start gap-2"
             >
               <span
-                className={`mt-0.5 h-4 w-4 shrink-0 ${
-                  isRecommended ? "text-sun" : "text-brand"
+                className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs ${
+                  isRecommended ? "border-sun text-sun" : "border-brand text-brand"
                 }`}
               >
-                <Icon name="check" className="h-4 w-4" />
+                <Icon name="check" className="h-3.5 w-3.5" />
               </span>
-              {perk}
+              <span className="text-onbg/90">{perk}</span>
             </li>
           ))}
         </ul>

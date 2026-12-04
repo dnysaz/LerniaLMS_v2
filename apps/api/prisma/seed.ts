@@ -142,7 +142,7 @@ async function main(): Promise<void> {
       maxTeachers: 35,
       taxPercentage: 11,
       isPopular: false,
-      features: "Priority Support, Free Trainee App via Zoom, Free 1 times Trainee on locations, Pay 6month / 12 Month",
+      features: "Priority Support, Free Trainee App via Zoom, Pay 6month / 12 Month",
       cycle: "1", // monthly
     },
     {
