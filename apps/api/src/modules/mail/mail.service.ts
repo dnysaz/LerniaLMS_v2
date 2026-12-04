@@ -30,6 +30,14 @@ type ActionLinkEmail = {
   url: string;
 };
 
+type ContactMessageEmail = {
+  name: string;
+  email: string;
+  institution: string | null;
+  subject: string;
+  message: string;
+};
+
 const ROLE_LABEL: Record<AccountRole, string> = {
   ADMIN: "school admin",
   TEACHER: "teacher",
@@ -212,11 +220,42 @@ export class MailService {
     });
   }
 
+  /** Delivers a public contact-form submission to the configured inbox. */
+  async sendContactMessage(
+    input: ContactMessageEmail,
+  ): Promise<MailDeliveryResult> {
+    const configuredInbox =
+      this.config.get<string>("CONTACT_INBOX_EMAIL")?.trim() ?? "";
+    const inbox = isEmail(configuredInbox)
+      ? configuredInbox
+      : "hello@lernialms.com";
+
+    return this.send({
+      to: inbox,
+      replyTo: { email: input.email, name: input.name },
+      subject: `[Contact] ${cleanHeader(input.subject)} from ${cleanHeader(input.name)}`,
+      htmlContent: contactTemplate(input),
+      textContent: [
+        "New contact form submission",
+        "",
+        `Name: ${input.name}`,
+        `Email: ${input.email}`,
+        `Institution: ${input.institution ?? "—"}`,
+        `Subject: ${input.subject}`,
+        "",
+        input.message,
+        "",
+        "Sent from the LerniaLMS website contact form. Reply directly to this email to respond.",
+      ].join("\n"),
+    });
+  }
+
   private async send(message: {
     to: string;
     subject: string;
     htmlContent: string;
     textContent: string;
+    replyTo?: { email: string; name?: string };
   }): Promise<MailDeliveryResult> {
     if (!this.client || !this.sender) {
       return {
@@ -229,9 +268,10 @@ export class MailService {
       await this.client.transactionalEmails.sendTransacEmail({
         sender: this.sender,
         to: [{ email: message.to }],
-        subject: message.subject,
+        subject: cleanHeader(message.subject),
         htmlContent: message.htmlContent,
         textContent: message.textContent,
+        ...(message.replyTo ? { replyTo: message.replyTo } : {}),
       });
       this.lastError = null;
       return { sent: true };
@@ -348,6 +388,62 @@ function linkTemplate(input: {
     </table>
   </body>
 </html>`;
+}
+
+function contactTemplate(input: ContactMessageEmail): string {
+  const safeMessage = escapeHtml(input.message).replace(/\r?\n/g, "<br />");
+  const institution = input.institution
+    ? `<tr>
+              <td style="padding:10px 16px;color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Institution</td>
+              <td style="padding:10px 16px;font-size:14px;">${escapeHtml(input.institution)}</td>
+            </tr>`
+    : "";
+
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:24px;background:#f5f7fb;font-family:Arial,Helvetica,sans-serif;color:${INK};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;">
+      <tr>
+        <td style="padding:0 0 16px;">
+          <span style="display:inline-block;padding:6px 10px;border-radius:999px;background:${BRAND};color:#ffffff;font-size:12px;font-weight:bold;letter-spacing:0.4px;">
+            LerniaLMS contact form
+          </span>
+        </td>
+      </tr>
+      <tr>
+        <td style="background:#ffffff;border:1px solid ${BORDER};border-radius:16px;padding:24px;">
+          <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">${escapeHtml(input.subject)}</h1>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${BORDER};border-radius:12px;border-collapse:separate;">
+            <tr>
+              <td style="padding:10px 16px;color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Name</td>
+              <td style="padding:10px 16px;font-size:14px;font-weight:bold;">${escapeHtml(input.name)}</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 16px;color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Email</td>
+              <td style="padding:10px 16px;font-size:14px;"><a href="mailto:${escapeHtml(input.email)}" style="color:${BRAND};">${escapeHtml(input.email)}</a></td>
+            </tr>
+            ${institution}
+            <tr>
+              <td style="padding:10px 16px;color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Subject</td>
+              <td style="padding:10px 16px;font-size:14px;">${escapeHtml(input.subject)}</td>
+            </tr>
+          </table>
+          <h2 style="margin:20px 0 8px;font-size:14px;color:${MUTED};text-transform:uppercase;letter-spacing:0.5px;">Message</h2>
+          <p style="margin:0;font-size:14px;line-height:1.7;">${safeMessage}</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:16px 4px 0;font-size:11px;line-height:1.6;color:${MUTED};">
+          Sent from the LerniaLMS website contact form. Reply directly to this email to respond to ${escapeHtml(input.name)}.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+function cleanHeader(value: string): string {
+  return value.replace(/[\r\n]+/g, " ").trim();
 }
 
 function isEmail(value: string): boolean {

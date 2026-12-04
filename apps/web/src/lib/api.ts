@@ -256,6 +256,24 @@ export const authApi = {
   },
 };
 
+export type ContactInput = {
+  name: string;
+  email: string;
+  institution?: string;
+  subject: string;
+  message: string;
+  website?: string;
+};
+
+export const contactApi = {
+  send(input: ContactInput) {
+    return request<{ sent: boolean }>("/contact", {
+      method: "POST",
+      body: input,
+    });
+  },
+};
+
 export type ClassDayLesson = {
   id: string;
   courseId: string;

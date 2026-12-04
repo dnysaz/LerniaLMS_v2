@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { Icon } from "@/components/ui/Icon";
+import { ApiError, contactApi } from "@/lib/api";
 
 const subjects = [
   { value: "General Inquiry", label: "General Inquiry" },
@@ -13,49 +14,58 @@ const subjects = [
   { value: "Other", label: "Other" },
 ];
 
-export function ContactForm() {
-  const [sent, setSent] = useState(false);
+type Status = "idle" | "sending" | "sent";
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+export function ContactForm() {
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const institution = String(data.get("institution") ?? "").trim();
-    const subject = String(data.get("subject") ?? "General Inquiry");
-    const message = String(data.get("message") ?? "").trim();
+    if (status === "sending") return;
 
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      institution ? `School/Institution: ${institution}` : null,
-      "",
-      message,
-    ]
-      .filter((line) => line !== null)
-      .join("\n");
+    const form = event.currentTarget;
+    const data = new FormData(form);
 
-    window.location.href = `mailto:hello@lernialms.com?subject=${encodeURIComponent(
-      `[${subject}] Contact from ${name}`,
-    )}&body=${encodeURIComponent(body)}`;
+    setError(null);
+    setStatus("sending");
 
-    setSent(true);
+    try {
+      await contactApi.send({
+        name: String(data.get("name") ?? "").trim(),
+        email: String(data.get("email") ?? "").trim(),
+        institution: String(data.get("institution") ?? "").trim() || undefined,
+        subject: String(data.get("subject") ?? "General Inquiry"),
+        message: String(data.get("message") ?? "").trim(),
+        website: String(data.get("website") ?? ""),
+      });
+
+      form.reset();
+      setStatus("sent");
+    } catch (err) {
+      setStatus("idle");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "We could not send your message. Please try again or email hello@lernialms.com directly.",
+      );
+    }
   }
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-8">
       <h2 className="text-2xl font-bold">Send Us a Message</h2>
 
-      {sent ? (
+      {status === "sent" ? (
         <div className="mt-6 rounded-xl border border-green-500/20 bg-green-500/5 p-6">
           <div className="flex items-center gap-2 font-bold text-green-600">
             <Icon name="check-circle" className="h-5 w-5" />
-            Your email draft is ready
+            Message sent
           </div>
           <p className="mt-2 text-sm text-mute">
-            We opened your email client with the message pre-filled. If nothing
-            happened, email us directly at{" "}
+            Thanks for reaching out. We typically reply within one business day.
+            If your matter is urgent, email us at{" "}
             <a
               href="mailto:hello@lernialms.com"
               className="font-semibold text-brand hover:underline"
@@ -66,7 +76,10 @@ export function ContactForm() {
           </p>
           <button
             type="button"
-            onClick={() => setSent(false)}
+            onClick={() => {
+              setError(null);
+              setStatus("idle");
+            }}
             className="mt-4 text-sm font-semibold text-brand hover:underline"
           >
             Write another message
@@ -83,6 +96,9 @@ export function ContactForm() {
               id="name"
               name="name"
               required
+              minLength={2}
+              maxLength={120}
+              autoComplete="name"
               className="mt-2 w-full rounded-xl border border-line bg-alt px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
@@ -96,6 +112,8 @@ export function ContactForm() {
               id="email"
               name="email"
               required
+              maxLength={160}
+              autoComplete="email"
               className="mt-2 w-full rounded-xl border border-line bg-alt px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
@@ -108,6 +126,8 @@ export function ContactForm() {
               type="text"
               id="institution"
               name="institution"
+              maxLength={160}
+              autoComplete="organization"
               className="mt-2 w-full rounded-xl border border-line bg-alt px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
@@ -137,16 +157,37 @@ export function ContactForm() {
               id="message"
               name="message"
               required
+              minLength={10}
+              maxLength={5000}
               rows={6}
               className="mt-2 w-full rounded-xl border border-line bg-alt px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
+          {/* Honeypot: hidden from people, tempting to bots. */}
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="website">Website</label>
+            <input
+              type="text"
+              id="website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
+          {error ? (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-600">
+              {error}
+            </div>
+          ) : null}
+
           <button
             type="submit"
-            className="w-full rounded-xl bg-brand py-3 font-bold text-onb transition-colors hover:bg-brand/90"
+            disabled={status === "sending"}
+            className="w-full rounded-xl bg-brand py-3 font-bold text-onb transition-colors hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Send Message
+            {status === "sending" ? "Sending..." : "Send Message"}
           </button>
         </form>
       )}
