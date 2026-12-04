@@ -119,7 +119,7 @@ export function Pricing({ showIntro = true }: PricingProps) {
         }}
       />
 
-      <div className="wrap max-w-[1600px] mx-auto px-8 py-16 md:px-14">
+      <div className="wrap max-w-[1600px] mx-auto px-10 py-16 md:px-14">
         {showIntro ? (
           <>
 
