@@ -130,6 +130,7 @@ async function main(): Promise<void> {
       pricePerStudent: 7900,  // Rp. 7.900 per student per month
       maxStudents: 150,
       maxTeachers: 15,
+      maxAdmins: 3,
       taxPercentage: 11,
       isPopular: true,
       features: "Email Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
@@ -140,6 +141,7 @@ async function main(): Promise<void> {
       pricePerStudent: 5900,  // Rp. 5.900 per student per month
       maxStudents: 350,
       maxTeachers: 35,
+      maxAdmins: 3,
       taxPercentage: 11,
       isPopular: false,
       features: "Priority Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
@@ -169,6 +171,7 @@ async function main(): Promise<void> {
           pricePerStudent: plan.pricePerStudent,
           maxStudents: plan.maxStudents,
           maxTeachers: plan.maxTeachers,
+          maxAdmins: plan.maxAdmins ?? 1,
           taxPercentage: plan.taxPercentage,
           isPopular: plan.isPopular,
           features: plan.features,
@@ -180,6 +183,7 @@ async function main(): Promise<void> {
       await prisma.plan.update({
         where: { name: plan.name },
         data: {
+          maxAdmins: plan.maxAdmins ?? 1,
           taxPercentage: plan.taxPercentage,
           isPopular: plan.isPopular,
         },
