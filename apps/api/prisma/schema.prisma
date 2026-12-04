@@ -499,6 +499,7 @@ model Plan {
   discountPercentage Int      @default(0) // percentage
   features           String?
   recommended        Boolean  @default(false)
+  isPopular        Boolean  @default(false)
   showDiscount       Boolean  @default(false)
   isPublic           Boolean  @default(true)
   createdAt          DateTime @default(now())
