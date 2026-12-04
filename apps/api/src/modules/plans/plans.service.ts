@@ -38,8 +38,8 @@ export class PlansService {
     });
     // Sort: Free plan first (by name), then by price descending
     const sorted = plans.sort((a, b) => {
-      const aIsFree = a.name.toUpperCase() === "FREE";
-      const bIsFree = b.name.toUpperCase() === "FREE";
+      const aIsFree = a.pricePerStudent === 0;
+      const bIsFree = b.pricePerStudent === 0;
       if (aIsFree && !bIsFree) return -1;
       if (!aIsFree && bIsFree) return 1;
       return b.pricePerStudent - a.pricePerStudent;

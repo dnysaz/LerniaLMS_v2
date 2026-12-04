@@ -151,7 +151,7 @@ async function main(): Promise<void> {
       maxStudents: 10,
       maxTeachers: 1,
       taxPercentage: 11,
-      isPopular: true,
+      isPopular: false,
       features: "In App Support\nFree Trainee App via Zoom",
       cycle: "1", // monthly
     },
