@@ -4,6 +4,7 @@ import { Manrope, Sora } from "next/font/google";
 import "./globals.css";
 
 import { AuthProvider } from "@/lib/auth";
+import { PWA } from "@/components/ui/PWA";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const manrope = Manrope({
@@ -40,8 +41,18 @@ export const metadata: Metadata = {
   },
   description:
     "Materials, assignments, grades, and attendance in one system easy for teachers, students, and admins to use.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "LerniaLMS",
+  },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
 };
 
@@ -51,14 +62,17 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
-        <link rel="manifest" href="/manifest.json" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body
         className={`${manrope.variable} ${sora.variable} bg-bg font-sans text-ink antialiased`}
         suppressHydrationWarning
       >
         <AuthProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <PWA />
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>
