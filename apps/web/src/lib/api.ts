@@ -540,6 +540,14 @@ export const uploadsApi = {
       throw new ApiError("File upload failed. Please try again.", response.status);
     }
 
+    // The browser writes straight to object storage, so ask the API to check
+    // the real file signature (magic bytes) before trusting the upload.
+    await request<{ ok: boolean }>("/storage/verify", {
+      method: "POST",
+      body: { key: presigned.key },
+      token,
+    });
+
     return presigned;
   },
 };
@@ -1349,31 +1357,84 @@ export const schoolsApi = {
 // Keep googleAuthUrl export
 export const googleAuthUrl = `${API_URL}/auth/google`;
 
-export type { RegisterInput };export const enrollmentsApi = {
-  list(actor: string, filter?: { schoolId?: string; studentId?: string; courseId?: string }) {
-    return request<{ items: ApiEnrollment[] }>("/enrollments", {
-      method: "GET",
-      query: filter,
-    });
+export type ApiEnrollment = {
+  id: string;
+  schoolId: string;
+  status: string;
+  enrolledAt: string;
+  completedAt: string | null;
+  student: {
+    id: string;
+    name: string;
+    email: string;
+    classId: string | null;
+  };
+  course: {
+    id: string;
+    title: string;
+  };
+  progress: {
+    completedLessons: number;
+    totalLessons: number;
+    percent: number;
+    secondsSpent: number;
+    lessons: Array<{
+      lessonId: string;
+      completedAt: string | null;
+      secondsSpent: number;
+      lastViewedAt: string | null;
+    }>;
+  };
+  certificate: {
+    id: string;
+    serial: string;
+    issuedAt: string;
+  } | null;
+};
+
+export type EnrollmentProgressResult = {
+  lessonId: string;
+  completedAt: string | null;
+  secondsSpent: number;
+  courseProgress: {
+    completedLessons: number;
+    totalLessons: number;
+    percent: number;
+  };
+  enrollmentCompleted: boolean;
+};
+
+export type { RegisterInput };
+
+export const enrollmentsApi = {
+  list(token: string | null) {
+    return request<ApiEnrollment[]>("/enrollments", { token });
   },
-  create(studentId: string, courseId: string) {
-    return request<{ id: string }>("/enrollments", {
+  create(token: string | null, studentId: string, courseId: string) {
+    return request<ApiEnrollment>("/enrollments", {
       method: "POST",
       body: { studentId, courseId },
+      token,
     });
   },
-  get(id: string) {
-    return request<ApiEnrollment>("/enrollments/" + id);
+  get(token: string | null, id: string) {
+    return request<ApiEnrollment>(`/enrollments/${id}`, { token });
   },
-  updateProgress(id: string, dto: { lessonId: string; secondsSpent?: number; completed?: boolean }) {
-    return request<{ lessonId: string; completedAt: Date | null; secondsSpent: number; courseProgress: { completedLessons: number; totalLessons: number; percent: number } }>("/enrollments/" + id + "/progress", {
+  updateProgress(
+    token: string | null,
+    id: string,
+    dto: { lessonId: string; secondsSpent?: number; completed?: boolean },
+  ) {
+    return request<EnrollmentProgressResult>(`/enrollments/${id}/progress`, {
       method: "POST",
       body: dto,
+      token,
     });
   },
-  cancel(id: string) {
-    return request<{ id: string }>("/enrollments/" + id, {
+  cancel(token: string | null, id: string) {
+    return request<ApiEnrollment>(`/enrollments/${id}`, {
       method: "DELETE",
+      token,
     });
   },
 };

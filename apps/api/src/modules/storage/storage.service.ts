@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -169,6 +170,72 @@ export class StorageService {
       contentType: input.contentType,
       expiresIn: 10 * 60,
     };
+  }
+
+  /**
+   * Verifies a file that was PUT to a presigned URL. The browser uploads
+   * directly to object storage, so this is where we check the real magic
+   * bytes instead of trusting the declared Content-Type.
+   */
+  async verifyPresignedUpload(
+    key: string,
+    actor: AuthenticatedUser,
+  ): Promise<void> {
+    if (!this.client || !this.bucket) {
+      throw new ServiceUnavailableException(
+        "File storage is not configured on the server.",
+      );
+    }
+
+    const owner = actor.schoolId || actor.id;
+    const allowedPrefixes = [`images/${owner}/`, `documents/${owner}/`];
+    if (!allowedPrefixes.some((prefix) => key.startsWith(prefix))) {
+      throw new BadRequestException("Invalid upload key");
+    }
+
+    const result = await this.client
+      .send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Range: "bytes=0-15",
+        }),
+      )
+      .catch((error: { name?: string; $metadata?: { httpStatusCode?: number } }) => {
+        if (
+          error.name === "NoSuchKey" ||
+          error.$metadata?.httpStatusCode === 404
+        ) {
+          throw new BadRequestException("Uploaded file not found");
+        }
+        throw error;
+      });
+
+    if (!result.Body) {
+      throw new BadRequestException("Uploaded file not found");
+    }
+
+    const bytes = await result.Body.transformToByteArray();
+    const buffer = Buffer.from(bytes);
+    const isPdf = key.toLowerCase().endsWith(".pdf");
+    const allowedTypes = isPdf
+      ? ALLOWED_DOCUMENT_TYPES
+      : ALLOWED_IMAGE_TYPES;
+    const { isValid } = validateFileType(buffer, allowedTypes);
+
+    if (!isValid) {
+      // Best-effort cleanup so an invalid object does not linger in the bucket.
+      await this.client
+        .send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }))
+        .catch((error) => {
+          this.logger.warn(
+            `Failed to delete rejected upload ${key}: ${String(error)}`,
+          );
+        });
+      throw new BadRequestException(
+        "Uploaded file content does not match its declared type",
+      );
+    }
   }
 
   async uploadImageDataUrl(

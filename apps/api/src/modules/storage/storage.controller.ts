@@ -25,6 +25,7 @@ import { validateFileKey } from "../../common/utils/file-validation.js";
 import { UploadDocumentDto } from "./dto/upload-document.dto.js";
 import { UploadImageDto } from "./dto/upload-image.dto.js";
 import { PresignUploadDto } from "./dto/presign-upload.dto.js";
+import { VerifyUploadDto } from "./dto/verify-upload.dto.js";
 import { StorageService } from "./storage.service.js";
 
 @ApiTags("storage")
@@ -55,6 +56,24 @@ export class StorageController {
         : presigned.url ||
           `${origin}/v1/storage/files?key=${encodeURIComponent(presigned.key)}`,
     };
+  }
+
+  @Post("verify")
+  @ApiBearerAuth()
+  @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
+  @ApiOperation({
+    summary: "Verify that an uploaded file matches its declared type",
+  })
+  @ApiCreatedResponse({ description: "Upload content verified" })
+  async verifyUpload(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Body() dto: VerifyUploadDto,
+  ) {
+    if (!validateFileKey(dto.key)) {
+      throw new NotFoundException("Invalid file key");
+    }
+    await this.storage.verifyPresignedUpload(dto.key, actor);
+    return { ok: true };
   }
 
   @Post("images")

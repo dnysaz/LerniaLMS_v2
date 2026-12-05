@@ -3,11 +3,14 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
 } from "class-validator";
+
+import { SAFE_AVATAR_URL_PATTERN } from "../../../common/safe-url.js";
 
 export class UpdateProfileDto {
   @ApiPropertyOptional({ example: "Alex Morgan" })
@@ -23,6 +26,11 @@ export class UpdateProfileDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(2_000_000)
+  @Matches(SAFE_AVATAR_URL_PATTERN, {
+    message:
+      "Avatar must be an http(s) URL or a PNG, JPEG, WebP or GIF data URL",
+  })
   avatarUrl?: string | null;
 
   @ApiPropertyOptional({ nullable: true, example: "+62 812-3456-7890" })

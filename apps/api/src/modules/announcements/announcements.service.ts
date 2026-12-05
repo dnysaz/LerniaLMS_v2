@@ -7,6 +7,7 @@ import type { Paginated } from "@lernialms/shared";
 import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateAnnouncementDto } from "./dto/create-announcement.dto.js";
@@ -152,8 +153,8 @@ export class AnnouncementsService {
     const created = await this.prisma.announcement.create({
       data: {
         schoolId: actor.schoolId,
-        title: dto.title.trim(),
-        body: dto.body.trim(),
+        title: sanitizeUserText(dto.title) ?? dto.title.trim(),
+        body: sanitizeUserText(dto.body) ?? dto.body.trim(),
         audience,
         classId,
         authorId: actor.id,

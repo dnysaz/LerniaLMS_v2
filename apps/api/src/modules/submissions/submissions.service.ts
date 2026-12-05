@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 
 import { normalizeHttpUrl } from "../../common/safe-url.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateSubmissionDto } from "./dto/create-submission.dto.js";
@@ -248,7 +249,7 @@ export class SubmissionsService {
       throw new BadRequestException("You already submitted this assignment");
     }
 
-    const content = dto.content?.trim() || null;
+    const content = sanitizeUserText(dto.content);
     const fileUrl = normalizeHttpUrl(dto.fileUrl);
     if (!content && !fileUrl) {
       throw new BadRequestException(
@@ -368,7 +369,7 @@ export class SubmissionsService {
     this.assertCanManage(actor, existing);
     const updated = await this.prisma.submission.update({
       where: { id },
-      data: { score, feedback, status: "GRADED" },
+      data: { score, feedback: sanitizeUserText(feedback), status: "GRADED" },
       include: { student: { select: { name: true } } },
     });
     await this.notifications.create({

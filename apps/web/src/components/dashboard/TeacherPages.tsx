@@ -461,7 +461,6 @@ export function TeacherGradingPage() {
           {(["PENDING", "GRADED", "ALL"] as const).map((value) => (
             <button type="button"
               key={value}
-              type="button"
               onClick={() => setFilter(value)}
               className={`btn px-2 py-1 text-xs ${
                 filter === value ? "btn-p" : "btn-o"
@@ -1104,7 +1103,6 @@ export function TeacherRecapPage() {
         {(["assignments", "weeks", "final"] as const).map((t) => (
           <button type="button"
             key={t}
-            type="button"
             onClick={() => setTab(t)}
             className={
               "rounded-lg px-3 py-1.5 text-xs font-bold capitalize transition-colors " +

@@ -8,6 +8,7 @@ import type { Paginated } from "@lernialms/shared";
 import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateAssignmentDto } from "./dto/create-assignment.dto.js";
@@ -83,7 +84,7 @@ export class AssignmentsService {
       data: {
         courseId: dto.courseId,
         title: dto.title.trim(),
-        description: dto.description,
+        description: sanitizeUserText(dto.description),
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
         status: dto.status ?? "DRAFT",
       },
@@ -134,7 +135,7 @@ export class AssignmentsService {
         ...(title !== undefined ? { title } : {}),
         ...(dto.courseId !== undefined ? { courseId: dto.courseId } : {}),
         ...(dto.description !== undefined
-          ? { description: dto.description?.trim() || null }
+          ? { description: sanitizeUserText(dto.description) }
           : {}),
         ...(dto.dueDate !== undefined
           ? { dueDate: dto.dueDate ? new Date(dto.dueDate) : null }

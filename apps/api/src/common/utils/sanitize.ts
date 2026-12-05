@@ -60,6 +60,37 @@ export function sanitizePlainText(
   });
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&amp;": "&",
+};
+
+/**
+ * Sanitize a plain-text field that is rendered as text (not as HTML).
+ * Strips tags and inline handlers, then restores the few entities DOMPurify
+ * escapes so ordinary text such as "5 < 10" is stored exactly as typed.
+ */
+export function sanitizeUserText(
+  dirty: string | null | undefined,
+): string | null {
+  if (!dirty) return null;
+
+  const trimmed = dirty.trim();
+  if (!trimmed) return null;
+
+  const stripped = DOMPurify.sanitize(trimmed, {
+    ALLOWED_TAGS: [],
+    ALLOWED_ATTR: [],
+  });
+
+  return stripped.replace(/&(?:lt|gt|quot|#39|amp);/g, (entity) => {
+    return HTML_ENTITIES[entity] ?? entity;
+  });
+}
+
 /**
  * Sanitize content that may contain code snippets.
  * Allows code blocks but prevents script execution.

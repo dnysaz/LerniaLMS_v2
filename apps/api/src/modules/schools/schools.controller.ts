@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -16,6 +17,7 @@ import {
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
+import { CsrfGuard } from "../../common/guards/csrf.guard.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { QuerySchoolsDto } from "./dto/query-schools.dto.js";
 import { UpdateSchoolDto } from "./dto/update-school.dto.js";
@@ -35,6 +37,7 @@ export class SchoolsController {
 
   @Patch("me")
   @Roles("ADMIN")
+  @UseGuards(CsrfGuard)
   @ApiOperation({ summary: "Update school name" })
   @ApiOkResponse({ description: "School data after update" })
   update(

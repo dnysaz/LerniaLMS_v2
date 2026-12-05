@@ -11,12 +11,14 @@ import {
 import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateTodoDto } from "./dto/create-todo.dto.js";
 import { TodosService } from "./todos.service.js";
 
 @ApiTags("todos")
 @ApiBearerAuth()
+@Roles("ADMIN", "TEACHER", "STUDENT", "SUPERADMIN")
 @Controller("todos")
 export class TodosController {
   constructor(private readonly todos: TodosService) {}

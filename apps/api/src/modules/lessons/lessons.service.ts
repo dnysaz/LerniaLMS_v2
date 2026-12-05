@@ -8,6 +8,7 @@ import type { Prisma } from "@prisma/client";
 
 import { normalizeHttpUrl } from "../../common/safe-url.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateLessonDto } from "./dto/create-lesson.dto.js";
@@ -91,7 +92,7 @@ export class LessonsService {
         title: dto.title.trim(),
         type: dto.type ?? "VIDEO",
         url: normalizeHttpUrl(dto.url),
-        content: dto.content,
+        content: sanitizeUserText(dto.content),
         order: dto.order ?? 0,
       },
     });

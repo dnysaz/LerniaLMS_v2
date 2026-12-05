@@ -11,6 +11,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { normalizeAvatarUrl } from "../../common/safe-url.js";
 import { generateInitialPassword } from "../../common/utils/password.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { toUserProfile, type UserWithSchool } from "../auth/auth.mapper.js";
@@ -323,7 +324,8 @@ export class UsersService {
       const t = v.trim();
       return t.length ? t : null;
     };
-    if (dto.avatarUrl !== undefined) data.avatarUrl = normalize(dto.avatarUrl);
+    if (dto.avatarUrl !== undefined)
+      data.avatarUrl = normalizeAvatarUrl(dto.avatarUrl);
     if (dto.phone !== undefined) data.phone = normalize(dto.phone);
     if (dto.bio !== undefined) data.bio = normalize(dto.bio);
     if (dto.address !== undefined) data.address = normalize(dto.address);

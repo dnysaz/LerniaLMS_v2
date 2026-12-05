@@ -8,6 +8,7 @@ import type { Paginated } from "@lernialms/shared";
 import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateQuizDto } from "./dto/create-quiz.dto.js";
@@ -177,7 +178,7 @@ export class QuizzesService {
         courseId: dto.courseId,
         teacherId,
         title: dto.title.trim(),
-        description: dto.description?.trim() || null,
+        description: sanitizeUserText(dto.description),
         imageUrl: dto.imageUrl ?? null,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
         kind: dto.kind ?? "QUIZ",
@@ -245,7 +246,7 @@ export class QuizzesService {
         ...(dto.courseId !== undefined ? { courseId: dto.courseId } : {}),
         ...(teacherId !== existing.teacherId ? { teacherId } : {}),
         ...(dto.description !== undefined
-          ? { description: dto.description?.trim() || null }
+          ? { description: sanitizeUserText(dto.description) }
           : {}),
         ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
         ...(dto.dueDate !== undefined
@@ -314,13 +315,13 @@ export class QuizzesService {
     questions: QuizQuestionInputDto[],
   ): Prisma.QuizQuestionCreateWithoutQuizInput[] {
     return questions.map((question, index) => {
-      const prompt = question.prompt.trim();
+      const prompt = sanitizeUserText(question.prompt) ?? "";
       if (!prompt) {
         throw new BadRequestException(`Question ${index + 1} needs a prompt`);
       }
 
       const options = (question.options ?? []).map((option) => ({
-        label: option.label.trim(),
+        label: sanitizeUserText(option.label) ?? "",
         isCorrect: option.isCorrect ?? false,
       }));
 
@@ -364,10 +365,10 @@ export class QuizzesService {
         answerKey:
           question.type === "MULTIPLE_CHOICE"
             ? null
-            : question.answerKey?.trim() || null,
+            : sanitizeUserText(question.answerKey),
         allowedPlatforms:
           question.type === "VIDEO_ASSIGNMENT" ? allowedPlatforms : [],
-        explanation: question.explanation?.trim() || null,
+        explanation: sanitizeUserText(question.explanation),
         order: index,
         options:
           question.type === "MULTIPLE_CHOICE"

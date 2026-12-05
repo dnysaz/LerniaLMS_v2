@@ -712,7 +712,6 @@ export function AdminCoursesPage({
             )}
             <div className="flex flex-wrap items-center gap-2">
               <button type="button"
-                type="button"
                 onClick={() => coverInputRef.current?.click()}
                 disabled={compressing}
                 className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
@@ -726,7 +725,6 @@ export function AdminCoursesPage({
               </button>
               {coverImage ? (
                 <button type="button"
-                  type="button"
                   onClick={() => {
                     setCoverImage(null);
                     setCoverInfo("");
@@ -795,7 +793,6 @@ export function AdminCoursesPage({
                 </div>
                 {isAdmin ? (
                   <button type="button"
-                    type="button"
                     onClick={() => {
                       setCurriculumUrl(null);
                       setCurriculumName("");
@@ -818,7 +815,6 @@ export function AdminCoursesPage({
             {isAdmin ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button type="button"
-                  type="button"
                   onClick={() => curriculumInputRef.current?.click()}
                   disabled={uploadingCurriculum}
                   className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
@@ -988,7 +984,6 @@ export function AdminCoursesPage({
                           : "New tab"}
                     </Badge>
                     <button type="button"
-                      type="button"
                       aria-label={`Remove ${material.title}`}
                       onClick={() =>
                         setMaterials((current) =>
@@ -1009,7 +1004,6 @@ export function AdminCoursesPage({
                 {MATERIAL_TYPES.map((type) => (
                   <button type="button"
                     key={type}
-                    type="button"
                     onClick={() => {
                       setMaterialType(type);
                       setMaterialError(null);
@@ -1049,7 +1043,6 @@ export function AdminCoursesPage({
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button"
-                        type="button"
                         onClick={() => pdfInputRef.current?.click()}
                         className="btn btn-o px-3 py-2.5 text-xs"
                       >
@@ -1178,7 +1171,6 @@ export function AdminCoursesPage({
                     : "Paste a link to see which platform it is and how it will embed."}
                 </p>
                 <button type="button"
-                  type="button"
                   onClick={addMaterial}
                   className="btn btn-o px-3 py-2 text-xs"
                 >

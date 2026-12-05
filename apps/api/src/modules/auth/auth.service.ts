@@ -18,6 +18,7 @@ import type {
   JwtPayload,
   SessionMeta,
 } from "../../common/types/authenticated-user.js";
+import { normalizeAvatarUrl } from "../../common/safe-url.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { MailService } from "../mail/mail.service.js";
 import { toUserProfile, type UserWithSchool } from "./auth.mapper.js";
@@ -506,7 +507,7 @@ export class AuthService {
     }
 
     if (dto.avatarUrl !== undefined) {
-      data.avatarUrl = dto.avatarUrl;
+      data.avatarUrl = normalizeAvatarUrl(dto.avatarUrl);
     }
     if (dto.phone !== undefined) {
       data.phone = dto.phone?.trim() || null;

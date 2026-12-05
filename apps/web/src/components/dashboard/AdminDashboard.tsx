@@ -377,7 +377,6 @@ export function AdminDashboard() {
                   </span>
                 </div>
                 <button type="button"
-                  type="button"
                   onClick={() => router.push("/app/payments")}
                   className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[11px] font-bold text-brand hover:border-brand"
                 >
@@ -446,7 +445,6 @@ export function AdminDashboard() {
             </div>
 
             <button type="button"
-              type="button"
               onClick={() => (window.location.href = "/app/plans")}
               className="btn btn-o w-full py-2.5 text-sm"
             >
