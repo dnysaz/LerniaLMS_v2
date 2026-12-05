@@ -1310,6 +1310,8 @@ export function AdminPlanPage() {
   const [redeemPreview, setRedeemPreview] = useState<Awaited<
     ReturnType<typeof customPricingApi.redeem>
   > | null>(null);
+  const [payPlan, setPayPlan] = useState<ApiPlan | null>(null);
+  const [payMonths, setPayMonths] = useState<number>(6);
 
   useEffect(() => {
     if (!token) return;
@@ -1505,13 +1507,13 @@ export function AdminPlanPage() {
     }
   }
 
-  async function subscribe(plan: ApiPlan) {
+  async function subscribe(plan: ApiPlan, monthsOverride?: number) {
     if (!token) return;
     setSubscribingId(plan.id);
     try {
       // A paid plan can still total zero after tax/discount. Check the same
       // net amount the server charges before opening Midtrans.
-      const months = Number(plan.cycle) || 1;
+      const months = Number(monthsOverride ?? plan.cycle ?? 1) || 1;
       const students = Math.max(1, plan.maxStudents || 1);
       const netUnit = Math.round(
         (plan.pricePerStudent || 0) *
@@ -1595,6 +1597,26 @@ export function AdminPlanPage() {
       )
     : 0;
   const previewTotal = previewUnitPrice * previewStudents * previewMonths;
+
+  const paySummary = payPlan
+    ? (() => {
+        const students = Math.max(1, payPlan.maxStudents || 1);
+        const unit = Math.round(
+          (payPlan.pricePerStudent || 0) *
+            (1 + (payPlan.taxPercentage || 0) / 100) *
+            (1 - (payPlan.discountPercentage || 0) / 100),
+        );
+        const subtotal = unit * students * payMonths;
+        const discount = Math.round((subtotal * (payPlan.discountPercentage || 0)) / 100);
+        const afterDiscount = subtotal - discount;
+        const tax = Math.round((afterDiscount * (payPlan.taxPercentage || 0)) / 100);
+        const total = afterDiscount + tax;
+        const start = new Date();
+        const end = new Date(start);
+        end.setMonth(end.getMonth() + payMonths);
+        return { students, unit, subtotal, discount, tax, total, start, end };
+      })()
+    : null;
 
   return (
     <RoleDashboardPage
@@ -1841,7 +1863,15 @@ export function AdminPlanPage() {
                         : isFree
                           ? "Choose plan"
                           : "Pay now",
-                    onClick: () => void subscribe(plan),
+                    onClick: () => {
+                      if (isCurrent) return;
+                      if (isFree) {
+                        void subscribe(plan);
+                        return;
+                      }
+                      setPayPlan(plan);
+                      setPayMonths(6);
+                    },
                     disabled: isCurrent || subscribingId !== null,
                   };
                 }}
@@ -1850,6 +1880,87 @@ export function AdminPlanPage() {
           )}
         </SectionCard>
       </div>
+
+      <FormModal
+        open={payPlan !== null}
+        title="Choose billing period"
+        description={
+          payPlan
+            ? `Select the billing period for ${payPlan.name}. Tax and discounts are applied before payment.`
+            : undefined
+        }
+        onClose={() => setPayPlan(null)}
+        size="md"
+        submitLabel="Continue to payment"
+        submitting={subscribingId !== null}
+        onSubmit={async () => {
+          if (!payPlan) return;
+          const plan = payPlan;
+          setPayPlan(null);
+          await subscribe(plan, payMonths);
+        }}
+      >
+        {payPlan ? (
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              {[6, 12].map((months) => {
+                const unit = paySummary?.unit ?? 0;
+                const students = paySummary?.students ?? 1;
+                const total = Math.round(unit * students * months);
+                const selected = payMonths === months;
+                return (
+                  <button
+                    key={months}
+                    type="button"
+                    onClick={() => setPayMonths(months)}
+                    className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
+                      selected
+                        ? "border-brand bg-brand/10"
+                        : "border-line bg-surface"
+                    }`}
+                  >
+                    <span className="text-sm font-bold">
+                      {months} month{months === 1 ? "" : "s"}
+                    </span>
+                    <span className="text-sm font-semibold">
+                      {rupiah(total)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {paySummary ? (
+              <div className="rounded-xl border border-line bg-alt/40 p-4 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-mute">Subtotal</span>
+                  <span className="font-semibold">{rupiah(paySummary.subtotal)}</span>
+                </div>
+                {payPlan.discountPercentage ? (
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-mute">Discount</span>
+                    <span className="font-semibold">−{rupiah(paySummary.discount)}</span>
+                  </div>
+                ) : null}
+                {payPlan.taxPercentage ? (
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-mute">Tax</span>
+                    <span className="font-semibold">+{rupiah(paySummary.tax)}</span>
+                  </div>
+                ) : null}
+                <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm font-bold">
+                  <span>Total</span>
+                  <span>{rupiah(paySummary.total)}</span>
+                </div>
+                <div className="mt-2 text-[11px] text-mute">
+                  Billing period: {payMonths} month{payMonths === 1 ? "" : "s"}. Valid
+                  from {paySummary.start.toISOString().slice(0, 10)} until{" "}
+                  {paySummary.end.toISOString().slice(0, 10)}.
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </FormModal>
     </RoleDashboardPage>
   );
 }
