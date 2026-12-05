@@ -179,7 +179,7 @@ export const roles: Role[] = [
   {
     icon: "school",
     name: "School admin",
-    path: "your-school.lernialms.com/app",
+    path: "lernialms.com/app",
     href: "/app",
     perks: [
       "Create teacher and student accounts",
