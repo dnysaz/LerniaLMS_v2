@@ -595,13 +595,19 @@ export function SchoolBrandingPage() {
 
               <div className="band b-hero relative overflow-hidden px-6 py-10 text-center">
                 {heroBgUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={heroBgUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-30 blur-sm"
-                  />
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={heroBgUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-70"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-black/45"
+                    />
+                  </>
                 ) : null}
                 <div className="relative">
                   {logoPreview ? (
@@ -616,18 +622,28 @@ export function SchoolBrandingPage() {
                       <Icon name="cap" className="h-8 w-8" />
                     </span>
                   )}
-                  <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-mute">
+                  <span
+                    className={`mt-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+                      heroBgUrl
+                        ? "border-white/30 bg-white/10 text-white"
+                        : "border-line bg-surface text-mute"
+                    }`}
+                  >
                     <i className="h-2 w-2 rounded-full bg-sun" />
                     {name || "School name"}
                   </span>
                   <h3
                     className={`mx-auto mt-4 max-w-2xl font-bold leading-tight ${
                       previewDevice === "mobile" ? "text-2xl" : "text-3xl sm:text-4xl"
-                    }`}
+                    } ${heroBgUrl ? "text-white" : ""}`}
                   >
                     {title || name || "School title"}
                   </h3>
-                  <p className="mx-auto mt-3 max-w-xl text-sm text-mute">
+                  <p
+                    className={`mx-auto mt-3 max-w-xl text-sm ${
+                      heroBgUrl ? "text-white/90" : "text-mute"
+                    }`}
+                  >
                     {description ||
                       heroText ||
                       "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}

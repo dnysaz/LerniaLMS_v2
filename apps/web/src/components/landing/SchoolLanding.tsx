@@ -140,13 +140,19 @@ export async function SchoolLanding({ slug }: { slug: string }) {
       <main>
         <section className="band b-hero relative overflow-hidden">
           {school.heroBgUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={school.heroBgUrl}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-30 blur-sm"
-            />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={school.heroBgUrl}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-70"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-black/45"
+              />
+            </>
           ) : null}
           <span
             aria-hidden="true"
@@ -161,7 +167,7 @@ export async function SchoolLanding({ slug }: { slug: string }) {
             style={{ width: 480, height: 480, background: "var(--brand)", right: -140, top: 300 }}
           />
 
-          <div className="wrap relative mx-auto max-w-[1600px] px-6 pb-16 pt-36 text-center sm:pt-44 lg:px-14">
+          <div className="wrap relative mx-auto w-[min(96%,1360px)] px-2 pb-16 pt-36 text-center sm:px-4 sm:pt-44">
             {school.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -175,16 +181,30 @@ export async function SchoolLanding({ slug }: { slug: string }) {
               </span>
             )}
 
-            <span className="rv mt-8 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-mute">
+            <span
+              className={`rv mt-8 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold ${
+                school.heroBgUrl
+                  ? "border-white/30 bg-white/10 text-white"
+                  : "border-line bg-surface text-mute"
+              }`}
+            >
               <i className="h-2 w-2 rounded-full bg-sun" />
               {school.name}
             </span>
 
-            <h1 className="rv mx-auto mt-6 max-w-4xl text-[2.25rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
+            <h1
+              className={`rv mx-auto mt-6 max-w-4xl text-[2.25rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl ${
+                school.heroBgUrl ? "text-white" : ""
+              }`}
+            >
               {school.title ?? school.name}
             </h1>
 
-            <p className="rv mx-auto mt-6 max-w-xl text-lg text-mute">
+            <p
+              className={`rv mx-auto mt-6 max-w-xl text-lg ${
+                school.heroBgUrl ? "text-white/90" : "text-mute"
+              }`}
+            >
               {school.description ??
                 school.heroText ??
                 "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}
@@ -202,7 +222,7 @@ export async function SchoolLanding({ slug }: { slug: string }) {
         </section>
 
         <section className="band b-features">
-          <div className="wrap mx-auto max-w-[1600px] px-6 py-16 lg:px-14">
+          <div className="wrap mx-auto w-[min(96%,1360px)] px-2 py-16 sm:px-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Link
                 href="/teacher/login"
