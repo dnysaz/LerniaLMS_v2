@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type UIEvent } from "react";
 import { usePathname } from "next/navigation";
 
 import { Icon } from "@/components/ui/Icon";
@@ -435,6 +435,24 @@ export function PlanCarousel({
     track.scrollTo({ left, behavior: "smooth" });
   }
 
+  // Keep the dots in sync when the user drags/swipes the track directly,
+  // not only when the arrow buttons are pressed.
+  function handleScroll(event: UIEvent<HTMLDivElement>) {
+    const track = event.currentTarget;
+    const card = track.querySelector<HTMLElement>("[data-plan-card]");
+    const stride =
+      step || (card ? card.getBoundingClientRect().width + 16 : 0);
+    if (!stride) return;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const atEnd = maxScroll > 0 && track.scrollLeft >= maxScroll - 2;
+    const nearest = atEnd
+      ? maxIndex
+      : Math.round(track.scrollLeft / stride);
+
+    setIndex(Math.max(0, Math.min(maxIndex, nearest)));
+  }
+
   return (
     <div className={showIntro ? "mt-12" : ""}>
       <div className="mb-4 flex items-center justify-end gap-2">
@@ -460,6 +478,7 @@ export function PlanCarousel({
 
       <div
         ref={trackRef}
+        onScroll={handleScroll}
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pt-4"
         style={{ scrollbarWidth: "none" }}
         aria-label="Available plans"
@@ -468,7 +487,7 @@ export function PlanCarousel({
           <div
             key={plan.id}
             data-plan-card
-            className="w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[calc((100%-3rem)/4)]"
+            className="w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[30%]"
           >
             <PlanCard
               plan={plan}
