@@ -210,7 +210,6 @@ export function SysAdminSchoolsPage() {
                 className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-brand/40 hover:bg-alt/20"
               >
                 <button type="button"
-                  type="button"
                   onClick={() => void openDetail(s)}
                   className="flex flex-1 flex-col p-4 text-left"
                   title={`View ${s.name} details`}
@@ -771,7 +770,6 @@ export function SysAdminUsersPage() {
             return (
               <button type="button"
                 key={tab.key}
-                type="button"
                 onClick={() => setRoleTab(tab.key)}
                 aria-pressed={active}
                 className={cx(
@@ -845,7 +843,6 @@ export function SysAdminUsersPage() {
                     />
                     <div className="min-w-0">
                       <button type="button"
-                        type="button"
                         onClick={() => void openUserDetail(u)}
                         className="block max-w-full truncate text-left font-semibold hover:text-brand hover:underline"
                         title={`View ${u.name} details`}
@@ -1314,7 +1311,6 @@ export function SysAdminPlansPage() {
             </div>
             <div className="flex items-center gap-1.5">
               <button type="button"
-                type="button"
                 onClick={() => openEdit(plan)}
                 className="btn btn-o px-2.5 py-1.5 text-xs"
                 title={`Edit ${plan.name}`}
@@ -1323,7 +1319,6 @@ export function SysAdminPlansPage() {
                 Edit
               </button>
               <button type="button"
-                type="button"
                 onClick={() => setDeleteTarget({ id: plan.id, name: plan.name })}
                 className="btn btn-o px-2 py-1.5 text-xs text-mute hover:bg-alt hover:text-ink"
                 title={`Delete ${plan.name}`}
