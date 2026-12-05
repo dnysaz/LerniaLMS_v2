@@ -76,7 +76,7 @@ export class PaymentsController {
     @CurrentUser() actor: AuthenticatedUser,
     @Body() dto: CreateSnapPaymentDto,
   ) {
-    return this.payments.createSnapToken(actor, dto.planId);
+    return this.payments.createSnapToken(actor, dto.planId, dto.months);
   }
 
   @Post("confirm")
@@ -87,6 +87,6 @@ export class PaymentsController {
     @CurrentUser() actor: AuthenticatedUser,
     @Body() dto: ConfirmPaymentDto,
   ) {
-    return this.payments.confirmPayment(actor, dto.planId, dto.orderId);
+    return this.payments.confirmPayment(actor, dto.planId, dto.orderId, dto.months);
   }
 }

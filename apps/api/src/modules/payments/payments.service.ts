@@ -182,6 +182,7 @@ export class PaymentsService {
   async createSnapToken(
     actor: AuthenticatedUser,
     planId: string,
+    monthsOverride?: number,
   ): Promise<SnapPaymentResult> {
     if (actor.role !== "ADMIN" || !actor.schoolId) {
       throw new ForbiddenException("Only school admins can start a payment");
@@ -211,7 +212,7 @@ export class PaymentsService {
     const admin = await this.prisma.user.findUnique({ where: { id: actor.id } });
     if (!admin) throw new NotFoundException("Admin not found");
 
-    const months = Number(plan.cycle) || 1;
+    const months = Number(monthsOverride ?? plan.cycle) || 1;
     const students = Math.max(1, plan.maxStudents || 1);
     const tax = (plan.taxPercentage || 0) / 100;
     const discount = (plan.discountPercentage || 0) / 100;
@@ -323,6 +324,7 @@ export class PaymentsService {
     actor: AuthenticatedUser,
     planId: string,
     orderId?: string,
+    monthsOverride?: number,
   ) {
     if (actor.role !== "ADMIN" || !actor.schoolId) {
       throw new ForbiddenException("Only school admins can confirm a payment");
@@ -343,7 +345,7 @@ export class PaymentsService {
       );
     }
 
-    const months = Number(plan.cycle) || 1;
+    const months = Number(monthsOverride ?? plan.cycle) || 1;
     const students = Math.max(1, plan.maxStudents || 1);
     const tax = (plan.taxPercentage || 0) / 100;
     const discount = (plan.discountPercentage || 0) / 100;
@@ -355,7 +357,7 @@ export class PaymentsService {
     // Free plans do not go through Midtrans, but a custom code still has to be
     // consumed so it cannot be redeemed repeatedly.
     if (amount <= 0) {
-      const result = await this.activateSubscription(actor, plan);
+      const result = await this.activateSubscription(actor, plan, months);
       if (customRequest?.status === "APPROVED") {
         await this.prisma.customPricingRequest.updateMany({
           where: { id: customRequest.id, status: "APPROVED" },
@@ -438,7 +440,7 @@ export class PaymentsService {
       );
     }
 
-    return this.settleOrder(order, plan);
+    return this.settleOrder(order, plan, months);
   }
 
   async handleMidtransNotification(body: MidtransNotification) {
@@ -526,8 +528,9 @@ export class PaymentsService {
       amount: number;
     },
     plan: { id: string; cycle: string },
+    monthsOverride?: number,
   ) {
-    const months = Math.max(1, Number(plan.cycle) || 1);
+    const months = Math.max(1, Number(monthsOverride ?? plan.cycle) || 1);
     const startedAt = new Date();
     const renewsAt = addMonths(startedAt, months);
 
@@ -603,12 +606,13 @@ export class PaymentsService {
   private async activateSubscription(
     actor: AuthenticatedUser,
     plan: { id: string; cycle?: string },
+    monthsOverride?: number,
   ) {
     if (!actor.schoolId) {
       throw new ForbiddenException("Only school admins can confirm a payment");
     }
 
-    const months = Math.max(1, Number(plan.cycle) || 1);
+    const months = Math.max(1, Number(monthsOverride ?? plan.cycle) || 1);
     const startedAt = new Date();
     const renewsAt = addMonths(startedAt, months);
 

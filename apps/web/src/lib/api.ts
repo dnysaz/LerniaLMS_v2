@@ -967,6 +967,7 @@ export type PaymentHistoryItem = {
   expiresAt: string | null;
   snapToken: string | null;
   redirectUrl: string | null;
+  months?: number;
 };
 
 export type InvoiceDetail = {
@@ -1017,18 +1018,18 @@ export const paymentsApi = {
       { token },
     );
   },
-  createSnap(token: string | null, planId: string) {
+  createSnap(token: string | null, planId: string, months?: number) {
     return request<{
       token: string;
       redirectUrl: string;
       orderId: string;
       expiresAt: string;
-    }>("/payments/snap", { method: "POST", body: { planId }, token });
+    }>("/payments/snap", { method: "POST", body: { planId, months }, token });
   },
-  confirm(token: string | null, planId: string, orderId?: string) {
+  confirm(token: string | null, planId: string, orderId?: string, months?: number) {
     return request<{ subscription: any; invoice: any; plan: any }>(
       "/payments/confirm",
-      { method: "POST", body: { planId, orderId }, token },
+      { method: "POST", body: { planId, orderId, months }, token },
     );
   },
 };

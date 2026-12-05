@@ -1444,7 +1444,7 @@ export function AdminPlanPage() {
           (1 - (plan.discountPercentage || 0) / 100),
       );
       if (unitPrice * students * months <= 0) {
-        const result: any = await paymentsApi.confirm(token, plan.id);
+        const result: any = await paymentsApi.confirm(token, plan.id, undefined, months);
         setSubscription(
           result?.subscription ?? (await subscriptionsApi.current(token)),
         );
@@ -1453,7 +1453,7 @@ export function AdminPlanPage() {
         return;
       }
 
-      const payment = await paymentsApi.createSnap(token, plan.id);
+      const payment = await paymentsApi.createSnap(token, plan.id, months);
       await waitForSnap();
 
       let completed = false;
@@ -1465,6 +1465,7 @@ export function AdminPlanPage() {
                 token,
                 plan.id,
                 payment.orderId,
+                months,
               );
               completed = true;
               setSubscription(
@@ -1521,13 +1522,13 @@ export function AdminPlanPage() {
           (1 - (plan.discountPercentage || 0) / 100),
       );
       if (netUnit * students * months <= 0) {
-        const result: any = await paymentsApi.confirm(token, plan.id);
+        const result: any = await paymentsApi.confirm(token, plan.id, undefined, months);
         setSubscription(result?.subscription ?? null);
         toast.success(`${plan.name} is now active.`);
         return;
       }
 
-      const payment = await paymentsApi.createSnap(token, plan.id);
+      const payment = await paymentsApi.createSnap(token, plan.id, months);
       await waitForSnap();
 
       await new Promise<void>((resolve, reject) => {
@@ -1538,6 +1539,7 @@ export function AdminPlanPage() {
                 token,
                 plan.id,
                 payment.orderId,
+                months,
               );
               setSubscription(
                 result?.subscription ?? (await subscriptionsApi.current(token)),
@@ -2087,7 +2089,7 @@ export function AdminPaymentsPage() {
       let snapToken = item.snapToken;
       let orderId = item.orderId;
       if (!snapToken) {
-        const created = await paymentsApi.createSnap(token, item.planId);
+        const created = await paymentsApi.createSnap(token, item.planId, item.months);
         snapToken = created.token;
         orderId = created.orderId;
         await paymentsApi.removeOrder(token, previousOrderId).catch(() => null);
@@ -2101,6 +2103,7 @@ export function AdminPaymentsPage() {
                 token,
                 item.planId as string,
                 orderId as string,
+                item.months,
               );
               toast.success("Payment successful.");
               await refresh();
