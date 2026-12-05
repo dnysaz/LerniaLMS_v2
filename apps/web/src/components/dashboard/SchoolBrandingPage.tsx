@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth";
-import { settingsApi, uploadsApi } from "@/lib/api";
+import { settingsApi, schoolsApi, uploadsApi } from "@/lib/api";
 import { compressImageToWebp, ImageCompressionError } from "@/lib/image";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { FormField, FormTextarea } from "./PageKit";
@@ -14,6 +14,8 @@ import { SectionCard } from "./Primitives";
 const ADMIN_ROLE = "ADMIN" as const;
 
 const BRANDING_KEYS = [
+  "title",
+  "description",
   "logoUrl",
   "themeColor",
   "heroText",
@@ -26,6 +28,10 @@ const BRANDING_KEYS = [
 export function SchoolBrandingPage() {
   const { accessToken: token } = useAuth();
   const toast = useToast();
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [themeColor, setThemeColor] = useState("#2548f5");
@@ -39,6 +45,10 @@ export function SchoolBrandingPage() {
   const [loading, setLoading] = useState(true);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const savedRef = useRef({
+    name,
+    slug,
+    title,
+    description,
     logoUrl: null as string | null,
     themeColor,
     heroText,
@@ -52,43 +62,64 @@ export function SchoolBrandingPage() {
     if (!token) return;
     let cancelled = false;
     setLoading(true);
-    settingsApi.list(token).then((response: any) => {
-      if (cancelled) return;
-      const items: any[] = Array.isArray(response)
-        ? response
-        : (response?.items ?? []);
-      const get = (key: string) => {
-        const found = items.find((item) => item.key === key);
-        return found ? String(found.value ?? "") : "";
-      };
-      const nextLogo = get("logoUrl") || null;
-      const nextTheme = get("themeColor") || "#2548f5";
-      const nextHero = get("heroText");
-      const nextFooter = get("footerText");
-      const nextEmail = get("email");
-      const nextPhone = get("phone");
-      const nextAddress = get("address");
-      setLogoUrl(nextLogo);
-      setLogoPreview(nextLogo);
-      setThemeColor(nextTheme);
-      setHeroText(nextHero);
-      setFooterText(nextFooter);
-      setEmail(nextEmail);
-      setPhone(nextPhone);
-      setAddress(nextAddress);
-      savedRef.current = {
-        logoUrl: nextLogo,
-        themeColor: nextTheme,
-        heroText: nextHero,
-        footerText: nextFooter,
-        email: nextEmail,
-        phone: nextPhone,
-        address: nextAddress,
-      };
-      setLoading(false);
-    }).catch(() => {
-      if (!cancelled) setLoading(false);
-    });
+    Promise.allSettled([schoolsApi.current(token), settingsApi.list(token)]).then(
+      ([schoolResult, settingsResult]) => {
+        if (cancelled) return;
+
+        let nextName = "";
+        let nextSlug = "";
+        if (schoolResult.status === "fulfilled") {
+          const school: any = schoolResult.value;
+          nextName = String(school?.name ?? "");
+          nextSlug = String(school?.slug ?? "");
+          setName(nextName);
+          setSlug(nextSlug);
+        }
+
+        const response: any =
+          settingsResult.status === "fulfilled" ? settingsResult.value : [];
+        const items: any[] = Array.isArray(response)
+          ? response
+          : (response?.items ?? []);
+        const get = (key: string) => {
+          const found = items.find((item) => item.key === key);
+          return found ? String(found.value ?? "") : "";
+        };
+        const nextTitle = get("title");
+        const nextDescription = get("description");
+        const nextLogo = get("logoUrl") || null;
+        const nextTheme = get("themeColor") || "#2548f5";
+        const nextHero = get("heroText");
+        const nextFooter = get("footerText");
+        const nextEmail = get("email");
+        const nextPhone = get("phone");
+        const nextAddress = get("address");
+        setTitle(nextTitle);
+        setDescription(nextDescription);
+        setLogoUrl(nextLogo);
+        setLogoPreview(nextLogo);
+        setThemeColor(nextTheme);
+        setHeroText(nextHero);
+        setFooterText(nextFooter);
+        setEmail(nextEmail);
+        setPhone(nextPhone);
+        setAddress(nextAddress);
+        savedRef.current = {
+          name: nextName,
+          slug: nextSlug,
+          title: nextTitle,
+          description: nextDescription,
+          logoUrl: nextLogo,
+          themeColor: nextTheme,
+          heroText: nextHero,
+          footerText: nextFooter,
+          email: nextEmail,
+          phone: nextPhone,
+          address: nextAddress,
+        };
+        setLoading(false);
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -117,6 +148,10 @@ export function SchoolBrandingPage() {
 
   function resetBranding() {
     const snapshot = savedRef.current;
+    setName(snapshot.name);
+    setSlug(snapshot.slug);
+    setTitle(snapshot.title);
+    setDescription(snapshot.description);
     setLogoUrl(snapshot.logoUrl);
     setLogoPreview(snapshot.logoUrl);
     setThemeColor(snapshot.themeColor);
@@ -129,6 +164,17 @@ export function SchoolBrandingPage() {
 
   async function saveBranding() {
     if (!token) return;
+    if (name.trim().length < 2) {
+      toast.error("School name must be at least 2 characters.");
+      return;
+    }
+    const cleanSlug = slug.trim().toLowerCase();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
+      toast.error(
+        "Subdomain must be lowercase letters, digits and single hyphens only.",
+      );
+      return;
+    }
     if (!/^#[0-9a-fA-F]{6}$/.test(themeColor)) {
       toast.error("Theme color must be a hex value like #2548f5.");
       return;
@@ -136,6 +182,8 @@ export function SchoolBrandingPage() {
     setSaving(true);
     try {
       const values: Record<(typeof BRANDING_KEYS)[number], string> = {
+        title: title.trim(),
+        description: description.trim(),
         logoUrl: logoUrl ?? "",
         themeColor,
         heroText: heroText.trim(),
@@ -144,12 +192,17 @@ export function SchoolBrandingPage() {
         phone: phone.trim(),
         address: address.trim(),
       };
-      await Promise.all(
-        BRANDING_KEYS.map((key) =>
+      await Promise.all([
+        schoolsApi.updateMe(token, { name: name.trim(), slug: cleanSlug }),
+        ...BRANDING_KEYS.map((key) =>
           settingsApi.upsert(token, { key, value: values[key] }),
         ),
-      );
+      ]);
       savedRef.current = {
+        name: name.trim(),
+        slug: cleanSlug,
+        title,
+        description,
         logoUrl,
         themeColor,
         heroText,
@@ -158,6 +211,7 @@ export function SchoolBrandingPage() {
         phone,
         address,
       };
+      setSlug(cleanSlug);
       toast.success("School portal updated.");
     } catch (e: any) {
       toast.error(e?.message ?? "Failed to save branding.");
@@ -178,6 +232,42 @@ export function SchoolBrandingPage() {
           description="These details appear on your school subdomain landing and login pages."
         >
           <div className="grid gap-6">
+            <FormField
+              label="School name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Springfield Academy"
+              required
+            />
+
+            <FormField
+              label="Subdomain"
+              value={slug}
+              onChange={(event) =>
+                setSlug(event.target.value.toLowerCase().replace(/\s+/g, "-"))
+              }
+              placeholder="school"
+              hint="Your portal URL: https://<subdomain>.lernialms.com. Lowercase letters, digits and hyphens. Must be unique."
+              required
+            />
+
+            <FormField
+              label="Title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Springfield Academy"
+              hint="Main heading shown on your school landing page. Defaults to the school name."
+            />
+
+            <FormTextarea
+              label="Description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Welcome to Springfield Academy's learning portal."
+              rows={3}
+              hint="Short introduction shown under the title."
+            />
+
             <div>
               <span className="mb-2.5 block text-sm font-medium">School logo</span>
               <div className="flex flex-wrap items-center gap-4">

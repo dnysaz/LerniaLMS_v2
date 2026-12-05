@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -35,6 +36,8 @@ export type SchoolListSummary = SchoolSummary & {
 export type PublicSchoolProfile = {
   slug: string;
   name: string;
+  title: string | null;
+  description: string | null;
   logoUrl: string | null;
   themeColor: string | null;
   heroText: string | null;
@@ -77,6 +80,8 @@ export class SchoolsService {
           where: {
             key: {
               in: [
+                "title",
+                "description",
                 "logoUrl",
                 "themeColor",
                 "heroText",
@@ -104,6 +109,8 @@ export class SchoolsService {
     return {
       slug: school.slug,
       name: school.name,
+      title: value("title"),
+      description: value("description"),
       logoUrl: value("logoUrl"),
       themeColor: value("themeColor"),
       heroText: value("heroText"),
@@ -123,25 +130,50 @@ export class SchoolsService {
     }
 
     const name = dto.name.trim();
+    const slug = dto.slug?.trim().toLowerCase();
 
-    const [school] = await this.prisma.$transaction([
-      this.prisma.school.update({
-        where: { id: actor.schoolId },
-        data: { name },
-        include: { _count: { select: { users: true } } },
-      }),
-      this.prisma.schoolSetting.upsert({
-        where: {
-          schoolId_key: { schoolId: actor.schoolId, key: "schoolName" },
-        },
-        update: { value: name },
-        create: {
-          schoolId: actor.schoolId,
-          key: "schoolName",
-          value: name,
-        },
-      }),
-    ]);
+    if (slug) {
+      const existing = await this.prisma.school.findUnique({
+        where: { slug },
+        select: { id: true },
+      });
+      if (existing && existing.id !== actor.schoolId) {
+        throw new ConflictException("That subdomain is already taken");
+      }
+    }
+
+    let school;
+    try {
+      [school] = await this.prisma.$transaction([
+        this.prisma.school.update({
+          where: { id: actor.schoolId },
+          data: { name, ...(slug ? { slug } : {}) },
+          include: { _count: { select: { users: true } } },
+        }),
+        this.prisma.schoolSetting.upsert({
+          where: {
+            schoolId_key: { schoolId: actor.schoolId, key: "schoolName" },
+          },
+          update: { value: name },
+          create: {
+            schoolId: actor.schoolId,
+            key: "schoolName",
+            value: name,
+          },
+        }),
+      ]);
+    } catch (error) {
+      // Unique constraint violation (race) -> 409 instead of 500.
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        (error as { code?: string }).code === "P2002"
+      ) {
+        throw new ConflictException("That subdomain is already taken");
+      }
+      throw error;
+    }
 
     return this.toSummary(school);
   }

@@ -9,6 +9,8 @@ const API_URL = (
 type PublicSchoolProfile = {
   slug: string;
   name: string;
+  title: string | null;
+  description: string | null;
   logoUrl: string | null;
   themeColor: string | null;
   heroText: string | null;
@@ -114,11 +116,12 @@ export async function SchoolLanding({ slug }: { slug: string }) {
             ) : null}
 
             <h1 className="rv mx-auto mt-8 max-w-4xl text-[2.25rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
-              {school.name}
+              {school.title ?? school.name}
             </h1>
 
             <p className="rv mx-auto mt-6 max-w-xl text-lg text-mute">
-              {school.heroText ??
+              {school.description ??
+                school.heroText ??
                 "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}
             </p>
 

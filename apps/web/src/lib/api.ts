@@ -1375,7 +1375,7 @@ export const schoolsApi = {
       updatedAt: string;
     }>("/schools/me", { token });
   },
-  updateMe(token: string | null, body: { name: string }) {
+  updateMe(token: string | null, body: { name: string; slug?: string }) {
     return request("/schools/me", { method: "PATCH", body, token });
   },
   list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
