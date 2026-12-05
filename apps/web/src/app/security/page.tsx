@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const practices = [
   { icon: "lock" as const, title: "Encryption in Transit", desc: "All traffic is served over HTTPS/TLS to protect data between your browser and our servers." },
-  { icon: "shield" as const, title: "Secure Authentication", desc: "Password hashing with bcrypt, JWT access tokens, refresh token rotation, and optional Google OAuth." },
+  { icon: "shield" as const, title: "Secure Authentication", desc: "Password hashing with bcrypt, JWT access tokens, and refresh token rotation." },
   { icon: "user" as const, title: "Role-Based Access Control", desc: "Granular permissions for Superadmin, Admin, Teacher, and Student roles to limit data access appropriately." },
   { icon: "server" as const, title: "Infrastructure Hardening", desc: "Security headers (CSP, HSTS, frameguard), rate limiting, CSRF protection, and input validation." },
   { icon: "file-text" as const, title: "Audit & Monitoring", desc: "Audit logging for sensitive actions and monitoring to detect suspicious activity." },

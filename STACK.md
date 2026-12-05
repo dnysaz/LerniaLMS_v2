@@ -20,7 +20,6 @@
 - Background jobs: **not implemented yet** (BullMQ/Redis planned)
 
 ## Auth
-- Google OAuth 2.0 (login with Google)
 - Email/password login (JWT)
 - JWT + refresh token
 

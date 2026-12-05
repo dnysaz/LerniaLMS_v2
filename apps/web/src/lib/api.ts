@@ -1354,9 +1354,6 @@ export const schoolsApi = {
   },
 };
 
-// Keep googleAuthUrl export
-export const googleAuthUrl = `${API_URL}/auth/google`;
-
 export type ApiEnrollment = {
   id: string;
   schoolId: string;

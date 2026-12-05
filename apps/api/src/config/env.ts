@@ -11,11 +11,6 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
   WEB_URL: z.string().default("http://localhost:3000"),
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
-  GOOGLE_CALLBACK_URL: z
-    .string()
-    .default("http://localhost:4000/v1/auth/google/callback"),
   // Brevo transactional email. Optional: account creation still works and the
   // UI reports that credentials could not be delivered when this is missing.
   BREVO_API_KEY: z.string().optional(),

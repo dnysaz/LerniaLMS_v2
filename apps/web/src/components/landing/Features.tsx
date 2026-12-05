@@ -91,20 +91,7 @@ export function Features() {
             </p>
           </div>
 
-          <div className="tile rv grid gap-6 md:col-span-12 md:grid-cols-3">
-            <div className="flex gap-4">
-              <span className="ico">
-                <Icon name="user" />
-              </span>
-              <div>
-                <h3 className="font-bold">Sign in with Google</h3>
-                <p className="mt-1 text-sm text-mute">
-                  Or email and password. You are redirected to the dashboard for your
-                  role.
-                </p>
-              </div>
-            </div>
-
+          <div className="tile rv grid gap-6 md:col-span-12 md:grid-cols-2">
             <div className="flex gap-4">
               <span className="ico">
                 <Icon name="upload" />

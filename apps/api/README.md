@@ -38,8 +38,6 @@ pnpm --filter @lernialms/api dev
 | POST | `/v1/auth/refresh` | refresh cookie |
 | POST | `/v1/auth/logout` | refresh cookie |
 | GET | `/v1/auth/me` | all roles |
-| GET | `/v1/auth/google` | public (when configured) |
-| GET | `/v1/auth/google/callback` | public (when configured) |
 | GET | `/v1/users` | admin, superadmin |
 | POST | `/v1/users` | admin, superadmin |
 | PATCH | `/v1/users/:id` | admin, superadmin |
@@ -71,7 +69,6 @@ Implemented:
 - NestJS foundation, environment validation (zod), Swagger, CORS, rate limiting.
 - Prisma schema: `School`, `User`, `RefreshToken`.
 - School + admin registration, email/password login, refresh rotation, logout.
-- Google OAuth (active when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set).
 - Global RBAC + role guards.
 - Basic user CRUD (create teacher/student with an initial password, list, suspend).
 - School settings + school listing for superadmin.

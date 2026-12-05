@@ -7,7 +7,6 @@
 - All UI and API text must be in **English**.
 
 ## Auth & User
-- Google OAuth 2.0 login
 - Email/password login (JWT + refresh token)
 - User roles:
   - **Superadmin** - LMS developer/platform owner
@@ -107,7 +106,6 @@
 
 ## Integrations
 - Cloudflare R2 (file storage)
-- Google OAuth
 - Brevo (email)
 - Redis (cache, BullMQ)
 

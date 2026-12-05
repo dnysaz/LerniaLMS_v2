@@ -9,9 +9,7 @@ RUN corepack enable
 WORKDIR /app
 
 ARG NEXT_PUBLIC_API_URL=http://localhost:4000/v1
-ARG NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=false
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=$NEXT_PUBLIC_GOOGLE_AUTH_ENABLED
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/api/package.json apps/api/package.json

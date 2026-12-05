@@ -22,7 +22,6 @@ import { normalizeAvatarUrl } from "../../common/safe-url.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { MailService } from "../mail/mail.service.js";
 import { toUserProfile, type UserWithSchool } from "./auth.mapper.js";
-import type { GoogleProfilePayload } from "./auth.types.js";
 import type { ChangePasswordDto } from "./dto/change-password.dto.js";
 import type { LoginDto } from "./dto/login.dto.js";
 import type { RegisterDto } from "./dto/register.dto.js";
@@ -614,43 +613,6 @@ export class AuthService {
     ]);
 
     return { id: userId };
-  }
-
-  async loginWithGoogle(
-    profile: GoogleProfilePayload,
-    meta: SessionMeta,
-  ): Promise<IssuedSession> {
-    const email = profile.email.trim().toLowerCase();
-    let user = await this.prisma.user.findFirst({
-      where: { OR: [{ googleId: profile.googleId }, { email }] },
-      include: { school: true, class: { select: { id: true, name: true } } },
-    });
-
-    if (!user) {
-      throw new UnauthorizedException(
-        "This Google account is not registered. Contact your school admin.",
-      );
-    }
-
-    if (user.status === "SUSPENDED") {
-      throw new ForbiddenException(
-        "Account deactivated. Contact your school admin.",
-      );
-    }
-
-    user = await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        googleId: user.googleId ?? profile.googleId,
-        avatarUrl: user.avatarUrl ?? profile.avatarUrl,
-        emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
-        lastLoginAt: new Date(),
-        ...(user.status === "INVITED" ? { status: "ACTIVE" } : {}),
-      },
-      include: { school: true, class: { select: { id: true, name: true } } },
-    });
-
-    return this.issueSession(user, meta);
   }
 
   private async issueSession(

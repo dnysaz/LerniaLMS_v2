@@ -12,7 +12,6 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import {
   ApiBearerAuth,
   ApiCookieAuth,
@@ -21,7 +20,6 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { Throttle } from "@nestjs/throttler";
-import { dashboardPathForRole, type Role } from "@lernialms/shared";
 import type { Request, Response } from "express";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
@@ -37,7 +35,6 @@ import {
   setRefreshCookie,
 } from "./auth.cookies.js";
 import { AuthService } from "./auth.service.js";
-import type { GoogleProfilePayload } from "./auth.types.js";
 import { AuthResponseDto, UserProfileDto } from "./dto/auth-response.dto.js";
 import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { DeleteAccountDto } from "./dto/delete-account.dto.js";
@@ -47,15 +44,11 @@ import { ResetPasswordDto } from "./dto/reset-password.dto.js";
 import { VerifyEmailDto } from "./dto/verify-email.dto.js";
 import { RegisterDto } from "./dto/register.dto.js";
 import { UpdateProfileDto } from "./dto/update-profile.dto.js";
-import { GoogleAuthGuard } from "./strategies/google-auth.guard.js";
 
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
-  constructor(
-    private readonly auth: AuthService,
-    private readonly config: ConfigService,
-  ) {}
+  constructor(private readonly auth: AuthService) {}
 
   @Public()
   @Post("register")
@@ -231,40 +224,6 @@ export class AuthController {
     return;
   }
 
-  @Public()
-  @Get("google")
-  @UseGuards(GoogleAuthGuard)
-  @ApiOperation({ summary: "Start login with Google OAuth 2.0" })
-  googleAuth(): void {
-    // Redirect handled by passport-google-oauth20.
-  }
-
-  @Public()
-  @Get("google/callback")
-  @UseGuards(GoogleAuthGuard)
-  @ApiOperation({ summary: "Callback Google OAuth 2.0" })
-  async googleCallback(
-    @Req() request: Request,
-    @Res() response: Response,
-  ): Promise<void> {
-    try {
-      const session = await this.auth.loginWithGoogle(
-        request.user as GoogleProfilePayload,
-        this.meta(request),
-      );
-
-      setRefreshCookie(
-        response,
-        session.refreshToken,
-        session.refreshMaxAgeMs,
-      );
-      response.redirect(this.redirectFor(session.user.role));
-    } catch {
-      const webUrl = this.webUrl();
-      response.redirect(`${webUrl}/?authError=google`);
-    }
-  }
-
   private meta(request: Request): SessionMeta {
     const userAgent = request.headers["user-agent"];
 
@@ -272,22 +231,5 @@ export class AuthController {
       ip: request.ip,
       userAgent: typeof userAgent === "string" ? userAgent : undefined,
     };
-  }
-
-  private webUrl(): string {
-    return (this.config.get<string>("WEB_URL") ?? "http://localhost:3000").replace(
-      /\/$/,
-      "",
-    );
-  }
-
-  private redirectFor(role: Role): string {
-    const path = dashboardPathForRole(role);
-
-    if (path.startsWith("http")) {
-      return path;
-    }
-
-    return `${this.webUrl()}${path}`;
   }
 }

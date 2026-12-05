@@ -110,7 +110,6 @@ model User {
   email           String     @unique
   name            String
   passwordHash    String?
-  googleId        String?    @unique
   avatarUrl       String?
   role            Role
   status          UserStatus @default(ACTIVE)

@@ -99,7 +99,6 @@ are still examples — they are not yet wired to the API.
 | POST | `/v1/auth/refresh` | refresh cookie |
 | POST | `/v1/auth/logout` | refresh cookie |
 | GET | `/v1/auth/me` | authenticated |
-| GET | `/v1/auth/google` | public (optional) |
 | GET | `/v1/users` | admin, superadmin |
 | POST | `/v1/users` | admin, superadmin |
 | PATCH | `/v1/users/:id` | admin, superadmin |

@@ -52,7 +52,7 @@ features.
 
 - [x] **0.4 Complete `.env.example`** — *S*
   - Make sure every variable in `apps/api/src/config/env.ts` is listed,
-    including `NODE_ENV`, `R2_*`, `BREVO_*`, `GOOGLE_*`.
+    including `NODE_ENV`, `R2_*`, and `BREVO_*`.
   - Verify `apps/api/.env` is **not** tracked: `git ls-files | grep .env` must
     be empty (already correct, keep it that way).
 
@@ -99,13 +99,9 @@ features.
   - Location: `apps/api/src/main.ts:24-31`
   - Problem: MemoryStore → memory leak in production, unsafe with multiple
     instances. `req.session` is not used anywhere (verified).
-  - Action:
-    1. Remove `session()` and the `express-session` + `session` dependencies
-       (the junk `session@0.1.0` package in devDependencies).
-    2. In `GoogleAuthGuard`, set `session: false` when calling
-       `super.canActivate` / `passport.authenticate`, because passport OAuth
-       defaults to trying `req.login`, which needs a session.
-  - Verify: Google login still works without `express-session`.
+  - Action: Remove `session()` and the `express-session` + `session`
+    dependencies (the junk `session@0.1.0` package in devDependencies).
+  - Verify: `req.session` is no longer referenced and login/refresh still work.
 
 - [x] **1.4 Add `helmet`** — *S*
   - Location: `apps/api/src/main.ts`
@@ -165,12 +161,6 @@ features.
 ---
 
 ## Phase 2 — Functional bugs (P1)
-
-- [x] **2.1 `googleAuthUrl` has a stray `}`** — *S*
-  - Location: `apps/web/src/lib/api.ts:1259`
-  - Current: `` `${API_URL}/auth/google}` `` → URL `.../auth/google}` → 404.
-  - Fix: remove the `}` inside the template string.
-  - Verify: click "Continue with Google" → request to `/auth/google`.
 
 - [x] **2.2 Todos are never saved to the user** — *S*
   - Location: `apps/api/src/modules/todos/todos.service.ts:31`
