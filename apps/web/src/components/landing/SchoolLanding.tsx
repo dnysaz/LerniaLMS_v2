@@ -13,6 +13,7 @@ type PublicSchoolProfile = {
   title: string | null;
   description: string | null;
   logoUrl: string | null;
+  heroBgUrl: string | null;
   themeColor: string | null;
   heroText: string | null;
   footerText: string | null;
@@ -85,6 +86,30 @@ export async function SchoolLanding({ slug }: { slug: string }) {
     },
   ];
 
+  const footerColumns = [
+    {
+      title: "School",
+      links: [
+        { label: "About", href: "/about" },
+        { label: "Contact", href: "/contact" },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
+        { label: "Terms and conditions", href: "/terms" },
+        { label: "Privacy policy", href: "/privacy" },
+      ],
+    },
+    {
+      title: "Resources",
+      links: [
+        { label: "Help center", href: "/help" },
+        { label: "Status", href: "/status" },
+      ],
+    },
+  ];
+
   return (
     <div style={themeStyle}>
       <LandingEffects />
@@ -110,18 +135,22 @@ export async function SchoolLanding({ slug }: { slug: string }) {
           )}
           <span className="truncate">{school.name}</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <Link href="/teacher/login" className="hidden btn btn-o px-4 py-2 text-sm sm:inline-flex">
-            Sign in
-          </Link>
-          <span className="hidden text-xs font-semibold text-mute md:block">
-            Powered by LerniaLMS
-          </span>
-        </div>
+        <Link href="/teacher/login" className="btn btn-o px-4 py-2 text-sm">
+          Sign in
+        </Link>
       </header>
 
       <main>
-        <section className="band b-hero">
+        <section className="band b-hero relative overflow-hidden">
+          {school.heroBgUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={school.heroBgUrl}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-30 blur-sm"
+            />
+          ) : null}
           <span
             aria-hidden="true"
             className="blob"
@@ -135,7 +164,7 @@ export async function SchoolLanding({ slug }: { slug: string }) {
             style={{ width: 480, height: 480, background: "var(--brand)", right: -140, top: 300 }}
           />
 
-          <div className="wrap mx-auto max-w-[1600px] px-6 pb-16 pt-36 text-center sm:pt-44 lg:px-14">
+          <div className="wrap relative mx-auto max-w-[1600px] px-6 pb-16 pt-36 text-center sm:pt-44 lg:px-14">
             {school.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -238,31 +267,84 @@ export async function SchoolLanding({ slug }: { slug: string }) {
 
       <footer className="relative mt-10 bg-[#0b1020] text-slate-200">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
-        <div className="mx-auto max-w-7xl px-6 py-12 text-center lg:px-14">
-          <p className="text-sm font-bold text-white">{school.name}</p>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-400">
-            {school.footerText ??
-              "A learning management system powered by LerniaLMS."}
-          </p>
-          {school.contactEmail || school.contactPhone || school.address ? (
-            <div className="mt-4 space-y-1 text-sm text-slate-400">
-              {school.address ? <p>{school.address}</p> : null}
-              {school.contactPhone ? <p>{school.contactPhone}</p> : null}
-              {school.contactEmail ? (
-                <p>
-                  <a
-                    href={`mailto:${school.contactEmail}`}
-                    className="font-semibold text-brand hover:underline"
-                  >
-                    {school.contactEmail}
-                  </a>
-                </p>
+        <div className="mx-auto max-w-7xl px-6 py-14 lg:px-14">
+          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-6">
+            <div className="lg:col-span-2">
+              <Link href="/" className="f flex items-center gap-2 text-xl font-extrabold text-white">
+                {school.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={school.logoUrl}
+                    alt={school.name}
+                    className="h-9 w-9 rounded-xl object-cover"
+                  />
+                ) : (
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-onb">
+                    <Icon name="cap" className="h-5 w-5" />
+                  </span>
+                )}
+                {school.name}
+              </Link>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+                {school.footerText ??
+                  "A learning management system powered by LerniaLMS."}
+              </p>
+
+              {school.contactEmail || school.contactPhone || school.address ? (
+                <div className="mt-6 space-y-1 text-sm text-slate-400">
+                  {school.address ? <p>{school.address}</p> : null}
+                  {school.contactPhone ? <p>{school.contactPhone}</p> : null}
+                  {school.contactEmail ? (
+                    <p>
+                      <a
+                        href={`mailto:${school.contactEmail}`}
+                        className="font-semibold text-brand hover:underline"
+                      >
+                        {school.contactEmail}
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
             </div>
-          ) : null}
-          <p className="mt-8 text-xs text-slate-500">
-            © {new Date().getFullYear()} {school.name}. Powered by LerniaLMS.
-          </p>
+
+            {footerColumns.map((col) => (
+              <div key={col.title}>
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                  {col.title}
+                </p>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-slate-300 transition-colors hover:text-white"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
+            <p>
+              © {new Date().getFullYear()} {school.name}. Powered by LerniaLMS.
+            </p>
+            <div className="flex flex-wrap gap-4 font-semibold">
+              <Link href="/terms" className="hover:text-slate-300">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-slate-300">
+                Privacy
+              </Link>
+              <a href="mailto:cs@lernialms.com" className="hover:text-slate-300">
+                Support
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

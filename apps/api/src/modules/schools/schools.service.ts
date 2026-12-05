@@ -39,6 +39,7 @@ export type PublicSchoolProfile = {
   title: string | null;
   description: string | null;
   logoUrl: string | null;
+  heroBgUrl: string | null;
   themeColor: string | null;
   heroText: string | null;
   footerText: string | null;
@@ -83,6 +84,7 @@ export class SchoolsService {
                 "title",
                 "description",
                 "logoUrl",
+                "heroBgUrl",
                 "themeColor",
                 "heroText",
                 "footerText",
@@ -112,6 +114,7 @@ export class SchoolsService {
       title: value("title"),
       description: value("description"),
       logoUrl: value("logoUrl"),
+      heroBgUrl: value("heroBgUrl"),
       themeColor: value("themeColor"),
       heroText: value("heroText"),
       footerText: value("footerText"),

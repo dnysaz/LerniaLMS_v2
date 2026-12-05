@@ -18,6 +18,7 @@ const BRANDING_KEYS = [
   "title",
   "description",
   "logoUrl",
+  "heroBgUrl",
   "themeColor",
   "heroText",
   "footerText",
@@ -35,6 +36,7 @@ export function SchoolBrandingPage() {
   const [description, setDescription] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [heroBgUrl, setHeroBgUrl] = useState<string | null>(null);
   const [themeColor, setThemeColor] = useState("#2548f5");
   const [heroText, setHeroText] = useState("");
   const [footerText, setFooterText] = useState("");
@@ -42,16 +44,20 @@ export function SchoolBrandingPage() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [uploadingBg, setUploadingBg] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const heroBgInputRef = useRef<HTMLInputElement>(null);
   const savedRef = useRef({
     name,
     slug,
     title,
     description,
     logoUrl: null as string | null,
+    heroBgUrl: null as string | null,
     themeColor,
     heroText,
     footerText,
@@ -90,6 +96,7 @@ export function SchoolBrandingPage() {
         const nextTitle = get("title");
         const nextDescription = get("description");
         const nextLogo = get("logoUrl") || null;
+        const nextHeroBg = get("heroBgUrl") || null;
         const nextTheme = get("themeColor") || "#2548f5";
         const nextHero = get("heroText");
         const nextFooter = get("footerText");
@@ -100,6 +107,7 @@ export function SchoolBrandingPage() {
         setDescription(nextDescription);
         setLogoUrl(nextLogo);
         setLogoPreview(nextLogo);
+        setHeroBgUrl(nextHeroBg);
         setThemeColor(nextTheme);
         setHeroText(nextHero);
         setFooterText(nextFooter);
@@ -112,6 +120,7 @@ export function SchoolBrandingPage() {
           title: nextTitle,
           description: nextDescription,
           logoUrl: nextLogo,
+          heroBgUrl: nextHeroBg,
           themeColor: nextTheme,
           heroText: nextHero,
           footerText: nextFooter,
@@ -148,6 +157,26 @@ export function SchoolBrandingPage() {
     }
   }
 
+  async function handleHeroBg(file: File | undefined) {
+    if (!file || !token) return;
+    setUploadingBg(true);
+    try {
+      const compressed = await compressImageToWebp(file, { maxDimension: 1920 });
+      const uploaded = await uploadsApi.uploadImage(token, compressed.dataUrl, "cover");
+      setHeroBgUrl(uploaded.url);
+      toast.success("Hero background uploaded.");
+    } catch (caught) {
+      toast.error(
+        caught instanceof ImageCompressionError
+          ? caught.message
+          : "This image could not be processed. Please choose another file.",
+      );
+    } finally {
+      setUploadingBg(false);
+      if (heroBgInputRef.current) heroBgInputRef.current.value = "";
+    }
+  }
+
   function resetBranding() {
     const snapshot = savedRef.current;
     setName(snapshot.name);
@@ -156,6 +185,7 @@ export function SchoolBrandingPage() {
     setDescription(snapshot.description);
     setLogoUrl(snapshot.logoUrl);
     setLogoPreview(snapshot.logoUrl);
+    setHeroBgUrl(snapshot.heroBgUrl);
     setThemeColor(snapshot.themeColor);
     setHeroText(snapshot.heroText);
     setFooterText(snapshot.footerText);
@@ -187,6 +217,7 @@ export function SchoolBrandingPage() {
         title: title.trim(),
         description: description.trim(),
         logoUrl: logoUrl ?? "",
+        heroBgUrl: heroBgUrl ?? "",
         themeColor,
         heroText: heroText.trim(),
         footerText: footerText.trim(),
@@ -206,6 +237,7 @@ export function SchoolBrandingPage() {
         title,
         description,
         logoUrl,
+        heroBgUrl,
         themeColor,
         heroText,
         footerText,
@@ -341,6 +373,52 @@ export function SchoolBrandingPage() {
               </p>
             </div>
 
+            <div>
+              <span className="mb-2.5 block text-sm font-medium">Hero background</span>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="grid h-20 w-32 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-alt text-brand">
+                  {heroBgUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={heroBgUrl} alt="Hero background" className="h-full w-full object-cover" />
+                  ) : (
+                    <Icon name="file" className="h-8 w-8" />
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    ref={heroBgInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(event) => void handleHeroBg(event.target.files?.[0])}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-o px-4 py-2.5 text-sm"
+                    onClick={() => heroBgInputRef.current?.click()}
+                    disabled={uploadingBg || loading}
+                  >
+                    <Icon name="upload" className="h-4 w-4" />
+                    {uploadingBg ? "Uploading…" : "Upload background"}
+                  </button>
+                  {heroBgUrl ? (
+                    <button
+                      type="button"
+                      className="btn btn-o px-4 py-2.5 text-sm"
+                      onClick={() => setHeroBgUrl(null)}
+                      disabled={uploadingBg}
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <p className="mt-2 text-xs text-mute">
+                Full-width background behind the hero. It is dimmed and blurred so the
+                text stays readable. PNG, JPG, WebP or GIF, up to 5 MB.
+              </p>
+            </div>
+
             <FormField
               label="Theme color"
               value={themeColor}
@@ -440,58 +518,180 @@ export function SchoolBrandingPage() {
           setPreviewOpen(false);
         }}
       >
-        <div
-          className="overflow-hidden rounded-2xl border border-line"
-          style={
-            /^#[0-9a-fA-F]{6}$/.test(themeColor)
-              ? ({ ["--brand" as string]: themeColor } as React.CSSProperties)
-              : undefined
-          }
-        >
-          <div className="band b-hero px-6 py-10 text-center">
-            {logoPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoPreview}
-                alt={name || "School logo"}
-                className="mx-auto h-16 w-16 rounded-2xl object-cover shadow ring-1 ring-line"
-              />
-            ) : (
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand text-onb shadow">
-                <Icon name="cap" className="h-8 w-8" />
-              </span>
-            )}
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-mute">
-              <i className="h-2 w-2 rounded-full bg-sun" />
-              {name || "School name"}
-            </span>
-            <h3 className="mx-auto mt-4 max-w-2xl text-2xl font-bold leading-tight sm:text-4xl">
-              {title || name || "School title"}
-            </h3>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-mute">
-              {description ||
-                heroText ||
-                "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <span className="btn btn-p pointer-events-none">
-                Teacher login <Icon name="arrow" className="h-4 w-4" />
-              </span>
-              <span className="btn btn-o pointer-events-none">Student login</span>
-            </div>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="inline-flex rounded-full border border-line bg-alt p-1">
+            <button
+              type="button"
+              onClick={() => setPreviewDevice("desktop")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                previewDevice === "desktop"
+                  ? "bg-surface text-ink shadow"
+                  : "text-mute hover:text-ink"
+              }`}
+            >
+              <Icon name="server" className="h-3.5 w-3.5" />
+              Desktop
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewDevice("mobile")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                previewDevice === "mobile"
+                  ? "bg-surface text-ink shadow"
+                  : "text-mute hover:text-ink"
+              }`}
+            >
+              <Icon name="smartphone" className="h-3.5 w-3.5" />
+              Mobile
+            </button>
           </div>
-          <div className="bg-[#0b1020] px-6 py-6 text-center text-slate-200">
-            <p className="text-sm font-bold text-white">{name || "School name"}</p>
-            <p className="mx-auto mt-2 max-w-xl text-xs text-slate-400">
-              {footerText || "A learning management system powered by LerniaLMS."}
-            </p>
-            {email || phone || address ? (
-              <div className="mt-2 space-y-0.5 text-xs text-slate-400">
-                {address ? <p>{address}</p> : null}
-                {phone ? <p>{phone}</p> : null}
-                {email ? <p>{email}</p> : null}
+          <span className="truncate text-xs text-mute">
+            https://{slug || "school"}.lernialms.com
+          </span>
+        </div>
+
+        <div className="flex justify-center rounded-2xl bg-alt p-4">
+          <div
+            className={`overflow-hidden border border-line bg-surface shadow-xl transition-all ${
+              previewDevice === "mobile"
+                ? "w-[390px] max-w-full rounded-[2rem] ring-4 ring-ink/10"
+                : "w-full rounded-2xl"
+            }`}
+            style={
+              /^#[0-9a-fA-F]{6}$/.test(themeColor)
+                ? ({ ["--brand" as string]: themeColor } as React.CSSProperties)
+                : undefined
+            }
+          >
+            <div className="flex items-center gap-2 border-b border-line bg-alt px-4 py-2.5">
+              <span className="flex gap-1.5">
+                <i className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                <i className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                <i className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+              </span>
+              <span className="mx-auto max-w-[70%] truncate rounded-full bg-surface px-3 py-0.5 text-[11px] text-mute">
+                {slug || "school"}.lernialms.com
+              </span>
+            </div>
+
+            <div className="max-h-[60vh] overflow-y-auto">
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-surface/80 px-4 py-3 backdrop-blur">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+                  {logoPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={logoPreview}
+                      alt={name || "School logo"}
+                      className="h-7 w-7 shrink-0 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand text-onb">
+                      <Icon name="cap" className="h-4 w-4" />
+                    </span>
+                  )}
+                  <span className="truncate">{name || "School name"}</span>
+                </span>
+                <span className="btn btn-o pointer-events-none px-3 py-1.5 text-xs">
+                  Sign in
+                </span>
               </div>
-            ) : null}
+
+              <div className="band b-hero relative overflow-hidden px-6 py-10 text-center">
+                {heroBgUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={heroBgUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-30 blur-sm"
+                  />
+                ) : null}
+                <div className="relative">
+                  {logoPreview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={logoPreview}
+                      alt={name || "School logo"}
+                      className="mx-auto h-16 w-16 rounded-2xl object-cover shadow ring-1 ring-line"
+                    />
+                  ) : (
+                    <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand text-onb shadow">
+                      <Icon name="cap" className="h-8 w-8" />
+                    </span>
+                  )}
+                  <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-mute">
+                    <i className="h-2 w-2 rounded-full bg-sun" />
+                    {name || "School name"}
+                  </span>
+                  <h3
+                    className={`mx-auto mt-4 max-w-2xl font-bold leading-tight ${
+                      previewDevice === "mobile" ? "text-2xl" : "text-2xl sm:text-4xl"
+                    }`}
+                  >
+                    {title || name || "School title"}
+                  </h3>
+                  <p className="mx-auto mt-3 max-w-xl text-sm text-mute">
+                    {description ||
+                      heroText ||
+                      "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}
+                  </p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                    <span className="btn btn-p pointer-events-none">
+                      Teacher login <Icon name="arrow" className="h-4 w-4" />
+                    </span>
+                    <span className="btn btn-o pointer-events-none">Student login</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="band b-features px-6 py-8">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="tile">
+                    <div className="flex items-center gap-3">
+                      <span className="ico">
+                        <Icon name="cap" />
+                      </span>
+                      <div>
+                        <h4 className="font-bold">For teachers</h4>
+                        <p className="text-sm text-mute">
+                          Manage courses, quizzes, attendance, and grading.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="tile">
+                    <div className="flex items-center gap-3">
+                      <span className="ico">
+                        <Icon name="book" />
+                      </span>
+                      <div>
+                        <h4 className="font-bold">For students</h4>
+                        <p className="text-sm text-mute">
+                          Join classes, learn, and submit your work.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-[#0b1020] px-6 py-6 text-center text-slate-200">
+                <p className="text-sm font-bold text-white">{name || "School name"}</p>
+                <p className="mx-auto mt-2 max-w-xl text-xs text-slate-400">
+                  {footerText || "A learning management system powered by LerniaLMS."}
+                </p>
+                {email || phone || address ? (
+                  <div className="mt-2 space-y-0.5 text-xs text-slate-400">
+                    {address ? <p>{address}</p> : null}
+                    {phone ? <p>{phone}</p> : null}
+                    {email ? <p>{email}</p> : null}
+                  </div>
+                ) : null}
+                <p className="mt-4 text-[11px] text-slate-500">
+                  © {new Date().getFullYear()} {name || "School name"}. Powered by LerniaLMS.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </FormModal>
