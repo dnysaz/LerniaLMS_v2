@@ -593,7 +593,7 @@ export function SchoolBrandingPage() {
                 </span>
               </div>
 
-              <div className="band b-hero relative overflow-hidden px-6 py-10 text-center">
+              <div className="band b-hero relative overflow-hidden px-6 py-16 text-center">
                 {heroBgUrl ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}

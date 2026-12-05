@@ -138,15 +138,13 @@ export async function SchoolLanding({ slug }: { slug: string }) {
       </header>
 
       <main>
-        <section className="band b-hero relative overflow-hidden">
+        <section className="band b-hero relative flex min-h-[92vh] items-center overflow-hidden">
           {school.heroBgUrl ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={school.heroBgUrl}
-                alt=""
+              <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-70"
+                className="pointer-events-none absolute inset-0 bg-cover bg-center bg-fixed opacity-70"
+                style={{ backgroundImage: `url(${school.heroBgUrl})` }}
               />
               <span
                 aria-hidden="true"
