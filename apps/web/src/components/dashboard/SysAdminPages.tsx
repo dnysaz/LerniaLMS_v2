@@ -209,7 +209,7 @@ export function SysAdminSchoolsPage() {
                 key={s.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-brand/40 hover:bg-alt/20"
               >
-                <button
+                <button type="button"
                   type="button"
                   onClick={() => void openDetail(s)}
                   className="flex flex-1 flex-col p-4 text-left"
@@ -769,7 +769,7 @@ export function SysAdminUsersPage() {
             const active = roleTab === tab.key;
             const count = users.filter((u) => u.roleKey === tab.key).length;
             return (
-              <button
+              <button type="button"
                 key={tab.key}
                 type="button"
                 onClick={() => setRoleTab(tab.key)}
@@ -844,7 +844,7 @@ export function SysAdminUsersPage() {
                       className="h-9 w-9 text-[10px]"
                     />
                     <div className="min-w-0">
-                      <button
+                      <button type="button"
                         type="button"
                         onClick={() => void openUserDetail(u)}
                         className="block max-w-full truncate text-left font-semibold hover:text-brand hover:underline"
@@ -1313,7 +1313,7 @@ export function SysAdminPlansPage() {
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              <button
+              <button type="button"
                 type="button"
                 onClick={() => openEdit(plan)}
                 className="btn btn-o px-2.5 py-1.5 text-xs"
@@ -1322,7 +1322,7 @@ export function SysAdminPlansPage() {
                 <Icon name="edit" className="h-3.5 w-3.5" />
                 Edit
               </button>
-              <button
+              <button type="button"
                 type="button"
                 onClick={() => setDeleteTarget({ id: plan.id, name: plan.name })}
                 className="btn btn-o px-2 py-1.5 text-xs text-mute hover:bg-alt hover:text-ink"
@@ -1390,6 +1390,7 @@ export function SysAdminPlansPage() {
             discountPercentage: form.discountPercentage ? Number(form.discountPercentage) : 0,
             features: form.features.trim() || null,
             recommended: form.recommended,
+            isPopular: form.recommended,
             showDiscount: form.showDiscount,
             isPublic: form.isPublic,
           };
