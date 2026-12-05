@@ -224,7 +224,11 @@ export function SchoolBrandingPage() {
     <RoleDashboardPage
       role={ADMIN_ROLE}
       title="School portal"
-      subtitle="Customize the login page your teachers and students see on your school subdomain."
+      subtitle={
+        slug
+          ? `School portal for ${slug}.lernialms.com`
+          : "Customize the login page your teachers and students see on your school subdomain."
+      }
     >
       <div className="grid gap-6">
         <SectionCard
@@ -240,16 +244,35 @@ export function SchoolBrandingPage() {
               required
             />
 
-            <FormField
-              label="Subdomain"
-              value={slug}
-              onChange={(event) =>
-                setSlug(event.target.value.toLowerCase().replace(/\s+/g, "-"))
-              }
-              placeholder="school"
-              hint="Your portal URL: https://<subdomain>.lernialms.com. Lowercase letters, digits and hyphens. Must be unique."
-              required
-            />
+            <label className="block">
+              <span className="mb-2.5 block text-sm font-medium">
+                Subdomain <span className="text-red-500">*</span>
+              </span>
+              <div className="flex items-stretch overflow-hidden rounded-xl border border-line bg-surface focus-within:ring-2 focus-within:ring-brand/30">
+                <input
+                  type="text"
+                  value={slug}
+                  onChange={(event) =>
+                    setSlug(
+                      event.target.value
+                        .toLowerCase()
+                        .replace(/\s+/g, "-")
+                        .replace(/[^a-z0-9-]/g, ""),
+                    )
+                  }
+                  placeholder="school"
+                  className="h-12 w-full bg-transparent px-4 text-sm outline-none"
+                />
+                <span className="flex shrink-0 items-center border-l border-line bg-alt px-4 text-sm font-semibold text-mute">
+                  .lernialms.com
+                </span>
+              </div>
+              <span className="mt-2 block text-xs text-mute">
+                Your portal URL: https://
+                <span className="font-semibold text-ink">{slug || "school"}</span>
+                .lernialms.com. Lowercase letters, digits and hyphens. Must be unique.
+              </span>
+            </label>
 
             <FormField
               label="Title"

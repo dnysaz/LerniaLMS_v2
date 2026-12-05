@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Icon } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1"
@@ -61,6 +61,29 @@ export async function SchoolLanding({ slug }: { slug: string }) {
     ? ({ ["--brand" as string]: school.themeColor } as React.CSSProperties)
     : undefined;
 
+  const features: { icon: IconName; title: string; text: string }[] = [
+    {
+      icon: "book",
+      title: "Courses and materials",
+      text: "Modules, lessons, videos, and document attachments, published when ready.",
+    },
+    {
+      icon: "quiz",
+      title: "Quizzes and assignments",
+      text: "Five question types with multiple choice auto-graded instantly.",
+    },
+    {
+      icon: "ok",
+      title: "Attendance",
+      text: "Record attendance per session or in bulk, then export to PDF and Excel.",
+    },
+    {
+      icon: "award",
+      title: "Progress and certificates",
+      text: "Track progress per lesson and issue PDF certificates on completion.",
+    },
+  ];
+
   return (
     <div style={themeStyle}>
       <header
@@ -85,9 +108,14 @@ export async function SchoolLanding({ slug }: { slug: string }) {
           )}
           <span className="truncate">{school.name}</span>
         </Link>
-        <span className="hidden text-xs font-semibold text-mute sm:block">
-          Powered by LerniaLMS
-        </span>
+        <div className="flex items-center gap-2">
+          <Link href="/teacher/login" className="hidden btn btn-o px-4 py-2 text-sm sm:inline-flex">
+            Sign in
+          </Link>
+          <span className="hidden text-xs font-semibold text-mute md:block">
+            Powered by LerniaLMS
+          </span>
+        </div>
       </header>
 
       <main>
@@ -111,11 +139,20 @@ export async function SchoolLanding({ slug }: { slug: string }) {
               <img
                 src={school.logoUrl}
                 alt={school.name}
-                className="mx-auto h-20 w-20 rounded-2xl object-cover shadow"
+                className="mx-auto h-20 w-20 rounded-3xl object-cover shadow-lg ring-1 ring-line"
               />
-            ) : null}
+            ) : (
+              <span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-brand text-onb shadow-lg">
+                <Icon name="cap" className="h-10 w-10" />
+              </span>
+            )}
 
-            <h1 className="rv mx-auto mt-8 max-w-4xl text-[2.25rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
+            <span className="rv mt-8 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-mute">
+              <i className="h-2 w-2 rounded-full bg-sun" />
+              {school.name}
+            </span>
+
+            <h1 className="rv mx-auto mt-6 max-w-4xl text-[2.25rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
               {school.title ?? school.name}
             </h1>
 
@@ -132,6 +169,66 @@ export async function SchoolLanding({ slug }: { slug: string }) {
               <Link href="/student/login" className="btn btn-o">
                 Student login
               </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="band b-features">
+          <div className="wrap mx-auto max-w-[1600px] px-6 py-16 lg:px-14">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Link
+                href="/teacher/login"
+                className="tile rv group flex items-center justify-between gap-4"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="ico">
+                    <Icon name="cap" />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold">For teachers</h3>
+                    <p className="mt-1 text-mute">
+                      Manage courses, quizzes, attendance, and grading.
+                    </p>
+                  </div>
+                </div>
+                <Icon
+                  name="arrow"
+                  className="h-5 w-5 shrink-0 text-brand transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+
+              <Link
+                href="/student/login"
+                className="tile rv group flex items-center justify-between gap-4"
+              >
+                <div className="flex items-center gap-4">
+                  <span className="ico">
+                    <Icon name="book" />
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold">For students</h3>
+                    <p className="mt-1 text-mute">
+                      Join classes, learn, and submit your work.
+                    </p>
+                  </div>
+                </div>
+                <Icon
+                  name="arrow"
+                  className="h-5 w-5 shrink-0 text-brand transition-transform group-hover:translate-x-1"
+                />
+              </Link>
+            </div>
+
+            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {features.map((feature) => (
+                <div key={feature.title} className="tile rv">
+                  <span className="ico">
+                    <Icon name={feature.icon} />
+                  </span>
+                  <h3 className="mt-4 text-lg font-bold">{feature.title}</h3>
+                  <p className="mt-1 text-sm text-mute">{feature.text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>

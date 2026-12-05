@@ -26,6 +26,7 @@ import {
   announcementsApi,
   classesApi,
   invoicesApi,
+  schoolsApi,
   settingsApi,
   subscriptionsApi,
   usersApi,
@@ -47,6 +48,23 @@ export function AdminDashboard() {
   const [classList, setClassList] = useState<any[]>([]);
   const [recentAnnouncements, setRecentAnnouncements] = useState<any[]>([]);
   const [pendingInvoices, setPendingInvoices] = useState<any[]>([]);
+  const [schoolSlug, setSchoolSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    schoolsApi
+      .current(token)
+      .then((res: any) => {
+        if (!cancelled) setSchoolSlug(res?.slug ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setSchoolSlug(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   useEffect(() => {
     if (!token) return;
@@ -253,6 +271,23 @@ export function AdminDashboard() {
       sidebarCard={<AdminPlanSidebarCard />}
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
+
+      {schoolSlug ? (
+        <SectionCard
+          title="School portal"
+          description="Your teachers and students sign in from this subdomain."
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-alt px-4 py-2 text-sm font-semibold">
+              <Icon name="globe" className="h-4 w-4 text-brand" />
+              {schoolSlug}.lernialms.com
+            </span>
+            <PrimaryAction icon="sliders" onClick={() => router.push("/app/school-site")}>
+              Customize portal
+            </PrimaryAction>
+          </div>
+        </SectionCard>
+      ) : null}
 
       {profilePercent < 100 ? (
         <SectionCard
