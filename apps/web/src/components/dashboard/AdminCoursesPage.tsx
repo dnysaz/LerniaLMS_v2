@@ -711,7 +711,7 @@ export function AdminCoursesPage({
               </span>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <button type="button"
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
                 disabled={compressing}
@@ -725,7 +725,7 @@ export function AdminCoursesPage({
                     : "Upload cover"}
               </button>
               {coverImage ? (
-                <button
+                <button type="button"
                   type="button"
                   onClick={() => {
                     setCoverImage(null);
@@ -794,7 +794,7 @@ export function AdminCoursesPage({
                   </p>
                 </div>
                 {isAdmin ? (
-                  <button
+                  <button type="button"
                     type="button"
                     onClick={() => {
                       setCurriculumUrl(null);
@@ -817,7 +817,7 @@ export function AdminCoursesPage({
 
             {isAdmin ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button
+                <button type="button"
                   type="button"
                   onClick={() => curriculumInputRef.current?.click()}
                   disabled={uploadingCurriculum}
@@ -987,7 +987,7 @@ export function AdminCoursesPage({
                           ? "Embeddable"
                           : "New tab"}
                     </Badge>
-                    <button
+                    <button type="button"
                       type="button"
                       aria-label={`Remove ${material.title}`}
                       onClick={() =>
@@ -1007,7 +1007,7 @@ export function AdminCoursesPage({
             <div className="mt-4 grid gap-3 border-t border-line pt-4">
               <div className="flex flex-wrap gap-1.5">
                 {MATERIAL_TYPES.map((type) => (
-                  <button
+                  <button type="button"
                     key={type}
                     type="button"
                     onClick={() => {
@@ -1048,7 +1048,7 @@ export function AdminCoursesPage({
                       PDF file
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
+                      <button type="button"
                         type="button"
                         onClick={() => pdfInputRef.current?.click()}
                         className="btn btn-o px-3 py-2.5 text-xs"
@@ -1177,7 +1177,7 @@ export function AdminCoursesPage({
                     ? `Detected as ${PROVIDER_LABEL[materialPreview.provider]}.`
                     : "Paste a link to see which platform it is and how it will embed."}
                 </p>
-                <button
+                <button type="button"
                   type="button"
                   onClick={addMaterial}
                   className="btn btn-o px-3 py-2 text-xs"

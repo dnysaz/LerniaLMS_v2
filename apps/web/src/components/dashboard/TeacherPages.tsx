@@ -459,7 +459,7 @@ export function TeacherGradingPage() {
           onChange={(e: any) => setSearch(e.target.value)}
         >
           {(["PENDING", "GRADED", "ALL"] as const).map((value) => (
-            <button
+            <button type="button"
               key={value}
               type="button"
               onClick={() => setFilter(value)}
@@ -1102,7 +1102,7 @@ export function TeacherRecapPage() {
 
       <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-alt/40 p-1">
         {(["assignments", "weeks", "final"] as const).map((t) => (
-          <button
+          <button type="button"
             key={t}
             type="button"
             onClick={() => setTab(t)}

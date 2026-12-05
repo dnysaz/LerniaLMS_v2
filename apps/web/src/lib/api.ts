@@ -1348,4 +1348,31 @@ export const schoolsApi = {
 // Keep googleAuthUrl export
 export const googleAuthUrl = `${API_URL}/auth/google`;
 
-export type { RegisterInput };
+export type { RegisterInput };export const enrollmentsApi = {
+  list(actor: string, filter?: { schoolId?: string; studentId?: string; courseId?: string }) {
+    return request<{ items: ApiEnrollment[] }>("/enrollments", {
+      method: "GET",
+      query: filter,
+    });
+  },
+  create(studentId: string, courseId: string) {
+    return request<{ id: string }>("/enrollments", {
+      method: "POST",
+      body: { studentId, courseId },
+    });
+  },
+  get(id: string) {
+    return request<ApiEnrollment>("/enrollments/" + id);
+  },
+  updateProgress(id: string, dto: { lessonId: string; secondsSpent?: number; completed?: boolean }) {
+    return request<{ lessonId: string; completedAt: Date | null; secondsSpent: number; courseProgress: { completedLessons: number; totalLessons: number; percent: number } }>("/enrollments/" + id + "/progress", {
+      method: "POST",
+      body: dto,
+    });
+  },
+  cancel(id: string) {
+    return request<{ id: string }>("/enrollments/" + id, {
+      method: "DELETE",
+    });
+  },
+};
