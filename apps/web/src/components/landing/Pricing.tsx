@@ -27,7 +27,9 @@ function rupiah(value: number): string {
   return `Rp${Math.round(value).toLocaleString("id-ID")}`;
 }
 
-const MAX_VISIBLE = 4;
+// Cards fully visible on desktop. The next card intentionally peeks out so
+// users know the row can be scrolled horizontally.
+const MAX_VISIBLE = 3;
 
 type PricingProps = {
   showIntro?: boolean;
@@ -73,7 +75,6 @@ export function Pricing({ showIntro = true }: PricingProps) {
   otherPlans.sort((a, b) => b.pricePerStudent - a.pricePerStudent);
   const sortedPlans = freePlan ? [freePlan, ...otherPlans] : plans;
   const visiblePlans = sortedPlans.slice(0, 6);
-  const useCarousel = visiblePlans.length > MAX_VISIBLE;
 
   // Add Custom Pricing card at the end
   const customPricingCard: ApiPlan = {
@@ -95,7 +96,7 @@ export function Pricing({ showIntro = true }: PricingProps) {
 
   const gridClass = `
     grid gap-4
-    ${allPlans.length >= 4 ? "lg:grid-cols-4" : allPlans.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}
+    ${allPlans.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}
     ${showIntro ? "mt-12" : ""}
   `.trim();
 
