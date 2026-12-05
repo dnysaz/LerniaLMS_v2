@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { Icon } from "@/components/ui/Icon";
 import { roles } from "@/data/landing";
 
@@ -36,12 +34,9 @@ export function Roles() {
                 <Icon name={role.icon} />
               </span>
               <h3 className="mt-5 text-xl font-bold">{role.name}</h3>
-              <Link
-                href={role.href}
-                className="mt-1 block text-sm font-bold text-brand hover:underline"
-              >
+              <p className="mt-1 block text-sm font-bold text-brand">
                 {role.path}
-              </Link>
+              </p>
               <ul className="mt-5 space-y-2.5 text-[15px] text-mute">
                 {role.perks.map((perk) => (
                   <li key={perk} className="flex gap-2">
