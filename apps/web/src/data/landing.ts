@@ -179,7 +179,7 @@ export const roles: Role[] = [
   {
     icon: "school",
     name: "School admin",
-    path: "lernialms.com/app",
+    path: "your-school.lernialms.com/app",
     href: "/app",
     perks: [
       "Create teacher and student accounts",
@@ -190,7 +190,7 @@ export const roles: Role[] = [
   {
     icon: "cap",
     name: "Teachers",
-    path: "lernialms.com/teacher",
+    path: "your-school.lernialms.com/teacher",
     href: "/teacher",
     perks: [
       "Create courses, quizzes, and assignments",
@@ -201,7 +201,7 @@ export const roles: Role[] = [
   {
     icon: "user",
     name: "Students",
-    path: "lernialms.com/student",
+    path: "your-school.lernialms.com/student",
     href: "/student",
     perks: [
       "Enroll and follow courses",

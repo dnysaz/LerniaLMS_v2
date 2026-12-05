@@ -23,6 +23,11 @@ export function Roles() {
         <h2 className="rv max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
           One login, three dashboards.
         </h2>
+        <p className="rv mt-5 max-w-2xl text-lg text-mute">
+          Every school gets its own free subdomain, ready in minutes. Easily
+          customize your school domain, branding, and colors &mdash; no setup or
+          extra cost required.
+        </p>
 
         <div className="rv mt-12 grid gap-px overflow-hidden rounded-3xl border border-line bg-line md:grid-cols-3">
           {roles.map((role) => (
