@@ -10,7 +10,12 @@ import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { redirectAfterAuth } from "@/lib/redirect";
 
-export function LoginForm() {
+type LoginFormProps = {
+  mode?: "admin" | "tenant";
+  roleHint?: "TEACHER" | "STUDENT";
+};
+
+export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, ready, login } = useAuth();
@@ -129,10 +134,30 @@ export function LoginForm() {
       </form>
 
       <p className="mt-5 text-sm text-mute">
-        Don't have a school account yet?{" "}
-        <Link href="/register" className="font-bold text-brand hover:underline">
-          Register school
-        </Link>
+        {mode === "tenant" ? (
+          roleHint === "TEACHER" ? (
+            <>
+              Are you a student?{" "}
+              <Link href="/student/login" className="font-bold text-brand hover:underline">
+                Student login
+              </Link>
+            </>
+          ) : roleHint === "STUDENT" ? (
+            <>
+              Are you a teacher?{" "}
+              <Link href="/teacher/login" className="font-bold text-brand hover:underline">
+                Teacher login
+              </Link>
+            </>
+          ) : null
+        ) : (
+          <>
+            Don&apos;t have a school account yet?{" "}
+            <Link href="/register" className="font-bold text-brand hover:underline">
+              Register school
+            </Link>
+          </>
+        )}
       </p>
     </>
   );

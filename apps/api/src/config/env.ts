@@ -11,6 +11,8 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
   WEB_URL: z.string().default("http://localhost:3000"),
+  // Base domain for school subdomains (e.g. smp2.lernialms.com).
+  SCHOOL_PORTAL_DOMAIN: z.string().default("lernialms.com"),
   // Brevo transactional email. Optional: account creation still works and the
   // UI reports that credentials could not be delivered when this is missing.
   BREVO_API_KEY: z.string().optional(),

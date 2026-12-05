@@ -25,6 +25,40 @@ type ErrorPayload = {
   message?: string | string[];
 };
 
+/**
+ * Resolve the current school subdomain slug. The middleware stores it in the
+ * `school_slug` cookie; fall back to parsing the hostname for server calls.
+ * Returns null on the main site (lernialms.com).
+ */
+export function getSchoolSlug(): string | null {
+  if (typeof document !== "undefined") {
+    const match = document.cookie
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith("school_slug="));
+    if (match) {
+      const value = decodeURIComponent(match.slice("school_slug=".length));
+      if (value) return value;
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    const base = (
+      process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "lernialms.com"
+    ).toLowerCase();
+    const host = window.location.hostname.toLowerCase();
+    const suffix = `.${base}`;
+    if (host.endsWith(suffix)) {
+      const label = host.slice(0, -suffix.length).split(".")[0];
+      if (label && !["www", "api", "app"].includes(label)) {
+        return label;
+      }
+    }
+  }
+
+  return null;
+}
+
 type RegisterInput = {
   schoolName: string;
   name: string;
@@ -40,6 +74,11 @@ async function request<T>(
   { method = "GET", body, token, csrfToken: providedCsrfToken }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
+
+  const schoolSlug = getSchoolSlug();
+  if (schoolSlug) {
+    headers["x-school-slug"] = schoolSlug;
+  }
 
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -101,8 +140,15 @@ async function request<T>(
  * This sets the csrf cookie and returns the token.
  */
 export async function getCsrfToken(): Promise<string | null> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const schoolSlug = getSchoolSlug();
+  if (schoolSlug) {
+    headers["x-school-slug"] = schoolSlug;
+  }
+
   const response = await fetch(`${API_URL}/csrf/token`, {
     method: "GET",
+    headers,
     credentials: "include",
     cache: "no-store",
   });

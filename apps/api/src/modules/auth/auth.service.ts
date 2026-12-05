@@ -168,6 +168,31 @@ export class AuthService {
       );
     }
 
+    // Enforce where each role may sign in. The main site (no school slug) is
+    // reserved for platform admins and school admins; teachers and students
+    // must use their school subdomain, and only for their own school.
+    if (meta.schoolSlug) {
+      if (user.role !== "TEACHER" && user.role !== "STUDENT") {
+        throw new ForbiddenException(
+          "This portal is for teachers and students only",
+        );
+      }
+      if (user.school?.slug !== meta.schoolSlug) {
+        throw new ForbiddenException(
+          "You do not belong to this school portal",
+        );
+      }
+    } else if (user.role !== "SUPERADMIN" && user.role !== "ADMIN") {
+      const domain =
+        this.config.get<string>("SCHOOL_PORTAL_DOMAIN") ?? "lernialms.com";
+      const portal = user.school?.slug
+        ? `https://${user.school.slug}.${domain}`
+        : "your school domain";
+      throw new ForbiddenException(
+        `Please login to your school domain: ${portal}`,
+      );
+    }
+
     // Reset failed login attempts on successful login
     const updated = await this.prisma.user.update({
       where: { id: user.id },

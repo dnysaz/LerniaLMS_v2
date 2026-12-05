@@ -8,6 +8,7 @@ import { CsrfController } from "./common/csrf.controller.js";
 import { CsrfGuard } from "./common/guards/csrf.guard.js";
 import { JwtAuthGuard } from "./common/guards/jwt-auth.guard.js";
 import { RolesGuard } from "./common/guards/roles.guard.js";
+import { TenantGuard } from "./common/guards/tenant.guard.js";
 import { validateEnv } from "./config/env.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
@@ -88,6 +89,7 @@ import { ContactModule } from "./modules/contact/contact.module.js";
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: TenantGuard },
   ],
 })
 export class AppModule {}

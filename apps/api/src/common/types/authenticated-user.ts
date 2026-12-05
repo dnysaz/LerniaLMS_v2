@@ -20,4 +20,5 @@ export type JwtPayload = {
 export type SessionMeta = {
   ip?: string;
   userAgent?: string;
+  schoolSlug?: string;
 };

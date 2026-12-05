@@ -233,6 +233,7 @@ export const adminNav: DashboardNavSection[] = [
       { label: "Plans & billing", icon: "shield", href: "/app/plans" },
       { label: "Payments", icon: "download", href: "/app/payments" },
       { label: "Institution profile", icon: "school", href: "/app/profile" },
+      { label: "School portal", icon: "globe", href: "/app/school-site" },
       { label: "Admin settings", icon: "sliders", href: "/app/settings" },
     ],
   },

@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 import { Cta } from "@/components/landing/Cta";
 import { Faq } from "@/components/landing/Faq";
 import { Features } from "@/components/landing/Features";
@@ -8,8 +10,9 @@ import { LandingEffects } from "@/components/landing/LandingEffects";
 import { Pricing } from "@/components/landing/Pricing";
 import { Quote } from "@/components/landing/Quote";
 import { Roles } from "@/components/landing/Roles";
+import { SchoolLanding } from "@/components/landing/SchoolLanding";
 
-export default function HomePage() {
+function HomePage() {
   return (
     <>
       <LandingEffects />
@@ -30,4 +33,14 @@ export default function HomePage() {
       <Footer />
     </>
   );
+}
+
+export default async function Page() {
+  const slug = (await headers()).get("x-school-slug");
+
+  if (slug) {
+    return <SchoolLanding slug={slug} />;
+  }
+
+  return <HomePage />;
 }

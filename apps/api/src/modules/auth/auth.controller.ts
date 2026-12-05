@@ -226,10 +226,17 @@ export class AuthController {
 
   private meta(request: Request): SessionMeta {
     const userAgent = request.headers["user-agent"];
+    const slugHeader = request.headers["x-school-slug"];
+    const rawSlug = Array.isArray(slugHeader) ? slugHeader[0] : slugHeader;
+    const schoolSlug =
+      typeof rawSlug === "string" && rawSlug.trim().length > 0
+        ? rawSlug.trim().toLowerCase()
+        : undefined;
 
     return {
       ip: request.ip,
       userAgent: typeof userAgent === "string" ? userAgent : undefined,
+      schoolSlug,
     };
   }
 }

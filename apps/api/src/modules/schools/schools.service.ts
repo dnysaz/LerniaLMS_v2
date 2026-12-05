@@ -32,6 +32,18 @@ export type SchoolListSummary = SchoolSummary & {
   } | null;
 };
 
+export type PublicSchoolProfile = {
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  themeColor: string | null;
+  heroText: string | null;
+  footerText: string | null;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  address: string | null;
+};
+
 @Injectable()
 export class SchoolsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -51,6 +63,55 @@ export class SchoolsService {
     }
 
     return this.toSummary(school);
+  }
+
+  /**
+   * Public school profile used to render the tenant landing and login pages.
+   * Returns only branding/contact fields, never private data.
+   */
+  async publicBySlug(slug: string): Promise<PublicSchoolProfile> {
+    const school = await this.prisma.school.findUnique({
+      where: { slug },
+      include: {
+        settings: {
+          where: {
+            key: {
+              in: [
+                "logoUrl",
+                "themeColor",
+                "heroText",
+                "footerText",
+                "email",
+                "phone",
+                "address",
+              ],
+            },
+          },
+          select: { key: true, value: true },
+        },
+      },
+    });
+
+    if (!school) {
+      throw new NotFoundException("School not found");
+    }
+
+    const settings = new Map(
+      school.settings.map((setting) => [setting.key, setting.value]),
+    );
+    const value = (key: string) => settings.get(key)?.trim() || null;
+
+    return {
+      slug: school.slug,
+      name: school.name,
+      logoUrl: value("logoUrl"),
+      themeColor: value("themeColor"),
+      heroText: value("heroText"),
+      footerText: value("footerText"),
+      contactEmail: value("email"),
+      contactPhone: value("phone"),
+      address: value("address"),
+    };
   }
 
   async update(

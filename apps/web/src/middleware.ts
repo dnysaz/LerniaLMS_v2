@@ -1,0 +1,83 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+const BASE_DOMAIN = (
+  process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "lernialms.com"
+).toLowerCase();
+
+const MAIN_HOSTS = new Set(["", "www", "api", "app"]);
+
+// Tenant areas that are allowed on a school subdomain.
+const TENANT_ALLOWED_PREFIXES = ["/teacher", "/student"];
+
+// Main-site areas that must never be served on a school subdomain.
+const TENANT_BLOCKED_PREFIXES = [
+  "/app",
+  "/sys-admin",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+  "/custom-pricing",
+];
+
+function getSubdomain(host: string): string | null {
+  const normalized = (host.split(":")[0] ?? "").toLowerCase();
+  if (normalized === BASE_DOMAIN) {
+    return null;
+  }
+  const suffix = `.${BASE_DOMAIN}`;
+  if (!normalized.endsWith(suffix)) {
+    return null;
+  }
+  const label = normalized.slice(0, -suffix.length);
+  if (!label || MAIN_HOSTS.has(label)) {
+    return null;
+  }
+  // Only the first label is the school slug (e.g. smp2.lernialms.com).
+  return label.split(".")[0] || null;
+}
+
+export function middleware(request: NextRequest) {
+  const host =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    "";
+  const slug = getSubdomain(host);
+  const { pathname } = request.nextUrl;
+
+  if (!slug) {
+    return NextResponse.next();
+  }
+
+  const isAllowed = TENANT_ALLOWED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+
+  if (!isAllowed) {
+    const blocked = TENANT_BLOCKED_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
+    if (blocked || pathname !== "/") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-school-slug", slug);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.cookies.set("school_slug", slug, {
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/).*)"],
+};
