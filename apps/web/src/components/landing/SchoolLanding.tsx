@@ -86,26 +86,27 @@ export async function SchoolLanding({ slug }: { slug: string }) {
     },
   ];
 
+  const mainBase = `https://${(process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "lernialms.com").toLowerCase()}`;
   const footerColumns = [
     {
       title: "School",
       links: [
-        { label: "About", href: "/about" },
-        { label: "Contact", href: "/contact" },
+        { label: "About", href: `${mainBase}/about` },
+        { label: "Contact", href: `${mainBase}/contact` },
       ],
     },
     {
       title: "Legal",
       links: [
-        { label: "Terms and conditions", href: "/terms" },
-        { label: "Privacy policy", href: "/privacy" },
+        { label: "Terms and conditions", href: `${mainBase}/terms` },
+        { label: "Privacy policy", href: `${mainBase}/privacy` },
       ],
     },
     {
       title: "Resources",
       links: [
-        { label: "Help center", href: "/help" },
-        { label: "Status", href: "/status" },
+        { label: "Help center", href: `${mainBase}/help` },
+        { label: "Status", href: `${mainBase}/status` },
       ],
     },
   ];
@@ -165,7 +166,7 @@ export async function SchoolLanding({ slug }: { slug: string }) {
             style={{ width: 480, height: 480, background: "var(--brand)", right: -140, top: 300 }}
           />
 
-          <div className="wrap relative mx-auto w-[min(96%,1360px)] px-2 pb-16 pt-36 text-center sm:px-4 sm:pt-44">
+          <div className="wrap relative mx-auto w-[min(96%,1360px)] px-2 pb-16 pt-24 text-center sm:px-4 sm:pt-28">
             {school.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -191,7 +192,7 @@ export async function SchoolLanding({ slug }: { slug: string }) {
             </span>
 
             <h1
-              className={`rv mx-auto mt-6 max-w-4xl text-[2.25rem] font-bold leading-[1.05] sm:text-6xl lg:text-7xl ${
+              className={`rv mx-auto mt-6 max-w-6xl text-[2.5rem] font-bold leading-[1.03] sm:text-7xl lg:text-[5.5rem] ${
                 school.heroBgUrl ? "text-white" : ""
               }`}
             >
@@ -331,12 +332,12 @@ export async function SchoolLanding({ slug }: { slug: string }) {
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      <Link
+                      <a
                         href={link.href}
                         className="text-slate-300 transition-colors hover:text-white"
                       >
                         {link.label}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -349,13 +350,13 @@ export async function SchoolLanding({ slug }: { slug: string }) {
               © {new Date().getFullYear()} {school.name}. Powered by LerniaLMS.
             </p>
             <div className="flex flex-wrap gap-4 font-semibold">
-              <Link href="/terms" className="hover:text-slate-300">
+              <a href={`${mainBase}/terms`} className="hover:text-slate-300">
                 Terms
-              </Link>
-              <Link href="/privacy" className="hover:text-slate-300">
+              </a>
+              <a href={`${mainBase}/privacy`} className="hover:text-slate-300">
                 Privacy
-              </Link>
-              <a href="mailto:cs@lernialms.com" className="hover:text-slate-300">
+              </a>
+              <a href={`mailto:cs@lernialms.com`} className="hover:text-slate-300">
                 Support
               </a>
             </div>

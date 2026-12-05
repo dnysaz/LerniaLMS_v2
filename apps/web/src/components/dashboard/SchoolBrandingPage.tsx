@@ -14,6 +14,10 @@ import { SectionCard } from "./Primitives";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
+const BASE_DOMAIN = (
+  process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "lernialms.com"
+).toLowerCase();
+
 const BRANDING_KEYS = [
   "title",
   "description",
@@ -260,8 +264,30 @@ export function SchoolBrandingPage() {
       title="School portal"
       subtitle={
         slug
-          ? `School portal for ${slug}.lernialms.com`
+          ? `School portal for ${slug}.${BASE_DOMAIN}`
           : "Customize the login page your teachers and students see on your school subdomain."
+      }
+      actions={
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-o"
+          >
+            Admin dashboard
+          </a>
+          {slug ? (
+            <a
+              href={`https://${slug}.${BASE_DOMAIN}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-o"
+            >
+              School portal
+            </a>
+          ) : null}
+        </div>
       }
     >
       <div className="grid gap-6">
