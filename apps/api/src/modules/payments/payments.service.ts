@@ -214,12 +214,14 @@ export class PaymentsService {
 
     const months = Number(monthsOverride ?? plan.cycle) || 1;
     const students = Math.max(1, plan.maxStudents || 1);
-    const tax = (plan.taxPercentage || 0) / 100;
-    const discount = (plan.discountPercentage || 0) / 100;
-    const unitPrice = Math.round(
-      plan.pricePerStudent * (1 + tax) * (1 - discount),
+    const base = Math.round(plan.pricePerStudent * students * months);
+    const discountAmt = Math.round((base * (plan.discountPercentage || 0)) / 100);
+    const afterDiscount = base - discountAmt;
+    const taxAmt = Math.round((afterDiscount * (plan.taxPercentage || 0)) / 100);
+    const grossAmount = afterDiscount + taxAmt;
+    const finalUnitPrice = Math.round(
+      plan.pricePerStudent * (1 + (plan.taxPercentage || 0) / 100) * (1 - (plan.discountPercentage || 0) / 100),
     );
-    const grossAmount = unitPrice * students * months;
 
     if (grossAmount <= 0) {
       throw new BadRequestException(
@@ -258,7 +260,7 @@ export class PaymentsService {
       item_details: [
         {
           id: plan.id,
-          price: unitPrice,
+          price: finalUnitPrice,
           quantity: students * months,
           name: `${plan.name} (${students} students x ${months} month${
             months === 1 ? "" : "s"
@@ -347,12 +349,11 @@ export class PaymentsService {
 
     const months = Number(monthsOverride ?? plan.cycle) || 1;
     const students = Math.max(1, plan.maxStudents || 1);
-    const tax = (plan.taxPercentage || 0) / 100;
-    const discount = (plan.discountPercentage || 0) / 100;
-    const unitPrice = Math.round(
-      plan.pricePerStudent * (1 + tax) * (1 - discount),
-    );
-    const amount = unitPrice * students * months;
+    const base = Math.round(plan.pricePerStudent * students * months);
+    const discountAmt = Math.round((base * (plan.discountPercentage || 0)) / 100);
+    const afterDiscount = base - discountAmt;
+    const taxAmt = Math.round((afterDiscount * (plan.taxPercentage || 0)) / 100);
+    const amount = afterDiscount + taxAmt;
 
     // Free plans do not go through Midtrans, but a custom code still has to be
     // consumed so it cannot be redeemed repeatedly.
