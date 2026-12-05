@@ -591,9 +591,6 @@ export function SchoolBrandingPage() {
                   )}
                   <span className="truncate">{name || "School name"}</span>
                 </span>
-                <span className="btn btn-o pointer-events-none px-3 py-1.5 text-xs">
-                  Sign in
-                </span>
               </div>
 
               <div className="band b-hero relative overflow-hidden px-6 py-10 text-center">
@@ -625,7 +622,7 @@ export function SchoolBrandingPage() {
                   </span>
                   <h3
                     className={`mx-auto mt-4 max-w-2xl font-bold leading-tight ${
-                      previewDevice === "mobile" ? "text-2xl" : "text-2xl sm:text-4xl"
+                      previewDevice === "mobile" ? "text-2xl" : "text-3xl sm:text-4xl"
                     }`}
                   >
                     {title || name || "School title"}
@@ -635,7 +632,11 @@ export function SchoolBrandingPage() {
                       heroText ||
                       "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}
                   </p>
-                  <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  <div
+                    className={`mt-6 flex justify-center gap-2 ${
+                      previewDevice === "mobile" ? "flex-col items-stretch" : "flex-wrap"
+                    }`}
+                  >
                     <span className="btn btn-p pointer-events-none">
                       Teacher login <Icon name="arrow" className="h-4 w-4" />
                     </span>
@@ -645,7 +646,11 @@ export function SchoolBrandingPage() {
               </div>
 
               <div className="band b-features px-6 py-8">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div
+                  className={`grid gap-3 ${
+                    previewDevice === "mobile" ? "grid-cols-1" : "sm:grid-cols-2"
+                  }`}
+                >
                   <div className="tile">
                     <div className="flex items-center gap-3">
                       <span className="ico">
@@ -675,21 +680,84 @@ export function SchoolBrandingPage() {
                 </div>
               </div>
 
-              <div className="bg-[#0b1020] px-6 py-6 text-center text-slate-200">
-                <p className="text-sm font-bold text-white">{name || "School name"}</p>
-                <p className="mx-auto mt-2 max-w-xl text-xs text-slate-400">
-                  {footerText || "A learning management system powered by LerniaLMS."}
-                </p>
-                {email || phone || address ? (
-                  <div className="mt-2 space-y-0.5 text-xs text-slate-400">
-                    {address ? <p>{address}</p> : null}
-                    {phone ? <p>{phone}</p> : null}
-                    {email ? <p>{email}</p> : null}
+              <div className="bg-[#0b1020] text-slate-200">
+                <div
+                  className={`mx-auto w-[min(96%,1360px)] px-2 py-8 sm:px-4 ${
+                    previewDevice === "mobile" ? "px-4" : ""
+                  }`}
+                >
+                  <div
+                    className={`grid gap-6 ${
+                      previewDevice === "mobile"
+                        ? "grid-cols-1"
+                        : "md:grid-cols-2 lg:grid-cols-6"
+                    }`}
+                  >
+                    <div className={previewDevice === "mobile" ? "" : "lg:col-span-2"}>
+                      <span className="flex items-center gap-2 text-base font-extrabold text-white">
+                        {logoPreview ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={logoPreview}
+                            alt={name || "School logo"}
+                            className="h-8 w-8 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-onb">
+                            <Icon name="cap" className="h-4 w-4" />
+                          </span>
+                        )}
+                        {name || "School name"}
+                      </span>
+                      <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                        {footerText || "A learning management system powered by LerniaLMS."}
+                      </p>
+                      {email || phone || address ? (
+                        <div className="mt-3 space-y-1 text-sm text-slate-400">
+                          {address ? <p>{address}</p> : null}
+                          {phone ? <p>{phone}</p> : null}
+                          {email ? (
+                            <p className="font-semibold text-brand">{email}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                        School
+                      </p>
+                      <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                        <li>About</li>
+                        <li>Contact</li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                        Legal
+                      </p>
+                      <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                        <li>Terms and conditions</li>
+                        <li>Privacy policy</li>
+                      </ul>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                        Resources
+                      </p>
+                      <ul className="mt-3 space-y-2 text-sm text-slate-300">
+                        <li>Help center</li>
+                        <li>Status</li>
+                      </ul>
+                    </div>
                   </div>
-                ) : null}
-                <p className="mt-4 text-[11px] text-slate-500">
-                  © {new Date().getFullYear()} {name || "School name"}. Powered by LerniaLMS.
-                </p>
+
+                  <div className="mt-6 border-t border-white/10 pt-4 text-[11px] text-slate-500">
+                    © {new Date().getFullYear()} {name || "School name"}. Powered by LerniaLMS.
+                  </div>
+                </div>
               </div>
             </div>
           </div>
