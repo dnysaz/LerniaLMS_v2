@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { LandingEffects } from "./LandingEffects";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1"
@@ -86,6 +87,7 @@ export async function SchoolLanding({ slug }: { slug: string }) {
 
   return (
     <div style={themeStyle}>
+      <LandingEffects />
       <header
         className="fixed left-1/2 z-50 flex h-16 w-[min(96%,1360px)] -translate-x-1/2 items-center justify-between rounded-full border border-line pl-6 pr-3 shadow backdrop-blur"
         style={{

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
+import { FormModal } from "@/components/ui/FormModal";
 import { useAuth } from "@/lib/auth";
 import { settingsApi, schoolsApi, uploadsApi } from "@/lib/api";
 import { compressImageToWebp, ImageCompressionError } from "@/lib/image";
@@ -43,6 +44,7 @@ export function SchoolBrandingPage() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const savedRef = useRef({
     name,
@@ -398,6 +400,15 @@ export function SchoolBrandingPage() {
               <button
                 type="button"
                 className="btn btn-o px-4 py-2.5 text-sm"
+                onClick={() => setPreviewOpen(true)}
+                disabled={loading}
+              >
+                <Icon name="play" className="h-4 w-4" />
+                Preview
+              </button>
+              <button
+                type="button"
+                className="btn btn-o px-4 py-2.5 text-sm"
                 onClick={resetBranding}
                 disabled={saving || loading}
               >
@@ -415,6 +426,75 @@ export function SchoolBrandingPage() {
           </div>
         </SectionCard>
       </div>
+
+      <FormModal
+        open={previewOpen}
+        title="Portal preview"
+        description="This is how your school portal looks with the current settings."
+        size="xl"
+        submitLabel="Save changes"
+        submitting={saving}
+        onClose={() => setPreviewOpen(false)}
+        onSubmit={async () => {
+          await saveBranding();
+          setPreviewOpen(false);
+        }}
+      >
+        <div
+          className="overflow-hidden rounded-2xl border border-line"
+          style={
+            /^#[0-9a-fA-F]{6}$/.test(themeColor)
+              ? ({ ["--brand" as string]: themeColor } as React.CSSProperties)
+              : undefined
+          }
+        >
+          <div className="band b-hero px-6 py-10 text-center">
+            {logoPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoPreview}
+                alt={name || "School logo"}
+                className="mx-auto h-16 w-16 rounded-2xl object-cover shadow ring-1 ring-line"
+              />
+            ) : (
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand text-onb shadow">
+                <Icon name="cap" className="h-8 w-8" />
+              </span>
+            )}
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-mute">
+              <i className="h-2 w-2 rounded-full bg-sun" />
+              {name || "School name"}
+            </span>
+            <h3 className="mx-auto mt-4 max-w-2xl text-2xl font-bold leading-tight sm:text-4xl">
+              {title || name || "School title"}
+            </h3>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-mute">
+              {description ||
+                heroText ||
+                "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments."}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <span className="btn btn-p pointer-events-none">
+                Teacher login <Icon name="arrow" className="h-4 w-4" />
+              </span>
+              <span className="btn btn-o pointer-events-none">Student login</span>
+            </div>
+          </div>
+          <div className="bg-[#0b1020] px-6 py-6 text-center text-slate-200">
+            <p className="text-sm font-bold text-white">{name || "School name"}</p>
+            <p className="mx-auto mt-2 max-w-xl text-xs text-slate-400">
+              {footerText || "A learning management system powered by LerniaLMS."}
+            </p>
+            {email || phone || address ? (
+              <div className="mt-2 space-y-0.5 text-xs text-slate-400">
+                {address ? <p>{address}</p> : null}
+                {phone ? <p>{phone}</p> : null}
+                {email ? <p>{email}</p> : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </FormModal>
     </RoleDashboardPage>
   );
 }
