@@ -967,7 +967,7 @@ export type PaymentHistoryItem = {
   expiresAt: string | null;
   snapToken: string | null;
   redirectUrl: string | null;
-  months?: number;
+  months?: number | null;
 };
 
 export type InvoiceDetail = {

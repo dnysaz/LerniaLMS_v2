@@ -89,6 +89,7 @@ export class PaymentsService {
       planId: string | null;
       planName: string;
       amount: number;
+      months: number | null;
       status: string;
       issuedAt: Date;
       paidAt: Date | null;
@@ -104,6 +105,7 @@ export class PaymentsService {
         planId: order.planId,
         planName: order.plan?.name ?? "Subscription",
         amount: order.amount,
+        months: order.months,
         status:
           order.status === "PENDING" &&
           order.expiresAt &&
@@ -128,6 +130,7 @@ export class PaymentsService {
         planId: null,
         planName: "Subscription",
         amount: invoice.amount,
+        months: null,
         status: invoice.status,
         issuedAt: invoice.issuedAt,
         paidAt: invoice.paidAt,
@@ -219,9 +222,6 @@ export class PaymentsService {
     const afterDiscount = base - discountAmt;
     const taxAmt = Math.round((afterDiscount * (plan.taxPercentage || 0)) / 100);
     const grossAmount = afterDiscount + taxAmt;
-    const finalUnitPrice = Math.round(
-      plan.pricePerStudent * (1 + (plan.taxPercentage || 0) / 100) * (1 - (plan.discountPercentage || 0) / 100),
-    );
 
     if (grossAmount <= 0) {
       throw new BadRequestException(
@@ -243,6 +243,7 @@ export class PaymentsService {
         schoolId: actor.schoolId,
         planId: plan.id,
         amount: grossAmount,
+        months,
         expiresAt,
       },
     });
@@ -252,6 +253,9 @@ export class PaymentsService {
       "",
     );
 
+    const period = `${students} students x ${months} month${
+      months === 1 ? "" : "s"
+    }`;
     const payload = {
       transaction_details: {
         order_id: order.orderId,
@@ -259,12 +263,13 @@ export class PaymentsService {
       },
       item_details: [
         {
-          id: plan.id,
-          price: finalUnitPrice,
-          quantity: students * months,
-          name: `${plan.name} (${students} students x ${months} month${
-            months === 1 ? "" : "s"
-          })`,
+          // Midtrans requires the sum of item_details to equal gross_amount.
+          // A single line item avoids rounding drift between the per-student
+          // price and the final tax/discount total.
+          id: plan.id.slice(0, 50),
+          price: grossAmount,
+          quantity: 1,
+          name: `${plan.name} (${period})`.slice(0, 50),
         },
       ],
       customer_details: {
@@ -441,7 +446,7 @@ export class PaymentsService {
       );
     }
 
-    return this.settleOrder(order, plan, months);
+    return this.settleOrder(order, plan, order.months ?? months);
   }
 
   async handleMidtransNotification(body: MidtransNotification) {
@@ -498,7 +503,9 @@ export class PaymentsService {
           where: { id: order.planId },
         });
         if (!plan) throw new NotFoundException("Plan not found");
-        await this.settleOrder(order, plan);
+        // Use the billing period stored on the order so a 6/12-month
+        // purchase is not silently settled as the plan's default cycle.
+        await this.settleOrder(order, plan, order.months);
       }
       return { ok: true };
     }
@@ -529,7 +536,7 @@ export class PaymentsService {
       amount: number;
     },
     plan: { id: string; cycle: string },
-    monthsOverride?: number,
+    monthsOverride?: number | null,
   ) {
     const months = Math.max(1, Number(monthsOverride ?? plan.cycle) || 1);
     const startedAt = new Date();

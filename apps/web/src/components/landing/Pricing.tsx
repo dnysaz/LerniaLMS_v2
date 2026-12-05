@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { Icon } from "@/components/ui/Icon";
+import { planBreakdown } from "@/lib/planPricing";
 
 export type ApiPlan = {
   id: string;
@@ -249,11 +250,12 @@ export function PlanCard({
 
   const months = Number(plan.cycle) || 1;
   const students = plan.maxStudents || 1;
-  const baseTotal = plan.pricePerStudent * students * months;
-  const discountTotal = Math.round((baseTotal * (plan.discountPercentage || 0)) / 100);
-  const afterDiscount = baseTotal - discountTotal;
-  const taxTotal = Math.round((afterDiscount * (plan.taxPercentage || 0)) / 100);
-  const grandTotal = afterDiscount + taxTotal;
+  const {
+    subtotal: baseTotal,
+    discount: discountTotal,
+    tax: taxTotal,
+    total: grandTotal,
+  } = planBreakdown(plan, months);
 
   return (
     <div className="relative h-full">

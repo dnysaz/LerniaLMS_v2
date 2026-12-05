@@ -23,6 +23,7 @@ import {
 } from "@/lib/api";
 import { invoiceNumber } from "@/lib/invoicePdf";
 import { compressImageToWebp, formatBytes, ImageCompressionError } from "@/lib/image";
+import { planBreakdown } from "@/lib/planPricing";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1437,13 +1438,7 @@ export function AdminPlanPage() {
       // Tax/discount can bring the custom plan down to zero. Midtrans cannot
       // charge zero, so activate it directly instead of opening Snap.
       const months = Number(plan.cycle) || 1;
-      const students = Math.max(1, plan.maxStudents || 1);
-      const unitPrice = Math.round(
-        plan.pricePerStudent *
-          (1 + (plan.taxPercentage || 0) / 100) *
-          (1 - (plan.discountPercentage || 0) / 100),
-      );
-      if (unitPrice * students * months <= 0) {
+      if (planBreakdown(plan, months).total <= 0) {
         const result: any = await paymentsApi.confirm(token, plan.id, undefined, months);
         setSubscription(
           result?.subscription ?? (await subscriptionsApi.current(token)),
@@ -1515,13 +1510,7 @@ export function AdminPlanPage() {
       // A paid plan can still total zero after tax/discount. Check the same
       // net amount the server charges before opening Midtrans.
       const months = Number(monthsOverride ?? plan.cycle ?? 1) || 1;
-      const students = Math.max(1, plan.maxStudents || 1);
-      const netUnit = Math.round(
-        (plan.pricePerStudent || 0) *
-          (1 + (plan.taxPercentage || 0) / 100) *
-          (1 - (plan.discountPercentage || 0) / 100),
-      );
-      if (netUnit * students * months <= 0) {
+      if (planBreakdown(plan, months).total <= 0) {
         const result: any = await paymentsApi.confirm(token, plan.id, undefined, months);
         setSubscription(result?.subscription ?? null);
         toast.success(`${plan.name} is now active.`);
@@ -1590,33 +1579,20 @@ export function AdminPlanPage() {
   const allPlans = [...plans, customPlan];
   const previewPlan = redeemPreview?.plan ?? null;
   const previewMonths = Math.max(1, Number(previewPlan?.cycle) || 1);
-  const previewStudents = Math.max(1, previewPlan?.maxStudents || 1);
-  const previewUnitPrice = previewPlan
-    ? Math.round(
-        previewPlan.pricePerStudent *
-          (1 + (previewPlan.taxPercentage || 0) / 100) *
-          (1 - (previewPlan.discountPercentage || 0) / 100),
-      )
-    : 0;
-  const previewTotal = previewUnitPrice * previewStudents * previewMonths;
+  const previewBreakdown = previewPlan
+    ? planBreakdown(previewPlan, previewMonths)
+    : null;
+  const previewStudents = previewBreakdown?.students ?? 1;
+  const previewUnitPrice = previewBreakdown?.finalUnitPrice ?? 0;
+  const previewTotal = previewBreakdown?.total ?? 0;
 
   const paySummary = payPlan
     ? (() => {
-        const students = Math.max(1, payPlan.maxStudents || 1);
-        const unit = Math.round(
-          (payPlan.pricePerStudent || 0) *
-            (1 + (payPlan.taxPercentage || 0) / 100) *
-            (1 - (payPlan.discountPercentage || 0) / 100),
-        );
-        const subtotal = unit * students * payMonths;
-        const discount = Math.round((subtotal * (payPlan.discountPercentage || 0)) / 100);
-        const afterDiscount = subtotal - discount;
-        const tax = Math.round((afterDiscount * (payPlan.taxPercentage || 0)) / 100);
-        const total = afterDiscount + tax;
+        const breakdown = planBreakdown(payPlan, payMonths);
         const start = new Date();
         const end = new Date(start);
         end.setMonth(end.getMonth() + payMonths);
-        return { students, unit, subtotal, discount, tax, total, start, end };
+        return { ...breakdown, start, end };
       })()
     : null;
 
@@ -1906,9 +1882,9 @@ export function AdminPlanPage() {
           <div className="grid gap-4">
             <div className="grid gap-2">
               {[6, 12].map((months) => {
-                const unit = paySummary?.unit ?? 0;
-                const students = paySummary?.students ?? 1;
-                const total = Math.round(unit * students * months);
+                const total = payPlan
+                  ? planBreakdown(payPlan, months).total
+                  : 0;
                 const selected = payMonths === months;
                 return (
                   <button
@@ -2089,7 +2065,7 @@ export function AdminPaymentsPage() {
       let snapToken = item.snapToken;
       let orderId = item.orderId;
       if (!snapToken) {
-        const created = await paymentsApi.createSnap(token, item.planId, item.months);
+        const created = await paymentsApi.createSnap(token, item.planId, item.months ?? undefined);
         snapToken = created.token;
         orderId = created.orderId;
         await paymentsApi.removeOrder(token, previousOrderId).catch(() => null);
@@ -2103,7 +2079,7 @@ export function AdminPaymentsPage() {
                 token,
                 item.planId as string,
                 orderId as string,
-                item.months,
+                item.months ?? undefined,
               );
               toast.success("Payment successful.");
               await refresh();

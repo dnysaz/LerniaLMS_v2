@@ -589,6 +589,7 @@ model PaymentOrder {
   schoolId    String
   planId      String
   amount      Int
+  months      Int?
   status      String    @default("PENDING") // PENDING, PAID, FAILED, EXPIRED
   snapToken   String?
   redirectUrl String?
