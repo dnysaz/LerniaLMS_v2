@@ -7,7 +7,7 @@ const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1"
 ).replace(/\/$/, "");
 
-type PublicSchoolProfile = {
+export type PublicSchoolProfile = {
   slug: string;
   name: string;
   title: string | null;
@@ -59,6 +59,10 @@ export async function SchoolLanding({ slug }: { slug: string }) {
     );
   }
 
+  return <SchoolLandingView school={school} />;
+}
+
+export function SchoolLandingView({ school }: { school: PublicSchoolProfile }) {
   const themeStyle = school.themeColor
     ? ({ ["--brand" as string]: school.themeColor } as React.CSSProperties)
     : undefined;
