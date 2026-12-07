@@ -57,7 +57,7 @@ export function Footer() {
     <footer className="relative mt-10 bg-[#0b1020] text-slate-200">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
 
-      <div className="mx-auto max-w-7xl px-6 py-14 lg:px-14">
+      <div className="mx-auto w-[min(96%,1360px)] px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <Link href="/" className="f flex items-center gap-2 text-xl font-extrabold text-white">

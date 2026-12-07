@@ -51,7 +51,7 @@ export function Header() {
           >
             <Link
               href={group.href}
-              className="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold text-mute"
+              className="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-bold text-mute"
               aria-haspopup="true"
               aria-expanded={openIndex === index}
             >
