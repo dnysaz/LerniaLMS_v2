@@ -61,7 +61,7 @@ export default function StatusPage() {
           <p className="mt-3 text-mute">No incidents in the past 90 days.</p>
           <p className="mt-6 text-sm text-mute">
             If you are experiencing an issue not reflected here, please contact{" "}
-            <a href="mailto:cs@lernialms.com" className="font-semibold text-brand hover:underline">cs@lernialms.com</a>.
+            <a href="mailto:hello@lernialms.com" className="font-semibold text-brand hover:underline">hello@lernialms.com</a>.
           </p>
         </section>
       </main>

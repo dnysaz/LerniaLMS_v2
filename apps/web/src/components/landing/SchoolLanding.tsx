@@ -360,7 +360,7 @@ export function SchoolLandingView({ school }: { school: PublicSchoolProfile }) {
               <a href={`${mainBase}/privacy`} className="hover:text-slate-300">
                 Privacy
               </a>
-              <a href={`mailto:cs@lernialms.com`} className="hover:text-slate-300">
+              <a href={`mailto:hello@lernialms.com`} className="hover:text-slate-300">
                 Support
               </a>
             </div>

@@ -146,7 +146,7 @@ export default function CareersPage() {
                     </p>
                   </div>
                   <a
-                    href="mailto:careers@lernialms.com?subject=Senior Full-Stack Engineer"
+                    href="mailto:hello@lernialms.com?subject=Senior Full-Stack Engineer"
                     className="whitespace-nowrap rounded-xl bg-brand px-6 py-3 font-bold text-onb transition-colors hover:bg-brand/90"
                   >
                     Apply Now
@@ -169,7 +169,7 @@ export default function CareersPage() {
                     </p>
                   </div>
                   <a
-                    href="mailto:careers@lernialms.com?subject=Product Designer"
+                    href="mailto:hello@lernialms.com?subject=Product Designer"
                     className="whitespace-nowrap rounded-xl bg-brand px-6 py-3 font-bold text-onb transition-colors hover:bg-brand/90"
                   >
                     Apply Now
@@ -192,7 +192,7 @@ export default function CareersPage() {
                     </p>
                   </div>
                   <a
-                    href="mailto:careers@lernialms.com?subject=Customer Success Manager"
+                    href="mailto:hello@lernialms.com?subject=Customer Success Manager"
                     className="whitespace-nowrap rounded-xl bg-brand px-6 py-3 font-bold text-onb transition-colors hover:bg-brand/90"
                   >
                     Apply Now
@@ -215,7 +215,7 @@ export default function CareersPage() {
                     </p>
                   </div>
                   <a
-                    href="mailto:careers@lernialms.com?subject=DevOps Engineer"
+                    href="mailto:hello@lernialms.com?subject=DevOps Engineer"
                     className="whitespace-nowrap rounded-xl bg-brand px-6 py-3 font-bold text-onb transition-colors hover:bg-brand/90"
                   >
                     Apply Now
@@ -233,7 +233,7 @@ export default function CareersPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
               <a
-                href="mailto:careers@lernialms.com?subject=General Application"
+                href="mailto:hello@lernialms.com?subject=General Application"
                 className="rounded-xl bg-brand px-6 py-3 font-bold text-onb transition-colors hover:bg-brand/90"
               >
                 Send General Application

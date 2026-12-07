@@ -6,7 +6,6 @@ const socials = [
   { label: "Instagram", href: "https://instagram.com/lernialms", kind: "instagram" },
   { label: "TikTok", href: "https://tiktok.com/@lernialms", kind: "tiktok" },
   { label: "Email", href: "mailto:hello@lernialms.com", kind: "email" },
-  { label: "Customer support", href: "mailto:cs@lernialms.com", kind: "support" },
 ];
 
 const columns = [
@@ -108,13 +107,6 @@ export function Footer() {
                   className="font-semibold text-brand hover:underline"
                 >
                   hello@lernialms.com
-                </a>{" "}
-                or reach customer support at{" "}
-                <a
-                  href="mailto:cs@lernialms.com"
-                  className="font-semibold text-brand hover:underline"
-                >
-                  cs@lernialms.com
                 </a>
                 .
               </p>
@@ -163,7 +155,7 @@ export function Footer() {
             <Link href="/privacy" className="hover:text-slate-300">
               Privacy
             </Link>
-            <a href="mailto:cs@lernialms.com" className="hover:text-slate-300">
+            <a href="mailto:hello@lernialms.com" className="hover:text-slate-300">
               Support
             </a>
           </div>

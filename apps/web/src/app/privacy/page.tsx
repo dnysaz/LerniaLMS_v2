@@ -75,7 +75,7 @@ const sections = [
     title: "8. Security",
     body: [
       "We use administrative, technical, and organizational safeguards designed to protect personal data, including encryption in transit, password hashing, role-based access control, rate limiting, CSRF protection, security headers, account lockout protections, and audit logging for sensitive actions.",
-      "No system is completely secure. If you discover a vulnerability or suspect a security incident, please contact security@lernialms.com responsibly.",
+      "No system is completely secure. If you discover a vulnerability or suspect a security incident, please contact hello@lernialms.com responsibly.",
     ],
   },
   {
@@ -90,7 +90,7 @@ const sections = [
     body: [
       "Depending on your location, you may have the right to access, correct, delete, restrict, or object to the processing of your personal data, and to request a portable copy of the data you provided.",
       "If your data is managed by an institution, please contact that institution first, as it is generally responsible for handling your request. We will assist institutions as required by law.",
-      "To exercise your rights directly with LerniaLMS, contact privacy@lernialms.com. We may need to verify your identity before fulfilling a request and will respond within the time required by applicable law.",
+      "To exercise your rights directly with LerniaLMS, contact hello@lernialms.com. We may need to verify your identity before fulfilling a request and will respond within the time required by applicable law.",
     ],
   },
   {
@@ -108,7 +108,7 @@ const sections = [
   {
     title: "13. Contact",
     body: [
-      "For privacy questions or requests, contact privacy@lernialms.com. For general questions, contact hello@lernialms.com. For security reports, contact security@lernialms.com.",
+      "For privacy questions, security reports, or general questions, contact hello@lernialms.com.",
     ],
   },
 ];

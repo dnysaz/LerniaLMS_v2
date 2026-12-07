@@ -88,7 +88,7 @@ export default function PartnersPage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <a
-              href="mailto:partners@lernialms.com?subject=Partnership%20Inquiry"
+              href="mailto:hello@lernialms.com?subject=Partnership%20Inquiry"
               className="rounded-xl bg-brand px-8 py-4 font-bold text-onb transition-colors hover:bg-brand/90"
             >
               Contact Partnerships

@@ -50,7 +50,7 @@ export default function GdprPage() {
 
           <section>
             <h2 className="text-xl font-bold text-ink">Contact our DPO</h2>
-            <p className="mt-3">For GDPR-related requests or questions, contact us at <a href="mailto:privacy@lernialms.com" className="font-semibold text-brand hover:underline">privacy@lernialms.com</a>. We will respond within the timelines required by applicable law.</p>
+            <p className="mt-3">For GDPR-related requests or questions, contact us at <a href="mailto:hello@lernialms.com" className="font-semibold text-brand hover:underline">hello@lernialms.com</a>. We will respond within the timelines required by applicable law.</p>
           </section>
         </div>
       </main>

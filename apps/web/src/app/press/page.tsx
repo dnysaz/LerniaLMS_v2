@@ -63,11 +63,8 @@ export default function PressPage() {
             to respond to media requests within 1–2 business days.
           </p>
           <div className="mt-6 flex flex-col gap-3 text-sm">
-            <a href="mailto:press@lernialms.com" className="flex items-center gap-2 font-semibold text-brand hover:underline">
-              <Icon name="mail" className="h-4 w-4" /> press@lernialms.com
-            </a>
             <a href="mailto:hello@lernialms.com" className="flex items-center gap-2 font-semibold text-brand hover:underline">
-              <Icon name="inbox" className="h-4 w-4" /> hello@lernialms.com
+              <Icon name="mail" className="h-4 w-4" /> hello@lernialms.com
             </a>
           </div>
         </section>
@@ -77,7 +74,7 @@ export default function PressPage() {
           <p className="mt-4 text-mute">
             When referencing LerniaLMS, please use the full product name “LerniaLMS” (one word,
             LMS capitalized). Do not alter the logo colors or proportions. For official brand
-            assets, contact us at <a href="mailto:press@lernialms.com" className="font-semibold text-brand hover:underline">press@lernialms.com</a>.
+            assets, contact us at <a href="mailto:hello@lernialms.com" className="font-semibold text-brand hover:underline">hello@lernialms.com</a>.
           </p>
         </section>
       </main>

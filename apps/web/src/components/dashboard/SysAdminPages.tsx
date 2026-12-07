@@ -1997,7 +1997,7 @@ export function SysAdminHealthPage() {
 const SETTING_DEFAULTS: Record<string, string> = {
   platformName: "LerniaLMS",
   webUrl: "https://lernialms.com",
-  supportEmail: "support@lernialms.com",
+  supportEmail: "hello@lernialms.com",
   timezone: "Asia/Makassar",
   require2fa: "true",
   apiRateLimit: "true",

@@ -21,7 +21,6 @@ const pages: Record<string, Info> = {
     description: "We are here to help.",
     sections: [
       { heading: "Email", body: "hello@lernialms.com" },
-      { heading: "Customer support", body: "cs@lernialms.com" },
       { heading: "Response time", body: "We reply within one business day." },
     ],
   },

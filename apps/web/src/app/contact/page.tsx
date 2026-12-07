@@ -53,10 +53,10 @@ export default function ContactPage() {
                 Technical issues, account help, or how-to questions
               </p>
               <a
-                href="mailto:cs@lernialms.com"
+                href="mailto:hello@lernialms.com"
                 className="mt-4 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
               >
-                cs@lernialms.com
+                hello@lernialms.com
                 <Icon name="arrow-right" className="h-4 w-4" />
               </a>
               <p className="mt-4 text-sm text-mute">
@@ -73,10 +73,10 @@ export default function ContactPage() {
                 Custom pricing, volume licenses, and enterprise solutions
               </p>
               <a
-                href="mailto:sales@lernialms.com"
+                href="mailto:hello@lernialms.com"
                 className="mt-4 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
               >
-                sales@lernialms.com
+                hello@lernialms.com
                 <Icon name="arrow-right" className="h-4 w-4" />
               </a>
             </section>
@@ -90,10 +90,10 @@ export default function ContactPage() {
                 Integration partners, resellers, and strategic collaborations
               </p>
               <a
-                href="mailto:partners@lernialms.com"
+                href="mailto:hello@lernialms.com"
                 className="mt-4 inline-flex items-center gap-2 font-semibold text-brand hover:underline"
               >
-                partners@lernialms.com
+                hello@lernialms.com
                 <Icon name="arrow-right" className="h-4 w-4" />
               </a>
             </section>

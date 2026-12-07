@@ -71,7 +71,7 @@ export default function HelpPage() {
           <h2 className="text-2xl font-bold">Still need help?</h2>
           <p className="mt-3 text-mute">Our support team is ready to assist you.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
-            <a href="mailto:cs@lernialms.com" className="rounded-xl bg-brand px-6 py-3 font-bold text-onb hover:bg-brand/90">Email Support</a>
+            <a href="mailto:hello@lernialms.com" className="rounded-xl bg-brand px-6 py-3 font-bold text-onb hover:bg-brand/90">Email Support</a>
             <Link href="/contact" className="rounded-xl border border-line bg-surface px-6 py-3 font-bold hover:bg-alt">Contact Page</Link>
           </div>
         </section>

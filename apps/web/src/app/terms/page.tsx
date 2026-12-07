@@ -32,7 +32,7 @@ const sections = [
       "You must provide accurate account information and keep it up to date. You are responsible for maintaining the confidentiality of your login credentials and for all activity that occurs under your account.",
       "Institution administrators are responsible for creating, managing, and removing user accounts within their workspace, and for ensuring that users have the appropriate role and permissions.",
       "You must be old enough to consent to the processing of your personal data in your jurisdiction, or have consent from a parent, guardian, or institution as required by applicable law.",
-      "Notify us promptly at security@lernialms.com if you suspect unauthorized access to your account or any security incident affecting your institution.",
+      "Notify us promptly at hello@lernialms.com if you suspect unauthorized access to your account or any security incident affecting your institution.",
     ],
   },
   {
@@ -127,7 +127,7 @@ const sections = [
   {
     title: "15. Contact",
     body: [
-      "Questions about these Terms? Contact us at hello@lernialms.com or through our Contact page. For security matters, use security@lernialms.com.",
+      "Questions about these Terms? Contact us at hello@lernialms.com or through our Contact page.",
     ],
   },
 ];

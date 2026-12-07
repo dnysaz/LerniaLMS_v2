@@ -49,7 +49,7 @@ export default function SecurityPage() {
           <h2 className="text-2xl font-bold">Report a vulnerability</h2>
           <p className="mt-4 leading-relaxed text-mute">
             If you discover a security issue, please report it responsibly. Email us at{" "}
-            <a href="mailto:security@lernialms.com" className="font-semibold text-brand hover:underline">security@lernialms.com</a>{" "}
+            <a href="mailto:hello@lernialms.com" className="font-semibold text-brand hover:underline">hello@lernialms.com</a>{" "}
             with details and steps to reproduce. We will acknowledge your report and work to resolve valid issues promptly.
           </p>
           <p className="mt-4 text-sm text-mute">Please do not publicly disclose vulnerabilities before we have had a chance to investigate and remediate.</p>
