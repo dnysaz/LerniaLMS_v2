@@ -63,7 +63,7 @@ issuance. The frontend `enrollmentsApi.updateProgress()` call pattern is in plac
 ---
 
 ### 1.3 Add a real rich text editor — *P1 · L***Evidence:** `FEATURE.md` promises a rich text editor, but the code only usesplain textareas (no Tiptap/Quill/Slate/`contentEditable`). Lesson content andcourse descriptions are stored as plain String. **Tiptap sudah terintegrasi diAdminCoursesPage dan AdminAnnouncementsPage.****Tasks**- [x] Add Tiptap as a dependency and create a reusable editor component.- [x] Use the editor for lesson content and course descriptions in the admin UI.- [x] Sanitize HTML output with DOMPurify; never render raw `dangerouslySetInnerHTML`.- [x] Add toolbar basics: bold, italic, lists, links, headings.**Acceptance (partial)**- Teachers can format lesson/announcement content via Tiptap.- Stored content is sanitized server- and client-side.- No XSS with `<script>`, `onerror`, or `javascript:` payloads.---### 1.4 Add a question bank — *P1 · L***Evidence:** Partial question-bank model exists for quiz questions; CRUD API dan UI belum dibuatto quizzes. No CRUD API, no UI, no import/export.**Tasks**- [x] Add `QuestionBank` (school-scoped) and `BankQuestion` models + migration (draft schema ready)- [ ] CRUD API with tenant isolation and RBAC (belum dibuat)- [ ] UI to create/search/filter questions by course, difficulty, and tag (belum dibuat)- [ ] "Add from bank" and "Save to bank" actions inside the quiz builder (belum dibuat)- [ ] Import/export questions as CSV (belum dibuat)**Acceptance (partial)**- Guru dapat menyimpan soal ke bank sementara (belum cross-school isolation); import/export CSV belum ada- Cross-school question access returns 403/404.- Quiz builder can pull questions from the bank without copying manually.---### 1.5 Implement queue + real-time (or remove the claim) — *P1 · L*
-**Evidence:** Redis is started in `docker-compose.yml`, but there is no
+**Evidence:** Redis is available in the stack, but there is no
 `ioredis`/`bullmq` dependency or consumer. `FEATURE.md`/`STACK.md` mention
 Redis/BullMQ and real-time, but no code uses them.
 
@@ -71,7 +71,7 @@ Redis/BullMQ and real-time, but no code uses them.
 - [ ] Add BullMQ with Redis for outbound email, report generation, and reminders.
 - [ ] Add a scheduled reminder job (assignment due, attendance recap).
 - [ ] Add real-time updates (SSE or Socket.io) for notifications and quiz status.
-- [ ] Add queues/Redis to `docker-compose.yml` and document the worker process.
+- [ ] Document the Redis/worker process if it is implemented.
 - [ ] If not implementing: remove Redis/BullMQ/real-time claims from all docs.
 
 **Acceptance**

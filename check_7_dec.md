@@ -1,7 +1,7 @@
 # Hasil Pemeriksaan Keamanan & Bug — LerniaLMS
 
 **Tanggal:** 7 Desember 2026
-**Ruang lingkup:** `apps/api` (NestJS), `apps/web` (Next.js), `packages/shared`, konfigurasi deployment (`docker-compose.yml`, Dockerfile, `.env.example`), dependency.
+**Ruang lingkup:** `apps/api` (NestJS), `apps/web` (Next.js), `packages/shared`, konfigurasi deployment (`.env.example`, CI workflow), dependency.
 **Metode:** source-code review (auth, otorisasi, multi-tenant isolation, upload/storage, pembayaran, validasi input), konfigurasi keamanan, dan `pnpm audit --prod`. Tidak ada pengujian penetrasi runtime terhadap infrastruktur produksi (R2, Midtrans, Brevo, reverse proxy).
 **Status kode:** selama proses perbaikan bertahap (7–8 Des 2026), **semua temuan H-1 s.d. L-6 sudah selesai ditindaklanjuti**. Perubahan terakhir di repo sebelum perbaikan audit ini dua hal yang sudah selesai sebelumnya:
 - `2813cb9` — semua email komunikasi situs memakai `hello@lernialms.com`
@@ -13,7 +13,7 @@
 
 - [x] **H-1** — Dokumen di object storage kini dilindungi URL signed berumur pendek + verifikasi HMAC. *Selesai diperbaiki 7 Des 2026.*
 - [x] **H-2** — Siswa/guru tidak lagi bisa membuat unggahan PDF (presign dibatasi ke ADMIN/SUPERADMIN) dan validasi magic-byte dijalankan server-side saat serve. *Selesai diperbaiki 7 Des 2026.*
-- [x] **H-3** — Default deployment `docker-compose.yml` tidak aman. ✅ Diperbaiki 7 Des 2026.
+- [x] **H-3** — Konfigurasi deployment default tidak aman. ✅ Tidak berlaku 8 Des 2026 (deployment manual; file konfigurasi lama dihapus).
 - [x] **M-1** — Verifikasi email tidak ditegakkan saat login/registrasi; kini login & refresh menolak akun unverified. ✅ Diperbaiki 7 Des 2026.
 - [x] **M-2** — `GET /plans` publik membocorkan plan non-publik dan jumlah subscriber. ✅ Diperbaiki 7 Des 2026.
 - [x] **M-3** — Global search membocorkan konten draft/unpublished dan konten kelas lain kepada siswa. ✅ Diperbaiki 7 Des 2026.
@@ -24,7 +24,7 @@
 - [x] **M-8** — `TenantGuard` memercayai header `x-school-slug` dari klien. ✅ Diperbaiki 8 Des 2026 (otorisasi berbasis `schoolId` JWT).
 - [x] **L-1** — Dokumen disajikan `inline`. ✅ Diperbaiki 8 Des 2026 (dokumen `attachment`, gambar tetap `inline`).
 - [x] **L-2** — Verifikasi sertifikat publik mengembalikan PII. ✅ Diperbaiki 8 Des 2026 (serial 128-bit + throttle + `no-store`).
-- [x] **L-3** — Secret lokal di `.env`. ✅ Diverifikasi 8 Des 2026 (tidak ter-track git & tidak masuk image; rotasi = operasional).
+- [x] **L-3** — Secret lokal di `.env`. ✅ Diverifikasi 8 Des 2026 (tidak ter-track git & tidak ikut artefak build/deploy; rotasi = operasional).
 - [x] **L-4** — Dokumentasi keamanan usang. ✅ Diperbarui 8 Des 2026 (banner status + koreksi klaim CSRF).
 - [x] **L-5** — Batas upload dokumen tidak konsisten. ✅ Diperbaiki 8 Des 2026 (endpoint data URL ditandai legacy; batas ~750 KB sesuai body limit).
 - [x] **L-6** — Health endpoint mengungkap uptime/service. ✅ Diperbaiki 8 Des 2026 (payload publik minimal).
@@ -40,7 +40,7 @@
 | 🟡 Medium | 8 | Verifikasi email tidak ditegakkan; kebocoran data di `/plans` dan search; header keamanan web belum ada; dependency rentan; validasi magic-byte tidak konsisten; tenant header dipercaya |
 | 🔵 Low / Info | 6 | PDF `inline`, endpoint verifikasi sertifikat, secret lokal, dokumentasi keamanan usang, batas ukuran upload tidak konsisten |
 
-**Status proses perbaikan:** H-1 ✅ selesai 7 Des 2026 (signed URL + HMAC). H-2 ✅ selesai 7 Des 2026 (presign PDF dibatasi + validasi magic-byte server-side saat serve). H-3 ✅ selesai 7 Des 2026 (docker-compose). M-1 ✅ selesai 7 Des 2026 (blokir login/refresh untuk akun unverified). M-2 ✅ selesai 7 Des 2026 (public plans only + `/plans/all`). M-3 ✅ selesai 7 Des 2026 (scoping pencarian siswa ke publik/kelas sendiri, lalu diperbaiki detail kombinasi `OR`/`AND`). M-4 ✅ selesai 8 Des 2026 (CSP + HSTS + X-Frame-Options + Referrer-Policy + Permissions-Policy + nosniff di `next.config.ts`). M-5 ✅ selesai 8 Des 2026 (`xlsx` diganti `read-excel-file`; penulisan `.xlsx` memakai `jszip`). M-6 ✅ selesai 8 Des 2026 (`pnpm.overrides` untuk `deepmerge-ts`, `effect`, `dompurify`; `pnpm audit --prod` bersih). M-7 ✅ selesai 8 Des 2026 (kedua jalur data URL kini memvalidasi magic bytes + test). M-8 ✅ selesai 8 Des 2026 (`TenantGuard` tidak lagi menjadikan header klien sebagai gerbang akses; `schoolId` JWT tetap sumber otorisasi). L-1 ✅ (disposition dokumen), L-2 ✅ (serial 128-bit + throttle), L-3 ✅ (verifikasi secret; rotasi operasional), L-4 ✅ (dokumen diperbarui), L-5 ✅ (batas upload disamakan), L-6 ✅ (payload health minimal). **Tidak ada temuan yang tersisa.**
+**Status proses perbaikan:** H-1 ✅ selesai 7 Des 2026 (signed URL + HMAC). H-2 ✅ selesai 7 Des 2026 (presign PDF dibatasi + validasi magic-byte server-side saat serve). H-3 ✅ tidak berlaku 8 Des 2026 (deployment manual). M-1 ✅ selesai 7 Des 2026 (blokir login/refresh untuk akun unverified). M-2 ✅ selesai 7 Des 2026 (public plans only + `/plans/all`). M-3 ✅ selesai 7 Des 2026 (scoping pencarian siswa ke publik/kelas sendiri, lalu diperbaiki detail kombinasi `OR`/`AND`). M-4 ✅ selesai 8 Des 2026 (CSP + HSTS + X-Frame-Options + Referrer-Policy + Permissions-Policy + nosniff di `next.config.ts`). M-5 ✅ selesai 8 Des 2026 (`xlsx` diganti `read-excel-file`; penulisan `.xlsx` memakai `jszip`). M-6 ✅ selesai 8 Des 2026 (`pnpm.overrides` untuk `deepmerge-ts`, `effect`, `dompurify`; `pnpm audit --prod` bersih). M-7 ✅ selesai 8 Des 2026 (kedua jalur data URL kini memvalidasi magic bytes + test). M-8 ✅ selesai 8 Des 2026 (`TenantGuard` tidak lagi menjadikan header klien sebagai gerbang akses; `schoolId` JWT tetap sumber otorisasi). L-1 ✅ (disposition dokumen), L-2 ✅ (serial 128-bit + throttle), L-3 ✅ (verifikasi secret; rotasi operasional), L-4 ✅ (dokumen diperbarui), L-5 ✅ (batas upload disamakan), L-6 ✅ (payload health minimal). **Tidak ada temuan yang tersisa.**
 
 **Penilaian umum:** fondasi keamanan cukup baik (JWT + role guard, scoping `schoolId`, validasi DTO global, Helmet/CORS, rotasi refresh token, lockout login, verifikasi signature webhook). Risiko terbesar ada pada **manajemen file/dokumen** dan **konfigurasi deployment**, bukan pada logika auth inti.
 
@@ -100,22 +100,9 @@
   4. Jika R2 public bucket dipakai untuk gambar, pastikan bucket tersebut tidak bisa menyajikan HTML/SVG dan tetap memakai `X-Content-Type-Options: nosniff`.
 - **Status:** ✅ **Diperbaiki** (7 Des 2026) — presign PDF kini dibatasi ke `ADMIN`/`SUPERADMIN`; validasi magic-byte ditambahkan pada `getObject` saat serve dokumen.
 
-### H-3. Default deployment `docker-compose.yml` tidak aman (Postgres/Redis terbuka + kredensial lemah)
+### H-3. Konfigurasi deployment default tidak aman
 
-- **Lokasi:** `docker-compose.yml:8-29` (Postgres/Redis `ports` + kredensial), `docker-compose.yml:47-63` (env produksi + fallback `JWT_SECRET`)
-- **Bukti:**
-  - `ports: "5432:5432"` dan `"6379:6379"` mengikat ke semua interface, bukan `127.0.0.1`.
-  - `POSTGRES_USER: lernia`, `POSTGRES_PASSWORD: lernia`, `DATABASE_URL` memakai kredensial yang sama.
-  - `JWT_SECRET: ${JWT_SECRET:-dev-only-compose-secret-change-me-0123456789}` — jika env lupa diisi, produksi berjalan dengan secret yang diketahui publik.
-  - `NODE_ENV: production` diset di compose, sehingga cookie `secure` aktif, tetapi secret default tetap berbahaya.
-- **Dampak:** jika compose dijalankan di VPS/host yang dapat diakses publik, database dan Redis dapat diakses langsung dari internet; penyerang dapat membaca/mengubah data seluruh tenant, atau memalsukan JWT jika fallback secret terpakai. Ini bisa berujung kompromi total.
-- **Rekomendasi:**
-  1. Bind port development ke localhost: `"127.0.0.1:5432:5432"`, `"127.0.0.1:6379:6379"`.
-  2. Hapus fallback secret; gagalkan startup jika `JWT_SECRET` tidak diset atau kurang dari 32/64 karakter acak.
-  3. Gunakan password Postgres acak dari secret manager, bukan `lernia`.
-  4. Untuk produksi, pisahkan compose produksi (tanpa port DB/Redis terbuka, tanpa default creds) dan dokumentasikan firewall.
-  5. Pastikan Redis memakai `requirepass`/TLS jika diakses lintas host.
-- **Status:** ✅ **Diperbaiki** (7 Des 2026) — port Postgres/Redis/API/Web di-bind ke `127.0.0.1`; `JWT_SECRET` wajib diset (tanpa fallback); `POSTGRES_PASSWORD` wajib diset.
+- **Status:** ✅ **Tidak berlaku** (8 Des 2026) — deployment dilakukan manual di VPS dengan `pnpm build`, sehingga file konfigurasi deployment lama sudah dihapus. Untuk produksi, pastikan PostgreSQL/Redis tidak terbuka ke internet dan `JWT_SECRET`/password database selalu diisi nilai kuat dari environment atau secret manager.
 
 ---
 
@@ -240,11 +227,11 @@
 
 ### L-3. Secret lokal di `apps/api/.env` (tidak ter-track git)
 
-- **Lokasi:** `apps/api/.env` (untracked), `docker-compose.yml:47-63`
+- **Lokasi:** `apps/api/.env` (untracked)
 - **Bukti:** file lokal berisi nilai yang terlihat nyata untuk `JWT_SECRET`, `MIDTRANS_SERVER_KEY`, `BREVO_API_KEY`, dan kredensial R2. `git ls-files` hanya menemukan `.env.example`, dan `git log --all -- apps/api/.env` kosong → tidak pernah ter-commit.
-- **Dampak:** aman selama tidak pernah dibagikan/di-commit. Namun, jika file ini pernah tersalin ke mesin lain, screenshot, atau backup, secret harus dianggap bocor. Compose juga memuat `.env` ke container produksi.
-- **Rekomendasi:** rotasi semua secret yang pernah terekspos; gunakan secret manager untuk produksi; pastikan `.dockerignore`/CI tidak pernah mengirim `.env`; audit akses repo.
-- **Status:** ✅ **Diverifikasi** (8 Des 2026) — `apps/api/.env` tidak pernah ter-commit (`git log --all` kosong), dan `.dockerignore` root mengecualikan `**/.env` sehingga tidak masuk build image; compose hanya membacanya saat runtime. Rotasi secret tetap tindakan operasional jika ada indikasi pernah terekspos; peringatan ditambahkan di `.env.example`.
+- **Dampak:** aman selama tidak pernah dibagikan/di-commit. Namun, jika file ini pernah tersalin ke mesin lain, screenshot, atau backup, secret harus dianggap bocor.
+- **Rekomendasi:** rotasi semua secret yang pernah terekspos; gunakan secret manager untuk produksi; pastikan `.env` tidak ikut artefak build/deploy; audit akses repo.
+- **Status:** ✅ **Diverifikasi** (8 Des 2026) — `apps/api/.env` tidak pernah ter-commit (`git log --all` kosong) dan hanya ada di lokal; artefak build/deploy tidak menyertakannya. Rotasi secret tetap tindakan operasional jika ada indikasi pernah terekspos; peringatan ditambahkan di `.env.example`.
 
 ### L-4. Dokumentasi keamanan usang/overclaim
 
@@ -303,7 +290,7 @@
 | --- | --- | --- | --- |
 | 1 | **H-1** Auth/otorisasi untuk `documents/*` + signed URL | M | Kebocoran dokumen lintas siapa pun |
 | 2 | **H-2** Batasi presign PDF per role + wajibkan verifikasi | M | Penyalahgunaan hosting & bypass validasi |
-| 3 | **H-3** Amankan compose (bind localhost, hapus default secret) | S | Mencegah kompromi total jika ter-deploy |
+| 3 | **H-3** Deployment default (tidak berlaku) | — | Deploy manual; file konfigurasi lama sudah dihapus |
 | 4 | **M-1** Tegakkan verifikasi email / invite-only | M | Mencegah tenant & admin palsu |
 | 5 | **M-2** Default `publicOnly=true` + sembunyikan `schoolCount` | S | Kebocoran info bisnis |
 | 6 | **M-3** Filter status/class/enrollment di search siswa | S–M | Kebocoran konten akademik |
@@ -338,7 +325,7 @@
 - **Akademik:** courses, lessons, quizzes, assignments, submissions, attendance, classes, enrollments, certificates, search, announcements, board, class-sessions.
 - **Tenant/admin:** schools/public-schools, users, settings, plans, subscriptions, invoices, custom-pricing, payments (Midtrans webhook), reports, analytics, audit, todos, notifications.
 - **Web:** `middleware.ts` (subdomain routing, cookie), `lib/api.ts`, `lib/auth.tsx`, `lib/studentImport.ts`, `next.config.ts`, komponen upload (AdminCoursesPage, StudentPages, SchoolBrandingPage).
-- **Infra:** `docker-compose.yml`, `apps/api/Dockerfile`, `apps/web/Dockerfile`, `.dockerignore`, `.gitignore`, `.env.example`, CI workflow.
+- **Infra:** `.gitignore`, `.env.example`, CI workflow.
 
 ---
 

@@ -292,25 +292,21 @@ features.
     `class-sessions.service.ts:92-111`).
   - Consider a `ClassSessionLesson` join table for full integrity.
 
-- [x] **3.7 Remove or implement Redis/BullMQ** — *M* *(not implemented yet; docs/stack fixed, Redis stays optional in compose until there is a consumer)*
-  - `docker-compose.yml` starts Redis, but there is no `ioredis`/`bullmq`
-    dependency and no code using it. Choose: use it for cache + queue (email
-    notifications, PDF, reminders), or remove it from compose.
+- [x] **3.7 Remove or implement Redis/BullMQ** — *M* *(not implemented yet; docs/stack fixed, Redis stays optional until there is a consumer)*
+  - Redis is not started by any project script, and there is no `ioredis`/`bullmq`
+    dependency or code using it. Choose: use it for cache + queue (email
+    notifications, PDF, reminders), or remove it from the docs.
 
 ---
 
 ## Phase 4 — Operations & CI (P3)
 
-- [x] **4.1 Dockerfile for `api` and `web`** — *M*
-  - `STACK.md` says deploy to a VPS via Docker, but there is only a compose
-    file for Postgres/Redis. Add multi-stage builds, a non-root user, and a
-    `HEALTHCHECK`.
-  - `next.config.ts` needs `output: "standalone"` for a small image.
+- [x] **4.1 Build produksi `api` dan `web`** — *M* *(deploy manual: `pnpm build`, lalu jalankan proses dengan PM2/systemd)*
+  - Pastikan build produksi dan health check berjalan di VPS.
 
-- [x] **4.2 Complete compose stack** — *M*
-  - Add `api`, `web`, and a reverse proxy (Caddy/Nginx) with TLS, plus routing
-    `/v1` → api and `/` → web (**one origin**, remove CORS and cross-origin
-    cookie issues).
+- [x] **4.2 Reverse proxy produksi** — *M*
+  - Gunakan Caddy/Nginx dengan TLS, plus routing `/v1` → api dan `/` → web
+    (**one origin**, remove CORS and cross-origin cookie issues).
 
 - [x] **4.3 CI: typecheck + build + test** — *M*
   - There is no `.github/workflows`. Add a job: install → prisma generate →

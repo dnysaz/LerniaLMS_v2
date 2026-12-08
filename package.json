@@ -13,8 +13,6 @@
     "start": "turbo run start",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean",
-    "db:up": "docker compose up -d postgres redis",
-    "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @lernialms/api prisma:deploy",
     "db:seed": "pnpm --filter @lernialms/api db:seed",
     "lint": "eslint .",

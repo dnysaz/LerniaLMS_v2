@@ -6,7 +6,7 @@
 - **DB**: PostgreSQL
 - **Storage**: Cloudflare R2
 - **Cache/Queue**: Redis
-- **Deployment**: VPS (Docker)
+- **Deployment**: VPS (manual build)
 
 ## Styling
 - Tailwind CSS (latest)
@@ -35,8 +35,9 @@
 - Certificates — **planned** (UI is still a dummy)
 
 ## Deployment
-- VPS with Docker
-- Docker Compose for all services
+- VPS with a manual build
+- Build with `pnpm build`; run the API and web processes behind a reverse proxy
+  (e.g. Nginx/Caddy) managed by PM2/systemd
 
 ## Project Structure (Mono-repo)
 - Turborepo for build orchestration

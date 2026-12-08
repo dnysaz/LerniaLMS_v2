@@ -6,7 +6,7 @@ LerniaLMS backend: NestJS 12, Prisma, PostgreSQL, JWT + refresh tokens, RBAC.
 
 ```bash
 # from the repo root
-docker compose up -d postgres redis   # or: pnpm db:up
+# Make sure PostgreSQL and Redis are running locally.
 
 cp apps/api/.env.example apps/api/.env
 pnpm install

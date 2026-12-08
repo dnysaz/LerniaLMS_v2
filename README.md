@@ -32,7 +32,6 @@ One platform, four roles: superadmin, school admin, teacher, and student.
 │           └── data/        # landing content
 ├── packages/
 │   └── shared/              # shared types and constants
-├── docker-compose.yml       # PostgreSQL + Redis
 ├── FEATURE.md               # feature specification
 ├── PRICE.md                 # pricing model
 ├── STACK.md                 # stack and architecture
@@ -45,7 +44,8 @@ One platform, four roles: superadmin, school admin, teacher, and student.
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
-pnpm db:up          # PostgreSQL + Redis via Docker
+# Make sure PostgreSQL and Redis are running, then set DATABASE_URL in
+# apps/api/.env to point at your database.
 pnpm db:migrate     # apply migrations
 pnpm db:seed        # demo accounts
 pnpm dev            # web + api + shared
@@ -55,9 +55,8 @@ pnpm dev            # web + api + shared
 - API: <http://localhost:4000/v1>
 - Swagger: <http://localhost:4000/docs>
 
-Without Docker, point `DATABASE_URL` in `apps/api/.env` at a PostgreSQL
-instance that is already running, then run `pnpm db:migrate` and
-`pnpm db:seed`.
+The project is deployed from a manual build (`pnpm build`).
+Point `DATABASE_URL` in `apps/api/.env` at your running PostgreSQL instance.
 
 ## Commands
 
@@ -67,7 +66,6 @@ instance that is already running, then run `pnpm db:migrate` and
 | `pnpm build` | Build all apps |
 | `pnpm start` | Run the built output |
 | `pnpm typecheck` | Type-check the whole workspace |
-| `pnpm db:up` / `db:down` | Start / stop PostgreSQL + Redis |
 | `pnpm db:migrate` | Apply Prisma migrations |
 | `pnpm db:seed` | Seed demo accounts and school |
 | `pnpm clean` | Remove build artifacts |
