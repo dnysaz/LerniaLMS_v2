@@ -4,6 +4,10 @@ export const ROLES = ["SUPERADMIN", "ADMIN", "TEACHER", "STUDENT"] as const;
 
 export type Role = (typeof ROLES)[number];
 
+export const UI_LOCALES = ["id", "en"] as const;
+
+export type UiLocale = (typeof UI_LOCALES)[number];
+
 export const DASHBOARD_PATH: Record<Role, string> = {
   SUPERADMIN: "/sys-admin",
   ADMIN: "/app",
@@ -21,6 +25,8 @@ export type UserProfile = {
   email: string;
   role: Role;
   status: "INVITED" | "ACTIVE" | "SUSPENDED";
+  /** UI language; defaults to Indonesian. */
+  preferredLocale?: UiLocale;
   schoolId: string | null;
   schoolName: string | null;
   avatarUrl: string | null;

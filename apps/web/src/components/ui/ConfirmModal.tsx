@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -55,13 +56,14 @@ export function ConfirmModal({
   title,
   description,
   variant = "info",
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   onClose,
   loading = false,
   children,
 }: ConfirmModalProps) {
+  const t = useTranslations("common");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -105,7 +107,7 @@ export function ConfirmModal({
     >
       <button
         type="button"
-        aria-label="Close dialog"
+        aria-label={t("closeDialog")}
         tabIndex={-1}
         onClick={() => {
           if (!loading) onClose();
@@ -139,14 +141,14 @@ export function ConfirmModal({
         </div>
 
         <div className="mt-6 flex flex-wrap justify-end gap-2">
-          {cancelLabel ? (
+          {cancelLabel !== null ? (
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
               className="btn btn-o px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {cancelLabel}
+              {cancelLabel ?? t("cancel")}
             </button>
           ) : null}
           <button
@@ -161,10 +163,10 @@ export function ConfirmModal({
                   aria-hidden="true"
                   className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
                 />
-                Processing…
+                {t("processing")}
               </>
             ) : (
-              confirmLabel
+              (confirmLabel ?? t("confirm"))
             )}
           </button>
         </div>

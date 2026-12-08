@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type InputHTMLAttributes } from "react";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 
@@ -36,6 +37,7 @@ export function PasswordField({
   ...props
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  const t = useTranslations("auth.fields");
 
   return (
     <div>
@@ -53,7 +55,7 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((current) => !current)}
           className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-mute hover:text-ink"
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
           aria-pressed={visible}
         >
           <Icon name={visible ? "eyeOff" : "eye"} className="h-[18px] w-[18px]" />

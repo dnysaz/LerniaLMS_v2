@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { PasswordField, TextField } from "@/components/auth/Fields";
+import { useLocalePreference } from "@/components/i18n/I18nProvider";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError, authApi, ensureCsrfToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -13,6 +15,9 @@ import { redirectAfterAuth } from "@/lib/redirect";
 export function RegisterForm() {
   const router = useRouter();
   const { user, ready, accessToken, register } = useAuth();
+  const { locale } = useLocalePreference();
+  const t = useTranslations("auth.register");
+  const tc = useTranslations("auth.common");
 
   const [schoolName, setSchoolName] = useState("");
   const [name, setName] = useState("");
@@ -37,7 +42,7 @@ export function RegisterForm() {
     setError(null);
 
     if (password !== confirm) {
-      setError("Password confirmation does not match.");
+      setError(tc("passwordMismatch"));
       return;
     }
 
@@ -49,6 +54,7 @@ export function RegisterForm() {
         name: name.trim(),
         email: email.trim(),
         password,
+        preferredLocale: locale,
       });
       setVerificationPending(created.verificationEmailPending === true);
       setCreatedEmail(created.user.email);
@@ -56,7 +62,7 @@ export function RegisterForm() {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : "Registration failed. Please try again.",
+          : t("registrationFailed"),
       );
     } finally {
       setSubmitting(false);
@@ -74,16 +80,16 @@ export function RegisterForm() {
       setVerificationPending(!result.sent && !result.alreadyVerified);
       setResendNote(
         result.alreadyVerified
-          ? "This email is already confirmed."
+          ? t("alreadyConfirmed")
           : result.sent
-            ? "Confirmation email sent again."
-            : "Still not delivered. Email delivery must be configured on the server first.",
+            ? t("resent")
+            : t("notDelivered"),
       );
     } catch (caught) {
       setResendNote(
         caught instanceof ApiError
           ? caught.message
-          : "Could not resend the confirmation email.",
+          : t("resendFailed"),
       );
     } finally {
       setResending(false);
@@ -99,12 +105,12 @@ export function RegisterForm() {
         >
           <p className="flex items-center gap-2 font-bold">
             <Icon name="check" className="h-4 w-4" />
-            School account created
+            {t("created")}
           </p>
           <p className="mt-1 break-all font-normal">
             {verificationPending
-              ? `We could not send the confirmation link to ${createdEmail} yet. You can continue to your dashboard and resend it later.`
-              : `We sent a confirmation link to ${createdEmail}. Open it to confirm your email address.`}
+              ? t("createdPending", { email: createdEmail })
+              : t("createdSent", { email: createdEmail })}
           </p>
         </div>
 
@@ -117,7 +123,7 @@ export function RegisterForm() {
           onClick={() => user && redirectAfterAuth(user.role, null, router)}
           className="btn btn-p w-full"
         >
-          Continue to dashboard <Icon name="arrow" className="h-5 w-5" />
+          {t("continueDashboard")} <Icon name="arrow" className="h-5 w-5" />
         </button>
 
         <button
@@ -126,7 +132,7 @@ export function RegisterForm() {
           disabled={resending}
           className="btn btn-o w-full disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {resending ? "Sending…" : "Resend confirmation email"}
+          {resending ? tc("sending") : t("resendEmail")}
         </button>
       </div>
     );
@@ -149,10 +155,10 @@ export function RegisterForm() {
 
         <TextField
           id="schoolName"
-          label="School name"
+          label={t("schoolName")}
           value={schoolName}
           onChange={(event) => setSchoolName(event.target.value)}
-          placeholder="Springfield Academy"
+          placeholder={t("schoolNamePlaceholder")}
           autoComplete="organization"
           required
           minLength={2}
@@ -161,10 +167,10 @@ export function RegisterForm() {
 
         <TextField
           id="name"
-          label="Admin full name"
+          label={t("adminName")}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Alex Morgan"
+          placeholder={t("adminNamePlaceholder")}
           autoComplete="name"
           required
           minLength={2}
@@ -173,11 +179,11 @@ export function RegisterForm() {
 
         <TextField
           id="email"
-          label="Email"
+          label={tc("email")}
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="admin@school.sch.id"
+          placeholder={tc("emailPlaceholder")}
           autoComplete="email"
           inputMode="email"
           required
@@ -185,10 +191,10 @@ export function RegisterForm() {
 
         <PasswordField
           id="password"
-          label="Password"
+          label={tc("password")}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="At least 8 characters"
+          placeholder={tc("passwordMinPlaceholder")}
           autoComplete="new-password"
           required
           minLength={8}
@@ -197,10 +203,10 @@ export function RegisterForm() {
 
         <PasswordField
           id="confirm"
-          label="Repeat password"
+          label={tc("repeatPassword")}
           value={confirm}
           onChange={(event) => setConfirm(event.target.value)}
-          placeholder="Re-enter password"
+          placeholder={tc("reenterPassword")}
           autoComplete="new-password"
           required
           minLength={8}
@@ -218,20 +224,20 @@ export function RegisterForm() {
                 aria-hidden="true"
                 className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
               />
-              Creating account…
+              {t("creating")}
             </>
           ) : (
             <>
-              Create school account <Icon name="arrow" className="h-5 w-5" />
+              {t("create")} <Icon name="arrow" className="h-5 w-5" />
             </>
           )}
         </button>
       </form>
 
       <p className="mt-5 text-sm text-mute">
-        Already have an account?{" "}
+        {t("haveAccount")}{" "}
         <Link href="/login" className="font-bold text-brand hover:underline">
-          Sign in
+          {t("signIn")}
         </Link>
       </p>
     </>

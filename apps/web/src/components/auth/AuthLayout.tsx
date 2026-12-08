@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 
 import { Icon } from "@/components/ui/Icon";
+import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 
 type AuthLayoutProps = {
   title: string;
@@ -10,18 +12,15 @@ type AuthLayoutProps = {
   footer?: ReactNode;
 };
 
-const HIGHLIGHTS = [
-  "Materials, assignments, quizzes, and grades in one place",
-  "Neat attendance and announcements",
-  "Four roles: superadmin, admin, teacher, student",
-];
-
-export function AuthLayout({
+export async function AuthLayout({
   title,
   description,
   children,
   footer,
 }: AuthLayoutProps) {
+  const t = await getTranslations("auth.layout");
+  const highlights = [t("highlight1"), t("highlight2"), t("highlight3")];
+
   return (
     <div className="band b-hero flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
       <div className="w-full max-w-5xl">
@@ -53,15 +52,14 @@ export function AuthLayout({
               </Link>
 
               <h2 className="f mt-14 max-w-sm text-4xl font-bold leading-[1.1]">
-                Neat classes, focused learning.
+                {t("headline")}
               </h2>
               <p className="mt-4 max-w-sm text-[15px] opacity-85">
-                One platform for the whole school — from admin, teacher, to
-                student.
+                {t("description")}
               </p>
 
               <ul className="mt-8 space-y-3 text-sm font-medium">
-                {HIGHLIGHTS.map((item) => (
+                {highlights.map((item) => (
                   <li key={item} className="flex gap-2.5">
                     <span className="mt-0.5 h-4 w-4 shrink-0">
                       <Icon name="check" className="h-4 w-4" />
@@ -78,15 +76,18 @@ export function AuthLayout({
           </aside>
 
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
-            <Link
-              href="/"
-              className="f mb-8 inline-flex items-center gap-2 text-lg font-extrabold lg:hidden"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-onb">
-                <Icon name="cap" className="h-4 w-4" />
-              </span>
-              LerniaLMS
-            </Link>
+            <div className="mb-8 flex items-center justify-between gap-3">
+              <Link
+                href="/"
+                className="f inline-flex items-center gap-2 text-lg font-extrabold lg:hidden"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-onb">
+                  <Icon name="cap" className="h-4 w-4" />
+                </span>
+                LerniaLMS
+              </Link>
+              <LocaleSwitcher className="ml-auto" />
+            </div>
 
             <div>
               <h1 className="f text-2xl font-bold sm:text-3xl">{title}</h1>
@@ -105,7 +106,7 @@ export function AuthLayout({
 
         <p className="mt-5 text-center text-xs text-mute">
           <Link href="/" className="hover:text-ink">
-            ← Back to home
+            {t("backHome")}
           </Link>
         </p>
       </div>

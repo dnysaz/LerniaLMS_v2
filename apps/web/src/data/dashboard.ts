@@ -204,93 +204,93 @@ export type SuperadminDashboardData = {
 
 export const adminNav: DashboardNavSection[] = [
   {
-    label: "Main",
+    label: "main",
     items: [
-      { label: "Overview", icon: "home", href: "/app" },
-      { label: "Classes", icon: "school", href: "/app/classes" },
-      { label: "Students", icon: "users", href: "/app/students" },
-      { label: "Teachers", icon: "user", href: "/app/teachers" },
+      { label: "overview", icon: "home", href: "/app" },
+      { label: "classes", icon: "school", href: "/app/classes" },
+      { label: "students", icon: "users", href: "/app/students" },
+      { label: "teachers", icon: "user", href: "/app/teachers" },
     ],
   },
   {
-    label: "Academic",
+    label: "academic",
     items: [
-      { label: "Curriculum", icon: "book", href: "/app/curriculum" },
-      { label: "Quizzes & assignments", icon: "quiz", href: "/app/quizzes" },
-      { label: "Attendance monitoring", icon: "calendar", href: "/app/attendance" },
+      { label: "curriculum", icon: "book", href: "/app/curriculum" },
+      { label: "quizzes", icon: "quiz", href: "/app/quizzes" },
+      { label: "attendanceMonitoring", icon: "calendar", href: "/app/attendance" },
     ],
   },
   {
-    label: "Schools",
+    label: "schools",
     items: [
-      { label: "Announcements", icon: "mega", href: "/app/announcements" },
-      { label: "Analytics", icon: "chart", href: "/app/analytics" },
+      { label: "announcements", icon: "mega", href: "/app/announcements" },
+      { label: "analytics", icon: "chart", href: "/app/analytics" },
     ],
   },
   {
-    label: "Settings",
+    label: "settings",
     items: [
-      { label: "Plans & billing", icon: "shield", href: "/app/plans" },
-      { label: "Payments", icon: "download", href: "/app/payments" },
-      { label: "Institution profile", icon: "school", href: "/app/profile" },
-      { label: "School portal", icon: "globe", href: "/app/school-site" },
-      { label: "Admin settings", icon: "sliders", href: "/app/settings" },
+      { label: "plans", icon: "shield", href: "/app/plans" },
+      { label: "payments", icon: "download", href: "/app/payments" },
+      { label: "institutionProfile", icon: "school", href: "/app/profile" },
+      { label: "schoolPortal", icon: "globe", href: "/app/school-site" },
+      { label: "adminSettings", icon: "sliders", href: "/app/settings" },
     ],
   },
 ];
 
 export const teacherNav: DashboardNavSection[] = [
   {
-    label: "Main",
+    label: "main",
     items: [
-      { label: "Overview", icon: "home", href: "/teacher" },
-      { label: "My courses", icon: "book", href: "/teacher/courses" },
-      { label: "Quizzes & assignments", icon: "quiz", href: "/teacher/quizzes" },
-      { label: "Reports", icon: "chart", href: "/teacher/reports" },
+      { label: "overview", icon: "home", href: "/teacher" },
+      { label: "myCourses", icon: "book", href: "/teacher/courses" },
+      { label: "quizzes", icon: "quiz", href: "/teacher/quizzes" },
+      { label: "reports", icon: "chart", href: "/teacher/reports" },
       {
-        label: "Grading",
+        label: "grading",
         icon: "quiz",
         href: "/teacher/grading",
       },
     ],
   },
   {
-    label: "Classes",
+    label: "classes",
     items: [
-      { label: "Classes", icon: "school", href: "/teacher/classes" },
-      { label: "Schedule", icon: "calendar", href: "/teacher/schedule" },
-      { label: "Attendance", icon: "ok", href: "/teacher/attendance" },
-      { label: "Announcements", icon: "mega", href: "/teacher/announcements" },
+      { label: "classes", icon: "school", href: "/teacher/classes" },
+      { label: "schedule", icon: "calendar", href: "/teacher/schedule" },
+      { label: "attendance", icon: "ok", href: "/teacher/attendance" },
+      { label: "announcements", icon: "mega", href: "/teacher/announcements" },
     ],
   },
   {
-    label: "Others",
+    label: "others",
     items: [
-      { label: "Students", icon: "users", href: "/teacher/students" },
-      { label: "Analytics", icon: "chart", href: "/teacher/analytics" },
+      { label: "students", icon: "users", href: "/teacher/students" },
+      { label: "analytics", icon: "chart", href: "/teacher/analytics" },
     ],
   },
 ];
 
 export const studentNav: DashboardNavSection[] = [
   {
-    label: "Home",
-    items: [{ label: "Dashboard", icon: "home", href: "/student" }],
+    label: "home",
+    items: [{ label: "dashboard", icon: "home", href: "/student" }],
   },
   {
-    label: "Classes",
+    label: "classes",
     items: [
-      { label: "My classes", icon: "school", href: "/student/classes" },
+      { label: "myClasses", icon: "school", href: "/student/classes" },
     ],
   },
   {
-    label: "Others",
+    label: "others",
     items: [
-      { label: "Schedule", icon: "calendar", href: "/student/schedule" },
-      { label: "Grades", icon: "chart", href: "/student/grades" },
-      { label: "Certificates", icon: "award", href: "/student/certificates" },
-      { label: "Announcements", icon: "mega", href: "/student/announcements" },
-      { label: "Profile", icon: "user", href: "/student/profile" },
+      { label: "schedule", icon: "calendar", href: "/student/schedule" },
+      { label: "grades", icon: "chart", href: "/student/grades" },
+      { label: "certificates", icon: "award", href: "/student/certificates" },
+      { label: "announcements", icon: "mega", href: "/student/announcements" },
+      { label: "profile", icon: "user", href: "/student/profile" },
     ],
   },
 ];
@@ -456,39 +456,39 @@ export const studentDashboard: StudentDashboardData = {
 
 export const superadminNav: DashboardNavSection[] = [
   {
-    label: "Platform",
+    label: "platform",
     items: [
-      { label: "Overview", icon: "home", href: "/sys-admin" },
+      { label: "overview", icon: "home", href: "/sys-admin" },
       {
-        label: "Schools",
+        label: "schools",
         icon: "school",
         href: "/sys-admin/schools",
       },
-      { label: "Users", icon: "users", href: "/sys-admin/users" },
+      { label: "users", icon: "users", href: "/sys-admin/users" },
     ],
   },
   {
-    label: "Business",
+    label: "business",
     items: [
-      { label: "Plans & billing", icon: "shield", href: "/sys-admin/plans" },
+      { label: "plans", icon: "shield", href: "/sys-admin/plans" },
       {
-        label: "Custom pricing",
+        label: "customPricing",
         icon: "chart",
         href: "/sys-admin/custom-pricing",
       },
-      { label: "Revenue", icon: "chart", href: "/sys-admin/revenue" },
-      { label: "Activity", icon: "mega", href: "/sys-admin/activity" },
+      { label: "revenue", icon: "chart", href: "/sys-admin/revenue" },
+      { label: "activity", icon: "mega", href: "/sys-admin/activity" },
     ],
   },
   {
-    label: "System",
+    label: "system",
     items: [
       {
-        label: "Platform health",
+        label: "platformHealth",
         icon: "ok",
         href: "/sys-admin/health",
       },
-      { label: "Settings", icon: "sliders", href: "/sys-admin/settings" },
+      { label: "settings", icon: "sliders", href: "/sys-admin/settings" },
     ],
   },
 ];

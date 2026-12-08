@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { Icon } from "@/components/ui/Icon";
 
@@ -10,48 +11,50 @@ const socials = [
 
 const columns = [
   {
-    title: "Product",
+    key: "product",
     links: [
-      { label: "Features", href: "/#features" },
-      { label: "Pricing", href: "/price" },
-      { label: "What is Lernia?", href: "/what-is-lernia" },
-      { label: "Why Lernia?", href: "/why-lernia" },
-      { label: "Roadmap", href: "/roadmap" },
+      { key: "features", href: "/#features" },
+      { key: "pricing", href: "/price" },
+      { key: "whatIs", href: "/what-is-lernia" },
+      { key: "whyLernia", href: "/why-lernia" },
+      { key: "roadmap", href: "/roadmap" },
     ],
   },
   {
-    title: "Company",
+    key: "company",
     links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Careers", href: "/careers" },
-      { label: "Partners", href: "/partners" },
-      { label: "Press", href: "/press" },
+      { key: "about", href: "/about" },
+      { key: "contact", href: "/contact" },
+      { key: "careers", href: "/careers" },
+      { key: "partners", href: "/partners" },
+      { key: "press", href: "/press" },
     ],
   },
   {
-    title: "Resources",
+    key: "resources",
     links: [
-      { label: "Help center", href: "/help" },
-      { label: "Documentation", href: "/documentation" },
-      { label: "Blog", href: "/blog" },
-      { label: "Community", href: "/community" },
-      { label: "Status", href: "/status" },
+      { key: "helpCenter", href: "/help" },
+      { key: "documentation", href: "/documentation" },
+      { key: "blog", href: "/blog" },
+      { key: "community", href: "/community" },
+      { key: "status", href: "/status" },
     ],
   },
   {
-    title: "Legal",
+    key: "legal",
     links: [
-      { label: "Terms and conditions", href: "/terms" },
-      { label: "Privacy policy", href: "/privacy" },
-      { label: "Cookie policy", href: "/cookie-policy" },
-      { label: "Security", href: "/security" },
-      { label: "GDPR", href: "/gdpr" },
+      { key: "terms", href: "/terms" },
+      { key: "privacy", href: "/privacy" },
+      { key: "cookie", href: "/cookie-policy" },
+      { key: "security", href: "/security" },
+      { key: "gdpr", href: "/gdpr" },
     ],
   },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const t = await getTranslations("landing.footer");
+
   return (
     <footer className="relative mt-10 bg-[#0b1020] text-slate-200">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
@@ -66,9 +69,7 @@ export function Footer() {
               LerniaLMS
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-              A general-purpose learning management system for schools,
-              universities, training institutes, and course providers. Materials,
-              assignments, grades, and attendance in one place.
+              {t("description")}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-2">
@@ -99,9 +100,9 @@ export function Footer() {
             </div>
 
             <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
-              <p className="font-bold text-white">Need help?</p>
+              <p className="font-bold text-white">{t("needHelp")}</p>
               <p className="mt-1 text-slate-400">
-                Email us at{" "}
+                {t("emailUs")}{" "}
                 <a
                   href="mailto:hello@lernialms.com"
                   className="font-semibold text-brand hover:underline"
@@ -114,28 +115,28 @@ export function Footer() {
           </div>
 
           {columns.map((col) => (
-            <div key={col.title}>
+            <div key={col.key}>
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
-                {col.title}
+                {t(`columns.${col.key}`)}
               </p>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {col.links.map((link) => {
                   const external = link.href.startsWith("mailto:");
                   return (
-                    <li key={link.label}>
+                    <li key={link.key}>
                       {external ? (
                         <a
                           href={link.href}
                           className="text-slate-300 transition-colors hover:text-white"
                         >
-                          {link.label}
+                          {t(`links.${link.key}`)}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
                           className="text-slate-300 transition-colors hover:text-white"
                         >
-                          {link.label}
+                          {t(`links.${link.key}`)}
                         </Link>
                       )}
                     </li>
@@ -147,16 +148,16 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>© 2026 LerniaLMS. All rights reserved.</p>
+          <p>{t("copyright")}</p>
           <div className="flex flex-wrap gap-4 font-semibold">
             <Link href="/terms" className="hover:text-slate-300">
-              Terms
+              {t("terms")}
             </Link>
             <Link href="/privacy" className="hover:text-slate-300">
-              Privacy
+              {t("privacy")}
             </Link>
             <a href="mailto:hello@lernialms.com" className="hover:text-slate-300">
-              Support
+              {t("support")}
             </a>
           </div>
         </div>

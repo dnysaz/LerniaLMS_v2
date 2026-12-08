@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 import { ApiError, authApi, ensureCsrfToken } from "@/lib/api";
@@ -13,6 +14,8 @@ type State =
   | { status: "error"; message: string };
 
 export function VerifyEmailForm() {
+  const t = useTranslations("auth.verify");
+  const tc = useTranslations("auth.common");
   const searchParams = useSearchParams();
   const token = searchParams.get("token")?.trim() ?? "";
   const [state, setState] = useState<State>(
@@ -20,8 +23,7 @@ export function VerifyEmailForm() {
       ? { status: "loading" }
       : {
           status: "error",
-          message:
-            "This confirmation link is missing its token. Open the link from your email again.",
+          message: t("missingToken"),
         },
   );
   const started = useRef(false);
@@ -49,7 +51,7 @@ export function VerifyEmailForm() {
             message:
               caught instanceof ApiError
                 ? caught.message
-                : "We could not confirm this email address. Please try again.",
+                : t("failed"),
           });
         }
       }
@@ -67,7 +69,7 @@ export function VerifyEmailForm() {
           aria-hidden="true"
           className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
         />
-        Confirming your email address…
+        {t("confirming")}
       </div>
     );
   }
@@ -81,14 +83,14 @@ export function VerifyEmailForm() {
         >
           <p className="flex items-center gap-2 font-bold">
             <Icon name="check" className="h-4 w-4" />
-            Email confirmed
+            {t("confirmed")}
           </p>
           <p className="mt-1 break-all font-normal">
-            {state.email} is now verified. Sign in to continue.
+            {t("nowVerified", { email: state.email })}
           </p>
         </div>
         <Link href="/login" className="btn btn-p w-full">
-          Sign in <Icon name="arrow" className="h-5 w-5" />
+          {tc("signIn")} <Icon name="arrow" className="h-5 w-5" />
         </Link>
       </div>
     );
@@ -106,7 +108,7 @@ export function VerifyEmailForm() {
         {state.message}
       </div>
       <Link href="/login" className="btn btn-o w-full">
-        Back to sign in
+        {tc("backSignIn")}
       </Link>
     </div>
   );

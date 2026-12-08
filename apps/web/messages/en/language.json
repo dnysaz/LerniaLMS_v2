@@ -1,0 +1,7 @@
+{
+  "label": "Language",
+  "id": "Indonesia",
+  "en": "English",
+  "switchTo": "Switch language to {language}",
+  "saveError": "Language preference could not be saved. It will apply to this session only."
+}

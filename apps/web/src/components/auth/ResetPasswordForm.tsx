@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { PasswordField } from "@/components/auth/Fields";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError, authApi, ensureCsrfToken } from "@/lib/api";
 
 export function ResetPasswordForm() {
+  const t = useTranslations("auth.reset");
+  const tc = useTranslations("auth.common");
   const searchParams = useSearchParams();
   const token = searchParams.get("token")?.trim() ?? "";
 
@@ -23,7 +26,7 @@ export function ResetPasswordForm() {
     setError(null);
 
     if (password !== confirm) {
-      setError("Password confirmation does not match.");
+      setError(tc("passwordMismatch"));
       return;
     }
 
@@ -37,7 +40,7 @@ export function ResetPasswordForm() {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : "Could not reset your password. Please try again.",
+          : t("failed"),
       );
     } finally {
       setSubmitting(false);
@@ -51,10 +54,10 @@ export function ResetPasswordForm() {
           role="alert"
           className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400"
         >
-          This reset link is missing its token. Request a new link to continue.
+          {t("missingToken")}
         </div>
         <Link href="/forgot-password" className="btn btn-p w-full">
-          Request a new link
+          {t("requestNew")}
         </Link>
       </div>
     );
@@ -69,15 +72,14 @@ export function ResetPasswordForm() {
         >
           <p className="flex items-center gap-2 font-bold">
             <Icon name="check" className="h-4 w-4" />
-            Password updated
+            {t("updated")}
           </p>
           <p className="mt-1 break-all font-normal">
-            The password for {completedEmail} has been changed. Sign in with
-            your new password.
+            {t("updatedFor", { email: completedEmail })}
           </p>
         </div>
         <Link href="/login?reset=1" className="btn btn-p w-full">
-          Sign in <Icon name="arrow" className="h-5 w-5" />
+          {tc("signIn")} <Icon name="arrow" className="h-5 w-5" />
         </Link>
       </div>
     );
@@ -99,10 +101,10 @@ export function ResetPasswordForm() {
 
       <PasswordField
         id="password"
-        label="New password"
+        label={tc("newPassword")}
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        placeholder="At least 8 characters"
+        placeholder={tc("passwordMinPlaceholder")}
         autoComplete="new-password"
         required
         minLength={8}
@@ -111,10 +113,10 @@ export function ResetPasswordForm() {
 
       <PasswordField
         id="confirm"
-        label="Repeat new password"
+        label={tc("repeatNewPassword")}
         value={confirm}
         onChange={(event) => setConfirm(event.target.value)}
-        placeholder="Re-enter new password"
+        placeholder={tc("reenterPassword")}
         autoComplete="new-password"
         required
         minLength={8}
@@ -132,22 +134,22 @@ export function ResetPasswordForm() {
               aria-hidden="true"
               className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
             />
-            Updating password…
+            {t("updating")}
           </>
         ) : (
           <>
-            Set new password <Icon name="arrow" className="h-5 w-5" />
+            {t("setNew")} <Icon name="arrow" className="h-5 w-5" />
           </>
         )}
       </button>
 
       <p className="text-center text-sm text-mute">
-        Link expired?{" "}
+        {t("linkExpired")}{" "}
         <Link
           href="/forgot-password"
           className="font-bold text-brand hover:underline"
         >
-          Request a new one
+          {t("requestNewOne")}
         </Link>
       </p>
     </form>

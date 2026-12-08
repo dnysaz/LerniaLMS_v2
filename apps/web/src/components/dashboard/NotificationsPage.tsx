@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 import {
@@ -35,6 +36,7 @@ function typeLabel(type: string): string {
 }
 
 export function NotificationsPage() {
+  const t = useTranslations("shell.notifications");
   const { user, accessToken: token, ready } = useAuth();
   const [items, setItems] = useState<NotificationSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -74,7 +76,7 @@ export function NotificationsPage() {
         setError(
           caught instanceof ApiError
             ? caught.message
-            : "Failed to load notifications.",
+            : t("loadFailed"),
         );
       } finally {
         setLoading(false);
@@ -107,7 +109,7 @@ export function NotificationsPage() {
   if (!ready || !user) {
     return (
       <div className="grid min-h-dvh place-items-center bg-alt p-6">
-        <p className="text-sm text-mute">Loading notifications…</p>
+        <p className="text-sm text-mute">{t("loading")}</p>
       </div>
     );
   }
@@ -117,8 +119,8 @@ export function NotificationsPage() {
   return (
     <RoleDashboardPage
       role={user.role}
-      title="Notifications"
-      subtitle="Every notification for your account, newest first. Notifications are kept permanently and cannot be deleted."
+      title={t("pageTitle")}
+      subtitle={t("pageSubtitle")}
     >
       {error ? (
         <div
@@ -131,11 +133,11 @@ export function NotificationsPage() {
       ) : null}
 
       <SectionCard
-        title="All notifications"
+        title={t("allTitle")}
         description={
           total > 0
-            ? `${total} notification${total === 1 ? "" : "s"} in total. Showing ${items.length}.`
-            : "Your notification history."
+            ? t("total", { total, shown: items.length })
+            : t("history")
         }
       >
         {loading ? (
@@ -153,10 +155,8 @@ export function NotificationsPage() {
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-alt text-mute">
               <Icon name="bell" className="h-5 w-5" />
             </span>
-            <p className="mt-3 text-sm font-bold">No notifications yet</p>
-            <p className="mt-1 max-w-sm text-xs text-mute">
-              Activity on your account will appear here and stay in this list.
-            </p>
+            <p className="mt-3 text-sm font-bold">{t("noneTitle")}</p>
+            <p className="mt-1 max-w-sm text-xs text-mute">{t("noneBody")}</p>
           </div>
         ) : (
           <ul className="space-y-1">
@@ -177,7 +177,7 @@ export function NotificationsPage() {
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-bold">{item.title}</span>
-                      {item.readAt ? null : <Badge tone="brand">New</Badge>}
+                      {item.readAt ? null : <Badge tone="brand">{t("new")}</Badge>}
                     </span>
                     {item.body ? (
                       <span className="mt-1 block whitespace-pre-wrap text-sm leading-6 text-mute">
@@ -189,12 +189,12 @@ export function NotificationsPage() {
                         {typeLabel(item.type)}
                       </span>
                       {item.actorName ? (
-                        <span>from {item.actorName}</span>
+                        <span>{t("from", { name: item.actorName })}</span>
                       ) : null}
                       <time dateTime={item.createdAt}>
                         {formatDateTime(item.createdAt)}
                       </time>
-                      <span>{item.readAt ? "Read" : "Unread"}</span>
+                      <span>{item.readAt ? t("read") : t("unread")}</span>
                     </span>
                   </span>
                 </>
@@ -233,7 +233,7 @@ export function NotificationsPage() {
               disabled={loadingMore}
               className="btn btn-o px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loadingMore ? "Loading…" : "Load more"}
+              {loadingMore ? t("loadingMore") : t("loadMore")}
             </button>
           </div>
         ) : null}

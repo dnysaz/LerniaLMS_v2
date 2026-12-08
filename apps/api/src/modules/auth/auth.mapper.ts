@@ -14,6 +14,8 @@ export function toUserProfile(user: UserWithSchool): UserProfile {
     email: user.email,
     role: user.role as UserProfile["role"],
     status: user.status as UserProfile["status"],
+    preferredLocale:
+      ((user as any).preferredLocale as UserProfile["preferredLocale"]) ?? "id",
     schoolId: user.schoolId,
     schoolName: user.school?.name ?? null,
     avatarUrl: user.avatarUrl,

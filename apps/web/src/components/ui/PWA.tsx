@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -10,6 +11,7 @@ type BeforeInstallPromptEvent = Event & {
 const DISMISS_KEY = "pwa-install-dismissed";
 
 export function PWA() {
+  const t = useTranslations("shell.pwa");
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -110,7 +112,7 @@ export function PWA() {
   return (
     <div
       role="dialog"
-      aria-label="Install app"
+      aria-label={t("installApp")}
       className="fixed inset-x-4 bottom-4 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:inset-x-auto sm:right-4"
     >
       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-onb">
@@ -119,11 +121,9 @@ export function PWA() {
         </svg>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-ink">Install LerniaLMS</p>
+        <p className="text-sm font-bold text-ink">{t("installTitle")}</p>
         <p className="text-xs text-mute">
-          {showIosGuide
-            ? "Tap the Share icon, then choose “Add to Home Screen”."
-            : "Faster access, just like an app."}
+          {showIosGuide ? t("iosGuide") : t("faster")}
         </p>
       </div>
       <button
@@ -131,14 +131,14 @@ export function PWA() {
         onClick={dismiss}
         className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-mute hover:text-ink"
       >
-        Not now
+        {t("notNow")}
       </button>
       <button
         type="button"
         onClick={install}
         className="btn btn-p !px-3 !py-2 text-xs"
       >
-        Install
+        {t("install")}
       </button>
     </div>
   );

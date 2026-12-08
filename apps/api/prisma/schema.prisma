@@ -14,6 +14,11 @@ enum Role {
   STUDENT
 }
 
+enum UiLocale {
+  id
+  en
+}
+
 enum UserStatus {
   INVITED
   ACTIVE
@@ -113,6 +118,7 @@ model User {
   avatarUrl       String?
   role            Role
   status          UserStatus @default(ACTIVE)
+  preferredLocale UiLocale   @default(id)
   schoolId        String?
   classId         String?
   studentCode     String?    @unique

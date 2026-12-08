@@ -4,6 +4,7 @@ import type { Role } from "@lernialms/shared";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -12,6 +13,7 @@ import { useAuth } from "@/lib/auth";
 
 import { cx } from "./Primitives";
 import { NotificationsBell } from "./NotificationsBell";
+import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { SearchModal } from "./SearchModal";
 
 function readCollapsedPreference(): boolean {
@@ -45,11 +47,12 @@ function ShellContent({
   nav,
   title,
   subtitle,
-  eyebrow = "Dashboard",
+  eyebrow,
   actions,
   sidebarCard,
   children,
 }: DashboardShellProps) {
+  const t = useTranslations("shell");
   const { user, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -101,7 +104,7 @@ function ShellContent({
       <div className="min-h-dvh bg-alt">
       <button
         type="button"
-        aria-label="Close menu"
+        aria-label={t("ui.closeMenu")}
         tabIndex={open ? 0 : -1}
         onClick={() => setOpen(false)}
         className={cx(
@@ -118,7 +121,7 @@ function ShellContent({
           open ? "translate-x-0" : "-translate-x-full",
           collapsed ? "lg:w-[84px]" : "lg:w-[280px]",
         )}
-        aria-label="Dashboard navigation"
+        aria-label={t("ui.navLabel")}
       >
         <div
           className={cx(
@@ -142,8 +145,8 @@ function ShellContent({
             type="button"
             onClick={toggleCollapsed}
             className="hidden h-8 w-8 place-items-center rounded-lg text-mute hover:bg-alt hover:text-ink lg:grid"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("ui.expandSidebar") : t("ui.collapseSidebar")}
+            title={collapsed ? t("ui.expandSidebar") : t("ui.collapseSidebar")}
           >
             <Icon
               name="chev"
@@ -154,7 +157,7 @@ function ShellContent({
             type="button"
             onClick={() => setOpen(false)}
             className="grid h-9 w-9 place-items-center rounded-lg text-mute hover:bg-alt hover:text-ink lg:hidden"
-            aria-label="Close menu"
+            aria-label={t("ui.closeMenu")}
           >
             <Icon name="plus" className="h-5 w-5 rotate-45" />
           </button>
@@ -194,7 +197,7 @@ function ShellContent({
                   collapsed && "lg:hidden",
                 )}
               >
-                {section.label}
+                {t(`nav.sections.${section.label}`)}
               </p>
               <ul className="space-y-0.5">
                 {section.items.map((item) => {
@@ -211,7 +214,7 @@ function ShellContent({
                         href={item.href}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
-                        title={collapsed ? item.label : undefined}
+                        title={collapsed ? t(`nav.items.${item.label}`) : undefined}
                         className={cx(
                           "flex items-center rounded-xl py-2.5 text-sm font-semibold transition-colors",
                           collapsed
@@ -229,7 +232,7 @@ function ShellContent({
                             collapsed && "lg:hidden",
                           )}
                         >
-                          {item.label}
+                          {t(`nav.items.${item.label}`)}
                         </span>
                         {item.badge ? (
                           <span
@@ -282,7 +285,7 @@ function ShellContent({
               type="button"
               onClick={() => setOpen(true)}
               className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-mute hover:text-ink lg:hidden"
-              aria-label="Open menu"
+              aria-label={t("ui.openMenu")}
             >
               <Icon name="menu" className="h-5 w-5" />
             </button>
@@ -299,11 +302,11 @@ function ShellContent({
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 className="flex h-10 w-64 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-left text-mute transition-colors hover:bg-alt hover:text-ink max-xl:hidden"
-                aria-label="Search"
+                aria-label={t("ui.search")}
               >
                 <Icon name="search" className="h-4 w-4 shrink-0" />
                 <span className="w-full truncate text-sm placeholder:text-mute/70">
-                  Search students, classes, materials…
+                  {t("ui.searchPlaceholder")}
                 </span>
                 <kbd className="rounded border border-line px-1.5 py-0.5 text-[10px] font-bold">
                   ⌘K
@@ -314,10 +317,12 @@ function ShellContent({
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface text-mute hover:text-ink xl:hidden"
-                aria-label="Search"
+                aria-label={t("ui.search")}
               >
                 <Icon name="search" className="h-[18px] w-[18px]" />
               </button>
+
+              <LocaleSwitcher />
 
               <NotificationsBell />
 
@@ -343,8 +348,8 @@ function ShellContent({
                 onClick={() => void handleLogout()}
                 disabled={loggingOut}
                 className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface text-mute transition-colors hover:border-red-500/40 hover:text-red-600 disabled:opacity-60"
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t("ui.signOut")}
+                title={t("ui.signOut")}
               >
                 <Icon name="logout" className="h-[18px] w-[18px]" />
               </button>
@@ -357,7 +362,7 @@ function ShellContent({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand">
-                  {eyebrow}
+                  {eyebrow ?? t("ui.dashboard")}
                 </p>
               </div>
               <h1 className="f mt-1 text-2xl font-bold sm:text-3xl">{title}</h1>

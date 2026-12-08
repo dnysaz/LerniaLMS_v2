@@ -64,6 +64,7 @@ type RegisterInput = {
   name: string;
   email: string;
   password: string;
+  preferredLocale?: "id" | "en";
 };
 
 // Store CSRF token in memory
@@ -274,6 +275,7 @@ export const authApi = {
       parentName?: string | null;
       previousSchool?: string | null;
       entryYear?: number | null;
+      preferredLocale?: "id" | "en";
     },
     csrfToken?: string,
   ) {

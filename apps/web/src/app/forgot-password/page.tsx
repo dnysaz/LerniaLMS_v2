@@ -1,27 +1,34 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
-export const metadata: Metadata = {
-  title: "Forgot password",
-  description:
-    "Request a LerniaLMS password reset link by email and choose a new password.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.page");
 
-export default function ForgotPasswordPage() {
+  return {
+    title: t("forgotTitle"),
+    description: t("forgotDescription"),
+  };
+}
+
+export default async function ForgotPasswordPage() {
+  const t = await getTranslations("auth.page");
+  const tc = await getTranslations("auth.common");
+
   return (
     <AuthLayout
-      title="Reset your password"
-      description="Enter the email on your LerniaLMS account and we will send a reset link."
+      title={t("forgotHeading")}
+      description={t("forgotSubtitle")}
       footer={
         <p>
-          Need help?{" "}
+          {tc("needHelp")}{" "}
           <a
             href="mailto:hello@lernialms.com"
             className="font-bold text-brand hover:underline"
           >
-            contact us
+            {tc("contactUs")}
           </a>
           .
         </p>

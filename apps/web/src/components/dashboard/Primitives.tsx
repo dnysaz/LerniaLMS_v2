@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { BarDatum, DashboardStat, Tone } from "@/data/dashboard";
@@ -131,6 +134,8 @@ export function Progress({
   className,
   label,
 }: ProgressProps) {
+  const t = useTranslations("common");
+
   return (
     <div className={className}>
       {label ? (
@@ -144,7 +149,7 @@ export function Progress({
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label ?? "Progress"}
+        aria-label={label ?? t("progress")}
         className="h-2 overflow-hidden rounded-full bg-alt"
       >
         <div

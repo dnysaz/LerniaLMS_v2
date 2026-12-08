@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 
 import { Cta } from "@/components/landing/Cta";
 import { Faq } from "@/components/landing/Faq";
@@ -37,7 +38,9 @@ async function fetchSchoolMeta(slug: string): Promise<MetaSchool | null> {
   }
 }
 
-function HomePage() {
+async function HomePage() {
+  const t = await getTranslations("landing.home");
+
   return (
     <>
       <LandingEffects />
@@ -45,8 +48,7 @@ function HomePage() {
       <main>
         <Hero />
         <p className="mx-auto max-w-3xl px-5 py-12 text-center text-sm font-semibold text-mute">
-          Trusted by schools, universities, and training centers (sample data): 120+
-          institutions, 18,400 active learners.
+          {t("trusted")}
         </p>
         <Features />
         <Roles />
@@ -61,6 +63,8 @@ function HomePage() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("landing.home");
+
   const slug = (await headers()).get("x-school-slug");
 
   if (slug) {
@@ -74,9 +78,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: "LerniaLMS",
-    description:
-      "A general-purpose learning management system for schools, universities, and training centers.",
+    title: t("meta.title"),
+    description: t("meta.description"),
   };
 }
 

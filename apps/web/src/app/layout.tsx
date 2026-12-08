@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
 import "./globals.css";
 
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { LocaleAccountSync } from "@/components/i18n/LocaleAccountSync";
 import { AuthProvider } from "@/lib/auth";
 import { PWA } from "@/components/ui/PWA";
 import { ToastProvider } from "@/components/ui/Toast";
+import { resolveLocale } from "@/i18n/config";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -33,34 +37,44 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://lernialms.com"),
-  title: {
-    default: "LerniaLMS – Neat online learning for every institution",
-    template: "%s · LerniaLMS",
-  },
-  description:
-    "Materials, assignments, grades, and attendance in one system easy for teachers, students, and admins to use.",
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "LerniaLMS",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon.ico", sizes: "48x48" },
-    ],
-    apple: "/apple-touch-icon.png",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
 
-export default function RootLayout({
+  return {
+    metadataBase: new URL("https://lernialms.com"),
+    title: {
+      default: t("title"),
+      template: "%s · LerniaLMS",
+    },
+    description: t("description"),
+    manifest: "/manifest.json",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: "LerniaLMS",
+    },
+    icons: {
+      icon: [
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/favicon.ico", sizes: "48x48" },
+      ],
+      apple: "/apple-touch-icon.png",
+    },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const locale = resolveLocale(await getLocale());
+  const messages = await getMessages();
+
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+    >
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
@@ -70,8 +84,11 @@ export default function RootLayout({
       >
         <AuthProvider>
           <ToastProvider>
-            {children}
-            <PWA />
+            <I18nProvider initialLocale={locale} initialMessages={messages}>
+              <LocaleAccountSync />
+              {children}
+              <PWA />
+            </I18nProvider>
           </ToastProvider>
         </AuthProvider>
       </body>

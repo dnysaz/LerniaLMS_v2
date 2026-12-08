@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { useTranslations } from "next-intl";
 import {
   Badge,
   IconBubble,
@@ -95,6 +96,7 @@ const deadlineTone: Record<Deadline["type"], Tone> = {
 };
 
 export function StudentDashboard() {
+  const t = useTranslations("student");
   const { user, accessToken: token } = useAuth();
   const [courses, setCourses] = useState<ApiCourse[]>([]);
   const [assignments, setAssignments] = useState<ApiAssignment[]>([]);
@@ -221,10 +223,10 @@ export function StudentDashboard() {
   return (
     <DashboardShell
       role="STUDENT"
-      roleLabel="Students"
+      roleLabel={t("student.roleLabel")}
       nav={studentNav}
-      eyebrow="Student dashboard"
-      title={`Hello, ${user?.name ?? "Student"}`}
+      eyebrow={t("student.eyebrow")}
+      title={`Hello, ${user?.name ?? t("student.nameFallback")}`}
       subtitle={`Welcome to ${user?.schoolName ?? "your school"} — your classes, deadlines, and school updates in one place.`}
       actions={
         <>

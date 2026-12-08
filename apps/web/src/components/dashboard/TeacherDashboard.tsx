@@ -15,6 +15,7 @@ import {
   StatCard,
 } from "@/components/dashboard/Primitives";
 import { teacherNav, type Tone } from "@/data/dashboard";
+import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import {
   announcementsApi,
@@ -38,6 +39,7 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export function TeacherDashboard() {
+  const t = useTranslations("teacher");
   const { user, accessToken: token } = useAuth();
   const [classes, setClasses] = useState<any[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
@@ -74,7 +76,7 @@ export function TeacherDashboard() {
         );
       })
       .catch(() => {
-        if (!cancelled) setError("Failed to load your dashboard.");
+        if (!cancelled) setError(t("analytics.loadError"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -110,22 +112,22 @@ export function TeacherDashboard() {
       ? []
       : [
           {
-            label: "Present",
+            label: "Hadir",
             value: Math.round((present / attendanceTotal) * 100),
             tone: "green" as const,
           },
           {
-            label: "Late",
+            label: "Terlambat",
             value: Math.round((late / attendanceTotal) * 100),
             tone: "sun" as const,
           },
           {
-            label: "Absent",
+            label: "Tidak hadir",
             value: Math.round((absent / attendanceTotal) * 100),
             tone: "red" as const,
           },
           {
-            label: "Excused",
+            label: "Izinkan",
             value: Math.round((excused / attendanceTotal) * 100),
             tone: "violet" as const,
           },
@@ -137,11 +139,11 @@ export function TeacherDashboard() {
   return (
     <DashboardShell
       role="TEACHER"
-      roleLabel="Teachers"
+      roleLabel={t("dashboard.welcome")}
       nav={teacherNav}
-      eyebrow="Teacher dashboard"
-      title={`Welcome back, ${user?.name ?? "Teachers"}`}
-      subtitle="Your classes, grading queue, attendance, and school updates in one place."
+      eyebrow={t("dashboard.welcome")}
+      title={`Welcome back, ${user?.name ?? "teacher"}`}
+      subtitle={t("dashboard.subtitle")}
       actions={
         <>
           <Link href="/teacher/schedule" className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
@@ -161,12 +163,12 @@ export function TeacherDashboard() {
             <Badge tone="brand">{nextClass ? WEEKDAYS[today] : "—"}</Badge>
           </div>
           <p className="mt-2 text-sm font-bold">
-            {nextClass ? nextClass.name : "No class scheduled today"}
+            {nextClass ? nextClass.name : t("dashboard.noClassToday")}
           </p>
           <p className="text-[11px] text-mute">
             {nextClass
               ? `${nextClass.code} · ${nextClass.studentCount} students`
-              : "Check your weekly schedule."}
+              : t('dashboard.noClassHint')}
           </p>
           <Link
             href="/teacher/schedule"
@@ -187,7 +189,7 @@ export function TeacherDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Classes taught",
+            label: t("dashboard.classesTaught"),
             value: String(classes.length),
             caption: `${todayClasses.length} scheduled today`,
             icon: "school",
@@ -196,7 +198,7 @@ export function TeacherDashboard() {
         />
         <StatCard
           stat={{
-            label: "Students",
+            label: t("dashboard.students"),
             value: String(totalStudents),
             caption: "across your classes",
             icon: "users",
@@ -205,7 +207,7 @@ export function TeacherDashboard() {
         />
         <StatCard
           stat={{
-            label: "Pending grading",
+            label: t("grading.pendingGrading"),
             value: String(pending.length),
             caption: "submissions",
             icon: "inbox",
@@ -214,7 +216,7 @@ export function TeacherDashboard() {
         />
         <StatCard
           stat={{
-            label: "Average grade",
+            label: t("grading.averageGrade"),
             value: averageGrade == null ? "—" : averageGrade.toFixed(1),
             caption: `${graded.length} graded submission${graded.length === 1 ? "" : "s"}`,
             icon: "chart",
@@ -227,7 +229,7 @@ export function TeacherDashboard() {
         <SectionCard
           id="schedule"
           className="xl:col-span-2"
-          title="Classes today"
+          title={t("dashboard.scheduledToday")}
           description={`${todayClasses.length} class${todayClasses.length === 1 ? "" : "es"} on ${WEEKDAYS[today]}`}
           action={
             <Link href="/teacher/schedule" className="text-xs font-bold text-brand hover:underline">
@@ -266,7 +268,7 @@ export function TeacherDashboard() {
         </SectionCard>
 
         <SectionCard
-          title="Attendance"
+          title={t("teacher.attendance")}
           description={`${attendanceTotal} record${attendanceTotal === 1 ? "" : "s"} in your classes`}
         >
           <div className="flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
@@ -319,17 +321,17 @@ export function TeacherDashboard() {
                 className="flex flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-alt/70"
               >
                 <InitialsAvatar
-                  name={submission.studentName ?? "Student"}
+                  name={submission.studentName ?? t("students.title")}
                   tone="violet"
                   className="h-9 w-9 text-[11px]"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">
-                    {submission.studentName ?? "Student"}
+                    {submission.studentName ?? t("students.title")}
                   </p>
                   <p className="truncate text-xs text-mute">
                     {submission.taskTitle ??
-                      (submission.quizId ? "Quiz submission" : "Assignment submission")}
+                      (submission.quizId ? "Assignment submission" : "Quiz submission")}
                   </p>
                 </div>
                 <div className="hidden shrink-0 text-right md:block">
@@ -353,7 +355,7 @@ export function TeacherDashboard() {
 
         <SectionCard
           id="courses"
-          title="My courses"
+          title={t("courses.myCourses")}
           description={`${courses.length} course${courses.length === 1 ? "" : "s"}`}
           action={
             <Link href="/teacher/courses" className="text-xs font-bold text-brand hover:underline">
@@ -372,7 +374,7 @@ export function TeacherDashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{course.title}</p>
                     <p className="text-[11px] text-mute">
-                      {course.className ?? "All classes"} · {course.lessonCount ?? 0} material
+                      {course.className ?? t("students.allClasses")} · {course.lessonCount ?? 0} material
                       {(course.lessonCount ?? 0) === 1 ? "" : "s"}
                     </p>
                   </div>
@@ -389,8 +391,8 @@ export function TeacherDashboard() {
       <div className="grid gap-5 xl:grid-cols-3">
         <SectionCard
           className="xl:col-span-2"
-          title="Latest announcement"
-          description="School and class updates"
+          title={t("announcements.title")}
+          description={t("announcements.postDescription")}
           action={
             <Link href="/teacher/announcements" className="text-xs font-bold text-brand hover:underline">
               All announcements
@@ -420,7 +422,7 @@ export function TeacherDashboard() {
           <div className="grid gap-2">
             {[
               {
-                label: "Create new quiz",
+                label: t("courses.addCourse"),
                 description: "Questions and grading",
                 icon: "quiz" as const,
                 tone: "brand" as const,

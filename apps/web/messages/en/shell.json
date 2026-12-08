@@ -1,0 +1,152 @@
+{
+  "ui": {
+    "dashboard": "Dashboard",
+    "search": "Search",
+    "searchPlaceholder": "Search students, classes, materials…",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "navLabel": "Dashboard navigation",
+    "signOut": "Sign out"
+  },
+  "nav": {
+    "sections": {
+      "main": "Main",
+      "academic": "Academic",
+      "schools": "Schools",
+      "settings": "Settings",
+      "classes": "Classes",
+      "others": "Others",
+      "home": "Home",
+      "platform": "Platform",
+      "business": "Business",
+      "system": "System"
+    },
+    "items": {
+      "overview": "Overview",
+      "classes": "Classes",
+      "students": "Students",
+      "teachers": "Teachers",
+      "curriculum": "Curriculum",
+      "quizzes": "Quizzes & assignments",
+      "attendanceMonitoring": "Attendance monitoring",
+      "announcements": "Announcements",
+      "analytics": "Analytics",
+      "plans": "Plans & billing",
+      "payments": "Payments",
+      "institutionProfile": "Institution profile",
+      "schoolPortal": "School portal",
+      "adminSettings": "Admin settings",
+      "myCourses": "My courses",
+      "reports": "Reports",
+      "grading": "Grading",
+      "schedule": "Schedule",
+      "attendance": "Attendance",
+      "dashboard": "Dashboard",
+      "myClasses": "My classes",
+      "grades": "Grades",
+      "certificates": "Certificates",
+      "profile": "Profile",
+      "users": "Users",
+      "customPricing": "Custom pricing",
+      "revenue": "Revenue",
+      "activity": "Activity",
+      "platformHealth": "Platform health",
+      "settings": "Settings"
+    }
+  },
+  "roles": {
+    "SUPERADMIN": "Superadmin",
+    "ADMIN": "School admin",
+    "TEACHER": "Teachers",
+    "STUDENT": "Students"
+  },
+  "eyebrows": {
+    "SUPERADMIN": "Superadmin dashboard",
+    "ADMIN": "Admin dashboard",
+    "TEACHER": "Teacher dashboard",
+    "STUDENT": "Student dashboard"
+  },
+  "search": {
+    "closeSearch": "Close search",
+    "placeholder": "Search users, courses, materials, quizzes, assignments…",
+    "close": "Close",
+    "hintTitle": "Type at least 3 letters to search",
+    "hintBody": "Results are filtered by your role — users, courses, materials, quizzes, assignments, announcements, and more.",
+    "searching": "Searching…",
+    "noResults": "No results for \"{query}\".",
+    "failed": "Search failed",
+    "footer": "Live search · Type at least 3 letters · Press ESC to close",
+    "groups": {
+      "users": "People",
+      "schools": "Schools",
+      "classes": "Classes",
+      "courses": "Courses",
+      "lessons": "Materials",
+      "quizzes": "Quizzes",
+      "assignments": "Assignments",
+      "announcements": "Announcements",
+      "plans": "Plans"
+    }
+  },
+  "notifications": {
+    "aria": "Notifications",
+    "title": "Notifications",
+    "unreadCount": "({count} unread)",
+    "markAllRead": "Mark all read",
+    "empty": "No notifications yet.",
+    "from": "from {name}",
+    "showingLatest": "Showing {count} latest",
+    "showAll": "Show all notifications",
+    "pageTitle": "Notifications",
+    "pageSubtitle": "Every notification for your account, newest first. Notifications are kept permanently and cannot be deleted.",
+    "loadFailed": "Failed to load notifications.",
+    "loading": "Loading notifications…",
+    "allTitle": "All notifications",
+    "total": "{total} notifications in total. Showing {shown}.",
+    "history": "Your notification history.",
+    "noneTitle": "No notifications yet",
+    "noneBody": "Activity on your account will appear here and stay in this list.",
+    "new": "New",
+    "read": "Read",
+    "unread": "Unread",
+    "loadingMore": "Loading…",
+    "loadMore": "Load more"
+  },
+  "pwa": {
+    "installApp": "Install app",
+    "installTitle": "Install LerniaLMS",
+    "iosGuide": "Tap the Share icon, then choose “Add to Home Screen”.",
+    "faster": "Faster access, just like an app.",
+    "notNow": "Not now",
+    "install": "Install"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong or the page has moved.",
+    "home": "Back to home"
+  },
+  "sidebar": {
+    "noActivePlan": "No active plan",
+    "inactive": "Inactive",
+    "studentsCount": "{used} / {limit} students",
+    "managePlan": "Manage plan →",
+    "nextClass": "Next class",
+    "noUpcomingClass": "No upcoming class",
+    "emptySchedule": "Your schedule is empty.",
+    "viewSchedule": "View schedule →",
+    "streak": "Learning streak",
+    "days": "{count} days",
+    "startLearning": "Start learning to build your streak.",
+    "continueLearning": "Continue learning →",
+    "revenueTarget": "Revenue target",
+    "noRevenue": "No revenue recorded this month",
+    "viewRevenue": "View revenue →"
+  },
+  "email": {
+    "failing": "Account emails are failing. {error}",
+    "paused": "Account emails are paused. {message}",
+    "fallback": "Email delivery is not configured yet. Account emails (credentials, email confirmation, password resets) cannot be sent until an email provider is configured."
+  }
+}

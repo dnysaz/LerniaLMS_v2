@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/lib/auth";
@@ -13,19 +14,20 @@ type SearchModalProps = {
   onClose: () => void;
 };
 
-const GROUP_LABELS: Array<{ key: keyof SearchResults; label: string; icon: "user" | "users" | "school" | "book" | "video" | "quiz" | "file" | "mega" | "shield" }> = [
-  { key: "users", label: "People", icon: "users" },
-  { key: "schools", label: "Schools", icon: "school" },
-  { key: "classes", label: "Classes", icon: "school" },
-  { key: "courses", label: "Courses", icon: "book" },
-  { key: "lessons", label: "Materials", icon: "video" },
-  { key: "quizzes", label: "Quizzes", icon: "quiz" },
-  { key: "assignments", label: "Assignments", icon: "file" },
-  { key: "announcements", label: "Announcements", icon: "mega" },
-  { key: "plans", label: "Plans", icon: "shield" },
+const GROUP_LABELS: Array<{ key: keyof SearchResults; icon: "user" | "users" | "school" | "book" | "video" | "quiz" | "file" | "mega" | "shield" }> = [
+  { key: "users", icon: "users" },
+  { key: "schools", icon: "school" },
+  { key: "classes", icon: "school" },
+  { key: "courses", icon: "book" },
+  { key: "lessons", icon: "video" },
+  { key: "quizzes", icon: "quiz" },
+  { key: "assignments", icon: "file" },
+  { key: "announcements", icon: "mega" },
+  { key: "plans", icon: "shield" },
 ];
 
 export function SearchModal({ open, onClose }: SearchModalProps) {
+  const t = useTranslations("shell.search");
   const { accessToken: token } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [q, setQ] = useState("");
@@ -74,7 +76,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         .search(token, trimmed)
         .then((res) => setResults(res))
         .catch((e: unknown) => {
-          setError(e instanceof Error ? e.message : "Search failed");
+          setError(e instanceof Error ? e.message : t("failed"));
           setResults(null);
         })
         .finally(() => setLoading(false));
@@ -104,7 +106,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
     >
       <button
         type="button"
-        aria-label="Close search"
+        aria-label={t("closeSearch")}
         tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 bg-[#0d1220]/50 backdrop-blur-sm"
@@ -113,7 +115,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search"
+        aria-label={t("placeholder")}
         className="relative flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-surface  shadow"
       >
         <div className="flex items-center gap-3 border-b border-line px-6 py-5">
@@ -123,13 +125,13 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search users, courses, materials, quizzes, assignments…"
+            placeholder={t("placeholder")}
             className="search-input w-full bg-transparent text-lg outline-none placeholder:text-mute"
-            aria-label="Search"
+            aria-label={t("placeholder")}
           />
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t("close")}
             onClick={onClose}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-mute transition-colors hover:bg-alt hover:text-ink"
           >
@@ -141,27 +143,24 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           {q.trim().length < 3 ? (
             <div className="px-6 py-14 text-center">
               <Icon name="search" className="mx-auto h-10 w-10 text-mute" />
-              <p className="mt-4 text-base font-semibold">Type at least 3 letters to search</p>
-              <p className="mt-1 text-sm text-mute">
-                Results are filtered by your role — users, courses, materials, quizzes, assignments,
-                announcements, and more.
-              </p>
+              <p className="mt-4 text-base font-semibold">{t("hintTitle")}</p>
+              <p className="mt-1 text-sm text-mute">{t("hintBody")}</p>
             </div>
           ) : loading ? (
-            <p className="px-6 py-14 text-center text-sm text-mute">Searching…</p>
+            <p className="px-6 py-14 text-center text-sm text-mute">{t("searching")}</p>
           ) : error ? (
             <p className="px-6 py-14 text-center text-sm text-red-500">{error}</p>
           ) : results ? (
             total === 0 ? (
               <p className="px-6 py-14 text-center text-sm text-mute">
-                No results for "{q.trim()}".
+                {t("noResults", { query: q.trim() })}
               </p>
             ) : (
               <div className="divide-y divide-line">
                 {groups.map((g) => (
                   <div key={g.key} className="px-6 py-4">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
-                      {g.label}
+                      {t(`groups.${g.key}`)}
                     </p>
                     <ul className="mt-2 divide-y divide-line/60">
                       {(results[g.key] as SearchResultItem[]).map((item) => (
@@ -197,7 +196,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         </div>
 
         <div className="border-t border-line px-6 py-4 text-xs text-mute">
-          Live search · Type at least 3 letters · Press ESC to close
+          {t("footer")}
         </div>
       </div>
     </div>,

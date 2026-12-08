@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type UIEvent } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 import { planBreakdown } from "@/lib/planPricing";
@@ -36,6 +37,7 @@ type PricingProps = {
 };
 
 export function Pricing({ showIntro = true }: PricingProps) {
+  const t = useTranslations("landing.pricing");
   const pathname = usePathname();
   const [apiPlans, setApiPlans] = useState<ApiPlan[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -120,12 +122,9 @@ export function Pricing({ showIntro = true }: PricingProps) {
           <>
 
             <h2 className="rv max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
-              Simple pricing — per student, per month.
+              {t("title")}
             </h2>
-            <p className="rv mt-4 max-w-xl text-mute">
-              Simple, per-student pricing. The more students, the lower the cost per
-              student. No hidden fees — all prices are open from the start.
-            </p>
+            <p className="rv mt-4 max-w-xl text-mute">{t("subtitle")}</p>
           </>
         ) : null}
 
@@ -142,29 +141,29 @@ export function Pricing({ showIntro = true }: PricingProps) {
           )
         ) : failed ? (
           <p className={`text-sm text-mute ${showIntro ? "mt-12" : ""}`}>
-            Could not load plans. Please try again later.
+            {t("loadError")}
           </p>
         ) : loading ? (
           <p className={`text-sm text-mute ${showIntro ? "mt-12" : ""}`}>
-            Loading plans…
+            {t("loading")}
           </p>
         ) : (
           <p className={`text-sm text-mute ${showIntro ? "mt-12" : ""}`}>
-            No plans available yet. Please check back soon or{" "}
+            {t("noPlans")}{" "}
             <Link href="/custom-pricing" className="font-bold text-brand underline">
-              request custom pricing
+              {t("requestCustomLink")}
             </Link>
             .
           </p>
         )}
 
         <p className="mt-8 text-sm text-mute">
-          Need something different?{" "}
+          {t("needDifferent")}{" "}
           <Link
             href="/custom-pricing"
             className="font-bold text-brand underline"
           >
-            Request custom pricing
+            {t("requestCustomCta")}
           </Link>
         </p>
       </div>
@@ -183,29 +182,24 @@ export function PlanCard({
   cta?: { label: string; onClick: () => void; disabled?: boolean };
   customPricingHref?: string;
 }) {
+  const t = useTranslations("landing.pricing");
   const isCustomPricing = plan.id === "custom-pricing";
 
   if (isCustomPricing) {
-    const customFeatures = [
-      "Custom student count",
-      "Custom teacher count",
-      "Custom billing cycle",
-      "Negotiable pricing",
-      "Tailored to your institution",
-    ];
+    const customFeatures = ["0", "1", "2", "3", "4"];
     return (
       <div className="relative h-full">
         <div className="relative flex h-full flex-col overflow-hidden rounded-2xl p-6 panel">
           <h3 className="flex items-center gap-2 text-base font-bold">
-            Custom Pricing
+            {t("custom.name")}
           </h3>
 
           <div className="mt-4">
-            <p className="f text-3xl font-bold">Custom</p>
+            <p className="f text-3xl font-bold">{t("custom.price")}</p>
           </div>
-          <p className="text-sm opacity-70">per student / month</p>
+          <p className="text-sm opacity-70">{t("custom.period")}</p>
           <p className="mt-1 text-xs font-semibold text-mute">
-            Billed per agreed cycle
+            {t("custom.billed")}
           </p>
 
           <ul className="mt-5 flex-1 space-y-2 text-sm font-medium">
@@ -214,13 +208,15 @@ export function PlanCard({
                 <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-brand text-brand text-xs">
                   <Icon name="check" className="h-3.5 w-3.5" />
                 </span>
-                <span className="text-onbg/90">{feature}</span>
+                <span className="text-onbg/90">
+                  {t(`custom.features.${feature}`)}
+                </span>
               </li>
             ))}
           </ul>
 
           <Link href={customPricingHref} className="btn mt-6 btn-o">
-            Request custom pricing
+            {t("custom.cta")}
           </Link>
         </div>
       </div>
@@ -234,12 +230,12 @@ export function PlanCard({
   const isFree = plan.pricePerStudent === 0;
 
   const perks = [
-    `Up to ${plan.maxStudents} students`,
-    `${plan.maxTeachers} teacher${plan.maxTeachers === 1 ? "" : "s"}`,
-    `${plan.maxAdmins ?? 1} admin account${(plan.maxAdmins ?? 1) === 1 ? "" : "s"}`,
+    t("perks.upToStudents", { count: plan.maxStudents }),
+    t("perks.teachers", { count: plan.maxTeachers }),
+    t("perks.admins", { count: plan.maxAdmins ?? 1 }),
     ...(isFree
       ? []
-      : [plan.cycle === "1" ? "Billed monthly" : `Billed every ${plan.cycle} months`]),
+      : [plan.cycle === "1" ? t("perks.billedMonthly") : t("perks.billedEveryMonths", { months: plan.cycle })]),
   ];
 
   if (plan.features && plan.features.trim()) {
@@ -262,7 +258,7 @@ export function PlanCard({
     <div className="relative h-full">
       {showDiscount ? (
         <span className="absolute -top-3 left-5 z-10 -rotate-2 rounded-full bg-sun px-3 py-0.5 text-xs font-bold text-[#0D1220] shadow-lg">
-          Discount {plan.discountPercentage}%
+          {t("discount", { percent: plan.discountPercentage })}
         </span>
       ) : null}
 
@@ -280,7 +276,7 @@ export function PlanCard({
           {plan.name}
           {isRecommended ? (
             <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-[#0D1220]">
-              Recommended
+              {t("recommended")}
             </span>
           ) : null}
         </h3>
@@ -293,11 +289,9 @@ export function PlanCard({
           ) : null}
           <p className="f text-3xl font-bold">{rupiah(plan.pricePerStudent)}</p>
         </div>
-        <p className="text-sm opacity-70">per student / month</p>
+        <p className="text-sm opacity-70">{t("perStudent")}</p>
         {isFree ? (
-          <p className="mt-1 text-xs font-semibold text-mute">
-            Free forever — no time limit
-          </p>
+          <p className="mt-1 text-xs font-semibold text-mute">{t("freeForever")}</p>
         ) : null}
 
         <ul className="mt-5 flex-1 space-y-2 text-sm font-medium">
@@ -327,10 +321,10 @@ export function PlanCard({
             }`}
           >
             <p className="mb-2 text-[11px] font-semibold opacity-60">
-              Price for up to {students} students
+              {t("priceUpTo", { students })}
             </p>
             <div className="flex items-center justify-between gap-2">
-              <span className="opacity-60">Subtotal ({months} mo)</span>
+              <span className="opacity-60">{t("subtotal", { months })}</span>
               <span className="font-semibold">{rupiah(baseTotal)}</span>
             </div>
             {plan.discountPercentage > 0 ? (
@@ -339,13 +333,13 @@ export function PlanCard({
                   isRecommended ? "text-sun" : "text-brand"
                 }`}
               >
-                <span>Discount ({plan.discountPercentage}%)</span>
+                <span>{t("discountLine", { percent: plan.discountPercentage })}</span>
                 <span className="font-semibold">−{rupiah(discountTotal)}</span>
               </div>
             ) : null}
             {plan.taxPercentage > 0 ? (
               <div className="mt-1 flex items-center justify-between gap-2">
-                <span className="opacity-60">Tax ({plan.taxPercentage}%)</span>
+                <span className="opacity-60">{t("tax", { percent: plan.taxPercentage })}</span>
                 <span className="font-semibold">+{rupiah(taxTotal)}</span>
               </div>
             ) : null}
@@ -354,7 +348,7 @@ export function PlanCard({
                 isRecommended ? "border-white/15" : "border-line/70"
               }`}
             >
-              <span>Total ({months} mo)</span>
+              <span>{t("total", { months })}</span>
               <span>{rupiah(grandTotal)}</span>
             </div>
           </div>
@@ -378,7 +372,7 @@ export function PlanCard({
               isRecommended ? "bg-sun text-[#0D1220]" : isFree ? "bg-ink text-onb" : "btn-o"
             }`}
           >
-            {isFree ? "Try Now!" : `Choose ${plan.name}`}
+            {isFree ? t("tryNow") : t("choose", { plan: plan.name })}
           </Link>
         )}
       </div>
@@ -399,6 +393,7 @@ export function PlanCarousel({
     | undefined;
   customPricingHref?: string;
 }) {
+  const t = useTranslations("landing.pricing.carousel");
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
   const [maxIndex, setMaxIndex] = useState(Math.max(0, plans.length - MAX_VISIBLE));
@@ -461,7 +456,7 @@ export function PlanCarousel({
           type="button"
           onClick={() => scrollTo(index - 1)}
           disabled={index === 0}
-          aria-label="Previous plans"
+          aria-label={t("previous")}
           className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-mute transition-colors hover:border-brand hover:text-brand disabled:opacity-40"
         >
           <Icon name="arrow" className="h-4 w-4 rotate-180" />
@@ -470,7 +465,7 @@ export function PlanCarousel({
           type="button"
           onClick={() => scrollTo(index + 1)}
           disabled={index === maxIndex}
-          aria-label="Next plans"
+          aria-label={t("next")}
           className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-mute transition-colors hover:border-brand hover:text-brand disabled:opacity-40"
         >
           <Icon name="arrow" className="h-4 w-4" />
@@ -482,7 +477,7 @@ export function PlanCarousel({
         onScroll={handleScroll}
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pt-4"
         style={{ scrollbarWidth: "none" }}
-        aria-label="Available plans"
+        aria-label={t("available")}
       >
         {plans.map((plan, cardIndex) => (
           <div
@@ -506,7 +501,7 @@ export function PlanCarousel({
             key={dot}
             type="button"
             onClick={() => scrollTo(dot)}
-            aria-label={`Go to page ${dot + 1}`}
+            aria-label={t("goToPage", { page: dot + 1 })}
             className={`h-2 rounded-full transition-colors ${
               dot === index ? "w-6 bg-brand" : "w-2 bg-line"
             }`}

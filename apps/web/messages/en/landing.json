@@ -1,0 +1,1163 @@
+{
+  "header": {
+    "banner": "LerniaLMS is still in development and not yet accepting real users. Have questions?",
+    "contact": "Contact us",
+    "home": "LerniaLMS — home",
+    "mainMenu": "Main menu",
+    "openDashboard": "open dashboard"
+  },
+  "nav": {
+    "groups": {
+      "features": "Features",
+      "roles": "Roles",
+      "pricing": "Pricing",
+      "help": "Help"
+    },
+    "items": {
+      "courses": {
+        "title": "Courses and materials",
+        "description": "Modules, lessons, videos, documents"
+      },
+      "quizzes": {
+        "title": "Quizzes and assignments",
+        "description": "Five question types, auto grading"
+      },
+      "attendance": {
+        "title": "Attendance",
+        "description": "Record and export to PDF or Excel"
+      },
+      "announcements": {
+        "title": "Announcements",
+        "description": "Pin and schedule info"
+      },
+      "progress": {
+        "title": "Progress and certificates",
+        "description": "Track learning, print certificates"
+      },
+      "bulkAccounts": {
+        "title": "Bulk accounts",
+        "description": "Create student accounts via CSV"
+      },
+      "schoolAdmin": {
+        "title": "School admin"
+      },
+      "teachers": {
+        "title": "Teachers"
+      },
+      "students": {
+        "title": "Students"
+      },
+      "viewPlans": {
+        "title": "View plans",
+        "description": "See all available plans"
+      },
+      "customPricing": {
+        "title": "Custom pricing",
+        "description": "Request a plan that fits your institution"
+      },
+      "faq": {
+        "title": "FAQ",
+        "description": "Quick answers about LerniaLMS"
+      },
+      "startFree": {
+        "title": "Start free",
+        "description": "Register your school"
+      },
+      "adminLogin": {
+        "title": "Admin login",
+        "description": "School dashboard"
+      },
+      "teacherLogin": {
+        "title": "Teacher login",
+        "description": "Teacher dashboard"
+      },
+      "studentLogin": {
+        "title": "Student login",
+        "description": "Student dashboard"
+      }
+    }
+  },
+  "home": {
+    "trusted": "Trusted by schools, universities, and training centers (sample data): 120+ institutions, 18,400 active learners.",
+    "meta": {
+      "title": "LerniaLMS",
+      "description": "A general-purpose learning management system for schools, universities, and training centers."
+    }
+  },
+  "hero": {
+    "title": "Community",
+    "subtitle": "Connect with educators, administrators, and builders who are shaping better learning experiences."
+  },
+  "features": {
+    "title": "Everything your class needs, without the hassle.",
+    "quizzes": {
+      "title": "Quizzes and assignments",
+      "description": "Five question types and assignments. Multiple choice auto-graded.",
+      "extra": "Multiple choice, short answer, video assignment, link assignment, and file upload."
+    },
+    "attendance": {
+      "title": "Attendance",
+      "description": "Record attendance per session or in bulk. Export to PDF and Excel."
+    },
+    "courses": {
+      "title": "Courses and materials",
+      "description": "Modules, lessons, YouTube videos, and document attachments. Published when ready."
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "Pin important info and schedule publish time.",
+      "example": "Midterm exam starts next Monday."
+    },
+    "progress": {
+      "title": "Progress and certificates",
+      "description": "Track progress per lesson. PDF certificates issued automatically when a course is completed."
+    },
+    "bulk": {
+      "title": "Bulk accounts",
+      "description": "Upload CSV to create student accounts. Initial passwords are sent by email."
+    },
+    "access": {
+      "title": "Role-based access",
+      "description": "Each user only sees their own dashboard."
+    }
+  },
+  "roles": {
+    "title": "One login, three dashboards.",
+    "subtitle": "Every school gets its own free subdomain, ready in minutes. Easily customize your school domain, branding, and colors — no setup or extra cost required.",
+    "list": {
+      "schoolAdmin": {
+        "name": "School admin",
+        "perks": {
+          "0": "Create teacher and student accounts",
+          "1": "View attendance recap and analytics",
+          "2": "Manage plans and settings"
+        }
+      },
+      "teachers": {
+        "name": "Teachers",
+        "perks": {
+          "0": "Create courses, quizzes, and assignments",
+          "1": "Grade answers and record attendance",
+          "2": "Send announcements"
+        }
+      },
+      "students": {
+        "name": "Students",
+        "perks": {
+          "0": "Enroll and follow courses",
+          "1": "Take quizzes with timer",
+          "2": "Get PDF certificates"
+        }
+      }
+    }
+  },
+  "pricing": {
+    "title": "Simple pricing — per student, per month.",
+    "subtitle": "Simple, per-student pricing. The more students, the lower the cost per student. No hidden fees — all prices are open from the start.",
+    "loadError": "Could not load plans. Please try again later.",
+    "loading": "Loading plans…",
+    "noPlans": "No plans available yet. Please check back soon or",
+    "requestCustomLink": "request custom pricing",
+    "needDifferent": "Need something different?",
+    "requestCustomCta": "Request custom pricing",
+    "custom": {
+      "name": "Custom Pricing",
+      "price": "Custom",
+      "period": "per student / month",
+      "billed": "Billed per agreed cycle",
+      "features": {
+        "0": "Custom student count",
+        "1": "Custom teacher count",
+        "2": "Custom billing cycle",
+        "3": "Negotiable pricing",
+        "4": "Tailored to your institution"
+      },
+      "cta": "Request custom pricing"
+    },
+    "perStudent": "per student / month",
+    "freeForever": "Free forever — no time limit",
+    "recommended": "Recommended",
+    "discount": "Discount {percent}%",
+    "priceUpTo": "Price for up to {students} students",
+    "subtotal": "Subtotal ({months} mo)",
+    "discountLine": "Discount ({percent}%)",
+    "tax": "Tax ({percent}%)",
+    "total": "Total ({months} mo)",
+    "tryNow": "Try Now!",
+    "choose": "Choose {plan}",
+    "perks": {
+      "upToStudents": "Up to {count} students",
+      "teachers": "{count, plural, one {# teacher} other {# teachers}}",
+      "admins": "{count, plural, one {# admin account} other {# admin accounts}}",
+      "billedMonthly": "Billed monthly",
+      "billedEveryMonths": "Billed every {months} months"
+    },
+    "carousel": {
+      "previous": "Previous plans",
+      "next": "Next plans",
+      "available": "Available plans",
+      "goToPage": "Go to page {page}"
+    }
+  },
+  "quote": {
+    "text": "“Attendance recaps that used to take an afternoon now take a few clicks.”",
+    "author": "The LerniaLMS product team"
+  },
+  "faq": {
+    "title": "FAQ",
+    "items": {
+      "q1": {
+        "question": "Who creates teacher and student accounts?",
+        "answer": "School admin, one by one or in bulk via CSV. Each new account receives an email with an initial password, and students can change it after signing in."
+      },
+      "q2": {
+        "question": "How about lesson videos?",
+        "answer": "Teachers upload videos to YouTube then paste the link into the lesson. Students watch directly in LerniaLMS and their progress is recorded."
+      },
+      "q3": {
+        "question": "What is the file size limit?",
+        "answer": "Direct uploads are limited to 2 MB per file. For larger files, paste a Google Drive link."
+      },
+      "q4": {
+        "question": "Is there a free trial?",
+        "answer": "Yes. The Free plan includes 10 students, 1 teacher, and 1 admin with no credit card required."
+      },
+      "q5": {
+        "question": "Can it be used on mobile?",
+        "answer": "Yes, via the mobile browser. A native mobile app is on the roadmap."
+      }
+    }
+  },
+  "footer": {
+    "description": "A general-purpose learning management system for schools, universities, training institutes, and course providers. Materials, assignments, grades, and attendance in one place.",
+    "needHelp": "Need help?",
+    "emailUs": "Email us at",
+    "columns": {
+      "product": "Product",
+      "company": "Company",
+      "resources": "Resources",
+      "legal": "Legal"
+    },
+    "links": {
+      "features": "Features",
+      "pricing": "Pricing",
+      "whatIs": "What is Lernia?",
+      "whyLernia": "Why Lernia?",
+      "roadmap": "Roadmap",
+      "about": "About",
+      "contact": "Contact",
+      "careers": "Careers",
+      "partners": "Partners",
+      "press": "Press",
+      "helpCenter": "Help center",
+      "documentation": "Documentation",
+      "blog": "Blog",
+      "community": "Community",
+      "status": "Status",
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "cookie": "Cookie policy",
+      "security": "Security",
+      "gdpr": "GDPR"
+    },
+    "copyright": "© 2026 LerniaLMS. All rights reserved.",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "support": "Support"
+  },
+  "cta": {
+    "title": "Want product updates?",
+    "description": "Follow our roadmap or get in touch for announcements.",
+    "viewRoadmap": "View Roadmap"
+  },
+  "school": {
+    "notFound": {
+      "title": "School not found",
+      "description": "The school portal you are looking for does not exist.",
+      "cta": "Go to LerniaLMS"
+    },
+    "fallbackDescription": "Welcome to the learning portal. Sign in to continue to your classes, materials, and assignments.",
+    "teacherLogin": "Teacher login",
+    "studentLogin": "Student login",
+    "features": {
+      "courses": {
+        "title": "Courses and materials",
+        "text": "Modules, lessons, videos, and document attachments, published when ready."
+      },
+      "quizzes": {
+        "title": "Quizzes and assignments",
+        "text": "Five question types with multiple choice auto-graded instantly."
+      },
+      "attendance": {
+        "title": "Attendance",
+        "text": "Record attendance per session or in bulk, then export to PDF and Excel."
+      },
+      "progress": {
+        "title": "Progress and certificates",
+        "text": "Track progress per lesson and issue PDF certificates on completion."
+      }
+    },
+    "forTeachers": {
+      "title": "For teachers",
+      "text": "Manage courses, quizzes, attendance, and grading."
+    },
+    "forStudents": {
+      "title": "For students",
+      "text": "Join classes, learn, and submit your work."
+    },
+    "footer": {
+      "school": "School",
+      "legal": "Legal",
+      "resources": "Resources",
+      "links": {
+        "about": "About",
+        "contact": "Contact",
+        "terms": "Terms and conditions",
+        "privacy": "Privacy policy",
+        "help": "Help center",
+        "status": "Status"
+      },
+      "fallbackText": "A learning management system powered by LerniaLMS.",
+      "poweredBy": "© {year} {school}. Powered by LerniaLMS.",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "support": "Support"
+    }
+  },
+  "contactForm": {
+    "title": "Send Us a Message",
+    "sent": {
+      "title": "Message sent",
+      "body": "Thanks for reaching out. We typically reply within one business day. If your matter is urgent, email us at"
+    },
+    "writeAnother": "Write another message",
+    "name": "Name",
+    "email": "Email",
+    "institution": "School/Institution (optional)",
+    "subject": "Subject",
+    "message": "Message",
+    "subjects": {
+      "general": "General Inquiry",
+      "technical": "Technical Support",
+      "sales": "Sales & Pricing",
+      "partnership": "Partnership Opportunity",
+      "feedback": "Feature Request/Feedback",
+      "other": "Other"
+    },
+    "send": "Send Message",
+    "sending": "Sending...",
+    "error": "We could not send your message. Please try again or email hello@lernialms.com directly.",
+    "responseNote": "We typically respond within 24 hours during business days"
+  },
+  "contact": {
+    "cta": "Contact Us"
+  },
+  "about": {
+    "meta": {
+      "title": "About LerniaLMS | Our Mission & Story",
+      "description": "Learn about LerniaLMS, our mission to transform education through technology, and the team building the future of learning management."
+    },
+    "hero": {
+      "title": "About LerniaLMS",
+      "subtitle": "Transforming education through simple, powerful, and accessible technology"
+    },
+    "mission": {
+      "title": "Our Mission",
+      "p1": "We believe that quality education should be accessible to everyone. LerniaLMS was built to empower educators with the tools they need to create engaging learning experiences without the complexity and cost of traditional learning management systems.",
+      "p2": "Our mission is to democratize education technology by providing a comprehensive, affordable, and user-friendly platform that serves schools, universities, training centers, and independent educators worldwide."
+    },
+    "story": {
+      "title": "Our Story",
+      "y2024": {
+        "tag": "2024 — The Beginning",
+        "body": "LerniaLMS was founded by a team of educators and engineers frustrated with existing learning management systems. We saw teachers spending more time fighting with software than teaching, and students struggling with confusing interfaces."
+      },
+      "y2025": {
+        "tag": "2025 — First Schools",
+        "body": "After months of development and testing with pilot schools, we launched LerniaLMS publicly. The response was overwhelming—educators loved the simplicity and students appreciated the intuitive design, which helped us grow steadily in our first year."
+      },
+      "y2026": {
+        "tag": "2026 — Scaling Up",
+        "body": "The platform now supports a broad range of institutions and learners. Our sample data reflects 120+ institutions and more than 18,000 active learners. We've added features like certificate generation, mobile-friendly experiences, and productivity tools while keeping our core promise: education technology should be simple and accessible."
+      }
+    },
+    "values": {
+      "title": "Our Values",
+      "education": {
+        "title": "Education First",
+        "description": "Every decision we make prioritizes the learning experience. We build features that help teachers teach better and students learn more effectively."
+      },
+      "simplicity": {
+        "title": "Simplicity",
+        "description": "Technology should be invisible. We obsess over user experience, removing complexity and friction so educators can focus on what matters most."
+      },
+      "accessibility": {
+        "title": "Accessibility",
+        "description": "Quality education tools shouldn't be reserved for wealthy institutions. We offer transparent, affordable pricing that grows with our customers."
+      },
+      "trust": {
+        "title": "Trust & Security",
+        "description": "We handle sensitive educational data with the highest security standards. Privacy and data protection are non-negotiable priorities."
+      },
+      "customerSuccess": {
+        "title": "Customer Success",
+        "description": "Your success is our success. We provide world-class support and actively listen to feedback to continuously improve our platform."
+      },
+      "innovation": {
+        "title": "Continuous Innovation",
+        "description": "Education evolves, and so do we. We ship new features weekly and stay ahead of educational trends and technology advances."
+      }
+    },
+    "numbers": {
+      "title": "By the Numbers",
+      "institutions": "Institutions Served",
+      "learners": "Active Learners",
+      "uptime": "Uptime SLA",
+      "support": "Support Available",
+      "sampleNote": "Figures shown are sample data for demonstration."
+    },
+    "join": {
+      "title": "Join Our Journey",
+      "body": "Whether you're a teacher, administrator, or student, we'd love to have you as part of the LerniaLMS community.",
+      "getStarted": "Get Started Free",
+      "contact": "Contact Us",
+      "careers": "View Careers"
+    }
+  },
+  "blog": {
+    "tag": "Tag",
+    "product": "Product",
+    "security": "Security",
+    "bestPractices": "Best Practices",
+    "education": "Education"
+  },
+  "careers": {
+    "meaningfulImpact": "Meaningful Impact",
+    "meaningfulImpactDescription": "Your work directly affects how students learn and how teachers teach. See the real-world impact of your efforts in classrooms every day.",
+    "earlyStage": "Early-Stage Product Team",
+    "earlyStageDescription": "Join a small team with real users and a clear mission. You'll have room to shape both the product and the way we work.",
+    "greatCulture": "Great Team Culture",
+    "greatCultureDescription": "Work with passionate, talented people who care about education. We value collaboration, learning, and work-life balance.",
+    "careerGrowth": "Career Growth",
+    "careerGrowthDescription": "Opportunities to learn, grow, and take on new challenges. We promote from within and invest in professional development.",
+    "title": "Benefits & Perks",
+    "subtitle": "Our Benefits",
+    "description": "We are not actively hiring for every role below. These examples show the kinds of people who thrive on our team — send a general application and we will keep it on file.",
+    "benefits": {
+      "title": "Benefits & Perks",
+      "competitiveSalary": "Competitive Salary",
+      "competitiveSalaryDescription": "Market-rate compensation with equity options",
+      "healthCoverage": "Health Coverage",
+      "healthCoverageDescription": "Comprehensive medical, dental, and vision",
+      "remoteFirst": "Remote-First",
+      "remoteFirstDescription": "Work from anywhere with flexible hours",
+      "unlimitedPTO": "Unlimited PTO",
+      "unlimitedPTODescription": "Take time off when you need it",
+      "learningBudget": "Learning Budget",
+      "learningBudgetDescription": "Annual allowance for courses and conferences",
+      "equipmentBudget": "Equipment Budget",
+      "equipmentBudgetDescription": "MacBook Pro, monitors, and home office setup"
+    },
+    "roles": {
+      "title": "Roles We Hire For",
+      "description": "We are not actively hiring for every role below. These examples show the kinds of people who thrive on our team — send a general application and we will keep it on file.",
+      "seniorFullStack": "Senior Full-Stack Engineer",
+      "seniorFullStackDescription": "Build core platform features with Next.js, NestJS, and PostgreSQL. 5+ years experience required.",
+      "applySenior": "Apply Now",
+      "productDesigner": "Product Designer",
+      "productDesignerDescription": "Design intuitive interfaces for educators and students. Experience with EdTech or B2B SaaS preferred.",
+      "applyProduct": "Apply Now",
+      "customerSuccess": "Customer Success Manager",
+      "customerSuccessDescription": "Help schools succeed with LerniaLMS. Education background and technical skills a plus.",
+      "applyCs": "Apply Now",
+      "devOps": "DevOps Engineer",
+      "devOpsDescription": "Scale our infrastructure and improve deployment pipelines. Experience with Kubernetes and AWS/GCP required.",
+      "applyDevOps": "Apply Now",
+      "dontSee": "Don't See Your Role?",
+      "dontSeeDescription": "We're always looking for talented people to join our team. Send us your resume and tell us why you'd be a great fit for LerniaLMS.",
+      "sendApplication": "Send General Application",
+      "learnMore": "Learn More",
+      "about": "/about",
+      "equalOpportunity": {
+        "statement": "LerniaLMS is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees."
+      }
+    }
+  },
+  "community": {
+    "discussions": "Discussions",
+    "discussionsDesc": "Ask questions, share tips, and learn from other institutions using LerniaLMS.",
+    "featureIdeas": "Feature Ideas",
+    "featureIdeasDesc": "Suggest improvements and vote on features that matter to your workflow.",
+    "bestPractices": "Best Practices",
+    "bestPracticesDesc": "Discover practical guides for courses, attendance, grading, and engagement.",
+    "communityGuidelines": "Community Guidelines",
+    "communityGuidelinesTitle": "Community Guidelines",
+    "respectful": "Be respectful and constructive - we're here to help each other.",
+    "practicalContext": "Share practical context when asking for help (role, goal, what you tried).",
+    "privacy": "Protect privacy - never share student personal data or credentials.",
+    "feedback": "Give feedback clearly and focus on the problem to solve.",
+    "getInvolved": "Get involved",
+    "getInvolvedTitle": "Get involved",
+    "getInvolvedDescription": "Have feedback or want to connect? Reach out and help shape LerniaLMS.",
+    "contact": "Contact Us",
+    "roadmap": "See Roadmap"
+  },
+  "documentation": {
+    "meta": {
+      "title": "Documentation | LerniaLMS",
+      "description": "LerniaLMS documentation: setup guides, role guides, course management, assessments, attendance, and administration."
+    },
+    "hero": {
+      "title": "Documentation",
+      "subtitle": "Everything you need to set up and run LerniaLMS for your institution."
+    },
+    "sections": {
+      "admin": {
+        "title": "Admin Guide",
+        "items": {
+          "0": "Create and manage your school workspace",
+          "1": "Invite teachers and students (single or CSV bulk)",
+          "2": "Configure classes, academic year, and settings",
+          "3": "Manage subscriptions and billing",
+          "4": "Review audit logs and user status"
+        }
+      },
+      "teacher": {
+        "title": "Teacher Guide",
+        "items": {
+          "0": "Create courses, modules, and lessons",
+          "1": "Add video links, files, and embeds",
+          "2": "Build quizzes and assignments",
+          "3": "Grade submissions and give feedback",
+          "4": "Take attendance and post announcements"
+        }
+      },
+      "student": {
+        "title": "Student Guide",
+        "items": {
+          "0": "Join classes and view enrolled courses",
+          "1": "Complete lessons and track progress",
+          "2": "Submit assignments and take quizzes",
+          "3": "View grades and attendance",
+          "4": "Receive notifications and announcements"
+        }
+      },
+      "concepts": {
+        "title": "Platform Concepts",
+        "items": {
+          "0": "Roles: Superadmin, Admin, Teacher, Student",
+          "1": "Course structure: Course → Modules → Lessons",
+          "2": "Assessment types and auto-grading",
+          "3": "Attendance sessions and reports",
+          "4": "Certificates and progress tracking"
+        }
+      }
+    },
+    "cta": {
+      "title": "Need more detail?",
+      "body": "Our Help Center covers common questions and step-by-step guides. For specific issues, contact our support team.",
+      "help": "Help Center",
+      "contact": "Contact Support"
+    }
+  },
+  "help": {
+    "meta": {
+      "title": "Help Center | LerniaLMS",
+      "description": "Find answers, guides, and support resources for using LerniaLMS. Get help with accounts, courses, assignments, attendance, and more."
+    },
+    "hero": {
+      "title": "Help Center",
+      "subtitle": "Guides, answers, and support to help you get the most out of LerniaLMS."
+    },
+    "categories": {
+      "gettingStarted": {
+        "title": "Getting Started",
+        "description": "Account setup, first login, roles, and onboarding your school."
+      },
+      "courses": {
+        "title": "Courses & Lessons",
+        "description": "Create courses, modules, lessons, and learning materials."
+      },
+      "quizzes": {
+        "title": "Quizzes & Assignments",
+        "description": "Build assessments, grade submissions, and give feedback."
+      },
+      "attendance": {
+        "title": "Attendance & Classes",
+        "description": "Manage class sessions, attendance records, and reports."
+      },
+      "security": {
+        "title": "Account & Security",
+        "description": "Passwords, roles, permissions, and account safety."
+      },
+      "billing": {
+        "title": "Billing & Plans",
+        "description": "Pricing, subscriptions, invoices, and plan changes."
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "q1": {
+          "question": "How do I create a school account?",
+          "answer": "Go to the Register page, fill in your school name, admin details, and email. After verification, you can invite teachers and students from the admin dashboard."
+        },
+        "q2": {
+          "question": "Can I import students in bulk?",
+          "answer": "Yes. Admins can upload a CSV file from the Users section to create multiple student accounts at once. Each student receives initial credentials by email."
+        },
+        "q3": {
+          "question": "How does attendance tracking work?",
+          "answer": "Teachers can open a class session and mark each student as present, absent, late, or excused. Attendance records can be exported for reporting."
+        },
+        "q4": {
+          "question": "What file types are supported for uploads?",
+          "answer": "Images (JPEG, PNG, GIF, WebP) and documents (PDF) are supported for direct uploads. For larger files or videos, paste a link from YouTube, Google Drive, or Canva."
+        },
+        "q5": {
+          "question": "How do I reset my password?",
+          "answer": "Use the “Forgot password?” link on the login page. We’ll email you a secure reset link. Admins can also send a password reset link to users."
+        },
+        "q6": {
+          "question": "Is LerniaLMS available on mobile?",
+          "answer": "Yes. LerniaLMS is mobile-responsive and can be installed as a Progressive Web App (PWA) from your browser for an app-like experience."
+        }
+      }
+    },
+    "cta": {
+      "title": "Still need help?",
+      "body": "Our support team is ready to assist you.",
+      "email": "Email Support",
+      "contact": "Contact Page"
+    }
+  },
+  "partners": {
+    "meta": {
+      "title": "Partners | LerniaLMS",
+      "description": "Partner with LerniaLMS to deliver better learning experiences. Explore integration, reseller, and strategic partnership opportunities."
+    },
+    "hero": {
+      "title": "Partner with LerniaLMS",
+      "subtitle": "We work with organizations that share our mission to make learning management simple, accessible, and effective for every institution."
+    },
+    "types": {
+      "reseller": {
+        "title": "Reseller Partners",
+        "description": "Help schools and training organizations adopt LerniaLMS in your region. Earn competitive margins, get sales enablement, and receive dedicated partner support."
+      },
+      "integration": {
+        "title": "Integration Partners",
+        "description": "Connect your product to LerniaLMS through our platform capabilities. Build integrations for payments, content, analytics, or communication tools."
+      },
+      "education": {
+        "title": "Education Partners",
+        "description": "Collaborate on curriculum delivery, teacher training, or institutional rollouts. Ideal for education consultants, foundations, and networks."
+      },
+      "strategic": {
+        "title": "Strategic Partners",
+        "description": "Work with us on larger initiatives such as regional deployments, content programs, or co-marketing for the education sector."
+      }
+    },
+    "why": {
+      "title": "Why partner with us",
+      "items": {
+        "0": "Growing product with active institutions and learners",
+        "1": "Transparent pricing and clear partner terms",
+        "2": "Dedicated partner contact and onboarding support",
+        "3": "Co-marketing opportunities for qualified partners",
+        "4": "Product roadmap shaped by real education needs",
+        "5": "Secure, modern platform built for scale"
+      }
+    },
+    "become": {
+      "title": "Become a partner",
+      "body": "Tell us about your organization and how you’d like to collaborate. Our team will get back to you within 2 business days.",
+      "contact": "Contact Partnerships",
+      "general": "General Contact"
+    }
+  },
+  "press": {
+    "meta": {
+      "title": "Press | LerniaLMS",
+      "description": "LerniaLMS press resources, company facts, and media contact information for journalists and content creators."
+    },
+    "hero": {
+      "title": "Press & Media",
+      "subtitle": "Resources and information for journalists, analysts, and content creators covering LerniaLMS and the future of learning management."
+    },
+    "overview": {
+      "title": "Company overview",
+      "p1": "LerniaLMS is a general-purpose learning management system built for schools, universities, training institutes, and course providers. The platform brings materials, assignments, quizzes, grades, attendance, announcements, and progress tracking into one simple, modern workspace.",
+      "p2": "Our mission is to make education technology accessible and easy to use, so educators can focus on teaching and learners can focus on learning."
+    },
+    "stats": {
+      "institutions": "Institutions served",
+      "learners": "Active learners",
+      "founded": "Founded",
+      "uptime": "Uptime target"
+    },
+    "sampleNote": "Figures shown are sample data for demonstration.",
+    "media": {
+      "title": "Media inquiries",
+      "body": "For interviews, product information, or press assets, please contact our team. We aim to respond to media requests within 1–2 business days."
+    },
+    "brand": {
+      "title": "Brand guidelines",
+      "bodyPrefix": "When referencing LerniaLMS, please use the full product name “LerniaLMS” (one word, LMS capitalized). Do not alter the logo colors or proportions. For official brand assets, contact us at"
+    }
+  },
+  "security": {
+    "meta": {
+      "title": "Security | LerniaLMS",
+      "description": "Learn about LerniaLMS security practices, data protection, authentication safeguards, and how to report vulnerabilities."
+    },
+    "hero": {
+      "title": "Security at LerniaLMS",
+      "subtitle": "We take the security of your institution's data seriously. Here’s how we protect the LerniaLMS platform."
+    },
+    "practices": {
+      "encryption": {
+        "title": "Encryption in Transit",
+        "description": "All traffic is served over HTTPS/TLS to protect data between your browser and our servers."
+      },
+      "auth": {
+        "title": "Secure Authentication",
+        "description": "Password hashing with bcrypt, JWT access tokens, and refresh token rotation."
+      },
+      "access": {
+        "title": "Role-Based Access Control",
+        "description": "Granular permissions for Superadmin, Admin, Teacher, and Student roles to limit data access appropriately."
+      },
+      "hardening": {
+        "title": "Infrastructure Hardening",
+        "description": "Security headers (CSP, HSTS, frameguard), rate limiting, CSRF protection, and input validation."
+      },
+      "audit": {
+        "title": "Audit & Monitoring",
+        "description": "Audit logging for sensitive actions and monitoring to detect suspicious activity."
+      },
+      "account": {
+        "title": "Account Protections",
+        "description": "Account lockout after repeated failed logins, secure password reset flows, and email verification."
+      }
+    },
+    "report": {
+      "title": "Report a vulnerability",
+      "before": "If you discover a security issue, please report it responsibly. Email us at",
+      "after": "with details and steps to reproduce. We will acknowledge your report and work to resolve valid issues promptly.",
+      "p2": "Please do not publicly disclose vulnerabilities before we have had a chance to investigate and remediate."
+    }
+  },
+  "status": {
+    "meta": {
+      "title": "System Status | LerniaLMS",
+      "description": "Current operational status of LerniaLMS services including web app, API, authentication, and file storage."
+    },
+    "hero": {
+      "title": "System Status",
+      "subtitle": "Current operational status for LerniaLMS services."
+    },
+    "banner": {
+      "all": "All Systems Operational",
+      "none": "No active incidents reported."
+    },
+    "operational": "Operational",
+    "services": {
+      "web": {
+        "name": "Web Application",
+        "note": "Dashboard, landing pages, and user interfaces"
+      },
+      "api": {
+        "name": "API",
+        "note": "Core REST API for all platform operations"
+      },
+      "auth": {
+        "name": "Authentication",
+        "note": "Login, registration, sessions, and OAuth"
+      },
+      "storage": {
+        "name": "File Storage",
+        "note": "Uploads, documents, and media delivery"
+      },
+      "email": {
+        "name": "Email Delivery",
+        "note": "Transactional emails and notifications"
+      },
+      "database": {
+        "name": "Database",
+        "note": "Primary data store and backups"
+      }
+    },
+    "history": {
+      "title": "Incident history",
+      "none": "No incidents in the past 90 days.",
+      "contactPrefix": "If you are experiencing an issue not reflected here, please contact"
+    }
+  },
+  "terms": {
+    "meta": {
+      "title": "Terms and Conditions | LerniaLMS",
+      "description": "The terms that govern the use of LerniaLMS, including accounts, acceptable use, billing, content ownership, and support."
+    },
+    "title": "Terms and Conditions",
+    "updated": "Last updated: December 2026",
+    "sections": {
+      "s1": {
+        "title": "1. Acceptance of these terms",
+        "p1": "These Terms and Conditions (the \"Terms\") govern your access to and use of LerniaLMS, including our website, web application, and related services (collectively, the \"Service\"). By creating an account, accessing, or using the Service, you agree to be bound by these Terms.",
+        "p2": "If you are using the Service on behalf of a school, university, training institute, or other organization, you represent that you have authority to bind that organization, and \"you\" refers to both you and the organization.",
+        "p3": "If you do not agree to these Terms, do not access or use the Service."
+      },
+      "s2": {
+        "title": "2. The Service",
+        "p1": "LerniaLMS is a general-purpose learning management system that helps institutions deliver courses, materials, assignments, quizzes, grades, attendance, announcements, and progress tracking in one workspace.",
+        "p2": "We may update, improve, or modify features from time to time. We aim to avoid material reductions in functionality during an active paid subscription, but we do not guarantee that every feature will remain available indefinitely."
+      },
+      "s3": {
+        "title": "3. Accounts and eligibility",
+        "p1": "You must provide accurate account information and keep it up to date. You are responsible for maintaining the confidentiality of your login credentials and for all activity that occurs under your account.",
+        "p2": "Institution administrators are responsible for creating, managing, and removing user accounts within their workspace, and for ensuring that users have the appropriate role and permissions.",
+        "p3": "You must be old enough to consent to the processing of your personal data in your jurisdiction, or have consent from a parent, guardian, or institution as required by applicable law.",
+        "p4": "Notify us promptly at hello@lernialms.com if you suspect unauthorized access to your account or any security incident affecting your institution."
+      },
+      "s4": {
+        "title": "4. Acceptable use",
+        "p1": "You agree not to misuse the Service. In particular, you must not:",
+        "p2": "• attempt to access data, accounts, or systems that do not belong to you;",
+        "p3": "• upload or distribute malware, unlawful content, or content that infringes the rights of others;",
+        "p4": "• interfere with the operation, security, or integrity of the Service, including through excessive automated requests or circumvention of rate limits;",
+        "p5": "• impersonate another person or misrepresent your affiliation with an institution;",
+        "p6": "• use the Service to send spam, harass others, or violate applicable education, privacy, or data protection laws.",
+        "p7": "We may suspend or terminate accounts that violate these rules, and we may report unlawful activity to the appropriate authorities."
+      },
+      "s5": {
+        "title": "5. Institution responsibilities and student data",
+        "p1": "Institutions are responsible for the content and data they submit to the Service, including student records, grades, attendance, and learning materials. Institutions must have the necessary rights, consents, and legal basis to process that data.",
+        "p2": "Where an institution uses the Service to process student personal data, the institution acts as the data controller and LerniaLMS acts as a data processor, except where we determine the purposes and means of processing as a controller (for example, account and billing data).",
+        "p3": "Institutions must configure roles and permissions appropriately and must not use the Service to collect more personal data than is necessary for their educational purposes."
+      },
+      "s6": {
+        "title": "6. Courses, content, and intellectual property",
+        "p1": "You retain ownership of the content you create or upload to the Service, including course materials, assignments, and feedback. You grant LerniaLMS a limited, non-exclusive license to host, store, process, and display that content solely to provide and improve the Service.",
+        "p2": "The Service itself, including its software, design, trademarks, and documentation, is owned by LerniaLMS or its licensors and is protected by intellectual property laws. These Terms do not grant you any right to use our branding without prior written permission.",
+        "p3": "You are responsible for ensuring that content you upload does not infringe copyright, privacy, or other rights. We may remove content that we reasonably believe violates these Terms or applicable law."
+      },
+      "s7": {
+        "title": "7. Billing, plans, and subscriptions",
+        "p1": "Paid plans are billed per active student per month unless otherwise agreed in writing. The applicable rate depends on the plan and the number of active students in your workspace. Current pricing is published on our Pricing page.",
+        "p2": "The Free plan is available for the first 10 students and is subject to fair-use limits described on our Pricing page. We may change plan limits or pricing with reasonable notice.",
+        "p3": "Subscriptions renew automatically at the end of each billing period unless cancelled before renewal. By subscribing, you authorize us and our payment providers to charge the applicable fees, taxes, and any agreed add-ons.",
+        "p4": "Invoices are due according to the terms shown at checkout. Late or failed payments may result in suspension of paid features after reasonable notice."
+      },
+      "s8": {
+        "title": "8. Cancellation, refunds, and plan changes",
+        "p1": "You may upgrade, downgrade, or cancel your subscription at any time from your administrator dashboard or by contacting us. Downgrades and cancellations take effect at the end of the current billing period unless otherwise stated.",
+        "p2": "Except where required by law or expressly agreed in writing, fees already paid are non-refundable. If you cancel, you retain access to paid features until the end of the period you have already paid for.",
+        "p3": "We may offer refunds or credits at our discretion, for example in cases of prolonged service failure or billing errors."
+      },
+      "s9": {
+        "title": "9. Third-party services",
+        "p1": "The Service may integrate with or link to third-party products and services, such as payment providers, email delivery providers, video platforms, or embedded content. Your use of those services is governed by their own terms and privacy policies.",
+        "p2": "We are not responsible for the availability, security, or content of third-party services, and we do not endorse them unless expressly stated."
+      },
+      "s10": {
+        "title": "10. Availability, support, and changes",
+        "p1": "We work to keep the Service available and secure, but we do not guarantee uninterrupted or error-free operation. Scheduled maintenance, security updates, and events outside our reasonable control may affect availability.",
+        "p2": "Support is provided through the channels listed on our Contact page. Response times may vary by plan and by the nature of the request.",
+        "p3": "We may update these Terms from time to time. If we make material changes, we will provide reasonable notice through the Service or by email. Continued use of the Service after the effective date constitutes acceptance of the updated Terms."
+      },
+      "s11": {
+        "title": "11. Disclaimers",
+        "p1": "To the maximum extent permitted by law, the Service is provided \"as is\" and \"as available\", without warranties of any kind, whether express or implied, including warranties of merchantability, fitness for a particular purpose, and non-infringement.",
+        "p2": "LerniaLMS is an educational management tool. It does not provide legal, academic, or professional advice, and it does not replace the judgment of educators or administrators."
+      },
+      "s12": {
+        "title": "12. Limitation of liability",
+        "p1": "To the maximum extent permitted by law, LerniaLMS and its team will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, profits, revenue, or goodwill, arising out of or related to your use of the Service.",
+        "p2": "Our total liability for any claim arising out of or relating to these Terms or the Service will not exceed the amount you paid to LerniaLMS for the Service in the twelve months preceding the event giving rise to the claim.",
+        "p3": "Nothing in these Terms limits liability that cannot be limited under applicable law."
+      },
+      "s13": {
+        "title": "13. Termination",
+        "p1": "You may stop using the Service and cancel your account at any time. We may suspend or terminate access if you materially breach these Terms, fail to pay applicable fees, or use the Service in a way that creates risk for other users or for LerniaLMS.",
+        "p2": "Upon termination, your right to use the Service ends. We may retain or delete data in accordance with our Privacy Policy and applicable legal obligations. Institutions should export any data they need before terminating their account."
+      },
+      "s14": {
+        "title": "14. Governing law and disputes",
+        "p1": "These Terms are governed by the laws applicable in the jurisdiction where LerniaLMS is established, without regard to conflict-of-law rules. Before filing a formal claim, you agree to contact us and attempt to resolve the dispute in good faith.",
+        "p2": "If a dispute cannot be resolved informally, it will be subject to the exclusive jurisdiction of the competent courts in that jurisdiction, unless mandatory consumer protection laws provide otherwise."
+      },
+      "s15": {
+        "title": "15. Contact",
+        "p1": "Questions about these Terms? Contact us at hello@lernialms.com or through our Contact page."
+      }
+    }
+  },
+  "privacy": {
+    "meta": {
+      "title": "Privacy Policy | LerniaLMS",
+      "description": "How LerniaLMS collects, uses, shares, and protects personal data, and the rights available to users and institutions."
+    },
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 2026",
+    "sections": {
+      "s1": {
+        "title": "1. Overview",
+        "p1": "LerniaLMS respects your privacy. This Privacy Policy explains what personal data we collect, why we collect it, how we use and share it, and the choices available to you.",
+        "p2": "This policy applies to our website, web application, and related services. Where an institution uses LerniaLMS to manage student and staff data, the institution is generally the data controller and LerniaLMS acts as a data processor. For account, billing, and website data that we determine ourselves, LerniaLMS acts as the data controller."
+      },
+      "s2": {
+        "title": "2. Data we collect",
+        "p1": "We collect the following categories of information:",
+        "p2": "• Account data: name, email address, role, institution, and authentication details.",
+        "p3": "• Profile data: optional profile information such as phone number, photo, class, or student identifiers provided by your institution.",
+        "p4": "• Educational data: courses, enrollments, lessons, assignments, quiz responses, grades, attendance records, certificates, and progress information.",
+        "p5": "• Communication data: announcements, messages, feedback, and support requests you send to us.",
+        "p6": "• Technical data: IP address, browser type, device information, approximate location derived from IP, and usage events needed to operate and secure the Service.",
+        "p7": "• Billing data: plan, subscription status, invoice history, and limited payment details processed by our payment providers. We do not store full card numbers."
+      },
+      "s3": {
+        "title": "3. How we use personal data",
+        "p1": "We use personal data to provide and operate the Service, including creating accounts, authenticating users, delivering courses, recording attendance, calculating grades, issuing certificates, and displaying relevant information to the right roles.",
+        "p2": "We also use data to maintain security, detect fraud and abuse, enforce rate limits, troubleshoot issues, provide support, send service-related notifications, and improve the product.",
+        "p3": "Where permitted and with appropriate controls, we may use aggregated or de-identified information to understand usage trends and improve LerniaLMS. We do not sell personal data."
+      },
+      "s4": {
+        "title": "4. Legal bases",
+        "p1": "Where the GDPR or similar laws apply, we rely on the following legal bases: performance of a contract (providing the Service), legitimate interests (security, product improvement, and essential operations), consent (where required, such as certain communications or optional features), and legal obligations (for example, tax and accounting requirements).",
+        "p2": "Institutions are responsible for identifying the legal basis for the educational data they process through the Service."
+      },
+      "s5": {
+        "title": "5. Cookies and similar technologies",
+        "p1": "We use essential cookies to keep users signed in, protect against cross-site request forgery, and maintain security. We may also use preference cookies to remember settings such as theme or language.",
+        "p2": "Where analytics cookies are used, they help us understand how the Service is used so we can improve performance and usability. You can manage cookies through your browser settings, but disabling essential cookies may prevent you from signing in.",
+        "p3": "For more detail, see our Cookie Policy."
+      },
+      "s6": {
+        "title": "6. How we share data",
+        "p1": "We share personal data only as needed to operate the Service and as described in this policy:",
+        "p2": "• With your institution and authorized staff, according to the roles and permissions configured in your workspace.",
+        "p3": "• With service providers that help us host infrastructure, deliver email, process payments, store files, monitor reliability, and secure the platform. These providers are bound by contractual confidentiality and data protection obligations.",
+        "p4": "• With authorities when required by law, legal process, or to protect the rights, safety, and security of users, institutions, or LerniaLMS.",
+        "p5": "• In connection with a merger, acquisition, financing, or sale of assets, subject to appropriate confidentiality protections.",
+        "p6": "We do not sell personal data or share it with advertisers for their own marketing."
+      },
+      "s7": {
+        "title": "7. Data retention",
+        "p1": "We retain personal data for as long as needed to provide the Service, comply with legal obligations, resolve disputes, and enforce agreements. Retention periods vary depending on the type of data and the requirements of the institution.",
+        "p2": "When an institution terminates its workspace, we delete or de-identify its data within a reasonable period, subject to backup retention cycles and legal obligations. Institutions can request export or deletion of their data as described in their agreement and applicable law."
+      },
+      "s8": {
+        "title": "8. Security",
+        "p1": "We use administrative, technical, and organizational safeguards designed to protect personal data, including encryption in transit, password hashing, role-based access control, rate limiting, CSRF protection, security headers, account lockout protections, and audit logging for sensitive actions.",
+        "p2": "No system is completely secure. If you discover a vulnerability or suspect a security incident, please contact hello@lernialms.com responsibly."
+      },
+      "s9": {
+        "title": "9. Children and student data",
+        "p1": "LerniaLMS is designed for educational institutions and is not intended for independent use by young children. Student accounts are typically created and managed by schools or institutions.",
+        "p2": "Institutions are responsible for obtaining any required parental or guardian consent and for configuring the Service in a way that complies with applicable student privacy laws. We process student data according to the institution's instructions and our agreement with the institution."
+      },
+      "s10": {
+        "title": "10. Your rights",
+        "p1": "Depending on your location, you may have the right to access, correct, delete, restrict, or object to the processing of your personal data, and to request a portable copy of the data you provided.",
+        "p2": "If your data is managed by an institution, please contact that institution first, as it is generally responsible for handling your request. We will assist institutions as required by law.",
+        "p3": "To exercise your rights directly with LerniaLMS, contact hello@lernialms.com. We may need to verify your identity before fulfilling a request and will respond within the time required by applicable law."
+      },
+      "s11": {
+        "title": "11. International transfers",
+        "p1": "LerniaLMS may process and store data in countries other than your own. Where we transfer personal data across borders, we use appropriate safeguards required by applicable law, such as standard contractual clauses or equivalent mechanisms."
+      },
+      "s12": {
+        "title": "12. Changes to this policy",
+        "p1": "We may update this Privacy Policy from time to time to reflect changes in our practices, technology, or legal requirements. If we make material changes, we will provide reasonable notice through the Service or by email. The \"Last updated\" date at the top of this page indicates when the policy was last revised."
+      },
+      "s13": {
+        "title": "13. Contact",
+        "p1": "For privacy questions, security reports, or general questions, contact hello@lernialms.com."
+      }
+    }
+  },
+  "cookie": {
+    "meta": {
+      "title": "Cookie Policy | LerniaLMS",
+      "description": "Learn how LerniaLMS uses cookies and similar technologies to provide, secure, and improve the service."
+    },
+    "title": "Cookie Policy",
+    "updated": "Last updated: December 4, 2026",
+    "what": {
+      "title": "What are cookies?",
+      "body": "Cookies are small text files stored on your device when you visit a website. They help websites remember information about your visit, such as your login session and preferences."
+    },
+    "how": {
+      "title": "How we use cookies",
+      "intro": "LerniaLMS uses cookies and similar technologies for the following purposes:",
+      "essential": {
+        "title": "Essential cookies:",
+        "body": "Required for authentication, session management, security (CSRF protection), and core functionality. These cannot be disabled."
+      },
+      "preference": {
+        "title": "Preference cookies:",
+        "body": "Remember your settings such as theme or language preferences."
+      },
+      "analytics": {
+        "title": "Analytics cookies:",
+        "body": "Help us understand how the platform is used so we can improve performance and user experience."
+      }
+    },
+    "third": {
+      "title": "Third-party cookies",
+      "body": "Some features may involve third-party services (e.g., embedded content, payment providers). These services may set their own cookies according to their policies."
+    },
+    "managing": {
+      "title": "Managing cookies",
+      "body": "You can control cookies through your browser settings. Disabling essential cookies may prevent you from signing in or using LerniaLMS properly."
+    },
+    "contact": {
+      "title": "Contact",
+      "prefix": "For questions about this Cookie Policy, contact"
+    }
+  },
+  "gdpr": {
+    "meta": {
+      "title": "GDPR | LerniaLMS",
+      "description": "LerniaLMS commitment to GDPR compliance, data subject rights, and how we handle personal data for EU users."
+    },
+    "title": "GDPR Compliance",
+    "updated": "Last updated: December 4, 2026",
+    "commitment": {
+      "title": "Our commitment",
+      "body": "LerniaLMS is committed to protecting the personal data of users in the European Union in accordance with the General Data Protection Regulation (GDPR). We act as a data processor for school-managed data and as a data controller for account and platform data we collect directly."
+    },
+    "rights": {
+      "title": "Data subject rights",
+      "intro": "Under GDPR, you have the right to:",
+      "access": {
+        "title": "Access",
+        "body": "- request a copy of personal data we hold about you."
+      },
+      "rectification": {
+        "title": "Rectification",
+        "body": "- request correction of inaccurate data."
+      },
+      "erasure": {
+        "title": "Erasure",
+        "body": "- request deletion of your personal data, subject to legal obligations."
+      },
+      "restriction": {
+        "title": "Restriction",
+        "body": "- request limited processing in certain circumstances."
+      },
+      "portability": {
+        "title": "Portability",
+        "body": "- receive your data in a structured, machine-readable format."
+      },
+      "objection": {
+        "title": "Objection",
+        "body": "- object to processing based on legitimate interests."
+      }
+    },
+    "processing": {
+      "title": "Data processing",
+      "body": "We process personal data only for legitimate educational and platform purposes: providing the LMS service, managing accounts, communication, security, and service improvement. We do not sell personal data."
+    },
+    "retention": {
+      "title": "Data retention & deletion",
+      "body": "We retain data for as long as necessary to provide the service or as required by law. Institutions can request deletion of school data upon account termination, subject to backup retention policies."
+    },
+    "dpo": {
+      "title": "Contact our DPO",
+      "before": "For GDPR-related requests or questions, contact us at",
+      "after": ". We will respond within the timelines required by applicable law."
+    }
+  },
+  "customPricing": {
+    "meta": {
+      "title": "Custom Pricing | LerniaLMS",
+      "description": "Request a custom pricing plan tailored to the needs of your institution."
+    },
+    "badge": "Custom pricing",
+    "title": "Tell us what your institution needs.",
+    "subtitle": "Send your requirements and we will prepare a custom package. After approval from our team, you will receive a 6-digit code that can be pasted in your admin dashboard to activate the custom plan.",
+    "success": {
+      "title": "Request submitted",
+      "bodyBefore": "Your request for",
+      "bodyAfter": "is waiting for approval.",
+      "codeLabel": "Your 6-digit code",
+      "codeNoteBefore": "Keep this code safe. Paste it in your admin dashboard under",
+      "codeNoteStrong": "Plans & billing → Redeem custom pricing code",
+      "codeNoteAfter": "after approval.",
+      "register": "Register school",
+      "viewPlans": "View standard plans"
+    },
+    "form": {
+      "requestingAccount": "Requesting account",
+      "signedInAdmin": "Signed-in admin",
+      "locked": "This request and its code are locked to this account.",
+      "institution": "Institution name",
+      "institutionPlaceholder": "Springfield Academy",
+      "phone": "Phone (optional)",
+      "phonePlaceholder": "+62 812 3456 7890",
+      "students": "Students needed",
+      "teachers": "Teachers needed",
+      "proposedPrice": "Proposed price per student (Rp)",
+      "proposedPriceHint": "Your proposed price per student per month. Sysadmin will review and may counter-offer.",
+      "cycle": "Billing cycle",
+      "cycleMonthly": "Monthly (1 month)",
+      "cycleQuarterly": "Quarterly (3 months)",
+      "cycleSemiannual": "Semi-annual (6 months)",
+      "cycleAnnual": "Annual (12 months)",
+      "cycleHint": "How often you want to be billed for the subscription.",
+      "needs": "What do you need? (optional)",
+      "needsPlaceholder": "Describe your needs, for example: custom branding, more storage, or priority support.",
+      "submit": "Submit request",
+      "submitting": "Submitting…"
+    },
+    "errors": {
+      "institution": "Institution name is required.",
+      "students": "Students must be at least 1.",
+      "teachers": "Teachers must be at least 1.",
+      "submit": "Submission failed. Please try again."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong or the page has moved.",
+    "back": "Back to home"
+  },
+  "slug": {
+    "meta": {
+      "notFound": "Page not found"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "back": "Back home"
+    }
+  },
+  "preview.attendance": "Attendance",
+  "preview.classProgress": "Class progress",
+  "preview.courses": "Courses",
+  "preview.dashboard": "Dashboard",
+  "preview.enrollmentTrend": "Enrollment trend",
+  "preview.productPreview": "Product preview",
+  "preview.quizzesInProgress": "Quizzes in progress",
+  "preview.students": "Students",
+  "preview.teachers": "Teachers",
+  "preview.welcome": "Welcome",
+  "meta": {
+    "title": "Community | LerniaLMS",
+    "description": "Join the LerniaLMS community to connect with educators, share feedback, and learn best practices."
+  },
+  "numbers": {
+    "institutions": "120+",
+    "institutionsLabel": "Institutions",
+    "courses": "18.4K+",
+    "coursesLabel": "Courses",
+    "students": "99.9%",
+    "studentsLabel": "Uptime",
+    "uptime": "24/7",
+    "uptimeLabel": "Support"
+  },
+  "equalOpportunity": {
+    "statement": "LerniaLMS is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees."
+  }
+}

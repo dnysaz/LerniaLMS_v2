@@ -1,22 +1,24 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 import { ApiError, contactApi } from "@/lib/api";
 
 const subjects = [
-  { value: "General Inquiry", label: "General Inquiry" },
-  { value: "Technical Support", label: "Technical Support" },
-  { value: "Sales & Pricing", label: "Sales & Pricing" },
-  { value: "Partnership Opportunity", label: "Partnership Opportunity" },
-  { value: "Feature Request/Feedback", label: "Feature Request/Feedback" },
-  { value: "Other", label: "Other" },
+  { value: "General Inquiry", key: "general" },
+  { value: "Technical Support", key: "technical" },
+  { value: "Sales & Pricing", key: "sales" },
+  { value: "Partnership Opportunity", key: "partnership" },
+  { value: "Feature Request/Feedback", key: "feedback" },
+  { value: "Other", key: "other" },
 ];
 
 type Status = "idle" | "sending" | "sent";
 
 export function ContactForm() {
+  const t = useTranslations("landing.contactForm");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -48,24 +50,23 @@ export function ContactForm() {
       setError(
         err instanceof ApiError
           ? err.message
-          : "We could not send your message. Please try again or email hello@lernialms.com directly.",
+          : t("error"),
       );
     }
   }
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-8">
-      <h2 className="text-2xl font-bold">Send Us a Message</h2>
+      <h2 className="text-2xl font-bold">{t("title")}</h2>
 
       {status === "sent" ? (
         <div className="mt-6 rounded-xl border border-green-500/20 bg-green-500/5 p-6">
           <div className="flex items-center gap-2 font-bold text-green-600">
             <Icon name="check-circle" className="h-5 w-5" />
-            Message sent
+            {t("sent.title")}
           </div>
           <p className="mt-2 text-sm text-mute">
-            Thanks for reaching out. We typically reply within one business day.
-            If your matter is urgent, email us at{" "}
+            {t("sent.body")}{" "}
             <a
               href="mailto:hello@lernialms.com"
               className="font-semibold text-brand hover:underline"
@@ -82,14 +83,14 @@ export function ContactForm() {
             }}
             className="mt-4 text-sm font-semibold text-brand hover:underline"
           >
-            Write another message
+            {t("writeAnother")}
           </button>
         </div>
       ) : (
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="name" className="block text-sm font-semibold">
-              Name
+              {t("name")}
             </label>
             <input
               type="text"
@@ -105,7 +106,7 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="email" className="block text-sm font-semibold">
-              Email
+              {t("email")}
             </label>
             <input
               type="email"
@@ -120,7 +121,7 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="institution" className="block text-sm font-semibold">
-              School/Institution (optional)
+              {t("institution")}
             </label>
             <input
               type="text"
@@ -134,7 +135,7 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="subject" className="block text-sm font-semibold">
-              Subject
+              {t("subject")}
             </label>
             <select
               id="subject"
@@ -143,7 +144,7 @@ export function ContactForm() {
             >
               {subjects.map((subject) => (
                 <option key={subject.value} value={subject.value}>
-                  {subject.label}
+                  {t(`subjects.${subject.key}`)}
                 </option>
               ))}
             </select>
@@ -151,7 +152,7 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="message" className="block text-sm font-semibold">
-              Message
+              {t("message")}
             </label>
             <textarea
               id="message"
@@ -187,13 +188,13 @@ export function ContactForm() {
             disabled={status === "sending"}
             className="w-full rounded-xl bg-brand py-3 font-bold text-onb transition-colors hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {status === "sending" ? "Sending..." : "Send Message"}
+            {status === "sending" ? t("sending") : t("send")}
           </button>
         </form>
       )}
 
       <p className="mt-4 text-center text-xs text-mute">
-        We typically respond within 24 hours during business days
+        {t("responseNote")}
       </p>
     </section>
   );

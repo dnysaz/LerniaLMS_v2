@@ -1,6 +1,10 @@
+import { getTranslations } from "next-intl/server";
+
 import { Icon } from "@/components/ui/Icon";
 
-export function Features() {
+export async function Features() {
+  const t = await getTranslations("landing.features");
+
   return (
     <section id="features" className="band b-features">
       <span
@@ -18,7 +22,7 @@ export function Features() {
 
       <div className="wrap mx-auto max-w-[1600px] px-6 py-16 lg:px-14">
         <h2 className="rv max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
-          Everything your class needs, without the hassle.
+          {t("title")}
         </h2>
 
         <div className="mt-12 grid gap-4 md:grid-cols-12">
@@ -26,15 +30,10 @@ export function Features() {
             <span className="ico">
               <Icon name="quiz" />
             </span>
-            <h3 className="mt-4 text-2xl font-bold">Quizzes and assignments</h3>
-            <p className="mt-1 max-w-md text-mute">
-              Five question types and assignments. Multiple choice auto-graded.
-            </p>
+            <h3 className="mt-4 text-2xl font-bold">{t("quizzes.title")}</h3>
+            <p className="mt-1 max-w-md text-mute">{t("quizzes.description")}</p>
 
-            <p className="mt-4 text-sm text-mute">
-              Multiple choice, short answer, video assignment, link assignment, and
-              file upload.
-            </p>
+            <p className="mt-4 text-sm text-mute">{t("quizzes.extra")}</p>
           </div>
 
           <div
@@ -44,39 +43,30 @@ export function Features() {
             <span className="ico">
               <Icon name="ok" />
             </span>
-            <h3 className="mt-4 text-2xl font-bold">Attendance</h3>
-            <p className="mt-1 opacity-85">
-              Record attendance per session or in bulk. Export to PDF and Excel.
-            </p>
+            <h3 className="mt-4 text-2xl font-bold">{t("attendance.title")}</h3>
+            <p className="mt-1 opacity-85">{t("attendance.description")}</p>
           </div>
 
           <div className="tile rv md:col-span-4">
             <span className="ico">
               <Icon name="book" />
             </span>
-            <h3 className="mt-4 text-xl font-bold">Courses and materials</h3>
-            <p className="mt-1 text-mute">
-              Modules, lessons, YouTube videos, and document attachments. Published when
-              ready.
-            </p>
+            <h3 className="mt-4 text-xl font-bold">{t("courses.title")}</h3>
+            <p className="mt-1 text-mute">{t("courses.description")}</p>
           </div>
 
           <div className="tile rv md:col-span-4">
             <span className="ico">
               <Icon name="mega" />
             </span>
-            <h3 className="mt-4 text-xl font-bold">Announcements</h3>
-            <p className="mt-1 text-mute">
-              Pin important info and schedule publish time.
-            </p>
+            <h3 className="mt-4 text-xl font-bold">{t("announcements.title")}</h3>
+            <p className="mt-1 text-mute">{t("announcements.description")}</p>
             <div
               className="panel mt-4 flex items-start gap-3 p-3 text-sm"
               aria-hidden="true"
             >
               <i className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-sun" />
-              <span className="font-semibold">
-                Midterm exam starts next Monday.
-              </span>
+              <span className="font-semibold">{t("announcements.example")}</span>
             </div>
           </div>
 
@@ -84,11 +74,8 @@ export function Features() {
             <span className="ico">
               <Icon name="award" />
             </span>
-            <h3 className="mt-4 text-xl font-bold">Progress and certificates</h3>
-            <p className="mt-1 text-mute">
-              Track progress per lesson. PDF certificates issued automatically when a course
-              is completed.
-            </p>
+            <h3 className="mt-4 text-xl font-bold">{t("progress.title")}</h3>
+            <p className="mt-1 text-mute">{t("progress.description")}</p>
           </div>
 
           <div className="tile rv grid gap-6 md:col-span-12 md:grid-cols-2">
@@ -97,11 +84,8 @@ export function Features() {
                 <Icon name="upload" />
               </span>
               <div>
-                <h3 className="font-bold">Bulk accounts</h3>
-                <p className="mt-1 text-sm text-mute">
-                  Upload CSV to create student accounts. Initial passwords are sent
-                  by email.
-                </p>
+                <h3 className="font-bold">{t("bulk.title")}</h3>
+                <p className="mt-1 text-sm text-mute">{t("bulk.description")}</p>
               </div>
             </div>
 
@@ -110,10 +94,8 @@ export function Features() {
                 <Icon name="shield" />
               </span>
               <div>
-                <h3 className="font-bold">Role-based access</h3>
-                <p className="mt-1 text-sm text-mute">
-                  Each user only sees their own dashboard.
-                </p>
+                <h3 className="font-bold">{t("access.title")}</h3>
+                <p className="mt-1 text-sm text-mute">{t("access.description")}</p>
               </div>
             </div>
           </div>

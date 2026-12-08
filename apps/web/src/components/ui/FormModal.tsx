@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 
 export type FormModalSize = "md" | "lg" | "xl";
@@ -33,13 +34,14 @@ export function FormModal({
   onClose,
   children,
   size = "lg",
-  cancelLabel = "Cancel",
-  submitLabel = "Save",
+  cancelLabel,
+  submitLabel,
   submitting = false,
   onSubmit,
   draftSavedLabel,
   inline = false,
 }: FormModalProps) {
+  const t = useTranslations("common");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -87,7 +89,7 @@ export function FormModal({
         </div>
         <button
           type="button"
-          aria-label={inline ? "Back" : "Close"}
+          aria-label={inline ? t("back") : t("close")}
           onClick={onClose}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-mute transition-colors hover:border-brand hover:text-brand"
         >
@@ -113,7 +115,7 @@ export function FormModal({
             onClick={onClose}
             className="btn btn-o px-4 py-2.5 text-sm"
           >
-            {cancelLabel}
+            {cancelLabel ?? t("cancel")}
           </button>
           {onSubmit ? (
             <button
@@ -122,7 +124,7 @@ export function FormModal({
               disabled={submitting}
               className="btn btn-p px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? "Saving…" : submitLabel}
+              {submitting ? t("saving") : (submitLabel ?? t("save"))}
             </button>
           ) : null}
         </div>

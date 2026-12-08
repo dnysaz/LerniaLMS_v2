@@ -2,13 +2,16 @@ import type { IconName } from "@/components/ui/Icon";
 
 export type NavItem = {
   icon: IconName;
-  title: string;
-  description: string;
+  /** Key under `landing.nav.items`. */
+  key: string;
   href: string;
+  /** Literal description (for example a URL) shown instead of a translated one. */
+  description?: string;
 };
 
 export type NavGroup = {
-  label: string;
+  /** Key under `landing.nav.groups`. */
+  key: string;
   href: string;
   columns: 2 | 3 | 4;
   items: NavItem[];
@@ -16,7 +19,8 @@ export type NavGroup = {
 
 export type Role = {
   icon: IconName;
-  name: string;
+  /** Key under `landing.roles.list`. */
+  key: string;
   path: string;
   href: string;
   perks: string[];
@@ -31,11 +35,6 @@ export type Plan = {
   cta: string;
 };
 
-export type Faq = {
-  question: string;
-  answer: string;
-};
-
 export type Lesson = {
   icon: IconName;
   title: string;
@@ -44,133 +43,48 @@ export type Lesson = {
 
 export const navGroups: NavGroup[] = [
   {
-    label: "Features",
+    key: "features",
     href: "/#features",
     columns: 3,
     items: [
-      {
-        icon: "book",
-        title: "Courses and materials",
-        description: "Modules, lessons, videos, documents",
-        href: "/#features",
-      },
-      {
-        icon: "quiz",
-        title: "Quizzes and assignments",
-        description: "Five question types, auto grading",
-        href: "/#features",
-      },
-      {
-        icon: "ok",
-        title: "Attendance",
-        description: "Record and export to PDF or Excel",
-        href: "/#features",
-      },
-      {
-        icon: "mega",
-        title: "Announcements",
-        description: "Pin and schedule info",
-        href: "/#features",
-      },
-      {
-        icon: "award",
-        title: "Progress and certificates",
-        description: "Track learning, print certificates",
-        href: "/#features",
-      },
-      {
-        icon: "upload",
-        title: "Bulk accounts",
-        description: "Create student accounts via CSV",
-        href: "/#features",
-      },
+      { icon: "book", key: "courses", href: "/#features" },
+      { icon: "quiz", key: "quizzes", href: "/#features" },
+      { icon: "ok", key: "attendance", href: "/#features" },
+      { icon: "mega", key: "announcements", href: "/#features" },
+      { icon: "award", key: "progress", href: "/#features" },
+      { icon: "upload", key: "bulkAccounts", href: "/#features" },
     ],
   },
   {
-    label: "Roles",
+    key: "roles",
     href: "/#roles",
     columns: 3,
     items: [
-      {
-        icon: "school",
-        title: "School admin",
-        description: "lernialms.com/app",
-        href: "/app",
-      },
-      {
-        icon: "cap",
-        title: "Teachers",
-        description: "lernialms.com/teacher",
-        href: "/teacher",
-      },
-      {
-        icon: "user",
-        title: "Students",
-        description: "lernialms.com/student",
-        href: "/student",
-      },
+      { icon: "school", key: "schoolAdmin", href: "/app", description: "lernialms.com/app" },
+      { icon: "cap", key: "teachers", href: "/teacher", description: "lernialms.com/teacher" },
+      { icon: "user", key: "students", href: "/student", description: "lernialms.com/student" },
     ],
   },
   {
-    label: "Pricing",
+    key: "pricing",
     href: "/price",
     columns: 2,
     items: [
-      {
-        icon: "chart",
-        title: "View plans",
-        description: "See all available plans",
-        href: "/price",
-      },
-      {
-        icon: "chart",
-        title: "Custom pricing",
-        description: "Request a plan that fits your institution",
-        href: "/custom-pricing",
-      },
+      { icon: "chart", key: "viewPlans", href: "/price" },
+      { icon: "chart", key: "customPricing", href: "/custom-pricing" },
     ],
   },
   {
-    label: "Help",
+    key: "help",
     href: "/#faq",
     columns: 3,
     items: [
-      {
-        icon: "file",
-        title: "FAQ",
-        description: "Quick answers about LerniaLMS",
-        href: "/#faq",
-      },
-      {
-        icon: "chart",
-        title: "Custom pricing",
-        description: "Request a plan that fits your institution",
-        href: "/custom-pricing",
-      },
-      {
-        icon: "arrow",
-        title: "Start free",
-        description: "Register your school",
-        href: "/price",
-      },
-      {
-        icon: "school",
-        title: "Admin login",
-        description: "School dashboard",
-        href: "/app",
-      },
-      {
-        icon: "cap",
-        title: "Teacher login",
-        description: "Teacher dashboard",
-        href: "/teacher",
-      },
-      {
-        icon: "user",
-        title: "Student login",
-        description: "Student dashboard",
-        href: "/student",
-      },
+      { icon: "file", key: "faq", href: "/#faq" },
+      { icon: "chart", key: "customPricing", href: "/custom-pricing" },
+      { icon: "arrow", key: "startFree", href: "/price" },
+      { icon: "school", key: "adminLogin", href: "/app" },
+      { icon: "cap", key: "teacherLogin", href: "/teacher" },
+      { icon: "user", key: "studentLogin", href: "/student" },
     ],
   },
 ];
@@ -178,65 +92,29 @@ export const navGroups: NavGroup[] = [
 export const roles: Role[] = [
   {
     icon: "school",
-    name: "School admin",
+    key: "schoolAdmin",
     path: "lernialms.com/app",
     href: "/app",
-    perks: [
-      "Create teacher and student accounts",
-      "View attendance recap and analytics",
-      "Manage plans and settings",
-    ],
+    perks: ["0", "1", "2"],
   },
   {
     icon: "cap",
-    name: "Teachers",
+    key: "teachers",
     path: "your-school.lernialms.com/teacher",
     href: "/teacher",
-    perks: [
-      "Create courses, quizzes, and assignments",
-      "Grade answers and record attendance",
-      "Send announcements",
-    ],
+    perks: ["0", "1", "2"],
   },
   {
     icon: "user",
-    name: "Students",
+    key: "students",
     path: "your-school.lernialms.com/student",
     href: "/student",
-    perks: [
-      "Enroll and follow courses",
-      "Take quizzes with timer",
-      "Get PDF certificates",
-    ],
+    perks: ["0", "1", "2"],
   },
 ];
 
-export const faqs: Faq[] = [
-  {
-    question: "Who creates teacher and student accounts?",
-    answer:
-      "School admin, one by one or in bulk via CSV. Each new account receives an email with an initial password, and students can change it after signing in.",
-  },
-  {
-    question: "How about lesson videos?",
-    answer:
-      "Teachers upload videos to YouTube then paste the link into the lesson. Students watch directly in LerniaLMS and their progress is recorded.",
-  },
-  {
-    question: "What is the file size limit?",
-    answer:
-      "Direct uploads are limited to 2 MB per file. For larger files, paste a Google Drive link.",
-  },
-  {
-    question: "Is there a free trial?",
-    answer:
-      "Yes. The Free plan includes 10 students, 1 teacher, and 1 admin with no credit card required.",
-  },
-  {
-    question: "Can it be used on mobile?",
-    answer: "Yes, via the mobile browser. A native mobile app is on the roadmap.",
-  },
-];
+/** Keys under `landing.faq.items`. */
+export const faqs = ["q1", "q2", "q3", "q4", "q5"] as const;
 
 export const heroLessons: Lesson[] = [
   { icon: "play", title: "Introduction to Functions", meta: "Video · 12 minutes" },

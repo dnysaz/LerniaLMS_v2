@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 import { PasswordField, TextField } from "@/components/auth/Fields";
 import { Icon } from "@/components/ui/Icon";
@@ -19,6 +20,8 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, ready, login } = useAuth();
+  const t = useTranslations("auth.login");
+  const tc = useTranslations("auth.common");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,7 +49,7 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : "Login failed. Please try again.",
+          : tc("loginFailed"),
       );
     } finally {
       setSubmitting(false);
@@ -76,17 +79,17 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
             <span className="mt-0.5 h-4 w-4 shrink-0">
               <Icon name="check" className="h-4 w-4" />
             </span>
-            Your password was updated. Sign in with your new password.
+            {t("passwordUpdated")}
           </div>
         ) : null}
 
         <TextField
           id="email"
-          label="Email"
+          label={tc("email")}
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="name@school.sch.id"
+          placeholder={tc("emailPlaceholder")}
           autoComplete="email"
           inputMode="email"
           required
@@ -95,10 +98,10 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
         <div>
           <PasswordField
             id="password"
-            label="Password"
+            label={tc("password")}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Enter password"
+            placeholder={tc("passwordPlaceholder")}
             autoComplete="current-password"
             required
           />
@@ -107,7 +110,7 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
               href="/forgot-password"
               className="text-xs font-semibold text-brand hover:underline"
             >
-              Forgot password?
+              {t("forgotPassword")}
             </Link>
           </div>
         </div>
@@ -123,11 +126,11 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
                 aria-hidden="true"
                 className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
               />
-              Signing in…
+              {tc("signingIn")}
             </>
           ) : (
             <>
-              Sign in <Icon name="arrow" className="h-5 w-5" />
+              {tc("signIn")} <Icon name="arrow" className="h-5 w-5" />
             </>
           )}
         </button>
@@ -137,24 +140,24 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
         {mode === "tenant" ? (
           roleHint === "TEACHER" ? (
             <>
-              Are you a student?{" "}
+              {t("studentQuestion")}{" "}
               <Link href="/student/login" className="font-bold text-brand hover:underline">
-                Student login
+                {t("studentLogin")}
               </Link>
             </>
           ) : roleHint === "STUDENT" ? (
             <>
-              Are you a teacher?{" "}
+              {t("teacherQuestion")}{" "}
               <Link href="/teacher/login" className="font-bold text-brand hover:underline">
-                Teacher login
+                {t("teacherLogin")}
               </Link>
             </>
           ) : null
         ) : (
           <>
-            Don&apos;t have a school account yet?{" "}
+            {t("noAccount")}{" "}
             <Link href="/register" className="font-bold text-brand hover:underline">
-              Register school
+              {t("registerSchool")}
             </Link>
           </>
         )}

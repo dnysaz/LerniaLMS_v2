@@ -1,5 +1,14 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import {
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from "class-validator";
+
+import { UI_LOCALES, type UiLocale } from "@lernialms/shared";
 
 export class RegisterDto {
   @ApiProperty({ example: "Springfield Academy" })
@@ -24,4 +33,9 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(72)
   password!: string;
+
+  @ApiPropertyOptional({ enum: UI_LOCALES, example: "id" })
+  @IsOptional()
+  @IsIn(UI_LOCALES)
+  preferredLocale?: UiLocale;
 }

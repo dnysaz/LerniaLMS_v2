@@ -2,6 +2,7 @@
 
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type React from "react";
 
 export interface ActionButtonProps {
@@ -129,6 +130,7 @@ export function PasswordField({
   children,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  const t = useTranslations("common");
 
   return (
     <label className="block">
@@ -147,8 +149,8 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((prev) => !prev)}
           disabled={disabled}
-          aria-label={visible ? "Hide password" : "Show password"}
-          title={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
+          title={visible ? t("hidePassword") : t("showPassword")}
           className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-mute transition hover:bg-alt hover:text-ink disabled:opacity-60"
         >
           <Icon name={visible ? "eyeOff" : "eye"} className="h-4 w-4" />
@@ -345,7 +347,9 @@ export function RowActions({
 }
 
 export function Pager({ range }: { range?: string }) {
-  return <div className="px-5 py-3 text-xs text-muted-foreground">{range ?? "No results"}</div>;
+  const t = useTranslations("common");
+
+  return <div className="px-5 py-3 text-xs text-muted-foreground">{range ?? t("noResults")}</div>;
 }
 
 export function TableShell({ children, minWidth }: { children: React.ReactNode; minWidth?: number }) {

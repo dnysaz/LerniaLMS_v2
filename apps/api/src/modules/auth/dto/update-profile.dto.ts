@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -9,6 +10,8 @@ import {
   Min,
   MinLength,
 } from "class-validator";
+
+import { UI_LOCALES, type UiLocale } from "@lernialms/shared";
 
 import { SAFE_AVATAR_URL_PATTERN } from "../../../common/safe-url.js";
 
@@ -69,4 +72,9 @@ export class UpdateProfileDto {
   @Min(1900)
   @Max(2100)
   entryYear?: number | null;
+
+  @ApiPropertyOptional({ enum: UI_LOCALES, example: "id" })
+  @IsOptional()
+  @IsIn(UI_LOCALES)
+  preferredLocale?: UiLocale;
 }

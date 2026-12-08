@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export type ToastVariant = "success" | "error" | "info" | "warning";
 
@@ -38,6 +39,7 @@ function variantStyles(variant: ToastVariant): string {
 
 function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: string) => void }) {
   const [visible, setVisible] = useState(false);
+  const t = useTranslations("common");
 
   useEffect(() => {
     const t = requestAnimationFrame(() => setVisible(true));
@@ -60,7 +62,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: strin
           type="button"
           onClick={() => onDismiss(item.id)}
           className="shrink-0 rounded-md px-1.5 py-0.5 text-xs opacity-70 hover:opacity-100"
-          aria-label="Dismiss notification"
+          aria-label={t("dismissNotification")}
         >
           ×
         </button>
@@ -70,6 +72,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: strin
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("common");
   const [items, setItems] = useState<ToastItem[]>([]);
   const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -116,7 +119,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        aria-label="Notifications"
+        aria-label={t("notificationsLabel")}
         className="pointer-events-none fixed right-4 top-4 z-[100] flex flex-col gap-2"
       >
         {items.map((item) => (

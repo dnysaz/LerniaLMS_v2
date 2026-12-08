@@ -103,6 +103,7 @@ export class AuthService {
             passwordHash,
             role: "ADMIN",
             status: "ACTIVE",
+            preferredLocale: dto.preferredLocale ?? "id",
             schoolId: school.id,
             emailVerifiedAt: null,
             lastLoginAt: new Date(),
@@ -565,6 +566,9 @@ export class AuthService {
     }
     if (dto.entryYear !== undefined) {
       data.entryYear = dto.entryYear;
+    }
+    if (dto.preferredLocale !== undefined) {
+      data.preferredLocale = dto.preferredLocale;
     }
 
     const user = await this.prisma.user.update({

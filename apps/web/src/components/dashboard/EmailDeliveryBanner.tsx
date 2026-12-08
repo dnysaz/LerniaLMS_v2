@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { usersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -13,10 +14,8 @@ type EmailStatus = {
   lastError: string | null;
 };
 
-const FALLBACK_MESSAGE =
-  "Email delivery is not configured yet. Account emails (credentials, email confirmation, password resets) cannot be sent until an email provider is configured.";
-
 export function EmailDeliveryBanner() {
+  const t = useTranslations("shell.email");
   const { accessToken } = useAuth();
   const toast = useToast();
   const [checked, setChecked] = useState(false);
@@ -38,8 +37,8 @@ export function EmailDeliveryBanner() {
         const failing = status.configured && Boolean(status.lastError);
         if (status.configured && !failing) return;
         const message = failing
-          ? `Account emails are failing. ${status.lastError}`
-          : `Account emails are paused. ${status.message || FALLBACK_MESSAGE}`;
+          ? t("failing", { error: status.lastError ?? "" })
+          : t("paused", { message: status.message || t("fallback") });
         // Avoid spamming the same toast repeatedly across re-renders/navigations in-session
         if (shownRef.current !== message) {
           shownRef.current = message;
@@ -48,7 +47,7 @@ export function EmailDeliveryBanner() {
       })
       .catch(() => {
         if (!active) return;
-        const message = `Account emails are paused. ${FALLBACK_MESSAGE}`;
+        const message = t("paused", { message: t("fallback") });
         if (shownRef.current !== message) {
           shownRef.current = message;
           toast.warning(message, 8000);
@@ -61,7 +60,7 @@ export function EmailDeliveryBanner() {
     return () => {
       active = false;
     };
-  }, [accessToken, toast]);
+  }, [accessToken, toast, t]);
 
   if (!checked) return null;
   // Render nothing inline — notifications appear as top-right toasts.

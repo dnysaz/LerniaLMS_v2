@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/lib/auth";
@@ -10,6 +11,7 @@ import { notificationsApi, type NotificationSummary } from "@/lib/api";
 const POLL_MS = 30_000;
 
 export function NotificationsBell() {
+  const t = useTranslations("shell.notifications");
   const { accessToken: token } = useAuth();
   const [items, setItems] = useState<NotificationSummary[]>([]);
   const [unread, setUnread] = useState(0);
@@ -94,7 +96,7 @@ export function NotificationsBell() {
       <button
         type="button"
         className="relative grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface text-mute hover:text-ink"
-        aria-label="Notifications"
+        aria-label={t("aria")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
@@ -110,7 +112,7 @@ export function NotificationsBell() {
         <div className="absolute right-0 z-50 mt-2 w-[min(24rem,90vw)] overflow-hidden rounded-2xl border border-line bg-surface  shadow">
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
             <p className="text-sm font-bold">
-              Notifications {unread > 0 ? `(${unread} unread)` : ""}
+              {t("title")} {unread > 0 ? t("unreadCount", { count: unread }) : ""}
             </p>
             {unread > 0 ? (
               <button
@@ -118,7 +120,7 @@ export function NotificationsBell() {
                 onClick={() => void handleMarkAllRead()}
                 className="text-xs font-bold text-brand hover:underline"
               >
-                Mark all read
+                {t("markAllRead")}
               </button>
             ) : null}
           </div>
@@ -126,7 +128,7 @@ export function NotificationsBell() {
           <div className="max-h-[50vh] overflow-y-auto">
             {items.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-mute">
-                No notifications yet.
+                {t("empty")}
               </p>
             ) : (
               <ul className="divide-y divide-line">
@@ -174,14 +176,14 @@ export function NotificationsBell() {
 
           <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
             <span className="text-[11px] text-mute">
-              {items.length > 0 ? `Showing ${items.length} latest` : ""}
+              {items.length > 0 ? t("showingLatest", { count: items.length }) : ""}
             </span>
             <Link
               href="/notifications"
               onClick={() => setOpen(false)}
               className="text-xs font-bold text-brand hover:underline"
             >
-              Show all notifications
+              {t("showAll")}
             </Link>
           </div>
         </div>

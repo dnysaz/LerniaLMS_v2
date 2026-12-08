@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 
-export const metadata: Metadata = {
-  title: "Confirm email",
-  description: "Confirm the email address linked to your LerniaLMS account.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.page");
 
-export default function VerifyEmailPage() {
+  return {
+    title: t("verifyTitle"),
+    description: t("verifyDescription"),
+  };
+}
+
+export default async function VerifyEmailPage() {
+  const t = await getTranslations("auth.page");
+
   return (
-    <AuthLayout
-      title="Confirm your email"
-      description="We are checking the confirmation link from your email."
-    >
+    <AuthLayout title={t("verifyHeading")} description={t("verifySubtitle")}>
       <Suspense
         fallback={<div className="h-32 animate-pulse rounded-2xl bg-alt" />}
       >

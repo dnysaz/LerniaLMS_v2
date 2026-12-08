@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { dashboardPathForRole } from "@lernialms/shared";
 
+import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { Icon } from "@/components/ui/Icon";
 import { navGroups } from "@/data/landing";
 import { useAuth } from "@/lib/auth";
 
 export function Header() {
+  const t = useTranslations("landing.header");
+  const lnav = useTranslations("landing.nav");
+  const nav = useTranslations("nav");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const { user, ready } = useAuth();
   const initials = user?.name
@@ -24,15 +29,12 @@ export function Header() {
       style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
     >
       <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-2xl bg-yellow-400 px-4 py-2 text-center text-xs font-semibold text-black shadow sm:text-sm">
-        <span>
-          LerniaLMS is still in development and not yet accepting real users.
-          Have questions?
-        </span>
+        <span>{t("banner")}</span>
         <Link
           href="/contact"
           className="whitespace-nowrap font-bold underline underline-offset-2 hover:no-underline"
         >
-          Contact us
+          {t("contact")}
         </Link>
       </div>
 
@@ -45,7 +47,7 @@ export function Header() {
         <Link
           href="/"
           className="f flex items-center gap-2 text-lg font-extrabold"
-          aria-label="LerniaLMS — home"
+          aria-label={t("home")}
         >
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-onb">
             <Icon name="book" className="h-4 w-4" />
@@ -56,12 +58,12 @@ export function Header() {
         <nav
           id="nav"
           className="hidden items-stretch md:flex"
-          aria-label="Main menu"
+          aria-label={t("mainMenu")}
           onMouseLeave={() => setOpenIndex(null)}
         >
           {navGroups.map((group, index) => (
             <div
-              key={group.label}
+              key={group.key}
               className="grp flex items-center"
               onMouseEnter={() => setOpenIndex(index)}
             >
@@ -71,7 +73,7 @@ export function Header() {
                 aria-haspopup="true"
                 aria-expanded={openIndex === index}
               >
-                {group.label}
+                {lnav(`groups.${group.key}`)}
                 <Icon name="chev" className="h-4 w-4" />
               </Link>
               {openIndex === index ? (
@@ -90,9 +92,12 @@ export function Header() {
                             <Icon name={item.icon} />
                           </span>
                           <span>
-                            <b className="block text-sm">{item.title}</b>
+                            <b className="block text-sm">
+                              {lnav(`items.${item.key}.title`)}
+                            </b>
                             <span className="text-xs text-mute">
-                              {item.description}
+                              {item.description ??
+                                lnav(`items.${item.key}.description`)}
                             </span>
                           </span>
                         </>
@@ -100,7 +105,7 @@ export function Header() {
 
                       return isExternal ? (
                         <a
-                          key={`${group.label}-${item.title}`}
+                          key={`${group.key}-${item.key}`}
                           href={item.href}
                           className="flex gap-3 rounded-2xl p-3 hover:bg-alt"
                         >
@@ -108,7 +113,7 @@ export function Header() {
                         </a>
                       ) : (
                         <Link
-                          key={`${group.label}-${item.title}`}
+                          key={`${group.key}-${item.key}`}
                           href={item.href}
                           className="flex gap-3 rounded-2xl p-3 hover:bg-alt"
                         >
@@ -124,6 +129,7 @@ export function Header() {
         </nav>
 
         <div className="flex min-w-0 items-center gap-1">
+          <LocaleSwitcher className="mr-1 shrink-0" />
           {!ready ? (
             <span
               aria-hidden="true"
@@ -132,7 +138,7 @@ export function Header() {
           ) : user ? (
             <Link
               href={dashboardPathForRole(user.role)}
-              title={`${user.name} — open dashboard`}
+              title={`${user.name} — ${t("openDashboard")}`}
               className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 transition-colors hover:border-brand/40"
             >
               <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-brand/10 text-[10px] font-bold text-brand">
@@ -157,10 +163,10 @@ export function Header() {
                 href="/login"
                 className="hidden px-3 text-sm font-bold sm:block"
               >
-                Sign in
+                {nav("signIn")}
               </Link>
               <Link href="/register" className="btn btn-p px-4 py-2 text-sm">
-                Try free
+                {nav("tryFree")}
               </Link>
             </>
           )}

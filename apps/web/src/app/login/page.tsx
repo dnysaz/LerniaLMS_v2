@@ -1,28 +1,35 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getTranslations } from "next-intl/server";
 
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 
-export const metadata: Metadata = {
-  title: "Sign in",
-  description:
-    "Sign in to the LerniaLMS dashboard as a school admin, teacher, or student.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.page");
 
-export default function LoginPage() {
+  return {
+    title: t("loginTitle"),
+    description: t("loginDescription"),
+  };
+}
+
+export default async function LoginPage() {
+  const t = await getTranslations("auth.page");
+  const tc = await getTranslations("auth.common");
+
   return (
     <AuthLayout
-      title="Sign in to LerniaLMS"
-      description="Use the email and password from your school admin."
+      title={t("loginHeading")}
+      description={t("loginSubtitle")}
       footer={
         <p>
-          Need help?{" "}
+          {tc("needHelp")}{" "}
           <a
             href="mailto:hello@lernialms.com"
             className="font-bold text-brand hover:underline"
           >
-            contact us
+            {tc("contactUs")}
           </a>
           .
         </p>

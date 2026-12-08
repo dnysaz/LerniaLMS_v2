@@ -1,0 +1,208 @@
+{
+  "roles": {
+    "STUDENT": "Siswa"
+  },
+  "dashboard": {
+    "greeting": "Halo, {name}!",
+    "subtitle": "Selamat datang di {school} — kelas, tenggat waktu, dan pembaruan sekolah Anda berada di satu tempat.",
+    "noDueDate": "Tanpa tenggat waktu",
+    "sidebar": {
+      "myClass": "Kelas saya",
+      "noClass": "Belum ada kelas",
+      "publishedCount": "{count} kursus untuk kelas Anda telah dipublikasikan.",
+      "open": "Buka kelas saya →"
+    },
+    "hero": {
+      "currentCourse": "Kursus aktif",
+      "getStarted": "Mulai",
+      "yourClass": "Kelas Anda",
+      "teacherNotAssigned": "Guru belum ditugaskan",
+      "noPublishedCourse": "Belum ada kursus yang dipublikasikan",
+      "yourCoursesAppearHere": "Kursus Anda akan muncul di sini",
+      "oncePublished": "Setelah sekolah Anda menerbitkan kursus untuk kelas Anda, Anda dapat membuka materi di sini.",
+      "materialsAvailable": "{count} materi"
+    },
+    "announcements": {
+      "title": "Pengumuman",
+      "latestFrom": "Terbaru dari {school}",
+      "all": "Lihat semua pengumuman",
+      "none": "Belum ada pengumuman."
+    },
+    "stats": {
+      "coursesActive": "Kursus aktif",
+      "publishedForYourClass": "dipublikasikan untuk kelas Anda",
+      "dueThisWeek": "Tenggat minggu ini",
+      "upcomingDeadlines": "tenggat waktu yang akan datang",
+      "nothingDue": "Tidak ada yang jatuh tempo",
+      "workSubmitted": "Kerja yang dikirim",
+      "quizzesAndAssignments": "kuiz & tugas",
+      "averageGrade": "Rata-rata nilai",
+      "gradedItems": "{count} item dinilai"
+    },
+    "myCourses": {
+      "title": "My courses",
+      "subtitle": "Open your class materials and continue learning.",
+      "activeCourses": "{count, plural, one {# course is active} other {# courses are active}}",
+      "viewAll": "View all",
+      "loading": "Loading courses…",
+      "none": "You are not enrolled in any published course yet.",
+      "openCourse": "Open course",
+      "teacherNotAssigned": "Teacher not assigned",
+      "noDescription": "No description added yet.",
+      "materials": "{count} material"
+    },
+    "deadlines": {
+      "title": "Nearest deadlines",
+      "upcoming": "{count, plural, one {# upcoming deadline} other {# upcoming deadlines}}",
+      "all": "All",
+      "none": "No deadlines"
+    },
+    "grades": {
+      "title": "Nilai",
+      "subtitle": "Kuis dan tugas Anda yang telah dinilai.",
+      "reportTitle": "Laporan Nilai",
+      "stats": {
+        "bestScore": "Nilai terbaik"
+      },
+      "columns": {
+        "score": "Nilai"
+      },
+      "none": "Belum ada kerja dinilai. Nilai akan muncul di sini setelah guru menilai pengiriman Anda."
+    },
+    "classes": {
+      "title": "Kelas saya",
+      "noClass": "Belum ada kelas",
+      "openPrompt": "Buka kelas Anda untuk melihat teman sekelas, kursus, tugas, dan kuis.",
+      "noClassYet": "Belum ada kelas",
+      "noClassYetHint": "Minta admin sekolah Anda untuk menetapkan Anda ke dalam kelas.",
+      "yourClass": "Kelas Anda",
+      "fallbackClass": "Kelas saya",
+      "studentsCount": "{count} siswa",
+      "noClassmates": "Belum ada teman sekelas yang bergabung.",
+      "you": "Anda",
+      "todaysClass": "Kelas hari ini",
+      "noActivity": "Belum ada aktivitas yang disimpan.",
+      "material": "Materi: ",
+      "attendanceNotMarked": "Kehadiran belum dicatat hari ini"
+    },
+    "statuses": {
+      "present": "Hadir",
+      "late": "Terlambat",
+      "absent": "Tidak hadir",
+      "submitted": "Dikirim",
+      "completed": "Selesai",
+      "missed": "Terlewat",
+      "notStarted": "Belum dimulai",
+      "graded": "Dinilai",
+      "overdue": "Terlambat"
+    }
+  },
+  "courses": {
+    "subtitle": "Buka materi kelas Anda dan lanjutkan belajar.",
+    "teacherNotAssigned": "Guru belum ditugaskan",
+    "noDescription": "Belum ada deskripsi yang ditambahkan.",
+    "materialsFallback": "Materi kursus",
+    "publishedBySchool": "dipublikasikan oleh sekolah Anda"
+  },
+  "quizzes": {
+    "subtitle": "Ikuti kuis dan tinjau hasil Anda.",
+    "available": "Tersedia untuk kelas Anda",
+    "notStarted": "Belum dimulai",
+    "none": "Belum ada kuis untuk kelas Anda.",
+    "yourAnswer": "Jawaban Anda",
+    "pastDue": "Kuis ini sudah melewati tenggat waktu, tetapi Anda masih dapat mengirimkannya. Guru akan melihat waktu pengiriman.",
+    "questionTypes": {
+      "custom": "Tugas",
+      "videoAssignment": "Tugas video"
+    },
+    "questionTypesCustom": "Tugas",
+    "questionTypesVideoAssignment": "Tugas video",
+    "submittedOn": "Anda mengirim kuis ini pada {date}.",
+    "yourResult": "Hasil Anda"
+  },
+  "assignments": {
+    "title": "Tugas",
+    "subtitle": "Kirim karya Anda dan periksa umpan balik guru.",
+    "formDescription": "Tambahkan jawaban Anda dan tautan opsional ke karya Anda.",
+    "assignmentLabel": "Tugas",
+    "answerPlaceholder": "Tulis jawaban atau catatan Anda untuk guru",
+    "linkLabel": "Tautan ke karya Anda (opsional)",
+    "linkHint": "Tempel tautan jika Anda mengunggah dokumen, video, atau gambar ke tempat lain.",
+    "yourSubmission": "Jawaban Anda",
+    "score": "Nilai: {score}",
+    "status": {
+      "notSubmitted": "Belum dikirim"
+    },
+    "headers": {
+      "assignment": "Tugas",
+      "score": "Nilai"
+    },
+    "none": "Belum ada tugas untuk kelas Anda.",
+    "stats": {
+      "toDo": "Belum dikerjakan"
+    }
+  },
+  "schedule": {
+    "subtitle": "Kelas, kursus, dan catatan kehadiran Anda.",
+    "download": "Unduh kehadiran",
+    "reportTitle": "Catatan Kehadiran",
+    "reportColumns": {
+      "date": "Tanggal",
+      "class": "Kelas",
+      "attendanceRate": "Tingkat kehadiran"
+    },
+    "attendanceRate": "Tingkat kehadiran",
+    "myClass": "Kelas saya",
+    "noClassAssigned": "Belum ada kelas yang diaktifkan",
+    "class": "Kelas",
+    "loading": "Memuat kehadiran…",
+    "none": "Sekolah Anda belum mencatat kehadiran."
+  },
+  "grades": {
+    "title": "Nilai",
+    "subtitle": "Kuis dan tugas Anda yang telah dinilai.",
+    "reportTitle": "Laporan Nilai",
+    "stats": {
+      "bestScore": "Nilai terbaik"
+    },
+    "columns": {
+      "score": "Nilai"
+    },
+    "none": "Belum ada kerja dinilai. Nilai akan muncul di sini setelah guru menilai pengiriman Anda."
+  },
+  "certificates": {
+    "none": "Belum ada sertifikat."
+  },
+  "announcements": {
+    "none": "Belum ada pengumuman.",
+    "audience": {
+      "class": "Kelas Anda"
+    }
+  },
+  "profile": {
+    "subtitle": "Kelola informasi pribadi dan keamanan akun Anda.",
+    "class": "Kelas",
+    "bioPlaceholder": "Perkenalan singkat tentang diri Anda",
+    "notAssigned": "Belum ada kelas yang diaktifkan"
+  },
+  "classes": {
+    "title": "Kelas saya",
+    "noClassYet": "Belum ada kelas",
+    "noClassYetHint": "Minta admin sekolah Anda untuk menetapkan Anda ke dalam kelas.",
+    "yourClass": "Kelas Anda",
+    "fallbackClass": "Kelas saya",
+    "studentsCount": "{count} siswa",
+    "noClassmates": "Belum ada teman sekelas yang bergabung.",
+    "you": "Anda",
+    "todaysClass": "Kelas hari ini",
+    "noActivity": "Belum ada aktivitas yang disimpan.",
+    "material": "Materi: ",
+    "attendanceNotMarked": "Kehadiran belum dicatat hari ini"
+  },
+  "statuses": {
+    "notStarted": "Belum dimulai"
+  },
+  "eyebrow": "Student dashboard",
+  "nameFallback": "Student",
+  "roleLabel": "Students"
+}

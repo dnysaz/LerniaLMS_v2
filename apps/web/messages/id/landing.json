@@ -1,0 +1,1139 @@
+{
+  "header": {
+    "banner": "LerniaLMS masih dalam pengembangan dan belum menerima pengguna nyata. Ada pertanyaan?",
+    "contact": "Hubungi kami",
+    "home": "LerniaLMS — beranda",
+    "mainMenu": "Menu utama",
+    "openDashboard": "buka dasbor"
+  },
+  "nav": {
+    "groups": {
+      "features": "Fitur",
+      "roles": "Peran",
+      "pricing": "Harga",
+      "help": "Bantuan"
+    },
+    "items": {
+      "courses": {
+        "title": "Kursus dan materi",
+        "description": "Modul, pelajaran, video, dokumen"
+      },
+      "quizzes": {
+        "title": "Kuis dan tugas",
+        "description": "Lima tipe soal, penilaian otomatis"
+      },
+      "attendance": {
+        "title": "Kehadiran",
+        "description": "Catat dan ekspor ke PDF atau Excel"
+      },
+      "announcements": {
+        "title": "Pengumuman",
+        "description": "Sematkan dan jadwalkan info"
+      },
+      "progress": {
+        "title": "Progres dan sertifikat",
+        "description": "Pantau pembelajaran, cetak sertifikat"
+      },
+      "bulkAccounts": {
+        "title": "Akun massal",
+        "description": "Buat akun siswa lewat CSV"
+      },
+      "schoolAdmin": {
+        "title": "Admin sekolah"
+      },
+      "teachers": {
+        "title": "Guru"
+      },
+      "students": {
+        "title": "Siswa"
+      },
+      "viewPlans": {
+        "title": "Lihat paket",
+        "description": "Lihat semua paket yang tersedia"
+      },
+      "customPricing": {
+        "title": "Harga khusus",
+        "description": "Ajukan paket yang sesuai institusi Anda"
+      },
+      "faq": {
+        "title": "FAQ",
+        "description": "Jawaban singkat seputar LerniaLMS"
+      },
+      "startFree": {
+        "title": "Mulai gratis",
+        "description": "Daftarkan sekolah Anda"
+      },
+      "adminLogin": {
+        "title": "Masuk admin",
+        "description": "Dasbor sekolah"
+      },
+      "teacherLogin": {
+        "title": "Masuk guru",
+        "description": "Dasbor guru"
+      },
+      "studentLogin": {
+        "title": "Masuk siswa",
+        "description": "Dasbor siswa"
+      }
+    }
+  },
+  "home": {
+    "trusted": "Dipercaya oleh sekolah, universitas, dan pusat pelatihan (data contoh): 120+ institusi, 18.400 pelajar aktif.",
+    "meta": {
+      "title": "LerniaLMS",
+      "description": "Sistem manajemen pembelajaran serbaguna untuk sekolah, universitas, dan pusat pelatihan."
+    }
+  },
+  "hero": {
+    "title": "Community",
+    "subtitle": "Connect with educators, administrators, and builders who are shaping better learning experiences."
+  },
+  "features": {
+    "title": "Semua yang dibutuhkan kelas Anda, tanpa ribet.",
+    "quizzes": {
+      "title": "Kuis dan tugas",
+      "description": "Lima tipe soal dan tugas. Pilihan ganda dinilai otomatis.",
+      "extra": "Pilihan ganda, jawaban singkat, tugas video, tugas tautan, dan unggah file."
+    },
+    "attendance": {
+      "title": "Kehadiran",
+      "description": "Catat kehadiran per sesi atau massal. Ekspor ke PDF dan Excel."
+    },
+    "courses": {
+      "title": "Kursus dan materi",
+      "description": "Modul, pelajaran, video YouTube, dan lampiran dokumen. Diterbitkan saat siap."
+    },
+    "announcements": {
+      "title": "Pengumuman",
+      "description": "Sematkan info penting dan jadwalkan waktu terbit.",
+      "example": "Ujian tengah semester dimulai Senin depan."
+    },
+    "progress": {
+      "title": "Progres dan sertifikat",
+      "description": "Pantau progres per pelajaran. Sertifikat PDF terbit otomatis saat kursus selesai."
+    },
+    "bulk": {
+      "title": "Akun massal",
+      "description": "Unggah CSV untuk membuat akun siswa. Kata sandi awal dikirim lewat email."
+    },
+    "access": {
+      "title": "Akses berbasis peran",
+      "description": "Setiap pengguna hanya melihat dasbornya sendiri."
+    }
+  },
+  "roles": {
+    "title": "Role Kami Rekrut",
+    "description": "Kami tidak sedang merekrut untuk setiap role di bawah ini. Contoh ini menunjukkan orang-orang yang berkembang di tim kami — kirim aplikasi umum dan kami akan menyimpannya.",
+    "seniorFullStack": "Senior Full-Stack Engineer",
+    "seniorFullStackDescription": "Build core platform features with Next.js, NestJS, and PostgreSQL. 5+ years experience required.",
+    "applySenior": "Senior Full-Stack Engineer",
+    "productDesigner": "Product Designer",
+    "productDesignerDescription": "Design intuitive interfaces for educators and students. Experience with EdTech or B2B SaaS preferred.",
+    "applyProduct": "Product Designer",
+    "customerSuccess": "Customer Success Manager",
+    "customerSuccessDescription": "Help schools succeed with LerniaLMS. Education background and technical skills a plus.",
+    "applyCs": "Customer Success Manager",
+    "devOps": "DevOps Engineer",
+    "devOpsDescription": "Scale our infrastructure and improve deployment pipelines. Experience with Kubernetes and AWS/GCP required.",
+    "applyDevOps": "DevOps Engineer",
+    "dontSee": "Tidak Melihat Role yang Sesuai?",
+    "dontSeeDescription": "Kami selalu mencari orang-orang bakat untuk bergabung dengan tim kami. Kirimkan resume kami dan ceritakan mengapa Anda akan menjadi kandidat yang bagus untuk LerniaLMS.",
+    "sendApplication": "Kirim Aplikasi Umum",
+    "learnMore": "Pelajari Lebih Lanjut",
+    "about": "/about",
+    "equalOpportunity": {
+      "statement": "LerniaLMS adalah pekerjaan yang sepadan peluang. Kami merayakan keragaman dan berkomitmen untuk menciptakan lingkungan inklusif bagi semua karyawan."
+    }
+  },
+  "pricing": {
+    "title": "Harga sederhana — per siswa, per bulan.",
+    "subtitle": "Harga per siswa yang sederhana. Semakin banyak siswa, semakin rendah biaya per siswa. Tanpa biaya tersembunyi — semua harga terbuka sejak awal.",
+    "loadError": "Tidak dapat memuat paket. Silakan coba lagi nanti.",
+    "loading": "Memuat paket…",
+    "noPlans": "Belum ada paket tersedia. Periksa kembali nanti atau",
+    "requestCustomLink": "ajukan harga khusus",
+    "needDifferent": "Butuh yang berbeda?",
+    "requestCustomCta": "Ajukan harga khusus",
+    "custom": {
+      "name": "Harga Khusus",
+      "price": "Khusus",
+      "period": "per siswa / bulan",
+      "billed": "Ditagih per siklus yang disepakati",
+      "features": {
+        "0": "Jumlah siswa khusus",
+        "1": "Jumlah guru khusus",
+        "2": "Siklus penagihan khusus",
+        "3": "Harga dapat dinegosasikan",
+        "4": "Disesuaikan dengan institusi Anda"
+      },
+      "cta": "Ajukan harga khusus"
+    },
+    "perStudent": "per siswa / bulan",
+    "freeForever": "Gratis selamanya — tanpa batas waktu",
+    "recommended": "Direkomendasikan",
+    "discount": "Diskon {percent}%",
+    "priceUpTo": "Harga untuk hingga {students} siswa",
+    "subtotal": "Subtotal ({months} bln)",
+    "discountLine": "Diskon ({percent}%)",
+    "tax": "Pajak ({percent}%)",
+    "total": "Total ({months} bln)",
+    "tryNow": "Coba Sekarang!",
+    "choose": "Pilih {plan}",
+    "perks": {
+      "upToStudents": "Hingga {count} siswa",
+      "teachers": "{count} guru",
+      "admins": "{count} akun admin",
+      "billedMonthly": "Ditagih bulanan",
+      "billedEveryMonths": "Ditagih setiap {months} bulan"
+    },
+    "carousel": {
+      "previous": "Paket sebelumnya",
+      "next": "Paket berikutnya",
+      "available": "Paket tersedia",
+      "goToPage": "Ke halaman {page}"
+    }
+  },
+  "quote": {
+    "text": "“Rekap kehadiran yang dulu memakan waktu seharian kini selesai dalam beberapa klik.”",
+    "author": "Tim produk LerniaLMS"
+  },
+  "faq": {
+    "title": "Pertanyaan yang sering diajukan",
+    "items": {
+      "q1": {
+        "question": "Siapa yang membuat akun guru dan siswa?",
+        "answer": "Admin sekolah, satu per satu atau massal lewat CSV. Setiap akun baru menerima email berisi kata sandi awal, dan siswa dapat mengubahnya setelah masuk."
+      },
+      "q2": {
+        "question": "Bagaimana dengan video pelajaran?",
+        "answer": "Guru mengunggah video ke YouTube lalu menempelkan tautannya ke pelajaran. Siswa menonton langsung di LerniaLMS dan progresnya tercatat."
+      },
+      "q3": {
+        "question": "Berapa batas ukuran file?",
+        "answer": "Unggahan langsung dibatasi 2 MB per file. Untuk file yang lebih besar, tempelkan tautan Google Drive."
+      },
+      "q4": {
+        "question": "Apakah ada uji coba gratis?",
+        "answer": "Ada. Paket Gratis mencakup 10 siswa, 1 guru, dan 1 admin tanpa perlu kartu kredit."
+      },
+      "q5": {
+        "question": "Apakah bisa digunakan di ponsel?",
+        "answer": "Bisa, melalui peramban ponsel. Aplikasi seluler native sedang dalam peta jalan."
+      }
+    }
+  },
+  "footer": {
+    "description": "Sistem manajemen pembelajaran serbaguna untuk sekolah, universitas, lembaga pelatihan, dan penyedia kursus. Materi, tugas, nilai, dan kehadiran dalam satu tempat.",
+    "needHelp": "Butuh bantuan?",
+    "emailUs": "Email kami di",
+    "columns": {
+      "product": "Produk",
+      "company": "Perusahaan",
+      "resources": "Sumber Daya",
+      "legal": "Legal"
+    },
+    "links": {
+      "features": "Fitur",
+      "pricing": "Harga",
+      "whatIs": "Apa itu Lernia?",
+      "whyLernia": "Mengapa Lernia?",
+      "roadmap": "Peta Jalan",
+      "about": "Tentang",
+      "contact": "Kontak",
+      "careers": "Karier",
+      "partners": "Mitra",
+      "press": "Pers",
+      "helpCenter": "Pusat Bantuan",
+      "documentation": "Dokumentasi",
+      "blog": "Blog",
+      "community": "Komunitas",
+      "status": "Status",
+      "terms": "Syarat dan ketentuan",
+      "privacy": "Kebijakan privasi",
+      "cookie": "Kebijakan cookie",
+      "security": "Keamanan",
+      "gdpr": "GDPR"
+    },
+    "copyright": "© 2026 LerniaLMS. Hak cipta dilindungi.",
+    "terms": "Ketentuan",
+    "privacy": "Privasi",
+    "support": "Dukungan"
+  },
+  "cta": {
+    "title": "Want product updates?",
+    "description": "Follow our roadmap or get in touch for announcements.",
+    "viewRoadmap": "View Roadmap"
+  },
+  "school": {
+    "notFound": {
+      "title": "Sekolah tidak ditemukan",
+      "description": "Portal sekolah yang Anda cari tidak tersedia.",
+      "cta": "Ke LerniaLMS"
+    },
+    "fallbackDescription": "Selamat datang di portal pembelajaran. Masuk untuk melanjutkan ke kelas, materi, dan tugas Anda.",
+    "teacherLogin": "Masuk guru",
+    "studentLogin": "Masuk siswa",
+    "features": {
+      "courses": {
+        "title": "Kursus dan materi",
+        "text": "Modul, pelajaran, video, dan lampiran dokumen, diterbitkan saat siap."
+      },
+      "quizzes": {
+        "title": "Kuis dan tugas",
+        "text": "Lima tipe soal dengan pilihan ganda yang dinilai otomatis seketika."
+      },
+      "attendance": {
+        "title": "Kehadiran",
+        "text": "Catat kehadiran per sesi atau massal, lalu ekspor ke PDF dan Excel."
+      },
+      "progress": {
+        "title": "Progres dan sertifikat",
+        "text": "Pantau progres per pelajaran dan terbitkan sertifikat PDF saat selesai."
+      }
+    },
+    "forTeachers": {
+      "title": "Untuk guru",
+      "text": "Kelola kursus, kuis, kehadiran, dan penilaian."
+    },
+    "forStudents": {
+      "title": "Untuk siswa",
+      "text": "Ikuti kelas, belajar, dan kumpulkan tugas Anda."
+    },
+    "footer": {
+      "school": "Sekolah",
+      "legal": "Legal",
+      "resources": "Sumber Daya",
+      "links": {
+        "about": "Tentang",
+        "contact": "Kontak",
+        "terms": "Syarat dan ketentuan",
+        "privacy": "Kebijakan privasi",
+        "help": "Pusat Bantuan",
+        "status": "Status"
+      },
+      "fallbackText": "Sistem manajemen pembelajaran yang didukung oleh LerniaLMS.",
+      "poweredBy": "© {year} {school}. Didukung oleh LerniaLMS.",
+      "terms": "Ketentuan",
+      "privacy": "Privasi",
+      "support": "Dukungan"
+    }
+  },
+  "contactForm": {
+    "title": "Kirim Pesan kepada Kami",
+    "sent": {
+      "title": "Pesan terkirim",
+      "body": "Terima kasih telah menghubungi kami. Kami biasanya membalas dalam satu hari kerja. Jika urusan Anda mendesak, email kami di"
+    },
+    "writeAnother": "Tulis pesan lain",
+    "name": "Nama",
+    "email": "Email",
+    "institution": "Sekolah/Institusi (opsional)",
+    "subject": "Subjek",
+    "message": "Pesan",
+    "subjects": {
+      "general": "Pertanyaan Umum",
+      "technical": "Dukungan Teknis",
+      "sales": "Penjualan & Harga",
+      "partnership": "Peluang Kemitraan",
+      "feedback": "Permintaan Fitur/Umpan Balik",
+      "other": "Lainnya"
+    },
+    "send": "Kirim Pesan",
+    "sending": "Mengirim...",
+    "error": "Kami tidak dapat mengirim pesan Anda. Silakan coba lagi atau email hello@lernialms.com secara langsung.",
+    "responseNote": "Kami biasanya merespons dalam 24 jam pada hari kerja"
+  },
+  "contact": {
+    "cta": "Contact Us"
+  },
+  "about": {
+    "meta": {
+      "title": "Tentang LerniaLMS | Misi & Kisah Kami",
+      "description": "Pelajari tentang LerniaLMS, misi kami mentransformasi pendidikan melalui teknologi, dan tim yang membangun masa depan manajemen pembelajaran."
+    },
+    "hero": {
+      "title": "Tentang LerniaLMS",
+      "subtitle": "Mentransformasi pendidikan melalui teknologi yang sederhana, kuat, dan mudah diakses"
+    },
+    "mission": {
+      "title": "Misi Kami",
+      "p1": "Kami percaya bahwa pendidikan berkualitas harus dapat diakses oleh semua orang. LerniaLMS dibangun untuk memberdayakan para pendidik dengan alat yang mereka butuhkan untuk menciptakan pengalaman belajar yang menarik tanpa kerumitan dan biaya sistem manajemen pembelajaran tradisional.",
+      "p2": "Misi kami adalah mendemokratisasi teknologi pendidikan dengan menyediakan platform yang komprehensif, terjangkau, dan mudah digunakan yang melayani sekolah, universitas, pusat pelatihan, dan pendidik mandiri di seluruh dunia."
+    },
+    "story": {
+      "title": "Kisah Kami",
+      "y2024": {
+        "tag": "2024 — Awal Mula",
+        "body": "LerniaLMS didirikan oleh tim pendidik dan engineer yang frustrasi dengan sistem manajemen pembelajaran yang ada. Kami melihat guru menghabiskan lebih banyak waktu bergulat dengan perangkat lunak daripada mengajar, dan siswa kesulitan dengan antarmuka yang membingungkan."
+      },
+      "y2025": {
+        "tag": "2025 — Sekolah Pertama",
+        "body": "Setelah berbulan-bulan pengembangan dan pengujian bersama sekolah percontohan, kami meluncurkan LerniaLMS secara publik. Sambutannya luar biasa—para pendidik menyukai kesederhanaannya dan siswa menghargai desainnya yang intuitif, yang membantu kami tumbuh stabil di tahun pertama."
+      },
+      "y2026": {
+        "tag": "2026 — Berkembang Pesat",
+        "body": "Platform ini kini mendukung beragam institusi dan pelajar. Data contoh kami mencerminkan 120+ institusi dan lebih dari 18.000 pelajar aktif. Kami menambahkan fitur seperti pembuatan sertifikat, pengalaman ramah seluler, dan alat produktivitas sambil menjaga janji inti kami: teknologi pendidikan harus sederhana dan mudah diakses."
+      }
+    },
+    "values": {
+      "title": "Nilai-Nilai Kami",
+      "education": {
+        "title": "Pendidikan Utama",
+        "description": "Setiap keputusan yang kami ambil mengutamakan pengalaman belajar. Kami membangun fitur yang membantu guru mengajar lebih baik dan siswa belajar lebih efektif."
+      },
+      "simplicity": {
+        "title": "Kesederhanaan",
+        "description": "Teknologi seharusnya tak terasa. Kami fokus pada pengalaman pengguna, menghilangkan kerumitan dan hambatan agar pendidik dapat fokus pada hal terpenting."
+      },
+      "accessibility": {
+        "title": "Keterjangkauan",
+        "description": "Alat pendidikan berkualitas tidak seharusnya hanya untuk institusi kaya. Kami menawarkan harga yang transparan dan terjangkau yang tumbuh bersama pelanggan."
+      },
+      "trust": {
+        "title": "Kepercayaan & Keamanan",
+        "description": "Kami menangani data pendidikan yang sensitif dengan standar keamanan tertinggi. Privasi dan perlindungan data adalah prioritas yang tidak bisa ditawar."
+      },
+      "customerSuccess": {
+        "title": "Keberhasilan Pelanggan",
+        "description": "Keberhasilan Anda adalah keberhasilan kami. Kami menyediakan dukungan kelas dunia dan aktif mendengarkan masukan untuk terus meningkatkan platform."
+      },
+      "innovation": {
+        "title": "Inovasi Berkelanjutan",
+        "description": "Pendidikan terus berkembang, begitu juga kami. Kami merilis fitur baru setiap minggu dan mengikuti tren pendidikan serta kemajuan teknologi."
+      }
+    },
+    "numbers": {
+      "title": "Dalam Angka",
+      "institutions": "Institusi Dilayani",
+      "learners": "Pelajar Aktif",
+      "uptime": "SLA Uptime",
+      "support": "Dukungan Tersedia",
+      "sampleNote": "Angka yang ditampilkan adalah data contoh untuk demonstrasi."
+    },
+    "join": {
+      "title": "Bergabung dalam Perjalanan Kami",
+      "body": "Baik Anda guru, administrator, atau siswa, kami senang jika Anda menjadi bagian dari komunitas LerniaLMS.",
+      "getStarted": "Mulai Gratis",
+      "contact": "Hubungi Kami",
+      "careers": "Lihat Karier"
+    }
+  },
+  "blog": {
+    "tag": "Tag",
+    "product": "Produk",
+    "security": "Keamanan",
+    "bestPractices": "Praktik Terbaik",
+    "education": "Pendidikan"
+  },
+  "careers": {
+    "meaningfulImpact": "Dampak yang bermakna",
+    "meaningfulImpactDescription": "Kerja Anda langsung memengaruhi bagaimana siswa belajar dan guru mengajar. Lihat dampak nyata dari upaya Anda di kelas setiap hari.",
+    "earlyStage": "Tim Produk Tahap Awal",
+    "earlyStageDescription": "Bergabung dengan tim kecil yang memiliki pengguna nyata dan misi yang jelas. Anda akan memiliki ruang untuk menyaksabungkus produk dan cara kita bekerja.",
+    "greatCulture": "Kultur Tim yang Luar Biasa",
+    "greatCultureDescription": "Bekerja dengan orang yang memiliki passion dan bakat. Kami menghargai kolaborasi, pembelajaran, dan keseimbangan kerja.",
+    "careerGrowth": "Pertumbuhan Karir",
+    "careerGrowthDescription": "Peluang untuk belajar, tumbuh, dan menghadapi tantangan baru. Kami promov dari dalam dan berinvestasi pada pengembangan profesional.",
+    "title": "Manfaat & Keunggulan",
+    "subtitle": "Keunggulan yang kami tawarkan",
+    "description": "Kami tidak sedang merekrut untuk setiap role di bawah ini. Contoh ini menunjukkan orang-orang yang berkembang di tim kami — kirim aplikasi umum dan kami akan menyimpannya."
+  },
+  "community": {
+    "discussions": "Diskusi",
+    "discussionsDesc": "Ajukan pertanyaan, berbagi tips, dan pelajari dari institusi yang menggunakan LerniaLMS.",
+    "featureIdeas": "Ide Fitur",
+    "featureIdeasDesc": "Suggest improvements and vote on features that matter to your workflow.",
+    "bestPractices": "Praktik Terbaik",
+    "bestPracticesDesc": "Discover practical guides for courses, attendance, grading, and engagement.",
+    "communityGuidelines": "Pedoman Komunitas",
+    "communityGuidelinesTitle": "Pedoman Komunitas",
+    "respectful": "Sopan dan konstruktif - kami ada di sini untuk membantu satu sama lain.",
+    "practicalContext": "Bagikan konteks praktis saat meminta bantuan (role, goal, yang sudah Anda coba).",
+    "privacy": "Lindungi privasi - tidak pernah membagikan data pribadi siswa atau kredensial.",
+    "feedback": "Berikan umpan balik yang jelas dan fokus pada masalah yang harus diselesaikan.",
+    "getInvolved": "Terlibat",
+    "getInvolvedTitle": "Terlibat",
+    "getInvolvedDescription": "Mau umpan balik atau ingin terhubung? Hubungi kami dan bantu membentuk LerniaLMS.",
+    "contact": "Kontak Kami",
+    "roadmap": "Lihat Roadmap"
+  },
+  "documentation": {
+    "meta": {
+      "title": "Dokumentasi | LerniaLMS",
+      "description": "Dokumentasi LerniaLMS: panduan penyiapan, panduan peran, pengelolaan kursus, asesmen, kehadiran, dan administrasi."
+    },
+    "hero": {
+      "title": "Dokumentasi",
+      "subtitle": "Semua yang Anda butuhkan untuk menyiapkan dan menjalankan LerniaLMS bagi institusi Anda."
+    },
+    "sections": {
+      "admin": {
+        "title": "Panduan Admin",
+        "items": {
+          "0": "Membuat dan mengelola ruang kerja sekolah Anda",
+          "1": "Undang guru dan siswa (satuan atau massal via CSV)",
+          "2": "Atur kelas, tahun ajaran, dan pengaturan",
+          "3": "Kelola langganan dan penagihan",
+          "4": "Tinjau log audit dan status pengguna"
+        }
+      },
+      "teacher": {
+        "title": "Panduan Guru",
+        "items": {
+          "0": "Membuat kursus, modul, dan pelajaran",
+          "1": "Menambahkan tautan video, file, dan embed",
+          "2": "Membangun kuis dan tugas",
+          "3": "Menilai kiriman dan memberi umpan balik",
+          "4": "Mencatat kehadiran dan memposting pengumuman"
+        }
+      },
+      "student": {
+        "title": "Panduan Siswa",
+        "items": {
+          "0": "Bergabung dengan kelas dan melihat kursus yang diikuti",
+          "1": "Menyelesaikan pelajaran dan melacak progres",
+          "2": "Mengumpulkan tugas dan mengerjakan kuis",
+          "3": "Melihat nilai dan kehadiran",
+          "4": "Menerima notifikasi dan pengumuman"
+        }
+      },
+      "concepts": {
+        "title": "Konsep Platform",
+        "items": {
+          "0": "Peran: Superadmin, Admin, Guru, Siswa",
+          "1": "Struktur kursus: Kursus → Modul → Pelajaran",
+          "2": "Tipe asesmen dan penilaian otomatis",
+          "3": "Sesi kehadiran dan laporan",
+          "4": "Sertifikat dan pelacakan progres"
+        }
+      }
+    },
+    "cta": {
+      "title": "Butuh detail lebih lanjut?",
+      "body": "Pusat Bantuan kami mencakup pertanyaan umum dan panduan langkah demi langkah. Untuk masalah spesifik, hubungi tim dukungan kami.",
+      "help": "Pusat Bantuan",
+      "contact": "Hubungi Dukungan"
+    }
+  },
+  "help": {
+    "meta": {
+      "title": "Pusat Bantuan | LerniaLMS",
+      "description": "Temukan jawaban, panduan, dan sumber dukungan untuk menggunakan LerniaLMS. Dapatkan bantuan untuk akun, kursus, tugas, kehadiran, dan lainnya."
+    },
+    "hero": {
+      "title": "Pusat Bantuan",
+      "subtitle": "Panduan, jawaban, dan dukungan untuk membantu Anda memaksimalkan LerniaLMS."
+    },
+    "categories": {
+      "gettingStarted": {
+        "title": "Memulai",
+        "description": "Penyiapan akun, login pertama, peran, dan onboarding sekolah Anda."
+      },
+      "courses": {
+        "title": "Kursus & Pelajaran",
+        "description": "Membuat kursus, modul, pelajaran, dan materi pembelajaran."
+      },
+      "quizzes": {
+        "title": "Kuis & Tugas",
+        "description": "Membangun asesmen, menilai kiriman, dan memberi umpan balik."
+      },
+      "attendance": {
+        "title": "Kehadiran & Kelas",
+        "description": "Mengelola sesi kelas, catatan kehadiran, dan laporan."
+      },
+      "security": {
+        "title": "Akun & Keamanan",
+        "description": "Kata sandi, peran, izin, dan keamanan akun."
+      },
+      "billing": {
+        "title": "Penagihan & Paket",
+        "description": "Harga, langganan, faktur, dan perubahan paket."
+      }
+    },
+    "faq": {
+      "title": "Pertanyaan yang sering diajukan",
+      "items": {
+        "q1": {
+          "question": "Bagaimana cara membuat akun sekolah?",
+          "answer": "Buka halaman Daftar, isi nama sekolah, detail admin, dan email. Setelah verifikasi, Anda dapat mengundang guru dan siswa dari dasbor admin."
+        },
+        "q2": {
+          "question": "Bisakah saya mengimpor siswa secara massal?",
+          "answer": "Bisa. Admin dapat mengunggah file CSV dari bagian Pengguna untuk membuat banyak akun siswa sekaligus. Setiap siswa menerima kredensial awal lewat email."
+        },
+        "q3": {
+          "question": "Bagaimana cara kerja pelacakan kehadiran?",
+          "answer": "Guru dapat membuka sesi kelas dan menandai setiap siswa sebagai hadir, tidak hadir, terlambat, atau izin. Catatan kehadiran dapat diekspor untuk pelaporan."
+        },
+        "q4": {
+          "question": "Tipe file apa yang didukung untuk unggahan?",
+          "answer": "Gambar (JPEG, PNG, GIF, WebP) dan dokumen (PDF) didukung untuk unggahan langsung. Untuk file atau video yang lebih besar, tempelkan tautan dari YouTube, Google Drive, atau Canva."
+        },
+        "q5": {
+          "question": "Bagaimana cara mengatur ulang kata sandi?",
+          "answer": "Gunakan tautan “Lupa kata sandi?” di halaman masuk. Kami akan mengirimkan tautan atur ulang yang aman melalui email. Admin juga dapat mengirim tautan atur ulang kata sandi kepada pengguna."
+        },
+        "q6": {
+          "question": "Apakah LerniaLMS tersedia di ponsel?",
+          "answer": "Ya. LerniaLMS responsif di seluler dan dapat dipasang sebagai Progressive Web App (PWA) dari peramban Anda untuk pengalaman seperti aplikasi."
+        }
+      }
+    },
+    "cta": {
+      "title": "Masih butuh bantuan?",
+      "body": "Tim dukungan kami siap membantu Anda.",
+      "email": "Email Dukungan",
+      "contact": "Halaman Kontak"
+    }
+  },
+  "partners": {
+    "meta": {
+      "title": "Mitra | LerniaLMS",
+      "description": "Bermitra dengan LerniaLMS untuk menghadirkan pengalaman belajar yang lebih baik. Jelajahi peluang integrasi, reseller, dan kemitraan strategis."
+    },
+    "hero": {
+      "title": "Bermitra dengan LerniaLMS",
+      "subtitle": "Kami bekerja sama dengan organisasi yang berbagi misi kami untuk membuat manajemen pembelajaran sederhana, mudah diakses, dan efektif bagi setiap institusi."
+    },
+    "types": {
+      "reseller": {
+        "title": "Mitra Reseller",
+        "description": "Bantu sekolah dan organisasi pelatihan mengadopsi LerniaLMS di wilayah Anda. Dapatkan margin kompetitif, dukungan penjualan, dan dukungan mitra khusus."
+      },
+      "integration": {
+        "title": "Mitra Integrasi",
+        "description": "Hubungkan produk Anda ke LerniaLMS melalui kapabilitas platform kami. Bangun integrasi untuk pembayaran, konten, analitik, atau alat komunikasi."
+      },
+      "education": {
+        "title": "Mitra Pendidikan",
+        "description": "Berkolaborasi dalam penyampaian kurikulum, pelatihan guru, atau penerapan institusional. Ideal untuk konsultan pendidikan, yayasan, dan jaringan."
+      },
+      "strategic": {
+        "title": "Mitra Strategis",
+        "description": "Bekerja sama dengan kami pada inisiatif yang lebih besar seperti penerapan regional, program konten, atau co-marketing untuk sektor pendidikan."
+      }
+    },
+    "why": {
+      "title": "Mengapa bermitra dengan kami",
+      "items": {
+        "0": "Produk yang berkembang dengan institusi dan pelajar aktif",
+        "1": "Harga transparan dan ketentuan mitra yang jelas",
+        "2": "Kontak mitra khusus dan dukungan onboarding",
+        "3": "Peluang co-marketing untuk mitra yang memenuhi syarat",
+        "4": "Peta jalan produk yang dibentuk oleh kebutuhan pendidikan nyata",
+        "5": "Platform aman dan modern yang dibangun untuk skala"
+      }
+    },
+    "become": {
+      "title": "Menjadi mitra",
+      "body": "Ceritakan tentang organisasi Anda dan bagaimana Anda ingin berkolaborasi. Tim kami akan menghubungi Anda dalam 2 hari kerja.",
+      "contact": "Hubungi Kemitraan",
+      "general": "Kontak Umum"
+    }
+  },
+  "press": {
+    "meta": {
+      "title": "Pers | LerniaLMS",
+      "description": "Sumber daya pers LerniaLMS, fakta perusahaan, dan informasi kontak media untuk jurnalis dan pembuat konten."
+    },
+    "hero": {
+      "title": "Pers & Media",
+      "subtitle": "Sumber daya dan informasi untuk jurnalis, analis, dan pembuat konten yang meliput LerniaLMS dan masa depan manajemen pembelajaran."
+    },
+    "overview": {
+      "title": "Ringkasan Perusahaan",
+      "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang dibangun untuk sekolah, universitas, lembaga pelatihan, dan penyedia kursus. Platform ini menyatukan materi, tugas, kuis, nilai, kehadiran, pengumuman, dan pelacakan progres dalam satu ruang kerja yang sederhana dan modern.",
+      "p2": "Misi kami adalah membuat teknologi pendidikan mudah diakses dan digunakan, sehingga pendidik dapat fokus mengajar dan pelajar dapat fokus belajar."
+    },
+    "stats": {
+      "institutions": "Institusi dilayani",
+      "learners": "Pelajar aktif",
+      "founded": "Didirikan",
+      "uptime": "Target uptime"
+    },
+    "sampleNote": "Angka yang ditampilkan adalah data contoh untuk demonstrasi.",
+    "media": {
+      "title": "Pertanyaan Media",
+      "body": "Untuk wawancara, informasi produk, atau aset pers, silakan hubungi tim kami. Kami berupaya merespons permintaan media dalam 1–2 hari kerja."
+    },
+    "brand": {
+      "title": "Panduan Merek",
+      "bodyPrefix": "Saat menyebut LerniaLMS, gunakan nama produk lengkap “LerniaLMS” (satu kata, LMS dengan huruf kapital). Jangan mengubah warna atau proporsi logo. Untuk aset merek resmi, hubungi kami di"
+    }
+  },
+  "security": {
+    "meta": {
+      "title": "Keamanan | LerniaLMS",
+      "description": "Pelajari praktik keamanan LerniaLMS, perlindungan data, pengamanan autentikasi, dan cara melaporkan kerentanan."
+    },
+    "hero": {
+      "title": "Keamanan di LerniaLMS",
+      "subtitle": "Kami serius menjaga keamanan data institusi Anda. Berikut cara kami melindungi platform LerniaLMS."
+    },
+    "practices": {
+      "encryption": {
+        "title": "Enkripsi Saat Transit",
+        "description": "Semua lalu lintas disajikan melalui HTTPS/TLS untuk melindungi data antara peramban Anda dan server kami."
+      },
+      "auth": {
+        "title": "Autentikasi Aman",
+        "description": "Hashing kata sandi dengan bcrypt, token akses JWT, dan rotasi token refresh."
+      },
+      "access": {
+        "title": "Kontrol Akses Berbasis Peran",
+        "description": "Izin terperinci untuk peran Superadmin, Admin, Guru, dan Siswa untuk membatasi akses data secara tepat."
+      },
+      "hardening": {
+        "title": "Penguatan Infrastruktur",
+        "description": "Header keamanan (CSP, HSTS, frameguard), pembatasan laju, perlindungan CSRF, dan validasi input."
+      },
+      "audit": {
+        "title": "Audit & Pemantauan",
+        "description": "Pencatatan audit untuk tindakan sensitif dan pemantauan untuk mendeteksi aktivitas mencurigakan."
+      },
+      "account": {
+        "title": "Perlindungan Akun",
+        "description": "Penguncian akun setelah beberapa kali login gagal, alur atur ulang kata sandi yang aman, dan verifikasi email."
+      }
+    },
+    "report": {
+      "title": "Laporkan kerentanan",
+      "before": "Jika Anda menemukan masalah keamanan, laporkan secara bertanggung jawab. Email kami di",
+      "after": "dengan detail dan langkah untuk mereproduksi. Kami akan mengonfirmasi laporan Anda dan berupaya menyelesaikan masalah yang valid secepatnya.",
+      "p2": "Mohon jangan mengungkapkan kerentanan secara publik sebelum kami memiliki kesempatan menyelidiki dan memperbaikinya."
+    }
+  },
+  "status": {
+    "meta": {
+      "title": "Status Sistem | LerniaLMS",
+      "description": "Status operasional terkini layanan LerniaLMS, termasuk aplikasi web, API, autentikasi, dan penyimpanan file."
+    },
+    "hero": {
+      "title": "Status Sistem",
+      "subtitle": "Status operasional terkini untuk layanan LerniaLMS."
+    },
+    "banner": {
+      "all": "Semua Sistem Beroperasi",
+      "none": "Tidak ada insiden aktif yang dilaporkan."
+    },
+    "operational": "Beroperasi",
+    "services": {
+      "web": {
+        "name": "Aplikasi Web",
+        "note": "Dasbor, halaman landing, dan antarmuka pengguna"
+      },
+      "api": {
+        "name": "API",
+        "note": "API REST inti untuk semua operasi platform"
+      },
+      "auth": {
+        "name": "Autentikasi",
+        "note": "Login, registrasi, sesi, dan OAuth"
+      },
+      "storage": {
+        "name": "Penyimpanan File",
+        "note": "Unggahan, dokumen, dan penyajian media"
+      },
+      "email": {
+        "name": "Pengiriman Email",
+        "note": "Email transaksional dan notifikasi"
+      },
+      "database": {
+        "name": "Basis Data",
+        "note": "Penyimpanan data utama dan cadangan"
+      }
+    },
+    "history": {
+      "title": "Riwayat insiden",
+      "none": "Tidak ada insiden dalam 90 hari terakhir.",
+      "contactPrefix": "Jika Anda mengalami masalah yang tidak tercantum di sini, silakan hubungi"
+    }
+  },
+  "terms": {
+    "meta": {
+      "title": "Syarat dan Ketentuan | LerniaLMS",
+      "description": "Ketentuan yang mengatur penggunaan LerniaLMS, termasuk akun, penggunaan yang dapat diterima, penagihan, kepemilikan konten, dan dukungan."
+    },
+    "title": "Syarat dan Ketentuan",
+    "updated": "Terakhir diperbarui: Desember 2026",
+    "sections": {
+      "s1": {
+        "title": "1. Penerimaan ketentuan ini",
+        "p1": "Syarat dan Ketentuan ini (\"Ketentuan\") mengatur akses dan penggunaan Anda atas LerniaLMS, termasuk situs web, aplikasi web, dan layanan terkait kami (secara bersama-sama, \"Layanan\"). Dengan membuat akun, mengakses, atau menggunakan Layanan, Anda setuju untuk terikat oleh Ketentuan ini.",
+        "p2": "Jika Anda menggunakan Layanan atas nama sekolah, universitas, lembaga pelatihan, atau organisasi lain, Anda menyatakan memiliki wewenang untuk mengikat organisasi tersebut, dan \"Anda\" merujuk pada Anda dan organisasi tersebut.",
+        "p3": "Jika Anda tidak setuju dengan Ketentuan ini, jangan mengakses atau menggunakan Layanan."
+      },
+      "s2": {
+        "title": "2. Layanan",
+        "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang membantu institusi menyampaikan kursus, materi, tugas, kuis, nilai, kehadiran, pengumuman, dan pelacakan progres dalam satu ruang kerja.",
+        "p2": "Kami dapat memperbarui, meningkatkan, atau mengubah fitur dari waktu ke waktu. Kami berupaya menghindari pengurangan fungsi yang material selama langganan berbayar aktif, tetapi kami tidak menjamin setiap fitur akan tetap tersedia tanpa batas waktu."
+      },
+      "s3": {
+        "title": "3. Akun dan kelayakan",
+        "p1": "Anda harus memberikan informasi akun yang akurat dan menjaganya tetap mutakhir. Anda bertanggung jawab menjaga kerahasiaan kredensial login dan atas semua aktivitas yang terjadi di bawah akun Anda.",
+        "p2": "Administrator institusi bertanggung jawab membuat, mengelola, dan menghapus akun pengguna dalam ruang kerja mereka, serta memastikan pengguna memiliki peran dan izin yang tepat.",
+        "p3": "Anda harus cukup usia untuk menyetujui pemrosesan data pribadi di yurisdiksi Anda, atau memiliki persetujuan dari orang tua, wali, atau institusi sesuai hukum yang berlaku.",
+        "p4": "Beri tahu kami segera di hello@lernialms.com jika Anda mencurigai akses tidak sah ke akun Anda atau insiden keamanan apa pun yang memengaruhi institusi Anda."
+      },
+      "s4": {
+        "title": "4. Penggunaan yang dapat diterima",
+        "p1": "Anda setuju untuk tidak menyalahgunakan Layanan. Secara khusus, Anda tidak boleh:",
+        "p2": "• mencoba mengakses data, akun, atau sistem yang bukan milik Anda;",
+        "p3": "• mengunggah atau mendistribusikan malware, konten melanggar hukum, atau konten yang melanggar hak orang lain;",
+        "p4": "• mengganggu operasi, keamanan, atau integritas Layanan, termasuk melalui permintaan otomatis yang berlebihan atau menghindari pembatasan laju;",
+        "p5": "• menyamar sebagai orang lain atau salah menyatakan afiliasi Anda dengan institusi;",
+        "p6": "• menggunakan Layanan untuk mengirim spam, melecehkan orang lain, atau melanggar hukum pendidikan, privasi, atau perlindungan data yang berlaku.",
+        "p7": "Kami dapat menangguhkan atau menghentikan akun yang melanggar aturan ini, dan kami dapat melaporkan aktivitas melanggar hukum kepada pihak berwenang."
+      },
+      "s5": {
+        "title": "5. Tanggung jawab institusi dan data siswa",
+        "p1": "Institusi bertanggung jawab atas konten dan data yang mereka kirimkan ke Layanan, termasuk catatan siswa, nilai, kehadiran, dan materi pembelajaran. Institusi harus memiliki hak, persetujuan, dan dasar hukum yang diperlukan untuk memproses data tersebut.",
+        "p2": "Ketika institusi menggunakan Layanan untuk memproses data pribadi siswa, institusi bertindak sebagai pengendali data dan LerniaLMS bertindak sebagai prosesor data, kecuali ketika kami menentukan tujuan dan cara pemrosesan sebagai pengendali (misalnya, data akun dan penagihan).",
+        "p3": "Institusi harus mengonfigurasi peran dan izin dengan tepat dan tidak boleh menggunakan Layanan untuk mengumpulkan data pribadi melebihi yang diperlukan untuk tujuan pendidikan mereka."
+      },
+      "s6": {
+        "title": "6. Kursus, konten, dan kekayaan intelektual",
+        "p1": "Anda tetap memiliki konten yang Anda buat atau unggah ke Layanan, termasuk materi kursus, tugas, dan umpan balik. Anda memberikan LerniaLMS lisensi terbatas dan non-eksklusif untuk meng-host, menyimpan, memproses, dan menampilkan konten tersebut semata-mata untuk menyediakan dan meningkatkan Layanan.",
+        "p2": "Layanan itu sendiri, termasuk perangkat lunak, desain, merek dagang, dan dokumentasinya, dimiliki oleh LerniaLMS atau pemberi lisensinya dan dilindungi oleh hukum kekayaan intelektual. Ketentuan ini tidak memberikan hak apa pun kepada Anda untuk menggunakan branding kami tanpa izin tertulis sebelumnya.",
+        "p3": "Anda bertanggung jawab memastikan bahwa konten yang Anda unggah tidak melanggar hak cipta, privasi, atau hak lainnya. Kami dapat menghapus konten yang secara wajar kami yakini melanggar Ketentuan ini atau hukum yang berlaku."
+      },
+      "s7": {
+        "title": "7. Penagihan, paket, dan langganan",
+        "p1": "Paket berbayar ditagih per siswa aktif per bulan kecuali disepakati lain secara tertulis. Tarif yang berlaku bergantung pada paket dan jumlah siswa aktif di ruang kerja Anda. Harga terkini dipublikasikan di halaman Harga kami.",
+        "p2": "Paket Gratis tersedia untuk 10 siswa pertama dan tunduk pada batas penggunaan wajar yang dijelaskan di halaman Harga kami. Kami dapat mengubah batas paket atau harga dengan pemberitahuan yang wajar.",
+        "p3": "Langganan diperbarui secara otomatis pada akhir setiap periode penagihan kecuali dibatalkan sebelum perpanjangan. Dengan berlangganan, Anda memberi kami dan penyedia pembayaran kami wewenang untuk menagih biaya, pajak, dan add-on yang disepakati.",
+        "p4": "Faktur jatuh tempo sesuai ketentuan yang ditampilkan saat checkout. Pembayaran yang terlambat atau gagal dapat mengakibatkan penangguhan fitur berbayar setelah pemberitahuan yang wajar."
+      },
+      "s8": {
+        "title": "8. Pembatalan, pengembalian dana, dan perubahan paket",
+        "p1": "Anda dapat meningkatkan, menurunkan, atau membatalkan langganan kapan saja dari dasbor administrator atau dengan menghubungi kami. Penurunan paket dan pembatalan berlaku pada akhir periode penagihan saat ini kecuali dinyatakan lain.",
+        "p2": "Kecuali diwajibkan oleh hukum atau disepakati secara tegas secara tertulis, biaya yang telah dibayarkan tidak dapat dikembalikan. Jika Anda membatalkan, Anda tetap memiliki akses ke fitur berbayar hingga akhir periode yang telah Anda bayar.",
+        "p3": "Kami dapat menawarkan pengembalian dana atau kredit atas kebijakan kami, misalnya dalam kasus kegagalan layanan berkepanjangan atau kesalahan penagihan."
+      },
+      "s9": {
+        "title": "9. Layanan pihak ketiga",
+        "p1": "Layanan dapat terintegrasi dengan atau menautkan ke produk dan layanan pihak ketiga, seperti penyedia pembayaran, penyedia pengiriman email, platform video, atau konten tersemat. Penggunaan Anda atas layanan tersebut diatur oleh ketentuan dan kebijakan privasi mereka sendiri.",
+        "p2": "Kami tidak bertanggung jawab atas ketersediaan, keamanan, atau konten layanan pihak ketiga, dan kami tidak mendukungnya kecuali dinyatakan secara tegas."
+      },
+      "s10": {
+        "title": "10. Ketersediaan, dukungan, dan perubahan",
+        "p1": "Kami berupaya menjaga Layanan tetap tersedia dan aman, tetapi kami tidak menjamin operasi tanpa gangguan atau tanpa kesalahan. Pemeliharaan terjadwal, pembaruan keamanan, dan peristiwa di luar kendali wajar kami dapat memengaruhi ketersediaan.",
+        "p2": "Dukungan disediakan melalui kanal yang tercantum di halaman Kontak kami. Waktu respons dapat bervariasi menurut paket dan sifat permintaan.",
+        "p3": "Kami dapat memperbarui Ketentuan ini dari waktu ke waktu. Jika kami membuat perubahan material, kami akan memberikan pemberitahuan yang wajar melalui Layanan atau email. Penggunaan Layanan yang berlanjut setelah tanggal berlaku merupakan penerimaan atas Ketentuan yang diperbarui."
+      },
+      "s11": {
+        "title": "11. Penafian",
+        "p1": "Sejauh diizinkan oleh hukum, Layanan disediakan \"apa adanya\" dan \"sebagaimana tersedia\", tanpa jaminan apa pun, baik tersurat maupun tersirat, termasuk jaminan kelayakan jual, kesesuaian untuk tujuan tertentu, dan non-pelanggaran.",
+        "p2": "LerniaLMS adalah alat manajemen pendidikan. Layanan ini tidak memberikan nasihat hukum, akademik, atau profesional, dan tidak menggantikan pertimbangan pendidik atau administrator."
+      },
+      "s12": {
+        "title": "12. Pembatasan tanggung jawab",
+        "p1": "Sejauh diizinkan oleh hukum, LerniaLMS dan timnya tidak bertanggung jawab atas kerugian tidak langsung, insidental, khusus, konsekuensial, atau punitif, atau atas kehilangan data, keuntungan, pendapatan, atau niat baik, yang timbul dari atau terkait dengan penggunaan Anda atas Layanan.",
+        "p2": "Total tanggung jawab kami atas klaim apa pun yang timbul dari atau terkait dengan Ketentuan ini atau Layanan tidak akan melebihi jumlah yang Anda bayarkan kepada LerniaLMS untuk Layanan dalam dua belas bulan sebelum peristiwa yang menimbulkan klaim.",
+        "p3": "Tidak ada dalam Ketentuan ini yang membatasi tanggung jawab yang tidak dapat dibatasi berdasarkan hukum yang berlaku."
+      },
+      "s13": {
+        "title": "13. Pengakhiran",
+        "p1": "Anda dapat berhenti menggunakan Layanan dan membatalkan akun kapan saja. Kami dapat menangguhkan atau mengakhiri akses jika Anda secara material melanggar Ketentuan ini, gagal membayar biaya yang berlaku, atau menggunakan Layanan dengan cara yang menimbulkan risiko bagi pengguna lain atau LerniaLMS.",
+        "p2": "Setelah pengakhiran, hak Anda untuk menggunakan Layanan berakhir. Kami dapat menyimpan atau menghapus data sesuai Kebijakan Privasi kami dan kewajiban hukum yang berlaku. Institusi harus mengekspor data yang mereka butuhkan sebelum mengakhiri akun."
+      },
+      "s14": {
+        "title": "14. Hukum yang berlaku dan sengketa",
+        "p1": "Ketentuan ini diatur oleh hukum yang berlaku di yurisdiksi tempat LerniaLMS didirikan, tanpa memperhatikan aturan konflik hukum. Sebelum mengajukan klaim formal, Anda setuju untuk menghubungi kami dan berupaya menyelesaikan sengketa dengan itikad baik.",
+        "p2": "Jika sengketa tidak dapat diselesaikan secara informal, sengketa akan tunduk pada yurisdiksi eksklusif pengadilan yang berwenang di yurisdiksi tersebut, kecuali hukum perlindungan konsumen yang wajib menentukan lain."
+      },
+      "s15": {
+        "title": "15. Kontak",
+        "p1": "Pertanyaan tentang Ketentuan ini? Hubungi kami di hello@lernialms.com atau melalui halaman Kontak kami."
+      }
+    }
+  },
+  "privacy": {
+    "meta": {
+      "title": "Kebijakan Privasi | LerniaLMS",
+      "description": "Bagaimana LerniaLMS mengumpulkan, menggunakan, membagikan, dan melindungi data pribadi, serta hak yang tersedia bagi pengguna dan institusi."
+    },
+    "title": "Kebijakan Privasi",
+    "updated": "Terakhir diperbarui: Desember 2026",
+    "sections": {
+      "s1": {
+        "title": "1. Ringkasan",
+        "p1": "LerniaLMS menghormati privasi Anda. Kebijakan Privasi ini menjelaskan data pribadi apa yang kami kumpulkan, mengapa kami mengumpulkannya, bagaimana kami menggunakan dan membagikannya, serta pilihan yang tersedia bagi Anda.",
+        "p2": "Kebijakan ini berlaku untuk situs web, aplikasi web, dan layanan terkait kami. Ketika suatu institusi menggunakan LerniaLMS untuk mengelola data siswa dan staf, institusi umumnya adalah pengendali data dan LerniaLMS bertindak sebagai prosesor data. Untuk data akun, penagihan, dan situs web yang kami tentukan sendiri, LerniaLMS bertindak sebagai pengendali data."
+      },
+      "s2": {
+        "title": "2. Data yang kami kumpulkan",
+        "p1": "Kami mengumpulkan kategori informasi berikut:",
+        "p2": "• Data akun: nama, alamat email, peran, institusi, dan detail autentikasi.",
+        "p3": "• Data profil: informasi profil opsional seperti nomor telepon, foto, kelas, atau identitas siswa yang disediakan oleh institusi Anda.",
+        "p4": "• Data pendidikan: kursus, pendaftaran, pelajaran, tugas, jawaban kuis, nilai, catatan kehadiran, sertifikat, dan informasi progres.",
+        "p5": "• Data komunikasi: pengumuman, pesan, umpan balik, dan permintaan dukungan yang Anda kirimkan kepada kami.",
+        "p6": "• Data teknis: alamat IP, jenis peramban, informasi perangkat, perkiraan lokasi yang berasal dari IP, dan peristiwa penggunaan yang diperlukan untuk mengoperasikan dan mengamankan Layanan.",
+        "p7": "• Data penagihan: paket, status langganan, riwayat faktur, dan detail pembayaran terbatas yang diproses oleh penyedia pembayaran kami. Kami tidak menyimpan nomor kartu lengkap."
+      },
+      "s3": {
+        "title": "3. Bagaimana kami menggunakan data pribadi",
+        "p1": "Kami menggunakan data pribadi untuk menyediakan dan mengoperasikan Layanan, termasuk membuat akun, mengautentikasi pengguna, menyampaikan kursus, mencatat kehadiran, menghitung nilai, menerbitkan sertifikat, dan menampilkan informasi yang relevan kepada peran yang tepat.",
+        "p2": "Kami juga menggunakan data untuk menjaga keamanan, mendeteksi penipuan dan penyalahgunaan, menegakkan pembatasan laju, memecahkan masalah, memberikan dukungan, mengirim notifikasi terkait layanan, dan meningkatkan produk.",
+        "p3": "Jika diizinkan dan dengan kontrol yang tepat, kami dapat menggunakan informasi teragregasi atau terdeidentifikasi untuk memahami tren penggunaan dan meningkatkan LerniaLMS. Kami tidak menjual data pribadi."
+      },
+      "s4": {
+        "title": "4. Dasar hukum",
+        "p1": "Jika GDPR atau hukum serupa berlaku, kami mengandalkan dasar hukum berikut: pelaksanaan kontrak (menyediakan Layanan), kepentingan sah (keamanan, peningkatan produk, dan operasi penting), persetujuan (jika diperlukan, seperti komunikasi tertentu atau fitur opsional), dan kewajiban hukum (misalnya, persyaratan pajak dan akuntansi).",
+        "p2": "Institusi bertanggung jawab mengidentifikasi dasar hukum untuk data pendidikan yang mereka proses melalui Layanan."
+      },
+      "s5": {
+        "title": "5. Cookie dan teknologi serupa",
+        "p1": "Kami menggunakan cookie esensial untuk menjaga pengguna tetap masuk, melindungi dari pemalsuan permintaan lintas situs, dan menjaga keamanan. Kami juga dapat menggunakan cookie preferensi untuk mengingat pengaturan seperti tema atau bahasa.",
+        "p2": "Jika cookie analitik digunakan, cookie tersebut membantu kami memahami bagaimana Layanan digunakan sehingga kami dapat meningkatkan kinerja dan kegunaan. Anda dapat mengelola cookie melalui pengaturan peramban, tetapi menonaktifkan cookie esensial dapat mencegah Anda masuk.",
+        "p3": "Untuk detail lebih lanjut, lihat Kebijakan Cookie kami."
+      },
+      "s6": {
+        "title": "6. Bagaimana kami membagikan data",
+        "p1": "Kami membagikan data pribadi hanya sesuai kebutuhan untuk mengoperasikan Layanan dan sebagaimana dijelaskan dalam kebijakan ini:",
+        "p2": "• Dengan institusi Anda dan staf yang berwenang, sesuai peran dan izin yang dikonfigurasi di ruang kerja Anda.",
+        "p3": "• Dengan penyedia layanan yang membantu kami meng-host infrastruktur, mengirim email, memproses pembayaran, menyimpan file, memantau keandalan, dan mengamankan platform. Penyedia ini terikat oleh kewajiban kerahasiaan dan perlindungan data secara kontraktual.",
+        "p4": "• Dengan otoritas jika diwajibkan oleh hukum, proses hukum, atau untuk melindungi hak, keselamatan, dan keamanan pengguna, institusi, atau LerniaLMS.",
+        "p5": "• Sehubungan dengan merger, akuisisi, pembiayaan, atau penjualan aset, dengan tunduk pada perlindungan kerahasiaan yang tepat.",
+        "p6": "Kami tidak menjual data pribadi atau membagikannya kepada pengiklan untuk pemasaran mereka sendiri."
+      },
+      "s7": {
+        "title": "7. Retensi data",
+        "p1": "Kami menyimpan data pribadi selama diperlukan untuk menyediakan Layanan, mematuhi kewajiban hukum, menyelesaikan sengketa, dan menegakkan perjanjian. Periode retensi bervariasi tergantung jenis data dan persyaratan institusi.",
+        "p2": "Ketika institusi mengakhiri ruang kerjanya, kami menghapus atau mendeidentifikasi datanya dalam periode yang wajar, dengan tunduk pada siklus retensi cadangan dan kewajiban hukum. Institusi dapat meminta ekspor atau penghapusan data mereka sebagaimana dijelaskan dalam perjanjian dan hukum yang berlaku."
+      },
+      "s8": {
+        "title": "8. Keamanan",
+        "p1": "Kami menggunakan pengaman administratif, teknis, dan organisasi yang dirancang untuk melindungi data pribadi, termasuk enkripsi saat transit, hashing kata sandi, kontrol akses berbasis peran, pembatasan laju, perlindungan CSRF, header keamanan, perlindungan penguncian akun, dan pencatatan audit untuk tindakan sensitif.",
+        "p2": "Tidak ada sistem yang sepenuhnya aman. Jika Anda menemukan kerentanan atau mencurigai insiden keamanan, silakan hubungi hello@lernialms.com secara bertanggung jawab."
+      },
+      "s9": {
+        "title": "9. Anak-anak dan data siswa",
+        "p1": "LerniaLMS dirancang untuk institusi pendidikan dan tidak dimaksudkan untuk digunakan secara mandiri oleh anak-anak kecil. Akun siswa biasanya dibuat dan dikelola oleh sekolah atau institusi.",
+        "p2": "Institusi bertanggung jawab mendapatkan persetujuan orang tua atau wali yang diperlukan dan mengonfigurasi Layanan dengan cara yang mematuhi hukum privasi siswa yang berlaku. Kami memproses data siswa sesuai instruksi institusi dan perjanjian kami dengan institusi."
+      },
+      "s10": {
+        "title": "10. Hak Anda",
+        "p1": "Bergantung pada lokasi Anda, Anda mungkin berhak mengakses, memperbaiki, menghapus, membatasi, atau menolak pemrosesan data pribadi Anda, dan meminta salinan portabel dari data yang Anda berikan.",
+        "p2": "Jika data Anda dikelola oleh institusi, silakan hubungi institusi tersebut terlebih dahulu, karena institusi umumnya bertanggung jawab menangani permintaan Anda. Kami akan membantu institusi sesuai hukum yang berlaku.",
+        "p3": "Untuk menggunakan hak Anda langsung dengan LerniaLMS, hubungi hello@lernialms.com. Kami mungkin perlu memverifikasi identitas Anda sebelum memenuhi permintaan dan akan merespons dalam waktu yang diwajibkan oleh hukum yang berlaku."
+      },
+      "s11": {
+        "title": "11. Transfer internasional",
+        "p1": "LerniaLMS dapat memproses dan menyimpan data di negara selain negara Anda. Ketika kami mentransfer data pribadi lintas batas, kami menggunakan pengaman yang tepat sesuai hukum yang berlaku, seperti klausul kontraktual standar atau mekanisme setara."
+      },
+      "s12": {
+        "title": "12. Perubahan kebijakan ini",
+        "p1": "Kami dapat memperbarui Kebijakan Privasi ini dari waktu ke waktu untuk mencerminkan perubahan dalam praktik, teknologi, atau persyaratan hukum kami. Jika kami membuat perubahan material, kami akan memberikan pemberitahuan yang wajar melalui Layanan atau email. Tanggal \"Terakhir diperbarui\" di bagian atas halaman ini menunjukkan kapan kebijakan terakhir direvisi."
+      },
+      "s13": {
+        "title": "13. Kontak",
+        "p1": "Untuk pertanyaan privasi, laporan keamanan, atau pertanyaan umum, hubungi hello@lernialms.com."
+      }
+    }
+  },
+  "cookie": {
+    "meta": {
+      "title": "Kebijakan Cookie | LerniaLMS",
+      "description": "Pelajari bagaimana LerniaLMS menggunakan cookie dan teknologi serupa untuk menyediakan, mengamankan, dan meningkatkan layanan."
+    },
+    "title": "Kebijakan Cookie",
+    "updated": "Terakhir diperbarui: 4 Desember 2026",
+    "what": {
+      "title": "Apa itu cookie?",
+      "body": "Cookie adalah file teks kecil yang disimpan di perangkat Anda saat Anda mengunjungi situs web. Cookie membantu situs web mengingat informasi tentang kunjungan Anda, seperti sesi login dan preferensi."
+    },
+    "how": {
+      "title": "Bagaimana kami menggunakan cookie",
+      "intro": "LerniaLMS menggunakan cookie dan teknologi serupa untuk tujuan berikut:",
+      "essential": {
+        "title": "Cookie esensial:",
+        "body": "Diperlukan untuk autentikasi, manajemen sesi, keamanan (perlindungan CSRF), dan fungsi inti. Ini tidak dapat dinonaktifkan."
+      },
+      "preference": {
+        "title": "Cookie preferensi:",
+        "body": "Mengingat pengaturan Anda seperti preferensi tema atau bahasa."
+      },
+      "analytics": {
+        "title": "Cookie analitik:",
+        "body": "Membantu kami memahami bagaimana platform digunakan sehingga kami dapat meningkatkan kinerja dan pengalaman pengguna."
+      }
+    },
+    "third": {
+      "title": "Cookie pihak ketiga",
+      "body": "Beberapa fitur mungkin melibatkan layanan pihak ketiga (misalnya, konten tersemat, penyedia pembayaran). Layanan ini dapat menetapkan cookie mereka sendiri sesuai kebijakan mereka."
+    },
+    "managing": {
+      "title": "Mengelola cookie",
+      "body": "Anda dapat mengontrol cookie melalui pengaturan peramban. Menonaktifkan cookie esensial dapat mencegah Anda masuk atau menggunakan LerniaLMS dengan baik."
+    },
+    "contact": {
+      "title": "Kontak",
+      "prefix": "Untuk pertanyaan tentang Kebijakan Cookie ini, hubungi"
+    }
+  },
+  "gdpr": {
+    "meta": {
+      "title": "GDPR | LerniaLMS",
+      "description": "Komitmen LerniaLMS terhadap kepatuhan GDPR, hak subjek data, dan bagaimana kami menangani data pribadi pengguna UE."
+    },
+    "title": "Kepatuhan GDPR",
+    "updated": "Terakhir diperbarui: 4 Desember 2026",
+    "commitment": {
+      "title": "Komitmen kami",
+      "body": "LerniaLMS berkomitmen melindungi data pribadi pengguna di Uni Eropa sesuai dengan General Data Protection Regulation (GDPR). Kami bertindak sebagai prosesor data untuk data yang dikelola sekolah dan sebagai pengendali data untuk data akun dan platform yang kami kumpulkan secara langsung."
+    },
+    "rights": {
+      "title": "Hak subjek data",
+      "intro": "Di bawah GDPR, Anda berhak untuk:",
+      "access": {
+        "title": "Akses",
+        "body": "- meminta salinan data pribadi yang kami simpan tentang Anda."
+      },
+      "rectification": {
+        "title": "Perbaikan",
+        "body": "- meminta koreksi data yang tidak akurat."
+      },
+      "erasure": {
+        "title": "Penghapusan",
+        "body": "- meminta penghapusan data pribadi Anda, dengan tunduk pada kewajiban hukum."
+      },
+      "restriction": {
+        "title": "Pembatasan",
+        "body": "- meminta pemrosesan terbatas dalam keadaan tertentu."
+      },
+      "portability": {
+        "title": "Portabilitas",
+        "body": "- menerima data Anda dalam format terstruktur yang dapat dibaca mesin."
+      },
+      "objection": {
+        "title": "Keberatan",
+        "body": "- menolak pemrosesan berdasarkan kepentingan sah."
+      }
+    },
+    "processing": {
+      "title": "Pemrosesan data",
+      "body": "Kami memproses data pribadi hanya untuk tujuan pendidikan dan platform yang sah: menyediakan layanan LMS, mengelola akun, komunikasi, keamanan, dan peningkatan layanan. Kami tidak menjual data pribadi."
+    },
+    "retention": {
+      "title": "Retensi & penghapusan data",
+      "body": "Kami menyimpan data selama diperlukan untuk menyediakan layanan atau sesuai hukum. Institusi dapat meminta penghapusan data sekolah setelah pengakhiran akun, dengan tunduk pada kebijakan retensi cadangan."
+    },
+    "dpo": {
+      "title": "Hubungi DPO kami",
+      "before": "Untuk permintaan atau pertanyaan terkait GDPR, hubungi kami di",
+      "after": ". Kami akan merespons dalam tenggat waktu yang diwajibkan oleh hukum yang berlaku."
+    }
+  },
+  "customPricing": {
+    "meta": {
+      "title": "Harga Khusus | LerniaLMS",
+      "description": "Ajukan paket harga khusus yang disesuaikan dengan kebutuhan institusi Anda."
+    },
+    "badge": "Harga khusus",
+    "title": "Ceritakan kebutuhan institusi Anda.",
+    "subtitle": "Kirimkan kebutuhan Anda dan kami akan menyiapkan paket khusus. Setelah disetujui tim kami, Anda akan menerima kode 6 digit yang dapat ditempelkan di dasbor admin untuk mengaktifkan paket khusus.",
+    "success": {
+      "title": "Permintaan terkirim",
+      "bodyBefore": "Permintaan Anda untuk",
+      "bodyAfter": "sedang menunggu persetujuan.",
+      "codeLabel": "Kode 6 digit Anda",
+      "codeNoteBefore": "Simpan kode ini dengan aman. Tempelkan di dasbor admin Anda di bagian",
+      "codeNoteStrong": "Paket & tagihan → Tukarkan kode harga khusus",
+      "codeNoteAfter": "setelah disetujui.",
+      "register": "Daftarkan sekolah",
+      "viewPlans": "Lihat paket standar"
+    },
+    "form": {
+      "requestingAccount": "Akun pemohon",
+      "signedInAdmin": "Admin yang masuk",
+      "locked": "Permintaan ini dan kodenya terkunci pada akun ini.",
+      "institution": "Nama institusi",
+      "institutionPlaceholder": "Springfield Academy",
+      "phone": "Telepon (opsional)",
+      "phonePlaceholder": "+62 812 3456 7890",
+      "students": "Jumlah siswa",
+      "teachers": "Jumlah guru",
+      "proposedPrice": "Usulan harga per siswa (Rp)",
+      "proposedPriceHint": "Usulan harga per siswa per bulan. Sysadmin akan meninjau dan dapat menawarkan harga balik.",
+      "cycle": "Siklus penagihan",
+      "cycleMonthly": "Bulanan (1 bulan)",
+      "cycleQuarterly": "Triwulanan (3 bulan)",
+      "cycleSemiannual": "Semesteran (6 bulan)",
+      "cycleAnnual": "Tahunan (12 bulan)",
+      "cycleHint": "Seberapa sering Anda ingin ditagih untuk langganan.",
+      "needs": "Apa yang Anda butuhkan? (opsional)",
+      "needsPlaceholder": "Jelaskan kebutuhan Anda, misalnya: branding khusus, penyimpanan lebih besar, atau dukungan prioritas.",
+      "submit": "Kirim permintaan",
+      "submitting": "Mengirim…"
+    },
+    "errors": {
+      "institution": "Nama institusi wajib diisi.",
+      "students": "Jumlah siswa minimal 1.",
+      "teachers": "Jumlah guru minimal 1.",
+      "submit": "Pengiriman gagal. Silakan coba lagi."
+    }
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "body": "Tautan mungkin salah atau halaman telah dipindahkan.",
+    "back": "Kembali ke beranda"
+  },
+  "slug": {
+    "meta": {
+      "notFound": "Halaman tidak ditemukan"
+    },
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "back": "Kembali ke beranda"
+    }
+  },
+  "preview.attendance": "Kehadiran",
+  "preview.classProgress": "Progress kelas",
+  "preview.courses": "Kursus",
+  "preview.dashboard": "Dasbor",
+  "preview.enrollmentTrend": "Trend pendaftaran",
+  "preview.productPreview": "Privew produk",
+  "preview.quizzesInProgress": "Kuis yang sedang berlangsung",
+  "preview.students": "Siswa",
+  "preview.teachers": "Guru",
+  "preview.welcome": "Selamat datang",
+  "meta": {
+    "title": "Community | LerniaLMS",
+    "description": "Join the LerniaLMS community to connect with educators, share feedback, and learn best practices."
+  },
+  "numbers": {
+    "institutions": "120+",
+    "institutionsLabel": "Lembaga",
+    "courses": "18.4K+",
+    "coursesLabel": "Peserta",
+    "students": "99.9%",
+    "studentsLabel": "Uptime SLA",
+    "uptime": "24/7",
+    "uptimeLabel": "Support"
+  },
+  "benefits": {
+    "title": "Manfaat & Keunggulan",
+    "competitiveSalary": "Gaji Kompetitif",
+    "competitiveSalaryDescription": "Kompensi sesuai pasar dengan opsi equiparasi",
+    "healthCoverage": "Layanan Kesehatan",
+    "healthCoverageDescription": "Keseluruhan medis, gigi, dan mata",
+    "remoteFirst": "First Work From Home",
+    "remoteFirstDescription": "Kerja dari mana saja dengan jam fleksibel",
+    "unlimitedPTO": "Cuti Tanpa Batas",
+    "unlimitedPTODescription": "Tangalkan cuti ketika Anda butuhnya",
+    "learningBudget": "Anggaran Pembelajaran",
+    "learningBudgetDescription": "Tahunannya tahunan untuk kursus dan konferensi",
+    "equipmentBudget": "Anggaran Peralatan",
+    "equipmentBudgetDescription": "MacBook Pro, monitor, dan setup rumah kerja"
+  },
+  "equalOpportunity": {
+    "statement": "LerniaLMS adalah pekerjaan yang sepadan peluang. Kami merayakan keragaman dan berkomitmen untuk menciptakan lingkungan inklusif bagi semua karyawan."
+  },
+  "getInvolved": {
+    "title": "Terlibat",
+    "description": "Mau umpan balik atau ingin terhubung? Hubungi kami dan bantu membentuk LerniaLMS.",
+    "contact": "Kontak Kami",
+    "roadmap": "Lihat Roadmap"
+  }
+}

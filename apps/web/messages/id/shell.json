@@ -1,0 +1,152 @@
+{
+  "ui": {
+    "dashboard": "Dasbor",
+    "search": "Cari",
+    "searchPlaceholder": "Cari siswa, kelas, materi…",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu",
+    "expandSidebar": "Bentangkan bilah samping",
+    "collapseSidebar": "Ciutkan bilah samping",
+    "navLabel": "Navigasi dasbor",
+    "signOut": "Keluar"
+  },
+  "nav": {
+    "sections": {
+      "main": "Utama",
+      "academic": "Akademik",
+      "schools": "Sekolah",
+      "settings": "Pengaturan",
+      "classes": "Kelas",
+      "others": "Lainnya",
+      "home": "Beranda",
+      "platform": "Platform",
+      "business": "Bisnis",
+      "system": "Sistem"
+    },
+    "items": {
+      "overview": "Ringkasan",
+      "classes": "Kelas",
+      "students": "Siswa",
+      "teachers": "Guru",
+      "curriculum": "Kurikulum",
+      "quizzes": "Kuis & tugas",
+      "attendanceMonitoring": "Pemantauan kehadiran",
+      "announcements": "Pengumuman",
+      "analytics": "Analitik",
+      "plans": "Paket & tagihan",
+      "payments": "Pembayaran",
+      "institutionProfile": "Profil institusi",
+      "schoolPortal": "Portal sekolah",
+      "adminSettings": "Pengaturan admin",
+      "myCourses": "Kursus saya",
+      "reports": "Laporan",
+      "grading": "Penilaian",
+      "schedule": "Jadwal",
+      "attendance": "Kehadiran",
+      "dashboard": "Dasbor",
+      "myClasses": "Kelas saya",
+      "grades": "Nilai",
+      "certificates": "Sertifikat",
+      "profile": "Profil",
+      "users": "Pengguna",
+      "customPricing": "Harga khusus",
+      "revenue": "Pendapatan",
+      "activity": "Aktivitas",
+      "platformHealth": "Kesehatan platform",
+      "settings": "Pengaturan"
+    }
+  },
+  "roles": {
+    "SUPERADMIN": "Superadmin",
+    "ADMIN": "Admin sekolah",
+    "TEACHER": "Guru",
+    "STUDENT": "Siswa"
+  },
+  "eyebrows": {
+    "SUPERADMIN": "Dasbor superadmin",
+    "ADMIN": "Dasbor admin",
+    "TEACHER": "Dasbor guru",
+    "STUDENT": "Dasbor siswa"
+  },
+  "search": {
+    "closeSearch": "Tutup pencarian",
+    "placeholder": "Cari pengguna, kursus, materi, kuis, tugas…",
+    "close": "Tutup",
+    "hintTitle": "Ketik minimal 3 huruf untuk mencari",
+    "hintBody": "Hasil disesuaikan dengan peran Anda — pengguna, kursus, materi, kuis, tugas, pengumuman, dan lainnya.",
+    "searching": "Mencari…",
+    "noResults": "Tidak ada hasil untuk \"{query}\".",
+    "failed": "Pencarian gagal",
+    "footer": "Pencarian langsung · Ketik minimal 3 huruf · Tekan ESC untuk menutup",
+    "groups": {
+      "users": "Orang",
+      "schools": "Sekolah",
+      "classes": "Kelas",
+      "courses": "Kursus",
+      "lessons": "Materi",
+      "quizzes": "Kuis",
+      "assignments": "Tugas",
+      "announcements": "Pengumuman",
+      "plans": "Paket"
+    }
+  },
+  "notifications": {
+    "aria": "Notifikasi",
+    "title": "Notifikasi",
+    "unreadCount": "({count} belum dibaca)",
+    "markAllRead": "Tandai semua dibaca",
+    "empty": "Belum ada notifikasi.",
+    "from": "dari {name}",
+    "showingLatest": "Menampilkan {count} terbaru",
+    "showAll": "Lihat semua notifikasi",
+    "pageTitle": "Notifikasi",
+    "pageSubtitle": "Semua notifikasi untuk akun Anda, terbaru lebih dulu. Notifikasi disimpan permanen dan tidak dapat dihapus.",
+    "loadFailed": "Gagal memuat notifikasi.",
+    "loading": "Memuat notifikasi…",
+    "allTitle": "Semua notifikasi",
+    "total": "{total} notifikasi total. Menampilkan {shown}.",
+    "history": "Riwayat notifikasi Anda.",
+    "noneTitle": "Belum ada notifikasi",
+    "noneBody": "Aktivitas pada akun Anda akan muncul di sini dan tetap tersimpan dalam daftar ini.",
+    "new": "Baru",
+    "read": "Dibaca",
+    "unread": "Belum dibaca",
+    "loadingMore": "Memuat…",
+    "loadMore": "Muat lebih banyak"
+  },
+  "pwa": {
+    "installApp": "Pasang aplikasi",
+    "installTitle": "Pasang LerniaLMS",
+    "iosGuide": "Ketuk ikon Bagikan, lalu pilih “Tambahkan ke Layar Utama”.",
+    "faster": "Akses lebih cepat, layaknya aplikasi.",
+    "notNow": "Nanti saja",
+    "install": "Pasang"
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "body": "Tautan mungkin salah atau halaman sudah dipindahkan.",
+    "home": "Kembali ke beranda"
+  },
+  "sidebar": {
+    "noActivePlan": "Belum ada paket aktif",
+    "inactive": "Tidak aktif",
+    "studentsCount": "{used} / {limit} siswa",
+    "managePlan": "Kelola paket →",
+    "nextClass": "Kelas berikutnya",
+    "noUpcomingClass": "Belum ada kelas mendatang",
+    "emptySchedule": "Jadwal Anda masih kosong.",
+    "viewSchedule": "Lihat jadwal →",
+    "streak": "Rentetan belajar",
+    "days": "{count} hari",
+    "startLearning": "Mulai belajar untuk membangun rentetan Anda.",
+    "continueLearning": "Lanjut belajar →",
+    "revenueTarget": "Target pendapatan",
+    "noRevenue": "Belum ada pendapatan bulan ini",
+    "viewRevenue": "Lihat pendapatan →"
+  },
+  "email": {
+    "failing": "Email akun sedang gagal. {error}",
+    "paused": "Email akun dijeda. {message}",
+    "fallback": "Pengiriman email belum dikonfigurasi. Email akun (kredensial, konfirmasi email, reset kata sandi) tidak dapat dikirim sampai penyedia email dikonfigurasi."
+  }
+}

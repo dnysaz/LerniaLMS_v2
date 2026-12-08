@@ -1,0 +1,7 @@
+{
+  "label": "Bahasa",
+  "id": "Indonesia",
+  "en": "English",
+  "switchTo": "Ganti bahasa ke {language}",
+  "saveError": "Preferensi bahasa gagal disimpan. Bahasa baru hanya berlaku untuk sesi ini."
+}
