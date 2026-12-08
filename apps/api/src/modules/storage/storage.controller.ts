@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   NotFoundException,
   Post,
@@ -21,6 +22,11 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Public } from "../../common/decorators/public.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import {
+  isDocumentKey,
+  signDocumentUrl,
+  verifyDocumentSignature,
+} from "../../common/utils/file-url.js";
 import { validateFileKey } from "../../common/utils/file-validation.js";
 import { UploadDocumentDto } from "./dto/upload-document.dto.js";
 import { UploadImageDto } from "./dto/upload-image.dto.js";
@@ -47,14 +53,16 @@ export class StorageController {
   ) {
     const presigned = await this.storage.presignUpload(dto, actor);
     const origin = `${request.protocol}://${request.get("host")}`;
-    const isDocument = presigned.key.startsWith("documents/");
+    const isDocument = isDocumentKey(presigned.key);
+
+    const baseUrl = `${origin}/v1/storage/files?key=${encodeURIComponent(presigned.key)}`;
+    const url = isDocument
+      ? signDocumentUrl(baseUrl)
+      : presigned.url || baseUrl;
 
     return {
       ...presigned,
-      url: isDocument
-        ? `${origin}/v1/storage/files?key=${encodeURIComponent(presigned.key)}`
-        : presigned.url ||
-          `${origin}/v1/storage/files?key=${encodeURIComponent(presigned.key)}`,
+      url,
     };
   }
 
@@ -103,7 +111,12 @@ export class StorageController {
   @Post("documents")
   @ApiBearerAuth()
   @Roles("ADMIN", "SUPERADMIN")
-  @ApiOperation({ summary: "Upload a PDF document to object storage" })
+  @ApiOperation({
+    summary: "Upload a small PDF via data URL (legacy)",
+    description:
+      "Legacy endpoint capped by the 1 MB JSON body limit (~750 KB PDF). Use POST /storage/presign for PDFs up to 5 MB.",
+    deprecated: true,
+  })
   @ApiCreatedResponse({ description: "Document stored" })
   async uploadDocument(
     @CurrentUser() actor: AuthenticatedUser,
@@ -119,7 +132,9 @@ export class StorageController {
     const origin = `${request.protocol}://${request.get("host")}`;
     // Documents are always served through the API, never through a public
     // bucket URL, even when R2_PUBLIC_URL is configured.
-    const url = `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`;
+    const url = signDocumentUrl(
+      `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`,
+    );
 
     return { ...stored, url };
   }
@@ -130,6 +145,8 @@ export class StorageController {
   @ApiOkResponse({ description: "File contents" })
   async serveFile(
     @Query("key") key: string | undefined,
+    @Query("expires") expires: string | undefined,
+    @Query("sig") sig: string | undefined,
     @Res() response: Response,
   ) {
     if (!key) {
@@ -141,20 +158,32 @@ export class StorageController {
       throw new NotFoundException("Invalid file key");
     }
 
+    // Documents require a short-lived signed URL. The key alone (or an
+    // externally generated URL) must never unlock a document.
+    const isDocument = isDocumentKey(key);
+    if (isDocument && !verifyDocumentSignature(key, expires, sig)) {
+      throw new ForbiddenException(
+        "This document link is invalid or has expired.",
+      );
+    }
+
     const file = await this.storage.getObject(key);
-    const isDocument = key.startsWith("documents/");
 
     response.setHeader("Content-Type", file.contentType);
     response.setHeader("Content-Length", String(file.body.length));
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Content-Security-Policy", "sandbox");
+    // Images may render inline, but documents (PDFs) are always downloads:
+    // this avoids rendering untrusted PDFs inside the browser and reduces
+    // phishing / PDF-viewer exploit surface. The key was validated above, so
+    // the filename cannot contain quotes or CR/LF (header injection).
     response.setHeader(
       "Content-Disposition",
-      `inline; filename="${key.split("/").pop() ?? "file"}"`,
+      `${isDocument ? "attachment" : "inline"}; filename="${key.split("/").pop() ?? "file"}"`,
     );
     response.setHeader(
       "Cache-Control",
-      isDocument ? "private, max-age=3600" : "public, max-age=31536000, immutable",
+      isDocument ? "private, no-store" : "public, max-age=31536000, immutable",
     );
     response.end(file.body);
   }

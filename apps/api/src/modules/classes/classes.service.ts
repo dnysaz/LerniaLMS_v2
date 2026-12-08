@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { signDocumentUrl } from "../../common/utils/file-url.js";
 import type { CreateClassDto } from "./dto/create-class.dto.js";
 import type { QueryClassesDto } from "./dto/query-classes.dto.js";
 import type { UpdateClassDto } from "./dto/update-class.dto.js";
@@ -425,8 +426,8 @@ export class ClassesService {
       courseTitle: lesson.course.title,
       title: lesson.title,
       type: lesson.type,
-      url: lesson.url,
-      embedUrl: lesson.embedUrl,
+      url: signDocumentUrl(lesson.url),
+      embedUrl: signDocumentUrl(lesson.embedUrl),
       content: lesson.content,
       order: lesson.order,
     }));
@@ -465,8 +466,8 @@ export class ClassesService {
             courseTitle: lesson.course.title,
             title: lesson.title,
             type: lesson.type,
-            url: lesson.url,
-            embedUrl: lesson.embedUrl,
+            url: signDocumentUrl(lesson.url),
+            embedUrl: signDocumentUrl(lesson.embedUrl),
             content: lesson.content,
             order: lesson.order,
           } satisfies ClassDayLesson,

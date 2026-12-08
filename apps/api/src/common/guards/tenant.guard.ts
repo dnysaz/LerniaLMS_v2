@@ -11,12 +11,14 @@ import type { AuthenticatedUser } from "../types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 
 /**
- * Enforces tenant isolation for school subdomains.
+ * Defense-in-depth tenant consistency check for school subdomains.
  *
- * The frontend forwards the resolved school slug in the `x-school-slug`
- * header. When present, the authenticated user must belong to that school.
- * Requests without the header target the main site (lernialms.com) and are
- * only allowed for platform-wide roles (SUPERADMIN) and school admins.
+ * `x-school-slug` is supplied by the browser and is therefore untrusted: it
+ * can be omitted or spoofed by any client. It must never be the only control
+ * protecting tenant data, so every service scopes queries by `actor.schoolId`
+ * from the JWT. When a slug is supplied we verify it matches the caller's
+ * school; omitting it does not elevate the request (it used to be treated as
+ * "main site" and bypass the school check).
  */
 @Injectable()
 export class TenantGuard implements CanActivate {
@@ -45,17 +47,10 @@ export class TenantGuard implements CanActivate {
     }
 
     const slug = this.resolveSlug(request.headers);
-    if (!slug) {
-      // Main site: only platform-wide roles and school admins may sign in here.
-      if (user.role === "SUPERADMIN" || user.role === "ADMIN") {
-        return true;
-      }
-      throw new ForbiddenException(
-        "Teachers and students must sign in from their school portal",
-      );
-    }
 
-    if (user.role === "SUPERADMIN") {
+    // No slug asserted, or a platform-wide role: services already scope data by
+    // `schoolId`, so there is nothing tenant-specific to enforce here.
+    if (!slug || user.role === "SUPERADMIN") {
       return true;
     }
 

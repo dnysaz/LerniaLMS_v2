@@ -168,6 +168,15 @@ export class AuthService {
       );
     }
 
+    // Accounts must confirm their email before they can sign in. Registration
+    // creates an unverified administrator, so without this check a brand-new
+    // school could use the platform before the owner confirmed the address.
+    if (!user.emailVerifiedAt) {
+      throw new ForbiddenException(
+        "Please verify your email before signing in.",
+      );
+    }
+
     // Enforce where each role may sign in. The main site (no school slug) is
     // reserved for platform admins and school admins; teachers and students
     // must use their school subdomain, and only for their own school.
@@ -274,6 +283,12 @@ export class AuthService {
     if (stored.user.status === "SUSPENDED") {
       throw new ForbiddenException(
         "Account deactivated. Contact your school admin.",
+      );
+    }
+
+    if (!stored.user.emailVerifiedAt) {
+      throw new ForbiddenException(
+        "Please verify your email before signing in.",
       );
     }
 

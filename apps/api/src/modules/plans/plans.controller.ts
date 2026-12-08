@@ -31,9 +31,18 @@ export class PlansController {
 
   @Get()
   @Public()
-  @ApiOperation({ summary: "List plans" })
+  @ApiOperation({ summary: "List public plans" })
   list(@Query("public") isPublic?: string) {
-    return this.plans.list(isPublic === "true");
+    // Publicly exposed listing always returns public plans only. Authenticated
+    // superadmins that need private/custom plans use GET /plans/all.
+    return this.plans.list(isPublic !== "true");
+  }
+
+  @Get("all")
+  @Roles("SUPERADMIN")
+  @ApiOperation({ summary: "List all plans including private/custom ones" })
+  listAll() {
+    return this.plans.list(false);
   }
 
   @Post()

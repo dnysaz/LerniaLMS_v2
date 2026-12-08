@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -20,9 +21,14 @@ import {
   ALLOWED_IMAGE_TYPES,
   ALLOWED_DOCUMENT_TYPES,
 } from "../../common/utils/file-validation.js";
+import { isDocumentKey } from "../../common/utils/file-url.js";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
+// Legacy data-URL document uploads are capped by the 1 MB JSON body parser
+// (see main.ts): 1,000,000 base64 chars decode to at most ~750 KB. Large PDFs
+// must use the presigned PUT flow, which does not buffer the body in the API.
+const MAX_DOCUMENT_DATA_URL_BYTES = 750_000;
 
 const MIME_EXTENSIONS: Record<string, string> = {
   "image/png": "png",
@@ -120,14 +126,23 @@ export class StorageService {
     input: PresignUploadInput,
     actor: AuthenticatedUser,
   ): Promise<PresignedUpload> {
+    const isPdf = input.contentType === PDF_MIME;
+    const extension = isPdf ? "pdf" : MIME_EXTENSIONS[input.contentType];
+
+    // PDFs are school curriculum/documents, which are managed by school
+    // admins (and the platform superadmin). Students and teachers only upload
+    // images for their own use (e.g. assignment attachments).
+    if (isPdf && actor.role !== "ADMIN" && actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException(
+        "Only school admins can upload PDF documents",
+      );
+    }
+
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(
         "File storage is not configured on the server.",
       );
     }
-
-    const isPdf = input.contentType === PDF_MIME;
-    const extension = isPdf ? "pdf" : MIME_EXTENSIONS[input.contentType];
 
     if (!extension) {
       throw new BadRequestException(
@@ -270,6 +285,15 @@ export class StorageService {
       throw new BadRequestException("Image must be 5 MB or smaller");
     }
 
+    // Never trust the data URL's MIME alone: confirm the bytes are really the
+    // declared image type so a PDF/script cannot be stored as `image/png`.
+    const detected = validateFileType(buffer, ALLOWED_IMAGE_TYPES);
+    if (!detected.isValid || detected.mime !== contentType) {
+      throw new BadRequestException(
+        "Image content does not match the declared type",
+      );
+    }
+
     const safeFolder = /^[a-z0-9-]+$/i.test(folder) ? folder : "misc";
     const owner = actor.schoolId || actor.id;
     const key = `${safeFolder}/${owner}/${Date.now()}-${randomUUID().slice(0, 8)}.${extension}`;
@@ -307,8 +331,18 @@ export class StorageService {
     if (buffer.length === 0) {
       throw new BadRequestException("Document is empty");
     }
-    if (buffer.length > MAX_DOCUMENT_BYTES) {
-      throw new BadRequestException("PDF must be 5 MB or smaller");
+    if (buffer.length > MAX_DOCUMENT_DATA_URL_BYTES) {
+      throw new BadRequestException(
+        "PDF is too large for this endpoint (max ~750 KB); use the presigned upload for files up to 5 MB",
+      );
+    }
+
+    // The prefix can claim `application/pdf`; require the actual `%PDF-` magic
+    // bytes before the object is persisted.
+    if (!validateFileType(buffer, ALLOWED_DOCUMENT_TYPES).isValid) {
+      throw new BadRequestException(
+        "Document content does not match the declared type",
+      );
     }
 
     const safeFolder = /^[a-z0-9-]+$/i.test(folder) ? folder : "curriculum";
@@ -347,9 +381,32 @@ export class StorageService {
     }
 
     const bytes = await result.Body.transformToByteArray();
+    const body = Buffer.from(bytes);
+
+    // Documents are only served when the stored bytes actually match the
+    // expected format. This enforces the same magic-byte check that the
+    // presigned-verify flow performs, so clients cannot publish content that
+    // was never validated.
+    if (isDocumentKey(key)) {
+      const { isValid } = validateFileType(body, ALLOWED_DOCUMENT_TYPES);
+      if (!isValid) {
+        await this.client
+          .send(
+            new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+          )
+          .catch((error) => {
+            this.logger.warn(
+              `Failed to delete rejected upload ${key}: ${String(error)}`,
+            );
+          });
+        throw new BadRequestException(
+          "Uploaded file content does not match its declared type",
+        );
+      }
+    }
 
     return {
-      body: Buffer.from(bytes),
+      body,
       contentType: result.ContentType || "application/octet-stream",
     };
   }

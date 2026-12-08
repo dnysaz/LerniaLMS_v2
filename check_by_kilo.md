@@ -1,5 +1,8 @@
 # Audit Endpoint API — LerniaLMS (Backend NestJS ↔ Frontend Next.js)
 
+> **Historical document.** For current status and fixes see
+> [`check_7_dec.md`](./check_7_dec.md) (8 Dec 2026).
+
 > Fokus: bug, security issue, dan ketidaksinkronan fitur BE vs FE.
 > Sifat: read-only audit. Tidak ada kode yang diubah.
 > Bukti format `path:line`. Konteks: 30 controller BE, ~25 model Prisma, 4 peran (SUPERADMIN/ADMIN/TEACHER/STUDENT), multi-tenant via `schoolId`.

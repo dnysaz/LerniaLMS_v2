@@ -9,6 +9,7 @@ import { resolveMaterialLink } from "@lernialms/shared";
 import type { Prisma } from "@prisma/client";
 
 import { normalizeHttpUrl } from "../../common/safe-url.js";
+import { signDocumentUrl, stripDocumentUrlSignature } from "../../common/utils/file-url.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { AuditService } from "../audit/audit.service.js";
@@ -151,8 +152,8 @@ export class CoursesService {
         id: lesson.id,
         title: lesson.title,
         type: String(lesson.type),
-        url: lesson.url,
-        embedUrl: lesson.embedUrl,
+        url: signDocumentUrl(lesson.url),
+        embedUrl: signDocumentUrl(lesson.embedUrl),
         description: lesson.content,
         order: lesson.order,
       })),
@@ -170,7 +171,9 @@ export class CoursesService {
     await this.assertClassBelongsToSchool(dto.classId, actor.schoolId);
     const teacherId = await this.resolveTeacherId(actor, dto.teacherId, true);
     const materials = this.buildMaterials(dto.materials ?? []);
-    const curriculumUrl = normalizeHttpUrl(dto.curriculumUrl);
+    const curriculumUrl = stripDocumentUrlSignature(
+      normalizeHttpUrl(dto.curriculumUrl),
+    );
 
     const created = await this.prisma.course.create({
       data: {
@@ -271,7 +274,7 @@ export class CoursesService {
       dto.materials !== undefined ? this.buildMaterials(dto.materials) : null;
     const curriculumUrl =
       dto.curriculumUrl !== undefined
-        ? normalizeHttpUrl(dto.curriculumUrl)
+        ? stripDocumentUrlSignature(normalizeHttpUrl(dto.curriculumUrl))
         : undefined;
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -378,8 +381,8 @@ export class CoursesService {
         id: lesson.id,
         title: lesson.title,
         type: String(lesson.type),
-        url: lesson.url,
-        embedUrl: lesson.embedUrl,
+        url: signDocumentUrl(lesson.url),
+        embedUrl: signDocumentUrl(lesson.embedUrl),
         description: lesson.content,
         order: lesson.order,
       })),
@@ -430,8 +433,8 @@ export class CoursesService {
             : undefined,
         title: material.title.trim(),
         type: material.type,
-        url: resolved.url,
-        embedUrl: resolved.embedUrl,
+        url: stripDocumentUrlSignature(resolved.url),
+        embedUrl: stripDocumentUrlSignature(resolved.embedUrl),
         content: material.description?.trim() || null,
         order: index,
       };
@@ -541,7 +544,7 @@ export class CoursesService {
       title: course.title,
       description: course.description,
       imageUrl: course.imageUrl,
-      curriculumUrl: course.curriculumUrl,
+      curriculumUrl: signDocumentUrl(course.curriculumUrl),
       curriculumName: course.curriculumName,
       schoolId: course.schoolId,
       teacherId: course.teacherId,

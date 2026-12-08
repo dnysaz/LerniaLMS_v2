@@ -3,7 +3,8 @@ import { IsOptional, IsString, Matches, MaxLength } from "class-validator";
 
 export class UploadDocumentDto {
   @ApiProperty({
-    description: "Base64 data URL of the PDF document.",
+    description:
+      "Base64 data URL of a small PDF (legacy endpoint, ~750 KB max). Use POST /storage/presign for larger files.",
   })
   @IsString()
   @MaxLength(1_000_000)

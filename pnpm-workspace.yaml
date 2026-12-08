@@ -2,6 +2,14 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# Security overrides for transitive dependencies:
+# - `@prisma/config` pins `deepmerge-ts@7.1.5` and `effect@3.21.0` (both flagged).
+# - jsPDF pulls an older `dompurify` through an optional dependency range.
+overrides:
+  deepmerge-ts: ^8.0.0
+  effect: ^3.22.1
+  dompurify: ^3.5.1
+
 minimumReleaseAgeExclude:
   - '@next/env@16.4.5'
   - '@next/swc-darwin-arm64@16.4.5'

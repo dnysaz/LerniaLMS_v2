@@ -38,4 +38,32 @@ describe("CertificatesService public verification", () => {
 
     await expect(service.verify("UNKNOWN")).resolves.toEqual({ valid: false });
   });
+
+  it("issues a certificate with a 128-bit, unguessable serial", async () => {
+    let createdSerial = "";
+    const prisma = {
+      certificate: {
+        findUnique: async () => null,
+        create: async ({ data }: { data: { serial: string } }) => {
+          createdSerial = data.serial;
+          return { serial: data.serial };
+        },
+      },
+      enrollment: {
+        findUnique: async () => ({
+          id: "enrollment-1",
+          status: "COMPLETED",
+          schoolId: "school-a",
+          studentId: "student-1",
+          courseId: "course-1",
+        }),
+      },
+    };
+    const service = new CertificatesService(prisma as never);
+
+    await service.issueForEnrollment("enrollment-1");
+
+    // Prefix + year + 32 uppercase hex chars (128 bits).
+    expect(createdSerial).toMatch(/^LRN-\d{4}-[A-F0-9]{32}$/);
+  });
 });

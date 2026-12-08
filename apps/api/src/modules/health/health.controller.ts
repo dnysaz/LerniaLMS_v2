@@ -27,7 +27,7 @@ export class HealthController {
   @Get("live")
   @ApiOperation({ summary: "Liveness probe" })
   live() {
-    return { status: "ok", uptime: Math.round(process.uptime()) };
+    return { status: "ok" };
   }
 
   /** Readiness: the API can serve traffic (database reachable). */
@@ -45,11 +45,8 @@ export class HealthController {
   }
 
   private body() {
-    return {
-      status: "ok",
-      service: "lernialms-api",
-      uptime: Math.round(process.uptime()),
-      timestamp: new Date().toISOString(),
-    };
+    // Keep the public health payload minimal: service name, uptime, and
+    // timestamps are unnecessary fingerprinting data for anonymous callers.
+    return { status: "ok" };
   }
 }

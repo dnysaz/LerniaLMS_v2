@@ -55,7 +55,9 @@ export class CertificatesService {
       throw new BadRequestException("The enrollment is not completed yet");
     }
 
-    const serial = `LRN-${new Date().getFullYear()}-${randomBytes(4)
+    // 128 bits of randomness (32 hex chars) makes the public verification URL
+    // unguessable; the previous 32-bit value could be enumerated.
+    const serial = `LRN-${new Date().getFullYear()}-${randomBytes(16)
       .toString("hex")
       .toUpperCase()}`;
 

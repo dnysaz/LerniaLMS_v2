@@ -105,8 +105,7 @@ export function buildCsv(report: ReportData, kop: ReportKop): Blob {
 }
 
 export async function buildXlsx(report: ReportData, kop: ReportKop): Promise<Blob> {
-  const XLSX = await import("xlsx");
-  const ws = XLSX.utils.aoa_to_sheet([]);
+  const { buildXlsxBlob } = await import("@/lib/xlsx");
   const aoa: Array<Array<string | number>> = [];
   aoa.push([kop.lines[0] ?? ""]);
   for (const l of kop.lines.slice(1)) aoa.push([l]);
@@ -120,14 +119,9 @@ export async function buildXlsx(report: ReportData, kop: ReportKop): Promise<Blo
   aoa.push([]);
   aoa.push([kop.footerText]);
 
-  const ws2 = XLSX.utils.aoa_to_sheet(aoa);
-  ws2["!cols"] = report.columns.map((_, i) => ({ wch: Math.max(16, 14 + i * 2) }));
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws2, "Report");
-  const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
-  void ws;
-  return new Blob([buf as BlobPart], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  return buildXlsxBlob(aoa, {
+    sheetName: "Report",
+    columnWidths: report.columns.map((_, i) => Math.max(16, 14 + i * 2)),
   });
 }
 

@@ -549,6 +549,11 @@ export const uploadsApi = {
       token,
     });
   },
+  /**
+   * @deprecated Use `uploadFile` (presigned PUT) for PDFs. This data-URL route
+   * is limited to ~750 KB by the API body parser; presigned uploads support
+   * files up to 5 MB.
+   */
   uploadDocument(
     token: string | null,
     dataUrl: string,
@@ -966,9 +971,10 @@ export type NotificationSummary = {
 
 export const plansApi = {
   list(token: string | null = null, publicOnly = false) {
-    return request<unknown[]>(`/plans${publicOnly ? "?public=true" : ""}`, {
-      token,
-    });
+    // Public plans are served by GET /plans?public=true; the superadmin
+    // manages private/custom plans through GET /plans/all.
+    const path = publicOnly ? `/plans?public=true` : "/plans/all";
+    return request<unknown[]>(path, { token });
   },
   create(token: string | null, body: unknown) {
     return request("/plans", { method: "POST", body, token });

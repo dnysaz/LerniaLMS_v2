@@ -190,7 +190,7 @@ export function AdminStudentsPage() {
     } catch {
       setBulkRows([]);
       setBulkError(
-        "This file could not be read. Upload a valid .xlsx, .xls, .csv, or .txt file.",
+        "This file could not be read. Upload a valid .xlsx, .xlsm, .csv, or .txt file.",
       );
     } finally {
       if (bulkInputRef.current) bulkInputRef.current.value = "";
@@ -544,7 +544,7 @@ export function AdminStudentsPage() {
             <input
               ref={bulkInputRef}
               type="file"
-              accept=".xlsx,.xls,.csv,.txt"
+              accept=".xlsx,.xlsm,.csv,.txt"
               className="hidden"
               onChange={(event) => void handleBulkFile(event.target.files?.[0])}
             />

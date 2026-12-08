@@ -31,7 +31,7 @@ export type PlanSummary = {
 export class PlansService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(publicOnly = false): Promise<PlanSummary[]> {
+  async list(publicOnly = true): Promise<PlanSummary[]> {
     const plans = await this.prisma.plan.findMany({
       where: publicOnly ? { isPublic: true } : undefined,
       include: { _count: { select: { subscriptions: true } } },
@@ -59,7 +59,7 @@ export class PlansService {
       isPopular: p.isPopular ?? false,
       showDiscount: p.showDiscount ?? false,
       isPublic: p.isPublic ?? true,
-      schoolCount: p._count?.subscriptions ?? 0,
+      schoolCount: publicOnly ? 0 : (p._count?.subscriptions ?? 0),
     }));
   }
 

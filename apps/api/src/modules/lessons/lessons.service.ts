@@ -7,6 +7,7 @@ import type { Paginated } from "@lernialms/shared";
 import type { Prisma } from "@prisma/client";
 
 import { normalizeHttpUrl } from "../../common/safe-url.js";
+import { signDocumentUrl, stripDocumentUrlSignature } from "../../common/utils/file-url.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
@@ -63,8 +64,8 @@ export class LessonsService {
         courseId: l.courseId,
         title: l.title,
         type: l.type,
-        url: l.url,
-        embedUrl: l.embedUrl,
+        url: signDocumentUrl(l.url),
+        embedUrl: signDocumentUrl(l.embedUrl),
         content: l.content,
         order: l.order,
         createdAt: l.createdAt,
@@ -91,7 +92,7 @@ export class LessonsService {
         courseId: dto.courseId,
         title: dto.title.trim(),
         type: dto.type ?? "VIDEO",
-        url: normalizeHttpUrl(dto.url),
+        url: stripDocumentUrlSignature(normalizeHttpUrl(dto.url)),
         content: sanitizeUserText(dto.content),
         order: dto.order ?? 0,
       },
@@ -110,8 +111,8 @@ export class LessonsService {
       courseId: created.courseId,
       title: created.title,
       type: created.type,
-      url: created.url,
-      embedUrl: created.embedUrl,
+      url: signDocumentUrl(created.url),
+      embedUrl: signDocumentUrl(created.embedUrl),
       content: created.content,
       order: created.order,
       createdAt: created.createdAt,

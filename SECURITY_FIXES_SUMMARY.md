@@ -1,5 +1,9 @@
 # Security Fixes Implementation Summary
 
+> **Historical document — superseded.** This describes the December 4, 2026
+> phase. For the current audit and fix status (December 8, 2026) see
+> [`check_7_dec.md`](./check_7_dec.md). Several items below are outdated.
+
 **Date:** December 4, 2026, 03:40 UTC  
 **Status:** ✅ Completed (Phase 1 & 2)
 
@@ -10,6 +14,10 @@
 ### 🔴 CRITICAL ISSUES - FIXED
 
 #### 1. ✅ CSRF Protection Added to All State-Changing Endpoints
+> **Correction (8 Dec 2026):** `CsrfGuard` is applied only to cookie-based
+> auth/user endpoints. Other endpoints authenticate with a Bearer token and are
+> therefore not CSRF-vulnerable; the original "all endpoints" wording was
+> misleading.
 **Files Modified:**
 - `apps/api/src/modules/auth/auth.controller.ts`
 - `apps/api/src/modules/users/users.controller.ts`

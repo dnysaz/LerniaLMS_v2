@@ -165,11 +165,38 @@ export class SearchService {
       const courses = await this.prisma.course.findMany({
         where: {
           schoolId,
-          OR: [
-            { title: contains(query) },
-            { description: contains(query) },
-          ],
-          ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
+          ...(actor.role === "STUDENT"
+            ? {
+                status: "PUBLISHED",
+                AND: [
+                  {
+                    OR: [
+                      ...(actor.classId ? [{ classId: actor.classId }, { classId: null }] : [{ classId: null }]),
+                      {
+                        enrollments: {
+                          some: {
+                            studentId: actor.id,
+                            status: { in: ["ACTIVE", "COMPLETED"] },
+                          },
+                        },
+                      },
+                    ],
+                  },
+                  {
+                    OR: [
+                      { title: contains(query) },
+                      { description: contains(query) },
+                    ],
+                  },
+                ],
+              }
+            : {
+                OR: [
+                  { title: contains(query) },
+                  { description: contains(query) },
+                ],
+                ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
+              }),
         },
         select: { id: true, title: true, teacher: { select: { name: true } }, class: { select: { name: true } } },
         orderBy: { title: "asc" },
@@ -188,10 +215,19 @@ export class SearchService {
             { title: contains(query) },
             { content: contains(query) },
           ],
-          course: {
-            schoolId,
-            ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
-          },
+          course:
+            actor.role === "STUDENT"
+              ? {
+                  schoolId,
+                  status: "PUBLISHED",
+                  ...(actor.classId
+                    ? { OR: [{ classId: actor.classId }, { classId: null }] }
+                    : { classId: null }),
+                }
+              : {
+                  schoolId,
+                  ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
+                },
         },
         select: { id: true, title: true, type: true, course: { select: { title: true } } },
         orderBy: { title: "asc" },
@@ -210,10 +246,23 @@ export class SearchService {
             { title: contains(query) },
             { description: contains(query) },
           ],
-          course: {
-            schoolId,
-            ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
-          },
+          ...(actor.role === "STUDENT"
+            ? {
+                status: "PUBLISHED",
+                course: {
+                  schoolId,
+                  status: "PUBLISHED",
+                  ...(actor.classId
+                    ? { OR: [{ classId: actor.classId }, { classId: null }] }
+                    : { classId: null }),
+                },
+              }
+            : {
+                course: {
+                  schoolId,
+                  ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
+                },
+              }),
         },
         select: { id: true, title: true, course: { select: { title: true } } },
         orderBy: { title: "asc" },
@@ -232,10 +281,23 @@ export class SearchService {
             { title: contains(query) },
             { description: contains(query) },
           ],
-          course: {
-            schoolId,
-            ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
-          },
+          ...(actor.role === "STUDENT"
+            ? {
+                status: "PUBLISHED",
+                course: {
+                  schoolId,
+                  status: "PUBLISHED",
+                  ...(actor.classId
+                    ? { OR: [{ classId: actor.classId }, { classId: null }] }
+                    : { classId: null }),
+                },
+              }
+            : {
+                course: {
+                  schoolId,
+                  ...(actor.role === "TEACHER" ? { teacherId: actor.id } : {}),
+                },
+              }),
         },
         select: { id: true, title: true, course: { select: { title: true } } },
         orderBy: { title: "asc" },

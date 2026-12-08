@@ -1,10 +1,12 @@
 import {
   Controller,
   Get,
+  Header,
   Param,
   Res,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import type { Response } from "express";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
@@ -28,6 +30,8 @@ export class CertificatesController {
 
   @Get("verify/:serial")
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Verify a certificate by serial (public)" })
   verify(@Param("serial") serial: string) {
     return this.certificates.verify(serial);

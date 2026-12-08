@@ -1,4 +1,8 @@
 # Security Audit Report - LerniaLMS
+> **Historical document (4 Dec 2026).** For current status and fixes see
+> [`check_7_dec.md`](./check_7_dec.md) (8 Dec 2026). Some findings below are
+> already resolved or reassessed.
+
 **Audit Date:** December 4, 2026  
 **Auditor:** Claude (AI Security Reviewer)  
 **Scope:** Backend API (NestJS) & Frontend Web (Next.js)
