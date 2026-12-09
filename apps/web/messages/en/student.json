@@ -13,7 +13,8 @@
     "schoolAndClassAnnouncements": "School and class announcements.",
     "schoolLabel": "School",
     "students": "Students",
-    "yourClass": "Your class"
+    "yourClass": "Your class",
+    "everyone": "Everyone"
   },
   "assignments": {
     "action": "Action",
@@ -60,7 +61,17 @@
     "title": "Assignments",
     "view": "View",
     "writeYourAnswerOrNotesFor": "Write your answer or notes for the teacher",
-    "yourSubmission": "Your submission"
+    "yourSubmission": "Your submission",
+    "statusSubmitted": "Submitted",
+    "statusNotSubmitted": "Not submitted",
+    "toDo": "To do",
+    "notSubmittedCaption": "not submitted",
+    "ofTotal": "of {total}",
+    "pastDeadline": "past the deadline",
+    "averageGrade": "Average grade",
+    "gradedCount": "{count} graded",
+    "noInstructionsProvided": "No instructions provided.",
+    "noWrittenAnswer": "No written answer."
   },
   "certificates": {
     "aCertificateIsIssuedAutomaticallyWhen": "A certificate is issued automatically when every lesson in an enrolled course is completed.",
@@ -71,7 +82,9 @@
     "noCertificatesYet": "No certificates yet.",
     "none": "No certificate yet.",
     "officialCertificatesIssuedForCompletedCourses": "Official certificates issued for completed courses.",
-    "viewCourse": "View course"
+    "viewCourse": "View course",
+    "preparing": "Preparing…",
+    "downloadPdf": "Download PDF"
   },
   "classes": {
     "attendanceNotMarked": "Attendance not marked today",
@@ -100,7 +113,8 @@
     "noQuizzesInThisCourse": "No quizzes in this course.",
     "open": "Open",
     "quizzes": "Quizzes",
-    "submit": "Submit"
+    "submit": "Submit",
+    "noDescriptionAdded": "No description added yet."
   },
   "courses": {
     "loadingCourses": "Loading courses…",
@@ -114,7 +128,13 @@
     "publishedBySchool": "Published by your school",
     "publishedByYourSchool": "published by your school",
     "subtitle": "Open your class materials and continue learning.",
-    "teacherNotAssigned": "Teacher not assigned"
+    "teacherNotAssigned": "Teacher not assigned",
+    "coursesActive": "Courses active",
+    "lessonsAvailable": "lessons available",
+    "workSubmitted": "Work submitted",
+    "quizzesAndAssignments": "quizzes & assignments",
+    "averageScore": "Average score",
+    "gradedItemsCount": "{count, plural, one {# graded item} other {# graded items}}"
   },
   "dashboard": {
     "announcements": {
@@ -249,7 +269,21 @@
     "subtitle": "Quizzes and assignments that have been graded.",
     "title": "Grades",
     "type": "Type",
-    "yourGradedQuizzesAndAssignments": "Your graded quizzes and assignments."
+    "yourGradedQuizzesAndAssignments": "Your graded quizzes and assignments.",
+    "gradeReport": "Grade Report",
+    "itemColumn": "Item",
+    "typeColumn": "Type",
+    "courseColumn": "Course",
+    "gradedColumn": "Graded",
+    "scoreColumn": "Score",
+    "feedbackColumn": "Feedback",
+    "averageLabel": "Average",
+    "highestLabel": "Highest",
+    "lowestLabel": "Lowest",
+    "gradedItemsLabel": "Graded items",
+    "allGradedItems": "all graded items",
+    "bestScore": "best score",
+    "needsAttention": "needs attention"
   },
   "materialActions": {
     "download": "Download",
@@ -297,7 +331,9 @@
     "studentId": "Student ID",
     "subtitle": "Manage your personal information and account security.",
     "thisImageCouldNotBeUploaded": "This image could not be uploaded.",
-    "uploadPhoto": "Upload photo"
+    "uploadPhoto": "Upload photo",
+    "saving": "Saving…",
+    "saveChanges": "Save changes"
   },
   "quizTake": {
     "backToQuizzes": "Back to quizzes",
@@ -313,7 +349,10 @@
     "thisQuizIsPastItsDue": "This quiz is past its due date, but you can still submit it. Your teacher will see the submission time.",
     "videoLink": "Video link",
     "yourAnswer": "Your answer",
-    "yourResult": "Your result"
+    "yourResult": "Your result",
+    "answerAllQuestions": "Answer all questions, then submit.",
+    "submitting": "Submitting…",
+    "submitQuiz": "Submit quiz"
   },
   "quizzes": {
     "action": "Action",
@@ -343,7 +382,14 @@
     "subtitle": "Follow quizzes and review your results.",
     "takeQuizzesAndReviewYourResults": "Take quizzes and review your results.",
     "yourAnswer": "Your answer",
-    "yourResult": "Your result"
+    "yourResult": "Your result",
+    "statusSubmitted": "Submitted",
+    "statusCompleted": "Completed",
+    "statusMissed": "Missed",
+    "completed": "Completed",
+    "submittedCaption": "submitted",
+    "gradedCount": "{count} graded",
+    "waitingForYou": "waiting for you"
   },
   "roleLabel": "Students",
   "roles": {
@@ -378,7 +424,16 @@
     "subtitle": "Your classes, courses, and attendance notes.",
     "teacherNotAssigned": "Teacher not assigned",
     "yourClassCoursesAndAttendanceRecord": "Your class, courses, and attendance record.",
-    "yourSchoolHasNotRecordedAttendance": "Your school has not recorded attendance yet."
+    "yourSchoolHasNotRecordedAttendance": "Your school has not recorded attendance yet.",
+    "attendanceRecord": "Attendance Record",
+    "dateColumn": "Date",
+    "statusColumn": "Status",
+    "studentColumn": "Student",
+    "recordedDays": "{count} recorded days",
+    "present": "Present",
+    "late": "Late",
+    "absent": "Absent",
+    "daysCaption": "days"
   },
   "statuses": {
     "notStarted": "Not started"

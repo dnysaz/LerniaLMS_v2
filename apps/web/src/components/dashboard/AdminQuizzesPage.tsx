@@ -268,11 +268,11 @@ export function AdminQuizzesPage({
   async function saveAssignment() {
     if (!token) return;
     if (assignmentForm.title.trim().length < 2) {
-      setAssignmentError("Assignment title is required (at least 2 characters).");
+      setAssignmentError(t("assignmentTitleRequired"));
       return;
     }
     if (!assignmentForm.courseId) {
-      setAssignmentError("Choose the course this assignment belongs to.");
+      setAssignmentError(t("chooseAssignmentCourse"));
       return;
     }
 
@@ -291,10 +291,10 @@ export function AdminQuizzesPage({
       };
       if (editingAssignmentId) {
         await assignmentsApi.update(token, editingAssignmentId, payload);
-        setAssignmentNotice("Assignment updated.");
+        setAssignmentNotice(t("assignmentUpdated"));
       } else {
         await assignmentsApi.create(token, payload);
-        setAssignmentNotice("Assignment created.");
+        setAssignmentNotice(t("assignmentCreated"));
       }
       await refreshAssignments();
       setAssignmentFormOpen(false);
@@ -348,7 +348,7 @@ export function AdminQuizzesPage({
         />
         <StatCard
           stat={{
-            label: "Published",
+            label: t("published"),
             value: String(publishedCount),
             caption: `${list.length - publishedCount} in draft`,
             icon: "ok",
@@ -443,13 +443,13 @@ export function AdminQuizzesPage({
                           {quiz.title}
                         </Link>
                         <p className="line-clamp-1 text-[11px] text-mute">
-                          {quiz.description || "No description yet"}
+                          {quiz.description || t("noDescriptionYet")}
                         </p>
                       </div>
                     </div>
                   </td>
                   <td className="px-3 py-3 text-mute">
-                    {courseName.get(quiz.courseId) ?? "Unknown course"}
+                    {courseName.get(quiz.courseId) ?? t("unknownCourse")}
                   </td>
                   <td className="px-3 py-3">
                     <Badge tone={quiz.questionCount > 0 ? "brand" : "neutral"}>
@@ -461,7 +461,7 @@ export function AdminQuizzesPage({
                     {quiz.dueDate ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-mute">
-                          {formatDueDate(quiz.dueDate)}
+                          {formatDueDate(quiz.dueDate) ?? t("noDueDate")}
                         </span>
                         {overdue ? <Badge tone="red">{t("overdue")}</Badge> : null}
                       </div>
@@ -481,7 +481,9 @@ export function AdminQuizzesPage({
                     <Badge
                       tone={quiz.status === "PUBLISHED" ? "green" : "sun"}
                     >
-                      {quiz.status === "PUBLISHED" ? "Published" : "Draft"}
+                      {quiz.status === "PUBLISHED"
+                        ? t("published")
+                        : t("draft")}
                     </Badge>
                   </td>
                   <td className="px-5 py-3">
@@ -549,15 +551,15 @@ export function AdminQuizzesPage({
                 <td className="px-5 py-3">
                   <p className="font-semibold">{assignment.title}</p>
                   <p className="line-clamp-1 text-[11px] text-mute">
-                    {assignment.description || "No description yet"}
+                    {assignment.description || t("noDescriptionYet")}
                   </p>
                 </td>
                 <td className="px-3 py-3 text-mute">
-                  {courseName.get(assignment.courseId) ?? "Unknown course"}
+                  {courseName.get(assignment.courseId) ?? t("unknownCourse")}
                 </td>
                 <td className="px-3 py-3 text-mute">
                   {assignment.dueDate
-                    ? formatDueDate(assignment.dueDate)
+                    ? (formatDueDate(assignment.dueDate) ?? t("noDueDate"))
                     : t("noDueDate")}
                 </td>
                 <td className="px-3 py-3">
@@ -572,7 +574,9 @@ export function AdminQuizzesPage({
                   <Badge
                     tone={assignment.status === "PUBLISHED" ? "green" : "sun"}
                   >
-                    {assignment.status === "PUBLISHED" ? "Published" : "Draft"}
+                    {assignment.status === "PUBLISHED"
+                      ? t("published")
+                      : t("draft")}
                   </Badge>
                 </td>
                 <td className="px-5 py-3">
@@ -602,7 +606,7 @@ export function AdminQuizzesPage({
         }}
         size="xl"
         submitLabel={
-          editingAssignmentId ? "Save assignment" : "Create assignment"
+          editingAssignmentId ? t("saveAssignment") : t("createAssignment")
         }
         submitting={assignmentSubmitting}
         onSubmit={saveAssignment}
@@ -620,8 +624,8 @@ export function AdminQuizzesPage({
             label={t("status")}
             hint={t("draftsStayHiddenFromLearners")}
             options={[
-              { label: "Draft", value: "DRAFT" },
-              { label: "Published", value: "PUBLISHED" },
+              { label: t("draft"), value: "DRAFT" },
+              { label: t("published"), value: "PUBLISHED" },
             ]}
             value={assignmentForm.status}
             onChange={(event: any) =>
@@ -672,7 +676,9 @@ export function AdminQuizzesPage({
       <ConfirmModal
         open={deleteAssignmentTarget !== null}
         variant="danger"
-        title={`Delete ${deleteAssignmentTarget?.title ?? "assignment"}?`}
+        title={t("deleteAssignmentTitle", {
+          name: deleteAssignmentTarget?.title ?? t("assignment"),
+        })}
         description={
           <>{t("thisRemoves")}<strong>{deleteAssignmentTarget?.title}</strong> from{" "}
             <strong>
@@ -681,12 +687,14 @@ export function AdminQuizzesPage({
                 : ""}
             </strong>
             {deleteAssignmentTarget && deleteAssignmentTarget.submissionCount > 0
-              ? ` together with ${deleteAssignmentTarget.submissionCount} student submission(s)`
+              ? t("togetherWithSubmissions", {
+                  count: deleteAssignmentTarget.submissionCount,
+                })
               : ""}
-            . This action cannot be undone.
+            . {t("thisActionCannotBeUndone")}
           </>
         }
-        confirmLabel="Delete assignment"
+        confirmLabel={t("deleteAssignment")}
         loading={deletingAssignment}
         onClose={() => {
           if (!deletingAssignment) setDeleteAssignmentTarget(null);
@@ -698,7 +706,7 @@ export function AdminQuizzesPage({
           try {
             await assignmentsApi.remove(token, deleteAssignmentTarget.id);
             await refreshAssignments();
-            setAssignmentNotice("Assignment deleted.");
+            setAssignmentNotice(t("assignmentDeleted"));
             setDeleteAssignmentTarget(null);
           } catch (deleteError: any) {
             setAssignmentError(
@@ -744,7 +752,7 @@ export function AdminQuizzesPage({
                 className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
               >
                 <Icon name="upload" className="h-3.5 w-3.5" />
-                {compressing ? "Compressing…" : "Upload thumbnail"}
+                {compressing ? t("compressing") : t("uploadThumbnail")}
               </button>
               {coverImage ? (
                 <button
@@ -766,7 +774,7 @@ export function AdminQuizzesPage({
             />
             <p className="text-xs text-mute">
               {coverInfo ||
-                "Optional. PNG, JPG or WebP up to 512 KB — compressed to a compact WebP before saving."}
+                t("thumbnailHint")}
             </p>
           </div>
 
@@ -783,8 +791,8 @@ export function AdminQuizzesPage({
               label={t("status")}
               hint={t("draftsStayHiddenFromLearners")}
               options={[
-                { label: "Draft", value: "DRAFT" },
-                { label: "Published", value: "PUBLISHED" },
+                { label: t("draft"), value: "DRAFT" },
+                { label: t("published"), value: "PUBLISHED" },
               ]}
               value={form.status}
               onChange={(event: any) =>
@@ -859,22 +867,28 @@ export function AdminQuizzesPage({
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.title ?? "quiz"}?`}
+        title={t("deleteQuizTitle", {
+          name: deleteTarget?.title ?? t("quiz"),
+        })}
         description={
-          <>{t("thisRemoves")}<strong>{deleteTarget?.title ?? "the quiz"}</strong> from{" "}
+          <>{t("thisRemoves")}<strong>{deleteTarget?.title ?? t("theQuiz")}</strong> from{" "}
             <strong>
               {deleteTarget ? courseName.get(deleteTarget.courseId) : ""}
             </strong>
             {deleteTarget && deleteTarget.questionCount > 0
-              ? ` together with ${deleteTarget.questionCount} question(s)`
+              ? t("togetherWithQuestions", {
+                  count: deleteTarget.questionCount,
+                })
               : ""}
             {deleteTarget && deleteTarget.submissionCount > 0
-              ? ` and ${deleteTarget.submissionCount} student submission(s)`
+              ? t("andSubmissions", {
+                  count: deleteTarget.submissionCount,
+                })
               : ""}
-            . This action cannot be undone.
+            . {t("thisActionCannotBeUndone")}
           </>
         }
-        confirmLabel="Delete quiz"
+        confirmLabel={t("deleteQuiz")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
@@ -899,9 +913,9 @@ export function AdminQuizzesPage({
   );
 }
 
-function formatDueDate(value: string): string {
+function formatDueDate(value: string): string | null {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "No due date";
+  if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",

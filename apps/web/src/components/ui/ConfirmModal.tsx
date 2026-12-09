@@ -105,21 +105,19 @@ export function ConfirmModal({
       className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       role="presentation"
     >
-      <button
-        type="button"
-        aria-label={t("closeDialog")}
-        tabIndex={-1}
+      <div
+        aria-hidden="true"
         onClick={() => {
           if (!loading) onClose();
         }}
-        className="absolute inset-0 bg-[#0d1220]/50 backdrop-blur-sm"
+        className="fixed inset-0 bg-[#0d1220]/45"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
-        className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-left  shadow"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-left shadow-xl ring-1 ring-black/5"
       >
         <div className="flex items-start gap-4">
           <span

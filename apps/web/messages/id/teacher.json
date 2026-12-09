@@ -344,7 +344,15 @@
       "gradedSubmissionsInYourCourses": "Pengiriman yang dinilai di kursus Anda",
       "gradesWillAppearHereAfterYou": "Nilai akan muncul di sini setelah Anda menilai pengiriman di kelas Anda.",
       "noClass": "Belum ada kelas",
-      "submissions": "Pengiriman"
+      "submissions": "Pengiriman",
+      "analyticsReportTitle": "Laporan Analitik Guru",
+      "columnClass": "Kelas",
+      "columnAverageScore": "Rata-rata nilai",
+      "averageGrade": "Rata-rata nilai",
+      "atRiskStudents": "Siswa berisiko",
+      "gradedSubmissions": "kiriman ternilai",
+      "yourClasses": "kelas Anda",
+      "received": "diterima"
     },
     "announcements": {
       "actions": "Aksi",
@@ -370,7 +378,12 @@
       "title": "Judul",
       "titleAndBodyAreRequired": "Judul dan isi wajib diisi.",
       "toLabel": "Kepada",
-      "classAnnouncementsHint": "Pengumuman kelas dikirim ke siswa di kelas tersebut dan ke guru yang mengajarnya. Anda hanya dapat menghapus pengumuman yang Anda buat."
+      "classAnnouncementsHint": "Pengumuman kelas dikirim ke siswa di kelas tersebut dan ke guru yang mengajarnya. Anda hanya dapat menghapus pengumuman yang Anda buat.",
+      "post": "Kirim",
+      "oneOfMyClasses": "Salah satu kelas saya",
+      "allStudents": "Semua siswa",
+      "selectClass": "Pilih kelas",
+      "deleteNamed": "Hapus {name}"
     },
     "courses": {
       "addCourse": "Tambah kursus",
@@ -394,7 +407,10 @@
       "title": "Judul",
       "titleAndCourseIdAreRequired": "Judul dan ID kursus wajib diisi.",
       "type": "Jenis",
-      "urlOptional": "URL (opsional)"
+      "urlOptional": "URL (opsional)",
+      "createCourse": "Buat kursus",
+      "failedToCreateCourse": "Gagal membuat kursus",
+      "failedToAddMaterial": "Gagal menambahkan materi"
     },
     "grading": {
       "actions": "Aksi",
@@ -419,7 +435,10 @@
       "searchStudentsClassesOrAssignments": "Cari siswa, kelas, atau tugas…",
       "student": "Siswa",
       "students": "Siswa",
-      "submitted": "Dikirim"
+      "submitted": "Dikirim",
+      "failedToSaveGrades": "Gagal menyimpan nilai",
+      "pendingGrading": "Menunggu penilaian",
+      "submissionsCaption": "kiriman"
     },
     "recap": {
       "allCourses": "Semua kursus",
@@ -448,7 +467,30 @@
       "type": "Jenis",
       "week": "Pekan",
       "finalLabel": "Akhir",
-      "toLabel": "Sampai"
+      "toLabel": "Sampai",
+      "failedToBuildRecap": "Gagal menyusun rekap",
+      "recapSentTo": "Rekap dikirim ke {count, plural, one {# admin sekolah.} other {# admin sekolah.}}",
+      "noAdminFoundForRecap": "Tidak ada admin sekolah yang bisa menerima rekap.",
+      "failedToSendRecap": "Gagal mengirim rekap",
+      "recapAssignmentsTitle": "Rekap Guru — Per Tugas",
+      "recapWeeksTitle": "Rekap Guru — Per Minggu",
+      "recapFinalTitle": "Rekap Guru — Ringkasan Akhir",
+      "columnAssignment": "Tugas",
+      "columnType": "Jenis",
+      "columnCourse": "Kursus",
+      "columnSubmissions": "Kiriman",
+      "columnGraded": "Dinilai",
+      "columnPending": "Menunggu",
+      "columnAverageScore": "Rata-rata nilai",
+      "columnStatus": "Status",
+      "columnWeek": "Minggu",
+      "columnMetric": "Metrik",
+      "columnValue": "Nilai",
+      "weeks": "Minggu",
+      "teacher": "Guru",
+      "generated": "Dibuat",
+      "sending": "Mengirim…",
+      "sendToAdmin": "Kirim ke admin"
     },
     "schedule": {
       "classDaysAreSetByYour": "Hari kelas diatur oleh admin sekolah Anda.",
@@ -461,7 +503,9 @@
       "today": "Hari ini",
       "weeklySchedule": "Jadwal mingguan",
       "weeklyTeachingSchedule": "Jadwal mengajar mingguan.",
-      "youAreNotAssignedToA": "Anda belum ditetapkan ke kelas. Minta admin sekolah menetapkan Anda ke kelas atau kursus."
+      "youAreNotAssignedToA": "Anda belum ditetapkan ke kelas. Minta admin sekolah menetapkan Anda ke kelas atau kursus.",
+      "scheduledDays": "Hari terjadwal",
+      "perWeek": "per minggu"
     },
     "students": {
       "actions": "Aksi",
@@ -477,7 +521,13 @@
       "status": "Status",
       "studentList": "Daftar siswa",
       "students": "Siswa",
-      "viewOnly": "Hanya lihat"
+      "viewOnly": "Hanya lihat",
+      "columnStudent": "Siswa",
+      "columnClass": "Kelas",
+      "columnAverage": "Rata-rata",
+      "columnAttendance": "Kehadiran",
+      "columnStatus": "Status",
+      "totalStudents": "Total siswa"
     },
     "teacherClassWorkspace": {
       "attendance": "Kehadiran",
@@ -536,7 +586,36 @@
       "title": "Judul",
       "topic": "Topik",
       "weCouldNotLoadThisClass": "Kelas ini tidak dapat kami muat.",
-      "yourQuizzesExams": "Kuis & ujian Anda"
+      "yourQuizzesExams": "Kuis & ujian Anda",
+      "tabToday": "Hari ini",
+      "tabBoard": "Papan digital",
+      "tabAttendance": "Kehadiran",
+      "tabCourses": "Kursus",
+      "tabQuizzes": "Kuis & ujian",
+      "present": "Hadir",
+      "absent": "Tidak hadir",
+      "attendanceSaved": "Kehadiran disimpan untuk {count, plural, one {# siswa.} other {# siswa.}}",
+      "failedToSaveAttendance": "Gagal menyimpan kehadiran.",
+      "courseAttached": "{course} ditautkan ke kelas ini.",
+      "courseDetached": "{course} dilepas dari kelas ini.",
+      "failedToUpdateCourse": "Gagal memperbarui kursus.",
+      "examCreatedAndAttached": "Ujian dibuat dan ditautkan ke hari ini. Tambahkan soalnya berikutnya.",
+      "examCreatedNotAttached": "Ujian dibuat, tetapi gagal ditautkan ke hari ini. Simpan aktivitas harian lagi untuk mencoba ulang.",
+      "failedToCreateExam": "Gagal membuat ujian.",
+      "ofTotalStudents": "dari {total} siswa",
+      "arrivedLate": "datang terlambat",
+      "markedAbsent": "ditandai tidak hadir",
+      "notMarked": "Belum ditandai",
+      "waitingForAttendance": "menunggu absensi",
+      "whatHappenedIn": "Apa yang terjadi di {class} pada {date}.",
+      "studentsJoinHint": "{date} · siswa baru muncul di sini setelah bergabung ke kelas ini.",
+      "coursesAttachedSummary": "{attached} dari {total} kursus Anda ditautkan ke {class}.",
+      "saving": "Menyimpan…",
+      "detachFromClass": "Lepas dari kelas",
+      "attachToClass": "Tautkan ke kelas",
+      "attachQuizHint": "Tautkan salah satunya ke {date}.",
+      "deleteActivityWarning": "Aktivitas pada {date} akan dihapus. Kehadiran dan materi kursus tidak ikut terhapus.",
+      "deleteActivity": "Hapus aktivitas"
     },
     "teacherClassesPage": {
       "active": "Aktif",

@@ -13,7 +13,16 @@ import { Badge, SectionCard, StatCard, cx } from "./Primitives";
 import { ClassBoard } from "./ClassBoard";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 
-const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = [
+  "",
+  "dayMon",
+  "dayTue",
+  "dayWed",
+  "dayThu",
+  "dayFri",
+  "daySat",
+  "daySun",
+];
 const ATTENDANCE_LABEL: Record<string, string> = {
   PRESENT: "Present",
   LATE: "Late",
@@ -76,8 +85,8 @@ function statusTone(status: string | null): "green" | "sun" | "red" | "neutral" 
   return "neutral";
 }
 
-function lastSeen(value: string | null): string {
-  if (!value) return "Never signed in";
+function lastSeen(t: (key: string) => string, value: string | null): string {
+  if (!value) return t("neverSignedIn");
   return new Date(value).toLocaleString("en-GB", {
     day: "numeric",
     month: "short",
@@ -226,7 +235,7 @@ export function ClassDayView({
                       .sort((a, b) => a - b)
                       .map((day) => (
                         <Badge key={day} tone="violet">
-                          {WEEKDAYS[day]}
+                          {t(WEEKDAYS[day] ?? "")}
                         </Badge>
                       ))
                   )}
@@ -259,36 +268,38 @@ export function ClassDayView({
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               stat={{
-                label: "Present",
+                label: t("present"),
                 value: String(data.attendanceSummary.present),
-                caption: `of ${data.attendanceSummary.total} students`,
+                caption: t("ofTotalStudents", {
+                  total: data.attendanceSummary.total,
+                }),
                 icon: "ok",
                 tone: "green",
               }}
             />
             <StatCard
               stat={{
-                label: "Late",
+                label: t("late"),
                 value: String(data.attendanceSummary.late),
-                caption: "arrived late",
+                caption: t("arrivedLate"),
                 icon: "calendar",
                 tone: "sun",
               }}
             />
             <StatCard
               stat={{
-                label: "Absent",
+                label: t("absent"),
                 value: String(data.attendanceSummary.absent),
-                caption: "marked absent",
+                caption: t("markedAbsent"),
                 icon: "users",
                 tone: "red",
               }}
             />
             <StatCard
               stat={{
-                label: "Not marked",
+                label: t("notMarked"),
                 value: String(data.attendanceSummary.unrecorded),
-                caption: "no record yet",
+                caption: t("noRecordYet"),
                 icon: "file",
                 tone: "violet",
               }}
@@ -445,7 +456,7 @@ export function ClassDayView({
           {role === "ADMIN" ? (
             <SectionCard
               title={t("studentsAttendance")}
-              description={`${prettyDate(date)} · last sign-in is shown next to each student.`}
+              description={t("lastSignInHint", { date: prettyDate(date) })}
             >
               {data.students.length === 0 ? (
                 <p className="py-6 text-center text-xs text-mute">{t("noStudentsInThisClassYet")}</p>
@@ -468,7 +479,7 @@ export function ClassDayView({
                           </p>
                         </td>
                         <td className="px-3 py-2.5 text-xs text-mute">
-                          {lastSeen(student.lastLoginAt)}
+                          {lastSeen(t, student.lastLoginAt)}
                         </td>
                         <td className="px-3 py-2.5">
                           <Badge

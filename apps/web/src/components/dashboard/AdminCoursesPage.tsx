@@ -125,8 +125,8 @@ export function AdminCoursesPage({
         : t("addCourse")
       : mode === "edit"
         ? isAdmin
-          ? "Edit curriculum"
-          : "Edit course"
+          ? t("editCurriculum")
+          : t("editCourse")
         : title;
   const pageSubtitle =
     mode === "create"
@@ -346,18 +346,18 @@ export function AdminCoursesPage({
     const isPdf =
       file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
-      setMaterialError("Only PDF files can be uploaded. Use a link for other formats.");
+      setMaterialError(t("onlyPdfFiles"));
       return;
     }
     if (file.size > MAX_PDF_BYTES) {
       setMaterialError(
-        `PDF must be ${formatBytes(MAX_PDF_BYTES)} or smaller. Upload it to Google Drive and add the Drive link instead.`,
+        t("pdfTooLarge", { limit: formatBytes(MAX_PDF_BYTES) }),
       );
       return;
     }
     try {
       if (!token) {
-        setMaterialError("You need to be signed in to upload a PDF.");
+        setMaterialError(t("signInToUploadPdf"));
         return;
       }
 
@@ -390,7 +390,7 @@ export function AdminCoursesPage({
   function addMaterial() {
     setMaterialError(null);
     if (!materialUrl.trim()) {
-      setMaterialError("Add a link, or upload a PDF file first.");
+      setMaterialError(t("addLinkOrUploadPdf"));
       return;
     }
 
@@ -573,7 +573,7 @@ export function AdminCoursesPage({
                     <div className="min-w-0">
                       <p className="font-semibold">{course.title}</p>
                       <p className="line-clamp-1 text-[11px] text-mute">
-                        {course.description || "No description yet"}
+                        {course.description || t("noDescriptionYet")}
                       </p>
                     </div>
                   </div>
@@ -642,11 +642,11 @@ export function AdminCoursesPage({
         title={
           isFormPage
             ? isAdmin
-              ? "Curriculum details"
-              : "Course details"
+              ? t("curriculumDetails")
+              : t("courseDetails")
             : editingCourseId
               ? isAdmin
-                ? "Edit curriculum"
+                ? t("editCurriculum")
                 : t("editCourseMaterials")
               : isAdmin
                 ? t("addCurriculum")
@@ -684,11 +684,11 @@ export function AdminCoursesPage({
         submitLabel={
           editingCourseId
             ? isAdmin
-              ? "Save curriculum"
-              : "Save course"
+              ? t("saveCurriculum")
+              : t("saveCourse")
             : isAdmin
-              ? "Create curriculum"
-              : "Create course"
+              ? t("createCurriculum")
+              : t("createCourse")
         }
         submitting={submitting}
         onSubmit={saveCourse}
@@ -714,7 +714,7 @@ export function AdminCoursesPage({
               >
                 <Icon name="upload" className="h-3.5 w-3.5" />
                 {compressing
-                  ? "Compressing…"
+                  ? t("compressing")
                   : isAdmin
                     ? t("uploadCurriculumCover")
                     : "Upload cover"}
@@ -738,7 +738,7 @@ export function AdminCoursesPage({
             />
             <p className="text-xs text-mute">
               {coverInfo ||
-                "Optional. PNG, JPG or WebP up to 512 KB — stored as a compact WebP."}
+                t("coverImageHint")}
             </p>
           </div>
 
@@ -770,11 +770,11 @@ export function AdminCoursesPage({
                         rel="noreferrer"
                         className="truncate text-sm font-semibold hover:text-brand hover:underline"
                       >
-                        {curriculumName || "Curriculum document.pdf"}
+                        {curriculumName || t("curriculumFileName")}
                       </a>
                     ) : (
                       <span className="truncate text-sm font-semibold">
-                        {curriculumName || "Curriculum document.pdf"}
+                        {curriculumName || t("curriculumFileName")}
                       </span>
                     );
                   })()}
@@ -810,9 +810,9 @@ export function AdminCoursesPage({
                 >
                   <Icon name="upload" className="h-3.5 w-3.5" />
                   {uploadingCurriculum
-                    ? "Uploading…"
+                    ? t("uploading")
                     : curriculumUrl
-                      ? "Replace PDF"
+                      ? t("replacePdf")
                       : t("uploadCurriculumPdf")}
                 </button>
                 <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
@@ -957,18 +957,18 @@ export function AdminCoursesPage({
                       </p>
                       <p className="truncate text-[11px] text-mute">
                         {MATERIAL_TYPE_LABEL[material.type]} ·{" "}
-                        {summariseLink(material.url)}
+                        {summariseLink(t, material.url)}
                       </p>
                     </div>
                     <Badge tone={material.embedUrl ? "green" : "neutral"}>
                       {!material.url
-                        ? "No link"
+                        ? t("noLink")
                         : material.embedUrl
-                          ? "Embeddable"
-                          : "New tab"}
+                          ? t("embeddable")
+                          : t("newTab")}
                     </Badge>
                     <button type="button"
-                      aria-label={`Remove ${material.title}`}
+                      aria-label={t("removeNamed", { name: material.title })}
                       onClick={() =>
                         setMaterials((current) =>
                           current.filter((item) => item.id !== material.id),
@@ -1029,10 +1029,10 @@ export function AdminCoursesPage({
                         className="btn btn-o px-3 py-2.5 text-xs"
                       >
                         <Icon name="upload" className="h-3.5 w-3.5" />
-                        {materialFileName ? "Replace PDF" : "Choose PDF"}
+                        {materialFileName ? t("replacePdf") : t("choosePdf")}
                       </button>
                       <span className="text-xs text-mute">
-                        {materialFileName || "Max 2 MB per file"}
+                        {materialFileName || t("maxFileSize")}
                       </span>
                     </div>
                     <input
@@ -1051,10 +1051,10 @@ export function AdminCoursesPage({
                       materialType === "CANVA"
                         ? t("canvaDesignLink")
                         : materialType === "GOOGLE_DRIVE"
-                          ? "Drive link"
+                          ? t("driveLink")
                           : materialType === "YOUTUBE"
-                            ? "YouTube link"
-                            : "Material link"
+                            ? t("youtubeLink")
+                            : t("materialLink")
                     }
                     placeholder={
                       materialType === "CANVA"
@@ -1147,7 +1147,9 @@ export function AdminCoursesPage({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-[11px] text-mute">
                   {materialPreview?.provider && materialUrl.trim()
-                    ? `Detected as ${PROVIDER_LABEL[materialPreview.provider]}.`
+                    ? t("detectedAs", {
+                        provider: PROVIDER_LABEL[materialPreview.provider] ?? "",
+                      })
                     : t("pasteALinkToSeeWhich")}
                 </p>
                 <button type="button"
@@ -1213,9 +1215,12 @@ function isDataUrl(url: string | null | undefined): boolean {
   return typeof url === "string" && url.startsWith("data:");
 }
 
-function summariseLink(url: string | null | undefined): string {
-  if (!url) return "No link";
-  if (isDataUrl(url)) return "Uploaded file";
+function summariseLink(
+  t: (key: string) => string,
+  url: string | null | undefined,
+): string {
+  if (!url) return t("noLink");
+  if (isDataUrl(url)) return t("uploadedFile");
   return url.length > 72 ? `${url.slice(0, 69)}…` : url;
 }
 

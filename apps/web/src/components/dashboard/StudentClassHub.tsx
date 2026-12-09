@@ -433,7 +433,9 @@ export function StudentClassWorkspace({
           {tab === "assignments" ? (
             <SectionCard
               title={t("assignments")}
-              description={`Work for ${classroom?.name ?? "this class"}.`}
+              description={t("workForClass", {
+                class: classroom?.name ?? t("thisClass"),
+              })}
             >
               <ul className="space-y-3">
                 {classAssignments.map((assignment) => {
@@ -548,7 +550,9 @@ export function StudentClassWorkspace({
           {tab === "quizzes" ? (
             <SectionCard
               title={t("quizzes")}
-              description={`Quizzes attached to ${classroom?.name ?? "this class"}.`}
+              description={t("quizzesAttachedToClass", {
+                class: classroom?.name ?? t("thisClass"),
+              })}
             >
               <ul className="space-y-3">
                 {classQuizzes.map((quiz) => {

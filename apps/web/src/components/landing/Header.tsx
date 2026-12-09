@@ -25,34 +25,33 @@ export function Header() {
 
   return (
     <header
-      className="fixed left-1/2 z-50 flex w-[min(96%,1360px)] -translate-x-1/2 flex-col gap-2"
-      style={{ top: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
+      className="fixed inset-x-0 top-0 z-50 flex flex-col"
+      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
-      <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-2xl bg-yellow-400 px-4 py-2 text-center text-xs font-semibold text-black shadow sm:text-sm">
-        <span>{t("banner")}</span>
-        <Link
-          href="/contact"
-          className="whitespace-nowrap font-bold underline underline-offset-2 hover:no-underline"
-        >
-          {t("contact")}
-        </Link>
+      <div className="w-full bg-yellow-400 px-4 py-2 text-center text-xs font-semibold text-black shadow-sm sm:text-sm">
+        <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+          <span>{t("banner")}</span>
+          <Link
+            href="/contact"
+            className="whitespace-nowrap font-bold underline underline-offset-2 hover:no-underline"
+          >
+            {t("contact")}
+          </Link>
+        </div>
       </div>
 
-      <div
-        className="flex h-16 items-stretch justify-between rounded-full border border-line pl-6 pr-3 shadow backdrop-blur"
-        style={{
-          background: "color-mix(in srgb, var(--bg) 85%, transparent)",
-        }}
-      >
+      <div className="mx-auto mt-2 mb-4 flex h-16 w-[min(96%,1600px)] items-stretch justify-between rounded-full border border-line bg-bg pl-6 pr-3 shadow">
         <Link
           href="/"
-          className="f flex items-center gap-2 text-lg font-extrabold"
+          className="flex shrink-0 items-center"
           aria-label={t("home")}
         >
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-onb">
-            <Icon name="book" className="h-4 w-4" />
-          </span>
-          LerniaLMS
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://cdn.lernialms.com/lernia-logo/1.png"
+            alt="LerniaLMS"
+            className="h-9 w-auto max-w-[180px] object-contain"
+          />
         </Link>
 
         <nav
@@ -69,7 +68,7 @@ export function Header() {
             >
               <Link
                 href={group.href}
-                className="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-bold text-mute"
+                className="flex items-center gap-1 rounded-full px-4 py-2 text-base font-extrabold text-mute"
                 aria-haspopup="true"
                 aria-expanded={openIndex === index}
               >
@@ -77,7 +76,7 @@ export function Header() {
                 <Icon name="chev" className="h-4 w-4" />
               </Link>
               {openIndex === index ? (
-                <div className="dd absolute left-0 right-0 top-full pt-3">
+                <div className="dd absolute left-0 right-0 top-full pt-0">
                   <div
                     className="panel grid gap-1 rounded-3xl p-3  shadow"
                     style={{

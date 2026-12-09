@@ -13,7 +13,8 @@
     "schoolAndClassAnnouncements": "Pengumuman sekolah dan kelas.",
     "schoolLabel": "Sekolah",
     "students": "Siswa",
-    "yourClass": "Kelas Anda"
+    "yourClass": "Kelas Anda",
+    "everyone": "Semua"
   },
   "assignments": {
     "action": "Aksi",
@@ -60,7 +61,17 @@
     "title": "Tugas",
     "view": "Lihat",
     "writeYourAnswerOrNotesFor": "Tulis jawaban atau catatan Anda untuk guru",
-    "yourSubmission": "Jawaban Anda"
+    "yourSubmission": "Jawaban Anda",
+    "statusSubmitted": "Terkirim",
+    "statusNotSubmitted": "Belum dikirim",
+    "toDo": "Belum dikerjakan",
+    "notSubmittedCaption": "belum dikirim",
+    "ofTotal": "dari {total}",
+    "pastDeadline": "melewati tenggat",
+    "averageGrade": "Rata-rata nilai",
+    "gradedCount": "{count} dinilai",
+    "noInstructionsProvided": "Tidak ada instruksi.",
+    "noWrittenAnswer": "Tidak ada jawaban tertulis."
   },
   "certificates": {
     "aCertificateIsIssuedAutomaticallyWhen": "Sertifikat diterbitkan otomatis setelah semua pelajaran dalam kursus yang Anda ikuti selesai.",
@@ -71,7 +82,9 @@
     "noCertificatesYet": "Belum ada sertifikat.",
     "none": "Belum ada sertifikat.",
     "officialCertificatesIssuedForCompletedCourses": "Sertifikat resmi untuk kursus yang telah diselesaikan.",
-    "viewCourse": "Lihat kursus"
+    "viewCourse": "Lihat kursus",
+    "preparing": "Menyiapkan…",
+    "downloadPdf": "Unduh PDF"
   },
   "classes": {
     "attendanceNotMarked": "Kehadiran belum dicatat hari ini",
@@ -100,7 +113,8 @@
     "noQuizzesInThisCourse": "Belum ada kuis di kursus ini.",
     "open": "Buka",
     "quizzes": "Kuis",
-    "submit": "Kirim"
+    "submit": "Kirim",
+    "noDescriptionAdded": "Belum ada deskripsi."
   },
   "courses": {
     "loadingCourses": "Memuat kursus…",
@@ -114,7 +128,13 @@
     "publishedBySchool": "dipublikasikan oleh sekolah Anda",
     "publishedByYourSchool": "diterbitkan oleh sekolah Anda",
     "subtitle": "Buka materi kelas Anda dan lanjutkan belajar.",
-    "teacherNotAssigned": "Guru belum ditugaskan"
+    "teacherNotAssigned": "Guru belum ditugaskan",
+    "coursesActive": "Kursus aktif",
+    "lessonsAvailable": "materi tersedia",
+    "workSubmitted": "Tugas terkirim",
+    "quizzesAndAssignments": "kuis & tugas",
+    "averageScore": "Rata-rata nilai",
+    "gradedItemsCount": "{count, plural, one {# item dinilai} other {# item dinilai}}"
   },
   "dashboard": {
     "announcements": {
@@ -249,7 +269,21 @@
     "subtitle": "Kuis dan tugas yang sudah dinilai.",
     "title": "Nilai",
     "type": "Jenis",
-    "yourGradedQuizzesAndAssignments": "Kuis dan tugas Anda yang sudah dinilai."
+    "yourGradedQuizzesAndAssignments": "Kuis dan tugas Anda yang sudah dinilai.",
+    "gradeReport": "Laporan Nilai",
+    "itemColumn": "Item",
+    "typeColumn": "Jenis",
+    "courseColumn": "Kursus",
+    "gradedColumn": "Dinilai",
+    "scoreColumn": "Nilai",
+    "feedbackColumn": "Umpan balik",
+    "averageLabel": "Rata-rata",
+    "highestLabel": "Tertinggi",
+    "lowestLabel": "Terendah",
+    "gradedItemsLabel": "Item dinilai",
+    "allGradedItems": "semua item dinilai",
+    "bestScore": "nilai terbaik",
+    "needsAttention": "perlu perhatian"
   },
   "materialActions": {
     "download": "Unduh",
@@ -297,7 +331,9 @@
     "studentId": "ID siswa",
     "subtitle": "Kelola informasi pribadi dan keamanan akun Anda.",
     "thisImageCouldNotBeUploaded": "Gambar ini tidak dapat diunggah.",
-    "uploadPhoto": "Unggah foto"
+    "uploadPhoto": "Unggah foto",
+    "saving": "Menyimpan…",
+    "saveChanges": "Simpan perubahan"
   },
   "quizTake": {
     "backToQuizzes": "Kembali ke kuis",
@@ -313,7 +349,10 @@
     "thisQuizIsPastItsDue": "Kuis ini sudah melewati tenggat waktu, tetapi Anda masih dapat mengirimnya. Guru akan melihat waktu pengiriman.",
     "videoLink": "Tautan video",
     "yourAnswer": "Jawaban Anda",
-    "yourResult": "Hasil Anda"
+    "yourResult": "Hasil Anda",
+    "answerAllQuestions": "Jawab semua soal, lalu kirim.",
+    "submitting": "Mengirim…",
+    "submitQuiz": "Kirim kuis"
   },
   "quizzes": {
     "action": "Aksi",
@@ -343,7 +382,14 @@
     "subtitle": "Ikuti kuis dan tinjau hasil Anda.",
     "takeQuizzesAndReviewYourResults": "Ikuti kuis dan tinjau hasil Anda.",
     "yourAnswer": "Jawaban Anda",
-    "yourResult": "Hasil Anda"
+    "yourResult": "Hasil Anda",
+    "statusSubmitted": "Terkirim",
+    "statusCompleted": "Selesai",
+    "statusMissed": "Terlewat",
+    "completed": "Selesai",
+    "submittedCaption": "dikirim",
+    "gradedCount": "{count} dinilai",
+    "waitingForYou": "menunggu Anda"
   },
   "roleLabel": "Siswa",
   "roles": {
@@ -378,7 +424,16 @@
     "subtitle": "Kelas, kursus, dan catatan kehadiran Anda.",
     "teacherNotAssigned": "Guru belum ditugaskan",
     "yourClassCoursesAndAttendanceRecord": "Kelas, kursus, dan catatan kehadiran Anda.",
-    "yourSchoolHasNotRecordedAttendance": "Sekolah Anda belum mencatat kehadiran."
+    "yourSchoolHasNotRecordedAttendance": "Sekolah Anda belum mencatat kehadiran.",
+    "attendanceRecord": "Rekap Kehadiran",
+    "dateColumn": "Tanggal",
+    "statusColumn": "Status",
+    "studentColumn": "Siswa",
+    "recordedDays": "{count} hari tercatat",
+    "present": "Hadir",
+    "late": "Terlambat",
+    "absent": "Tidak hadir",
+    "daysCaption": "hari"
   },
   "statuses": {
     "notStarted": "Belum dimulai"

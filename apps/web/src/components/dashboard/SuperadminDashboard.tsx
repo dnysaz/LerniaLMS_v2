@@ -56,15 +56,15 @@ function monthLabel(month: string): string {
     : date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 }
 
-function timeAgo(value: string): string {
+function timeAgo(t: (key: string, values?: Record<string, string | number>) => string, value: string): string {
   const timestamp = new Date(value).getTime();
   if (Number.isNaN(timestamp)) return "—";
 
   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (seconds < 60) return "just now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h ago`;
-  if (seconds < 604_800) return `${Math.floor(seconds / 86_400)}d ago`;
+  if (seconds < 60) return t("justNow");
+  if (seconds < 3600) return t("minutesAgo", { count: Math.floor(seconds / 60) });
+  if (seconds < 86_400) return t("hoursAgo", { count: Math.floor(seconds / 3600) });
+  if (seconds < 604_800) return t("daysAgo", { count: Math.floor(seconds / 86_400) });
   return new Date(value).toLocaleDateString("en-US", {
     day: "numeric",
     month: "short",
@@ -72,12 +72,16 @@ function timeAgo(value: string): string {
   });
 }
 
-function changeLabel(current: number, previous: number): string {
+function changeLabel(
+  t: (key: string, values?: Record<string, string | number>) => string,
+  current: number,
+  previous: number,
+): string {
   if (previous === 0) {
-    return current > 0 ? "New this month" : "No revenue yet";
+    return current > 0 ? t("newThisMonth") : t("noRevenueYet");
   }
   const change = Math.round(((current - previous) / previous) * 100);
-  return `${change >= 0 ? "+" : ""}${change}% vs last month`;
+  return t("vsLastMonth", { change: `${change >= 0 ? "+" : ""}${change}` });
 }
 
 export function SuperadminDashboard() {
@@ -129,7 +133,7 @@ export function SuperadminDashboard() {
   const mrr = data?.mrr ?? 0;
   const thisMonth = data?.revenue.thisMonth ?? 0;
   const lastMonth = data?.revenue.lastMonth ?? 0;
-  const revenueChange = changeLabel(thisMonth, lastMonth);
+  const revenueChange = changeLabel(t, thisMonth, lastMonth);
   const bars: BarDatum[] =
     data?.revenue.bars.map((bar) => ({
       label: monthLabel(bar.month),
@@ -145,13 +149,13 @@ export function SuperadminDashboard() {
   const planDetail =
     data?.plans.map((plan, index) => ({
       label: plan.name,
-      value: `${plan.schoolCount} school${plan.schoolCount === 1 ? "" : "s"}`,
+      value: t("schoolCount", { count: plan.schoolCount }),
       tone: planTones[index % planTones.length] ?? "brand",
     })) ?? [];
   const revenueHidden = revenuePreferenceReady && !showRevenue;
   const revenueValue = revenueHidden ? "Rp.**.***.***" : rupiah(thisMonth);
   const revenueCaption = revenueHidden
-    ? "MRR Rp.**.***.***"
+    ? t("mrrHidden")
     : `MRR ${rupiah(mrr)}`;
   const activeSchools = totals?.activeSubscriptions ?? 0;
   const registeredSchools = totals?.schools ?? 0;
@@ -160,34 +164,34 @@ export function SuperadminDashboard() {
     : 0;
   const stats: DashboardStat[] = [
     {
-      label: "Schools active",
+      label: t("schoolsActive"),
       value: String(activeSchools),
-      caption: `${registeredSchools} registered`,
+      caption: t("registeredCount", { count: registeredSchools }),
       icon: "school",
       tone: "brand",
       trend: {
-        value: `${subscriptionPercent}% subscribed`,
+        value: t("subscribedPercent", { percent: subscriptionPercent }),
         direction: "flat",
       },
     },
     {
-      label: "Registered students",
-      value: (totals?.students ?? 0).toLocaleString("en-US"),
-      caption: "across all schools",
+      label: t("registeredStudents"),
+      value: (totals?.students ?? 0).toLocaleString("id-ID"),
+      caption: t("acrossAllSchools"),
       icon: "users",
       tone: "violet",
       trend: {
-        value: `${registeredSchools} school${registeredSchools === 1 ? "" : "s"}`,
+        value: t("schoolCount", { count: registeredSchools }),
         direction: "flat",
       },
     },
     {
       label: t("teachers"),
-      value: (totals?.teachers ?? 0).toLocaleString("en-US"),
-      caption: "across all schools",
+      value: (totals?.teachers ?? 0).toLocaleString("id-ID"),
+      caption: t("acrossAllSchools"),
       icon: "cap",
       tone: "sun",
-      trend: { value: "Active accounts", direction: "flat" },
+      trend: { value: t("activeAccounts"), direction: "flat" },
     },
     {
       label: t("revenueThisMonth"),
@@ -227,14 +231,18 @@ export function SuperadminDashboard() {
   const pending = (data?.pending ?? []).map((request) => ({
     id: request.id,
     name: request.name,
-    detail: `${request.code} · ${request.students} students · ${request.status.toLowerCase()}`,
-    time: timeAgo(request.createdAt),
+    detail: t("pendingRequestDetail", {
+      code: request.code,
+      students: request.students,
+      status: request.status.toLowerCase(),
+    }),
+    time: timeAgo(t, request.createdAt),
     tone: "sun" as Tone,
   }));
 
   const activity = (data?.activity ?? []).map((item) => ({
     ...item,
-    time: timeAgo(item.createdAt),
+    time: timeAgo(t, item.createdAt),
     icon: activityMeta[item.type].icon,
     tone: activityMeta[item.type].tone,
   }));
@@ -255,20 +263,18 @@ export function SuperadminDashboard() {
   }
 
   const health = [
-    { label: t("apiGateway"), value: "Operational", status: "ok" as const },
-    { label: "PostgreSQL", value: "Connected", status: "ok" as const },
+    { label: t("apiGateway"), value: t("operational"), status: "ok" as const },
+    { label: "PostgreSQL", value: t("connected"), status: "ok" as const },
   ];
 
   return (
     <DashboardShell
       role="SUPERADMIN"
-      roleLabel="Superadmin"
+      roleLabel={t("roleLabel")}
       nav={superadminNav}
-      eyebrow="Superadmin dashboard"
+      eyebrow={t("eyebrow")}
       title={t("platformOverview")}
-      subtitle={`Monitor institution growth, subscriptions, and platform health of LerniaLMS. Signed in as ${
-        user?.name ?? "superadmin"
-      }.`}
+      subtitle={t("subtitle", { name: user?.name ?? t("superadmin") })}
       sidebarCard={
         <div className="rounded-xl border border-line bg-alt/60 p-3">
           <div className="flex items-center justify-between gap-2">
@@ -286,9 +292,9 @@ export function SuperadminDashboard() {
             className="mt-2.5"
           />
           <p className="mt-1.5 text-[11px] text-mute">
-            {registeredSchools - activeSchools} school
-            {registeredSchools - activeSchools === 1 ? "" : "s"} without an
-            active plan
+            {t("schoolsWithoutPlan", {
+              count: registeredSchools - activeSchools,
+            })}
           </p>
           <Link
             href="/sys-admin/plans"
@@ -312,13 +318,13 @@ export function SuperadminDashboard() {
             key={stat.label}
             stat={stat}
             action={
-              stat.label === "Revenue this month" ? (
+              stat.label === t("revenueThisMonth") ? (
                 <button
                   type="button"
                   onClick={toggleRevenue}
-                  aria-label={showRevenue ? "Hide revenue" : "Show revenue"}
+                  aria-label={showRevenue ? t("hideRevenue") : t("showRevenue")}
                   aria-pressed={!showRevenue}
-                  title={showRevenue ? "Hide revenue" : "Show revenue"}
+                  title={showRevenue ? t("hideRevenue") : t("showRevenue")}
                   className="grid h-8 w-8 place-items-center rounded-full text-mute transition-colors hover:bg-alt hover:text-ink"
                 >
                   <Icon
@@ -576,7 +582,7 @@ export function SuperadminDashboard() {
           </ul>
           <p className="mt-4 rounded-lg bg-alt px-3 py-2 text-[11px] leading-relaxed text-mute">
             {data
-              ? "Last checked just now."
+              ? t("lastCheckedJustNow")
               : error
                 ? t("healthCheckRequestFailed")
                 : t("checkingServiceStatus")}

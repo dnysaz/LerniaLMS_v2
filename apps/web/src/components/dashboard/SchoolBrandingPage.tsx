@@ -231,7 +231,7 @@ export function SchoolBrandingPage() {
     const cleanSlug = slug.trim().toLowerCase();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
       toast.error(
-        "Subdomain must be lowercase letters, digits and single hyphens only.",
+        t("subdomainRules"),
       );
       return;
     }
@@ -288,7 +288,7 @@ export function SchoolBrandingPage() {
       title={t("schoolPortal")}
       subtitle={
         slug
-          ? `School portal for ${slug}.${BASE_DOMAIN}`
+          ? t("schoolPortalFor", { host: `${slug}.${BASE_DOMAIN}` })
           : t("customizeTheLoginPageYourTeachers")
       }
       actions={
@@ -370,10 +370,10 @@ export function SchoolBrandingPage() {
                   >
                     <Icon name="upload" className="h-3.5 w-3.5" />
                     {uploadingBg
-                      ? "Uploading…"
+                      ? t("uploading")
                       : heroBgUrl
-                        ? "Replace background"
-                        : "Upload background"}
+                        ? t("replaceBackground")
+                        : t("uploadBackground")}
                   </button>
                   {heroBgUrl ? (
                     <button
@@ -405,7 +405,7 @@ export function SchoolBrandingPage() {
                   </div>
                   <div className="min-w-0 pb-1">
                     <h2 className="f truncate text-xl font-bold">
-                      {name || "Your school"}
+                      {name || t("yourSchool")}
                     </h2>
                     <a
                       href={portalUrl}
@@ -441,7 +441,7 @@ export function SchoolBrandingPage() {
                     disabled={uploading}
                   >
                     <Icon name="upload" className="h-3.5 w-3.5" />
-                    {uploading ? "Uploading…" : "Upload logo"}
+                    {uploading ? t("uploading") : t("uploadLogo")}
                   </button>
                   {logoPreview ? (
                     <button
@@ -467,7 +467,7 @@ export function SchoolBrandingPage() {
                   label={t("schoolName")}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Springfield Academy"
+                  placeholder={t("schoolNamePlaceholder")}
                   required
                 />
 
@@ -513,7 +513,7 @@ export function SchoolBrandingPage() {
                   label={t("title")}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Springfield Academy"
+                  placeholder={t("schoolNamePlaceholder")}
                   hint={t("mainHeadingOnYourLandingPage")}
                 />
 
@@ -635,7 +635,7 @@ export function SchoolBrandingPage() {
                 onClick={() => void saveBranding()}
                 disabled={saving || uploading || uploadingBg}
               >
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? t("saving") : t("saveChanges")}
               </button>
             </div>
           </div>

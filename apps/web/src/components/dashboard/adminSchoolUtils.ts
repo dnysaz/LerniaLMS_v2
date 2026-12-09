@@ -40,29 +40,32 @@ export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim());
 }
 
-export const EMAIL_PENDING_COPY =
-  "Email delivery is not configured, so this message could not be sent. Add a Brevo API key to the API environment, then try again.";
+/** Penerjemah dari next-intl (`useTranslations`), dipakai helper di bawah. */
+export type Translate = (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
 
 /**
  * Turns the provider error returned by the API into one short line for the
  * admin notice, so a failed send states the real reason (bad key, blocked IP,
  * unverified sender) instead of only "not configured".
  */
-export function emailFailureNote(error?: string | null): string {
-  const base = "The email could not be sent.";
+export function emailFailureNote(t: Translate, error?: string | null): string {
+  const base = t("emailCouldNotBeSent");
 
   if (!error) {
-    return `${base} ${EMAIL_PENDING_COPY}`;
+    return `${base} ${t("emailDeliveryNotConfigured")}`;
   }
 
   const clean = error.replace(/\s+/g, " ").trim();
   return `${base} ${clean.length > 240 ? `${clean.slice(0, 240)}…` : clean}`;
 }
 
-export function statusLabel(status: string): string {
-  if (status === "ACTIVE") return "Active";
-  if (status === "INVITED") return "Invited";
-  return "Suspended";
+export function statusLabel(t: Translate, status: string): string {
+  if (status === "ACTIVE") return t("statusActive");
+  if (status === "INVITED") return t("statusInvited");
+  return t("statusSuspended");
 }
 
 export function statusTone(status: string): "green" | "sun" | "red" {
@@ -71,8 +74,9 @@ export function statusTone(status: string): "green" | "sun" | "red" {
   return "red";
 }
 
-export function capacityLabel(classroom: SchoolClass): string {
-  if (classroom.maxStudents === null) return `${classroom.studentCount} enrolled`;
+export function capacityLabel(t: Translate, classroom: SchoolClass): string {
+  if (classroom.maxStudents === null)
+    return t("enrolledCount", { count: classroom.studentCount });
   return `${classroom.studentCount} / ${classroom.maxStudents}`;
 }
 

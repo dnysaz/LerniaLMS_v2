@@ -34,19 +34,18 @@ type Draft = {
   lessonIds: string[];
 };
 
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: "activity", label: "Today" },
-  { id: "board", label: "Digital board" },
-  { id: "attendance", label: "Attendance" },
-  { id: "courses", label: "Courses" },
-  { id: "quizzes", label: "Quizzes & exams" },
+const TABS: Array<{ id: Tab; labelKey: string }> = [
+  { id: "activity", labelKey: "tabToday" },
+  { id: "board", labelKey: "tabBoard" },
+  { id: "attendance", labelKey: "tabAttendance" },
+  { id: "courses", labelKey: "tabCourses" },
+  { id: "quizzes", labelKey: "tabQuizzes" },
 ];
 
-
 const ATTENDANCE_OPTIONS = [
-  { value: "PRESENT", label: "Present", tone: "green" },
-  { value: "LATE", label: "Late", tone: "sun" },
-  { value: "ABSENT", label: "Absent", tone: "red" },
+  { value: "PRESENT", labelKey: "present", tone: "green" },
+  { value: "LATE", labelKey: "late", tone: "sun" },
+  { value: "ABSENT", labelKey: "absent", tone: "red" },
 ] as const;
 
 function todayISO(): string {
@@ -289,13 +288,13 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
     setNotice(null);
     try {
       await attendanceApi.bulk(token, { classId, date, records });
-      setNotice(`Attendance saved for ${records.length} student(s).`);
+      setNotice(t("attendanceSaved", { count: records.length }));
       await load(date);
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : "Failed to save attendance.",
+          : t("failedToSaveAttendance"),
       );
     } finally {
       setSavingAttendance(false);
@@ -319,13 +318,13 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
       await classesApi.setCourse(token, classId, course.id, attach);
       setNotice(
         attach
-          ? `${course.title} attached to this class.`
-          : `${course.title} detached from this class.`,
+          ? t("courseAttached", { course: course.title })
+          : t("courseDetached", { course: course.title }),
       );
       await load(date);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to update the course.",
+        cause instanceof Error ? cause.message : t("failedToUpdateCourse"),
       );
     } finally {
       setBusyCourseId(null);
@@ -348,13 +347,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
       setExam({ title: "", courseId: "", dueDate: "" });
       const attached = await saveSession({ quizId: created.id });
       setNotice(
-        attached
-          ? "Exam created and attached to this day. Add its questions next."
-          : "Exam created, but it could not be attached to this day. Save the daily activity again to retry.",
+        attached ? t("examCreatedAndAttached") : t("examCreatedNotAttached"),
       );
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to create the exam.",
+        cause instanceof Error ? cause.message : t("failedToCreateExam"),
       );
     }
   };
@@ -488,7 +485,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     : "text-mute hover:text-fg",
                 )}
               >
-                {item.label}
+                {t(item.labelKey)}
               </button>
             ))}
           </div>
@@ -502,7 +499,10 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
               <SectionCard
                 id="daily-activity"
                 title={t("dailyActivity")}
-                description={`What happened in ${data.classroom.name} on ${prettyDate(date)}.`}
+                description={t("whatHappenedIn", {
+                  class: data.classroom.name,
+                  date: prettyDate(date),
+                })}
               >
                 <div className="space-y-3">
                   <label className="block">
@@ -706,9 +706,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                   stat={{
-                    label: "Present",
+                    label: t("present"),
                     value: String(data.attendanceSummary.present),
-                    caption: `of ${data.attendanceSummary.total} students`,
+                    caption: t("ofTotalStudents", {
+                      total: data.attendanceSummary.total,
+                    }),
                     icon: "ok",
                     tone: "green",
                   }}
@@ -717,25 +719,25 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   stat={{
                     label: t("late"),
                     value: String(data.attendanceSummary.late),
-                    caption: "arrived late",
+                    caption: t("arrivedLate"),
                     icon: "calendar",
                     tone: "sun",
                   }}
                 />
                 <StatCard
                   stat={{
-                    label: "Absent",
+                    label: t("absent"),
                     value: String(data.attendanceSummary.absent),
-                    caption: "marked absent",
+                    caption: t("markedAbsent"),
                     icon: "users",
                     tone: "red",
                   }}
                 />
                 <StatCard
                   stat={{
-                    label: "Not marked",
+                    label: t("notMarked"),
                     value: String(data.attendanceSummary.unrecorded),
-                    caption: "waiting for attendance",
+                    caption: t("waitingForAttendance"),
                     icon: "file",
                     tone: "violet",
                   }}
@@ -744,7 +746,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
               <SectionCard
                 title={t("attendance")}
-                description={`${prettyDate(date)} · students only appear here after joining this class.`}
+                description={t("studentsJoinHint", { date: prettyDate(date) })}
               >
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                   <button
@@ -811,7 +813,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                                       : "border-line hover:bg-alt",
                                   )}
                                 >
-                                  {option.label}
+                                  {t(option.labelKey)}
                                 </button>
                               ))}
                             </div>
@@ -828,7 +830,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
           {tab === "courses" ? (
             <SectionCard
               title={t("coursesInThisClass")}
-              description={`${attachedCourses.length} of ${data.courses.length} of your courses are attached to ${data.classroom.name}.`}
+              description={t("coursesAttachedSummary", {
+                attached: attachedCourses.length,
+                total: data.courses.length,
+                class: data.classroom.name,
+              })}
             >
               <ul className="divide-y divide-line">
                 {data.courses.map((course) => {
@@ -868,10 +874,10 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                         )}
                       >
                         {busyCourseId === course.id
-                          ? "Saving…"
+                          ? t("saving")
                           : attached
-                            ? "Detach from class"
-                            : "Attach to class"}
+                            ? t("detachFromClass")
+                            : t("attachToClass")}
                       </button>
                     </li>
                   );
@@ -953,7 +959,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
               <SectionCard
                 title={t("yourQuizzesExams")}
-                description={`Attach one to ${prettyDate(date)}.`}
+                description={t("attachQuizHint", { date: prettyDate(date) })}
                 bodyClassName="p-0"
               >
                 {data.quizzes.length === 0 ? (
@@ -1089,8 +1095,8 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
         open={confirmDeleteSession}
         variant="danger"
         title={t("deleteSavedActivity")}
-        description={`The activity saved for ${prettyDate(date)} will be removed. Attendance and course materials will not be deleted.`}
-        confirmLabel="Delete activity"
+        description={t("deleteActivityWarning", { date: prettyDate(date) })}
+        confirmLabel={t("deleteActivity")}
         loading={deletingSession}
         onClose={() => {
           if (!deletingSession) setConfirmDeleteSession(false);

@@ -134,7 +134,7 @@ export function TeacherCoursesPage() {
         description={t("createANewCourseForThe")}
         onClose={() => setShowCourseForm(false)}
         size="lg"
-        submitLabel="Create course"
+        submitLabel={t("createCourse")}
         submitting={submitting}
         draftSavedLabel={courseDraftSavedLabel}
         onSubmit={async () => {
@@ -154,7 +154,7 @@ export function TeacherCoursesPage() {
             setShowCourseForm(false);
             setNotice(t("courseCreated"));
           } catch (e: any) {
-            setError(e?.message ?? "Failed to create course");
+            setError(e?.message ?? t("failedToCreateCourse"));
           } finally {
             setSubmitting(false);
           }
@@ -215,7 +215,7 @@ export function TeacherCoursesPage() {
             setShowLessonForm(false);
             setNotice(t("materialAdded"));
           } catch (e: any) {
-            setError(e?.message ?? "Failed to add material");
+            setError(e?.message ?? t("failedToAddMaterial"));
           } finally {
             setSubmitting(false);
           }
@@ -433,7 +433,7 @@ export function TeacherGradingPage() {
               setScores({});
               setNotice(t("gradesSaved"));
             } catch (e: any) {
-              setError(e?.message ?? "Failed to save grades");
+              setError(e?.message ?? t("failedToSaveGrades"));
             } finally {
               setSaving(false);
             }
@@ -446,7 +446,7 @@ export function TeacherGradingPage() {
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard stat={{ label: "Pending grading", value: String(rows.filter((r) => r.score === "").length), caption: "submissions", icon: "quiz", tone: "red" }} />
+        <StatCard stat={{ label: t("pendingGrading"), value: String(rows.filter((r) => r.score === "").length), caption: t("submissionsCaption"), icon: "quiz", tone: "red" }} />
         <StatCard stat={{ label: t("graded"), value: String(rows.filter((r) => r.score !== "").length), caption: "submissions", icon: "check", tone: "green" }} />
         <StatCard stat={{ label: t("averageScore"), value: averageScore == null ? "—" : averageScore.toFixed(1), caption: "graded work", icon: "chart", tone: "brand" }} />
         <StatCard stat={{ label: t("late"), value: String(rows.filter((r) => r.late).length), caption: "submitted late", icon: "clock", tone: "sun" }} />
@@ -637,7 +637,13 @@ export function TeacherStudentsPage() {
             setReport({
               title: "Student List",
               filename: "student-list",
-              columns: ["Student", "Class", "Average", "Attendance", "Status"],
+              columns: [
+                t("columnStudent"),
+                t("columnClass"),
+                t("columnAverage"),
+                t("columnAttendance"),
+                t("columnStatus"),
+              ],
               rows: filteredStudents.map((st: any) => [
                 st.name,
                 st.class,
@@ -645,7 +651,9 @@ export function TeacherStudentsPage() {
                 st.attendance == null ? "—" : `${st.attendance}%`,
                 st.status,
               ]),
-              summaryLines: [["Total students", String(filteredStudents.length)]],
+              summaryLines: [
+                [t("totalStudents"), String(filteredStudents.length)],
+              ],
             })
           }
         >{t("downloadList")}</ActionButton>
@@ -837,15 +845,21 @@ export function TeacherAnalyticsPage() {
           icon="download"
           onClick={() =>
             setReport({
-              title: "Teacher Analytics Report",
+              title: t("analyticsReportTitle"),
               filename: "teacher-analytics",
-              columns: ["Class", "Average score"],
+              columns: [t("columnClass"), t("columnAverageScore")],
               rows: bars.map((bar) => [bar.label, String(bar.value)]),
               summaryLines: [
-                ["Average grade", average == null ? "—" : average.toFixed(1)],
-                ["Attendance", attendanceRate == null ? "—" : `${attendanceRate}%`],
-                ["Submissions", String(submissionCount)],
-                ["At-risk students", String(atRisk)],
+                [
+                  t("averageGrade"),
+                  average == null ? "—" : average.toFixed(1),
+                ],
+                [
+                  t("attendance"),
+                  attendanceRate == null ? "—" : `${attendanceRate}%`,
+                ],
+                [t("submissions"), String(submissionCount)],
+                [t("atRiskStudents"), String(atRisk)],
               ],
             })
           }
@@ -855,9 +869,9 @@ export function TeacherAnalyticsPage() {
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard stat={{ label: "Average grade", value: average == null ? "—" : average.toFixed(1), caption: "graded submissions", icon: "chart", tone: "brand" }} />
-        <StatCard stat={{ label: t("attendance"), value: attendanceRate == null ? "—" : `${attendanceRate}%`, caption: "your classes", icon: "ok", tone: "green" }} />
-        <StatCard stat={{ label: t("submissions"), value: String(submissionCount), caption: "received", icon: "check", tone: "violet" }} />
+        <StatCard stat={{ label: t("averageGrade"), value: average == null ? "—" : average.toFixed(1), caption: t("gradedSubmissions"), icon: "chart", tone: "brand" }} />
+        <StatCard stat={{ label: t("attendance"), value: attendanceRate == null ? "—" : `${attendanceRate}%`, caption: t("yourClasses"), icon: "ok", tone: "green" }} />
+        <StatCard stat={{ label: t("submissions"), value: String(submissionCount), caption: t("received"), icon: "check", tone: "violet" }} />
         <StatCard stat={{ label: "At-risk students", value: String(atRisk), caption: "below 70 or 75% attendance", icon: "flag", tone: "red" }} />
       </div>
       <SectionCard title={t("averageGradePerClass")} description={t("gradedSubmissionsInYourCourses")}>
@@ -902,7 +916,7 @@ export function TeacherRecapPage() {
       });
       setRecap(res);
     } catch (e: any) {
-      setError(e?.message ?? "Failed to build recap");
+      setError(e?.message ?? t("failedToBuildRecap"));
     } finally {
       setLoading(false);
     }
@@ -942,11 +956,11 @@ export function TeacherRecapPage() {
       });
       setNotice(
         res?.delivered
-          ? `Recap sent to ${res.recipients} school admin(s).`
-          : "No school admin found to receive the recap.",
+          ? t("recapSentTo", { count: res.recipients })
+          : t("noAdminFoundForRecap"),
       );
     } catch (e: any) {
-      setError(e?.message ?? "Failed to send recap");
+      setError(e?.message ?? t("failedToSendRecap"));
     } finally {
       setSending(false);
     }
@@ -956,9 +970,18 @@ export function TeacherRecapPage() {
     if (!recap) return null;
     if (tab === "assignments") {
       return {
-        title: "Teacher Recap — Per Assignment",
+        title: t("recapAssignmentsTitle"),
         filename: "teacher-recap-assignments",
-        columns: ["Assignment", "Type", "Course", "Submissions", "Graded", "Pending", "Average score", "Status"],
+        columns: [
+          t("columnAssignment"),
+          t("columnType"),
+          t("columnCourse"),
+          t("columnSubmissions"),
+          t("columnGraded"),
+          t("columnPending"),
+          t("columnAverageScore"),
+          t("columnStatus"),
+        ],
         rows: recap.assignments.map((a: any) => [
           a.title,
           a.kind,
@@ -970,19 +993,24 @@ export function TeacherRecapPage() {
           a.status,
         ]),
         summaryLines: [
-          ["Assignments", String(recap.summary.assignments)],
-          ["Submissions", String(recap.summary.submissions)],
-          ["Graded", String(recap.summary.graded)],
-          ["Pending", String(recap.summary.pending)],
-          ["Average score", recap.summary.averageScore ?? "—"],
+          [t("assignments"), String(recap.summary.assignments)],
+          [t("submissions"), String(recap.summary.submissions)],
+          [t("graded"), String(recap.summary.graded)],
+          [t("pending"), String(recap.summary.pending)],
+          [t("averageScore"), recap.summary.averageScore ?? "—"],
         ],
       };
     }
     if (tab === "weeks") {
       return {
-        title: "Teacher Recap — Per Week",
+        title: t("recapWeeksTitle"),
         filename: "teacher-recap-weeks",
-        columns: ["Week", "Submissions", "Graded", "Average score"],
+        columns: [
+          t("columnWeek"),
+          t("columnSubmissions"),
+          t("columnGraded"),
+          t("columnAverageScore"),
+        ],
         rows: recap.weeks.map((w: any) => [
           w.label,
           w.submissions,
@@ -990,26 +1018,26 @@ export function TeacherRecapPage() {
           w.averageScore ?? "—",
         ]),
         summaryLines: [
-          ["Weeks", String(recap.weeks.length)],
-          ["Submissions", String(recap.summary.submissions)],
-          ["Graded", String(recap.summary.graded)],
+          [t("weeks"), String(recap.weeks.length)],
+          [t("submissions"), String(recap.summary.submissions)],
+          [t("graded"), String(recap.summary.graded)],
         ],
       };
     }
     return {
-      title: "Teacher Recap — Final Summary",
+      title: t("recapFinalTitle"),
       filename: "teacher-recap-final",
-      columns: ["Metric", "Value"],
+      columns: [t("columnMetric"), t("columnValue")],
       rows: [
-        ["Assignments", recap.summary.assignments],
-        ["Submissions", recap.summary.submissions],
-        ["Graded", recap.summary.graded],
-        ["Pending", recap.summary.pending],
-        ["Average score", recap.summary.averageScore ?? "—"],
+        [t("assignments"), recap.summary.assignments],
+        [t("submissions"), recap.summary.submissions],
+        [t("graded"), recap.summary.graded],
+        [t("pending"), recap.summary.pending],
+        [t("averageScore"), recap.summary.averageScore ?? "—"],
       ],
       summaryLines: [
-        ["Teacher", recap.teacher.name],
-        ["Generated", new Date(recap.generatedAt).toLocaleString()],
+        [t("teacher"), recap.teacher.name],
+        [t("generated"), new Date(recap.generatedAt).toLocaleString()],
       ],
     };
   }
@@ -1030,7 +1058,7 @@ export function TeacherRecapPage() {
             icon="check"
             onClick={() => void handleSend()}
           >
-            {sending ? "Sending…" : "Send to admin"}
+            {sending ? t("sending") : t("sendToAdmin")}
           </ActionButton>
         </div>
       }
@@ -1393,7 +1421,7 @@ export function TeacherAnnouncementsPage() {
                 <td className="px-5 py-3">
                   <RowActions
                     onDelete={a.authorId === user?.id}
-                    deleteLabel={`Delete ${a.title}`}
+                    deleteLabel={t("deleteNamed", { name: a.title })}
                     onDeleteClick={async () => {
                       if (!token) return;
                       try {
@@ -1423,7 +1451,7 @@ export function TeacherAnnouncementsPage() {
         }}
         onSubmit={handleCreate}
         submitting={submitting}
-        submitLabel="Post"
+        submitLabel={t("post")}
         cancelLabel={t("cancel")}
       >
         <div className="grid gap-3">
@@ -1437,8 +1465,8 @@ export function TeacherAnnouncementsPage() {
           <FormSelect
             label={t("audience")}
             options={[
-              { label: "One of my classes", value: "CLASS" },
-              { label: "All students", value: "STUDENTS" },
+              { label: t("oneOfMyClasses"), value: "CLASS" },
+              { label: t("allStudents"), value: "STUDENTS" },
             ]}
             value={form.audience}
             onChange={(e: any) =>
@@ -1449,7 +1477,7 @@ export function TeacherAnnouncementsPage() {
             <FormSelect
               label={t("class")}
               options={[
-                { label: "Select class", value: "" },
+                { label: t("selectClass"), value: "" },
                 ...classes.map((c: any) => ({
                   label: `${c.name} · ${c.code}`,
                   value: c.id,
@@ -1566,9 +1594,9 @@ export function TeacherSchedulePage() {
             />
             <StatCard
               stat={{
-                label: "Scheduled days",
+                label: t("scheduledDays"),
                 value: String(scheduledDays.size),
-                caption: "per week",
+                caption: t("perWeek"),
                 icon: "chart",
                 tone: "sun",
               }}

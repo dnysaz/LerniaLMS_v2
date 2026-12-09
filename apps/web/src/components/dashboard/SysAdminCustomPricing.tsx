@@ -210,7 +210,7 @@ export function SysAdminCustomPricingPage() {
       await customPricingApi.reject(token, rejectTarget.id);
       await load();
       setNotice(
-        `Request ${rejectTarget.code} was declined. The school admin has been notified.`,
+        t("requestDeclinedNotice", { code: rejectTarget.code }),
       );
       setRejectTarget(null);
     } catch (caught) {
@@ -231,7 +231,7 @@ export function SysAdminCustomPricingPage() {
     try {
       await customPricingApi.remove(token, deleteTarget.id);
       await load();
-      setNotice(`Request ${deleteTarget.code} was deleted.`);
+      setNotice(t("requestDeletedNotice", { code: deleteTarget.code }));
       setDeleteTarget(null);
     } catch (caught) {
       setError(
@@ -435,8 +435,10 @@ export function SysAdminCustomPricingPage() {
                         </p>
                         <p className="text-sm font-bold">
                           {price.value == null
-                            ? "Not set"
-                            : `${rupiah(price.value)} / student`}
+                            ? t("notSet")
+                            : t("pricePerStudent", {
+                                price: rupiah(price.value),
+                              })}
                         </p>
                       </div>
                       <div>
@@ -464,7 +466,9 @@ export function SysAdminCustomPricingPage() {
                       ) : null}
                       <button
                         type="button"
-                        aria-label={`Delete request ${request.code}`}
+                        aria-label={t("deleteRequestNamed", {
+                          code: request.code,
+                        })}
                         title={t("deleteRequest")}
                         onClick={() => setDeleteTarget(request)}
                         className="grid h-7 w-7 place-items-center rounded-lg text-mute transition-colors hover:bg-red-500/10 hover:text-red-500"
@@ -583,13 +587,13 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
       });
       setRequest(updated);
       setNotice(
-        "Request approved. The school admin has been notified and can redeem the code.",
+        t("requestApprovedNotice"),
       );
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.message
-          : "Failed to approve this request.",
+          : t("failedToApproveRequest"),
       );
     } finally {
       setWorking(null);
@@ -612,7 +616,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
       });
       setRequest(updated);
       setNotice(
-        "Counter-offer sent. The school admin has been notified and can accept or reply with another price.",
+        t("counterOfferSentNotice"),
       );
     } catch (caught) {
       setError(
@@ -743,7 +747,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     const tax = Number(editTax);
     const discount = Number(editDiscount);
     if (!Number.isFinite(price) || price <= 0) {
-      setEditError("Enter a valid final price per student.");
+      setEditError(t("enterValidFinalPrice"));
       return;
     }
     if (
@@ -754,7 +758,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
       discount < 0 ||
       discount > 100
     ) {
-      setEditError("Tax and discount must be between 0 and 100.");
+      setEditError(t("taxAndDiscountRange"));
       return;
     }
     setWorking("edit");
@@ -786,10 +790,12 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
 
   const timeline = [
     {
-      title: "Request submitted",
+      title: t("timelineRequestSubmitted"),
       detail: request.proposedPrice
-        ? `School proposed ${rupiah(request.proposedPrice)} per student.`
-        : "School submitted requirements without a proposed price.",
+        ? t("timelineSchoolProposed", {
+            price: rupiah(request.proposedPrice),
+          })
+        : t("timelineNoProposedPrice"),
       date: formatDateTime(request.createdAt),
       active: request.status === "PENDING",
       done: true,
@@ -797,9 +803,11 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     ...(offeredPrice != null
       ? [
           {
-            title: "Counter-offer sent",
-            detail: `Superadmin offered ${rupiah(offeredPrice)} per student.`,
-            date: "Price update",
+            title: t("timelineCounterOfferSent"),
+            detail: t("timelineSuperadminOffered", {
+              price: rupiah(offeredPrice),
+            }),
+            date: t("timelinePriceUpdate"),
             active: request.status === "COUNTERED",
             done: true,
           },
@@ -808,9 +816,11 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     ...(request.status === "ACCEPTED"
       ? [
           {
-            title: "Offer accepted by school",
-            detail: `${rupiah(offeredPrice)} per student. Ready to finalize.`,
-            date: "Current stage",
+            title: t("timelineOfferAccepted"),
+            detail: t("timelineReadyToFinalize", {
+              price: rupiah(offeredPrice),
+            }),
+            date: t("timelineCurrentStage"),
             active: true,
             done: true,
           },
@@ -820,7 +830,9 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
       ? [
           {
             title: "statusApproved",
-            detail: `Final price ${rupiah(netFinalPrice ?? finalPrice)} per student. The school admin was notified.`,
+            detail: t("timelineFinalPrice", {
+              price: rupiah(netFinalPrice ?? finalPrice),
+            }),
             date: formatDateTime(request.approvedAt),
             active: request.status === "APPROVED",
             done: true,
@@ -972,12 +984,14 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("requestedPrice")}</p>
                 <p className="mt-1 text-sm font-bold">
                   {requestedPrice == null
-                    ? "Not set"
-                    : `${rupiah(requestedPrice)} / student`}
+                    ? t("notSet")
+                    : t("pricePerStudent", {
+                        price: rupiah(requestedPrice),
+                      })}
                 </p>
                 <p className="text-xs text-mute">
                   {estimatedTotal(request, requestedPrice) == null
-                    ? "No estimate"
+                    ? t("noEstimate")
                     : `Est. ${rupiah(
                         estimatedTotal(request, requestedPrice),
                       )} per cycle`}
@@ -1286,8 +1300,8 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     className="btn btn-p mt-3 w-full px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {working === "approve"
-                      ? "Approving…"
-                      : "Accept this price"}
+                      ? t("approving")
+                      : t("acceptThisPrice")}
                   </button>
                   <p className="mt-2 text-[11px] text-mute">{t("approvingGeneratesTheCodeAndNotifies")}</p>
                 </div>
@@ -1327,7 +1341,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     className="btn btn-o mt-3 w-full px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {working === "counter"
-                      ? "Sending…"
+                      ? t("sending")
                       : "Send counter-offer"}
                   </button>
                   <p className="mt-2 text-[11px] text-mute">{t("theSchoolAdminCanAcceptIt")}</p>
@@ -1484,7 +1498,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-mute">{t("plan")}</dt>
                 <dd className="text-right font-semibold">
-                  {request.planName ?? "Not created yet"}
+                  {request.planName ?? t("notCreatedYet")}
                 </dd>
               </div>
             </dl>

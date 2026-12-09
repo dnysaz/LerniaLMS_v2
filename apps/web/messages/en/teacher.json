@@ -344,7 +344,15 @@
       "gradedSubmissionsInYourCourses": "Graded submissions in your courses",
       "gradesWillAppearHereAfterYou": "Grades will appear here after you grade submissions for your classes.",
       "noClass": "No class",
-      "submissions": "Submissions"
+      "submissions": "Submissions",
+      "analyticsReportTitle": "Teacher Analytics Report",
+      "columnClass": "Class",
+      "columnAverageScore": "Average score",
+      "averageGrade": "Average grade",
+      "atRiskStudents": "At-risk students",
+      "gradedSubmissions": "graded submissions",
+      "yourClasses": "your classes",
+      "received": "received"
     },
     "announcements": {
       "actions": "Actions",
@@ -370,7 +378,12 @@
       "title": "Title",
       "titleAndBodyAreRequired": "Title and body are required.",
       "toLabel": "To",
-      "classAnnouncementsHint": "Class announcements are delivered to students in that class and to the teachers who teach it. You can only delete announcements you created."
+      "classAnnouncementsHint": "Class announcements are delivered to students in that class and to the teachers who teach it. You can only delete announcements you created.",
+      "post": "Post",
+      "oneOfMyClasses": "One of my classes",
+      "allStudents": "All students",
+      "selectClass": "Select class",
+      "deleteNamed": "Delete {name}"
     },
     "courses": {
       "addCourse": "Add course",
@@ -394,7 +407,10 @@
       "title": "Title",
       "titleAndCourseIdAreRequired": "Title and course ID are required.",
       "type": "Type",
-      "urlOptional": "URL (optional)"
+      "urlOptional": "URL (optional)",
+      "createCourse": "Create course",
+      "failedToCreateCourse": "Failed to create course",
+      "failedToAddMaterial": "Failed to add material"
     },
     "grading": {
       "actions": "Actions",
@@ -419,7 +435,10 @@
       "searchStudentsClassesOrAssignments": "Search students, classes, or assignments…",
       "student": "Student",
       "students": "Students",
-      "submitted": "Submitted"
+      "submitted": "Submitted",
+      "failedToSaveGrades": "Failed to save grades",
+      "pendingGrading": "Pending grading",
+      "submissionsCaption": "submissions"
     },
     "recap": {
       "allCourses": "All courses",
@@ -448,7 +467,30 @@
       "type": "Type",
       "week": "Week",
       "finalLabel": "Final",
-      "toLabel": "To"
+      "toLabel": "To",
+      "failedToBuildRecap": "Failed to build recap",
+      "recapSentTo": "Recap sent to {count, plural, one {# school admin.} other {# school admins.}}",
+      "noAdminFoundForRecap": "No school admin found to receive the recap.",
+      "failedToSendRecap": "Failed to send recap",
+      "recapAssignmentsTitle": "Teacher Recap — Per Assignment",
+      "recapWeeksTitle": "Teacher Recap — Per Week",
+      "recapFinalTitle": "Teacher Recap — Final Summary",
+      "columnAssignment": "Assignment",
+      "columnType": "Type",
+      "columnCourse": "Course",
+      "columnSubmissions": "Submissions",
+      "columnGraded": "Graded",
+      "columnPending": "Pending",
+      "columnAverageScore": "Average score",
+      "columnStatus": "Status",
+      "columnWeek": "Week",
+      "columnMetric": "Metric",
+      "columnValue": "Value",
+      "weeks": "Weeks",
+      "teacher": "Teacher",
+      "generated": "Generated",
+      "sending": "Sending…",
+      "sendToAdmin": "Send to admin"
     },
     "schedule": {
       "classDaysAreSetByYour": "Class days are set by your school admin.",
@@ -461,7 +503,9 @@
       "today": "Today",
       "weeklySchedule": "Weekly schedule",
       "weeklyTeachingSchedule": "Weekly teaching schedule.",
-      "youAreNotAssignedToA": "You are not assigned to a class yet. Ask your school admin to assign you to a class or course."
+      "youAreNotAssignedToA": "You are not assigned to a class yet. Ask your school admin to assign you to a class or course.",
+      "scheduledDays": "Scheduled days",
+      "perWeek": "per week"
     },
     "students": {
       "actions": "Actions",
@@ -477,7 +521,13 @@
       "status": "Status",
       "studentList": "Student list",
       "students": "Students",
-      "viewOnly": "View only"
+      "viewOnly": "View only",
+      "columnStudent": "Student",
+      "columnClass": "Class",
+      "columnAverage": "Average",
+      "columnAttendance": "Attendance",
+      "columnStatus": "Status",
+      "totalStudents": "Total students"
     },
     "teacherClassWorkspace": {
       "attendance": "Attendance",
@@ -536,7 +586,36 @@
       "title": "Title",
       "topic": "Topic",
       "weCouldNotLoadThisClass": "We could not load this class.",
-      "yourQuizzesExams": "Your quizzes & exams"
+      "yourQuizzesExams": "Your quizzes & exams",
+      "tabToday": "Today",
+      "tabBoard": "Digital board",
+      "tabAttendance": "Attendance",
+      "tabCourses": "Courses",
+      "tabQuizzes": "Quizzes & exams",
+      "present": "Present",
+      "absent": "Absent",
+      "attendanceSaved": "Attendance saved for {count, plural, one {# student.} other {# students.}}",
+      "failedToSaveAttendance": "Failed to save attendance.",
+      "courseAttached": "{course} attached to this class.",
+      "courseDetached": "{course} detached from this class.",
+      "failedToUpdateCourse": "Failed to update the course.",
+      "examCreatedAndAttached": "Exam created and attached to this day. Add its questions next.",
+      "examCreatedNotAttached": "Exam created, but it could not be attached to this day. Save the daily activity again to retry.",
+      "failedToCreateExam": "Failed to create the exam.",
+      "ofTotalStudents": "of {total} students",
+      "arrivedLate": "arrived late",
+      "markedAbsent": "marked absent",
+      "notMarked": "Not marked",
+      "waitingForAttendance": "waiting for attendance",
+      "whatHappenedIn": "What happened in {class} on {date}.",
+      "studentsJoinHint": "{date} · students only appear here after joining this class.",
+      "coursesAttachedSummary": "{attached} of {total} of your courses are attached to {class}.",
+      "saving": "Saving…",
+      "detachFromClass": "Detach from class",
+      "attachToClass": "Attach to class",
+      "attachQuizHint": "Attach one to {date}.",
+      "deleteActivityWarning": "The activity saved for {date} will be removed. Attendance and course materials will not be deleted.",
+      "deleteActivity": "Delete activity"
     },
     "teacherClassesPage": {
       "active": "Active",

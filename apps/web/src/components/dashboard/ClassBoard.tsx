@@ -342,7 +342,7 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
         variant="danger"
         title={t("deleteThisNote")}
         description={t("thisNoteWillBeRemovedFrom")}
-        confirmLabel="Delete note"
+        confirmLabel={t("deleteNote")}
         loading={confirming !== null && busyId === confirming.id}
         onClose={() => {
           if (!confirming || busyId !== confirming.id) setConfirming(null);

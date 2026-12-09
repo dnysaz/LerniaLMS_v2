@@ -50,6 +50,7 @@ type BulkResult = {
 
 export function AdminStudentsPage() {
   const t = useTranslations("dashboard.adminStudentsPage");
+  const ts = useTranslations("dashboard.shared");
   const { accessToken: token } = useAuth();
   const [students, setStudents] = useState<SchoolUser[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -166,8 +167,12 @@ export function AdminStudentsPage() {
       await refresh();
       toast.success(
         classId
-          ? `${student.name} was assigned to ${updated?.className ?? "the class"}. Student ID: ${updated?.studentCode ?? "generated"}.`
-          : `${student.name} was removed from the class. A pending student ID will be used until a class is assigned.`,
+          ? t("studentAssignedToClass", {
+              name: student.name,
+              class: updated?.className ?? t("theClass"),
+              code: updated?.studentCode ?? t("generated"),
+            })
+          : t("studentRemovedFromClass", { name: student.name }),
       );
     } catch (assignError: any) {
       toast.error(assignError?.message ?? t("failedToUpdateTheClassAssignment"));
@@ -185,15 +190,11 @@ export function AdminStudentsPage() {
       const rows = await parseStudentImportFile(file);
       setBulkRows(rows);
       if (rows.length === 0) {
-        setBulkError(
-          "No student rows were found. Use columns Name and Email, or lines in the format name|email.",
-        );
+        setBulkError(t("noStudentRowsFound"));
       }
     } catch {
       setBulkRows([]);
-      setBulkError(
-        "This file could not be read. Upload a valid .xlsx, .xlsm, .csv, or .txt file.",
-      );
+      setBulkError(t("fileCouldNotBeRead"));
     } finally {
       if (bulkInputRef.current) bulkInputRef.current.value = "";
     }
@@ -204,7 +205,7 @@ export function AdminStudentsPage() {
     const validRows = bulkRows.filter((row) => !row.error);
 
     if (validRows.length === 0) {
-      setBulkError("There are no valid student rows to import.");
+      setBulkError(t("noValidStudentRows"));
       return;
     }
 
@@ -237,9 +238,15 @@ export function AdminStudentsPage() {
 
       if (createdCount > 0) {
         if (emailed) {
-          toast.success(`${createdCount} student account${createdCount === 1 ? "" : "s"} created. Credentials were emailed to each address.`);
+          toast.success(
+            t("bulkCreatedEmailed", { count: createdCount }),
+          );
         } else {
-          toast.warning(`${createdCount} student account${createdCount === 1 ? "" : "s"} created. ${emailFailureNote(response?.emailError)}`);
+          toast.warning(
+            t("bulkCreatedEmailFailed", { count: createdCount }) +
+              " " +
+              emailFailureNote(ts, response?.emailError),
+          );
         }
       }
     } catch (importError: any) {
@@ -370,7 +377,7 @@ export function AdminStudentsPage() {
                     <Badge tone="sun">{t("pendingClassAssignment")}</Badge>
                   ) : (
                     <code className="rounded-lg bg-alt px-2 py-1 text-[11px] font-semibold">
-                      {student.studentCode ?? "Not generated"}
+                      {student.studentCode ?? t("notGenerated")}
                     </code>
                   )}
                 </td>
@@ -379,29 +386,29 @@ export function AdminStudentsPage() {
                     value={student.classId ?? ""}
                     disabled={assigningId === student.id}
                     onChange={(event) => void assignClass(student, event.target.value)}
-                    aria-label={`Class for ${student.name}`}
+                    aria-label={ts("classFor", { name: student.name })}
                     className="h-9 min-w-40 rounded-xl border border-line bg-bg px-2.5 text-xs font-semibold text-ink outline-none focus:border-brand disabled:opacity-60"
                   >
                     <option value="">{t("notAssigned")}</option>
                     {classes.map((classroom) => (
                       <option key={classroom.id} value={classroom.id}>
                         {classroom.name}
-                        {classroom.isActive ? "" : " (inactive)"}
+                        {classroom.isActive ? "" : ` ${t("inactive")}`}
                       </option>
                     ))}
                   </select>
                 </td>
                 <td className="px-3 py-3">
                   <Badge tone={statusTone(student.status)}>
-                    {statusLabel(student.status)}
+                    {statusLabel(ts, student.status)}
                   </Badge>
                 </td>
                 <td className="px-5 py-3">
                   <RowActions
                     onReset
-                    resetLabel={`Reset password for ${student.name}`}
-                    editLabel={`Edit ${student.name}`}
-                    deleteLabel={`Delete ${student.name}`}
+                    resetLabel={ts("resetPasswordFor", { name: student.name })}
+                    editLabel={ts("editName", { name: student.name })}
+                    deleteLabel={ts("deleteName", { name: student.name })}
                     onResetClick={() => setResetTarget(student)}
                     onEditClick={() => openEdit(student)}
                     onDeleteClick={() => setDeleteTarget(student)}
@@ -420,7 +427,12 @@ export function AdminStudentsPage() {
             ))}
           </tbody>
         </TableShell>
-        <Pager range={`${filtered.length} of ${list.length} students`} />
+        <Pager
+          range={t("pagerRange", {
+            shown: filtered.length,
+            total: list.length,
+          })}
+        />
       </SectionCard>
 
       <FormModal
@@ -429,7 +441,7 @@ export function AdminStudentsPage() {
         description={t("createOneStudentAccountThePassword")}
         onClose={() => setCreateOpen(false)}
         size="lg"
-        submitLabel="Create student"
+        submitLabel={t("createStudent")}
         submitting={submitting}
         draftSavedLabel={draftSavedLabel}
         onSubmit={async () => {
@@ -459,9 +471,19 @@ export function AdminStudentsPage() {
             setCreateForm({ name: "", email: "", classId: "" });
             setCreateOpen(false);
             if (created?.credentialsEmailPending === false) {
-              toast.success(`Student account created for ${createForm.email.trim()}. Credentials were emailed to that address.`);
+              toast.success(
+                t("studentAccountCreatedEmailed", {
+                  email: createForm.email.trim(),
+                }),
+              );
             } else {
-              toast.warning(`Student account created for ${createForm.email.trim()}. ${emailFailureNote(created?.emailError)}`);
+              toast.warning(
+                t("studentAccountCreatedEmailFailed", {
+                  email: createForm.email.trim(),
+                }) +
+                  " " +
+                  emailFailureNote(ts, created?.emailError),
+              );
             }
           } catch (createError: any) {
             setError(createError?.message ?? t("failedToCreateTheStudent"));
@@ -514,7 +536,7 @@ export function AdminStudentsPage() {
         description={t("uploadAnExcelCsvOrText")}
         onClose={() => setBulkOpen(false)}
         size="xl"
-        submitLabel="Import students"
+        submitLabel={t("importStudents")}
         submitting={bulkSubmitting}
         onSubmit={importStudents}
       >
@@ -590,8 +612,11 @@ export function AdminStudentsPage() {
           {bulkResult ? (
             <div className="rounded-xl border border-line bg-alt/50 p-3 text-sm">
               <p className="font-semibold">
-                {bulkResult.created} created
-                {bulkResult.failed > 0 ? `, ${bulkResult.failed} failed` : ""}.
+                {t("bulkResultCreated", { created: bulkResult.created })}
+                {bulkResult.failed > 0
+                  ? t("bulkResultFailed", { failed: bulkResult.failed })
+                  : ""}
+                .
               </p>
               {bulkResult.errors.length > 0 ? (
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-red-500">
@@ -603,7 +628,7 @@ export function AdminStudentsPage() {
               <p className="mt-2 text-xs text-mute">
                 {bulkResult.emailed
                   ? t("credentialsWereEmailedToEachAddress")
-                  : emailFailureNote(bulkResult.emailError)}
+                  : emailFailureNote(ts, bulkResult.emailError)}
               </p>
             </div>
           ) : null}
@@ -616,11 +641,11 @@ export function AdminStudentsPage() {
 
       <FormModal
         open={editing !== null}
-        title={`Edit ${editing?.name ?? "student"}`}
+        title={ts("editName", { name: editing?.name ?? t("student") })}
         description={t("updateTheNameEmailOrClass")}
         onClose={() => setEditing(null)}
         size="lg"
-        submitLabel="Save changes"
+        submitLabel={t("saveChanges")}
         submitting={saving}
         onSubmit={async () => {
           if (!token || !editing) return;
@@ -648,9 +673,16 @@ export function AdminStudentsPage() {
             await refresh();
             setEditing(null);
             const classNote = updated?.classId
-              ? ` Class: ${updated.className ?? "assigned"}.`
+              ? t("classNote", {
+                  class: updated.className ?? t("assigned"),
+                })
               : t("nowWithoutAClass");
-            toast.success(`Student updated.${classNote} Student ID: ${updated?.studentCode ?? "unchanged"}.`);
+            toast.success(
+              t("studentUpdatedDetails", {
+                classNote: classNote.trim(),
+                code: updated?.studentCode ?? t("unchanged"),
+              }),
+            );
           } catch (updateError: any) {
             toast.error(updateError?.message ?? t("failedToUpdateTheStudent"));
           } finally {
@@ -712,13 +744,13 @@ export function AdminStudentsPage() {
       <ConfirmModal
         open={resendTarget !== null}
         variant="info"
-        title={`Resend email to ${resendTarget?.email ?? ""}?`}
+        title={ts("resendEmailTo", { email: resendTarget?.email ?? "" })}
         description={
           <>{t("aVerificationOrCredentialsEmailWill")}<strong>
               {resendTarget?.email ?? ""}
             </strong>{t("ifEmailDeliveryIsPausedThe")}</>
         }
-        confirmLabel="Resend email"
+        confirmLabel={ts("resendEmail")}
         loading={resending}
         onClose={() => {
           if (!resending) setResendTarget(null);
@@ -731,10 +763,17 @@ export function AdminStudentsPage() {
             const response: any = await authApi.resendVerification(token, resendTarget.id, csrf);
             const delivered = response?.sent === true;
             if (delivered) {
-              toast.success(`Verification email sent to ${resendTarget.email}.`);
+              toast.success(
+                t("verificationEmailSentTo", { email: resendTarget.email }),
+              );
             } else {
               toast.error(
-                `Verification email could not be sent. ${emailFailureNote(response?.emailError ?? response?.message ?? null)}`,
+                t("verificationEmailFailed") +
+                  " " +
+                  emailFailureNote(
+                    ts,
+                    response?.emailError ?? response?.message ?? null,
+                  ),
               );
             }
             setResendTarget(null);
@@ -750,13 +789,16 @@ export function AdminStudentsPage() {
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.name ?? "student"}?`}
+        title={t("deleteStudentTitle", {
+          name: deleteTarget?.name ?? t("student"),
+        })}
         description={
           <>
-            This permanently removes{" "}
-            <strong>{deleteTarget?.name ?? "the student"}</strong>{t("andRevokesTheirSessionsThisAction")}</>
+            {t("thisPermanentlyRemoves")}{" "}
+            <strong>{deleteTarget?.name ?? t("theStudent")}</strong>
+            {t("andRevokesTheirSessionsThisAction")}</>
         }
-        confirmLabel="Delete student"
+        confirmLabel={ts("deleteStudent")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);

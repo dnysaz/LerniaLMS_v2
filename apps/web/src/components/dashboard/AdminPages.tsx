@@ -108,7 +108,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <FormSelect
             label={t("class")}
-            options={[{ label: "Select class", value: "" }, ...classes.map((c: any) => ({ label: `${c.name} · ${c.code ?? ""}`, value: c.id }))]}
+            options={[{ label: t("selectClass"), value: "" }, ...classes.map((c: any) => ({ label: `${c.name} · ${c.code ?? ""}`, value: c.id }))]}
             value={classId}
             onChange={(e: any) => {
               setClassId(e.target.value);
@@ -161,7 +161,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
               }
             }}
           >
-            {submitting ? "Saving…" : t("recordAttendance")}
+            {submitting ? t("saving") : t("recordAttendance")}
           </ActionButton>
         </div>
       </SectionCard>
@@ -247,7 +247,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
         onClose={() => {
           if (!savingEdit) setEditRecord(null);
         }}
-        submitLabel="Save changes"
+        submitLabel={t("saveChanges")}
         submitting={savingEdit}
         onSubmit={async () => {
           if (!token || !editRecord) return;
@@ -400,14 +400,14 @@ export function AdminAnnouncementsPage() {
                         ? t("students")
                         : a.audience === "TEACHERS"
                           ? t("teachers")
-                          : "Everyone"}
+                          : t("everyone")}
                   </Badge>
                 </td>
                 <td className="px-3 py-3 text-mute">{a.body}</td>
                 <td className="px-5 py-3">
                   <RowActions
                     onDelete
-                    deleteLabel={`Delete ${a.title}`}
+                    deleteLabel={t("deleteAnnouncementWithName", { title: a.title })}
                     onDeleteClick={async () => {
                       if (!token) return;
                       try {
@@ -432,7 +432,7 @@ export function AdminAnnouncementsPage() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleCreate}
         submitting={submitting}
-        submitLabel="Post"
+        submitLabel={t("post")}
         cancelLabel={t("cancel")}
       >
         <div className="grid gap-3">
@@ -441,8 +441,8 @@ export function AdminAnnouncementsPage() {
             label={t("audience")}
             options={[
               { label: t("everyoneInTheSchool"), value: "ALL" },
-              { label: "All students", value: "STUDENTS" },
-              { label: "All teachers", value: "TEACHERS" },
+              { label: t("allStudents"), value: "STUDENTS" },
+              { label: t("allTeachers"), value: "TEACHERS" },
               { label: t("oneClassOnly"), value: "CLASS" },
             ]}
             value={audience}
@@ -452,7 +452,7 @@ export function AdminAnnouncementsPage() {
             <FormSelect
               label={t("class")}
               options={[
-                { label: "Select class", value: "" },
+                { label: t("selectClass"), value: "" },
                 ...classes.map((c: any) => ({
                   label: `${c.name} · ${c.code}`,
                   value: c.id,
@@ -713,7 +713,7 @@ export function AdminProfilePage() {
                   className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs disabled:opacity-60"
                 >
                   <Icon name="upload" className="h-3.5 w-3.5" />
-                  {uploading ? "Uploading…" : "Upload logo"}
+                  {uploading ? t("uploading") : t("uploadLogo")}
                 </button>
                 {logoPreview ? (
                   <button
@@ -870,7 +870,7 @@ export function AdminProfilePage() {
                 onClick={() => void handleSave()}
                 disabled={saving || uploading}
               >
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? t("saving") : t("saveChanges")}
               </button>
             </div>
           </div>
@@ -1041,7 +1041,7 @@ export function AdminSettingsPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={avatarPreview}
-                    alt={name || "Admin photo"}
+                    alt={name || t("adminPhoto")}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -1129,7 +1129,7 @@ export function AdminSettingsPage() {
                   onClick={() => void saveProfile()}
                   disabled={saving || uploading}
                 >
-                  {saving ? "Saving…" : "Save changes"}
+                  {saving ? t("saving") : t("saveChanges")}
                 </button>
               </div>
             </div>
@@ -1192,7 +1192,7 @@ export function AdminSettingsPage() {
                   disabled={passwordSaving}
                 >
                   <Icon name="shield" className="h-4 w-4" />
-                  {passwordSaving ? "Updating…" : "Update password"}
+                  {passwordSaving ? t("updating") : t("updatePassword")}
                 </button>
               </div>
             </SectionCard>
@@ -1246,7 +1246,7 @@ export function AdminSettingsPage() {
         onConfirm={async () => {
           if (!token) return;
           if (!deletePassword.trim()) {
-            setDeleteError("Password is required.");
+            setDeleteError(t("passwordRequired"));
             return;
           }
           setDeleting(true);
@@ -1381,7 +1381,7 @@ export function AdminPlanPage() {
           window.clearInterval(timer);
           reject(
             new Error(
-              "Midtrans Snap is still loading. Please refresh and try again.",
+              t("midtransSnapLoading"),
             ),
           );
         }
@@ -1459,7 +1459,7 @@ export function AdminPlanPage() {
               );
               setRedeemPreview(null);
               toast.success(
-                "Payment successful. Your custom plan is now active.",
+                t("paymentSuccessfulCustomPlanActive"),
               );
               resolve();
             } catch (error) {
@@ -1470,7 +1470,7 @@ export function AdminPlanPage() {
             completed = true;
             setRedeemPreview(null);
             toast.warning(
-              "Payment is pending. Complete it from Payment history, then refresh.",
+                              t("paymentPendingFromHistory"),
             );
             resolve();
           },
@@ -1480,7 +1480,7 @@ export function AdminPlanPage() {
           onClose: () => {
             if (!completed) {
               toast.warning(
-                "Payment window closed. Your custom plan will activate after payment is completed.",
+                t("paymentWindowClosedCustomPlan"),
               );
             }
             resolve();
@@ -1532,7 +1532,7 @@ export function AdminPlanPage() {
           },
           onPending: () => {
             toast.warning(
-              "Payment is pending. Complete it in Midtrans, then refresh this page.",
+              t("paymentPendingInMidtrans"),
             );
             resolve();
           },
@@ -1606,7 +1606,7 @@ export function AdminPlanPage() {
                   <p className="text-xs text-mute">
                     {currentPlan.pricePerStudent > 0
                       ? `${rupiah(currentPlan.pricePerStudent)} / student`
-                      : "Free plan"}
+                      : t("freePlan")}
                   </p>
                 </div>
                 <div>
@@ -1693,7 +1693,7 @@ export function AdminPlanPage() {
               }
               className="btn btn-p h-12 px-5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {redeemingCode ? "Checking…" : "Apply code"}
+              {redeemingCode ? t("checking") : t("applyCode")}
             </button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-mute">
@@ -1792,7 +1792,7 @@ export function AdminPlanPage() {
                 ctaFor={(plan) => {
                   if (plan.id === "custom-pricing") {
                     return {
-                      label: "Apply code",
+                      label: t("applyCode"),
                       onClick: () => {
                         document
                           .getElementById("redeem-code")
@@ -1806,12 +1806,12 @@ export function AdminPlanPage() {
                   const busy = subscribingId === plan.id;
                   return {
                     label: isCurrent
-                      ? "Current plan"
+                      ? t("currentPlan")
                       : busy
                         ? "Processing…"
                         : isFree
-                          ? "Choose plan"
-                          : "Pay now",
+                          ? t("choosePlan")
+                          : t("payNow"),
                     onClick: () => {
                       if (isCurrent) return;
                       if (isFree) {
@@ -1925,20 +1925,20 @@ type PaymentStatusMeta = {
   tone: "green" | "sun" | "red" | "neutral";
 };
 
-function paymentStatusMeta(status: string): PaymentStatusMeta {
+function paymentStatusMeta(status: string, t: (key: string) => string): PaymentStatusMeta {
   switch (status) {
     case "PAID":
-      return { label: "Paid", tone: "green" };
+      return { label: t("paid"), tone: "green" };
     case "PENDING":
-      return { label: "Pending", tone: "sun" };
+      return { label: t("pending"), tone: "sun" };
     case "FAILED":
-      return { label: "Failed", tone: "red" };
+      return { label: t("failed"), tone: "red" };
     case "EXPIRED":
-      return { label: "Expired", tone: "neutral" };
+      return { label: t("expired"), tone: "neutral" };
     case "OVERDUE":
-      return { label: "Overdue", tone: "red" };
+      return { label: t("overdue"), tone: "red" };
     default:
-      return { label: status || "Unknown", tone: "neutral" };
+      return { label: status || t("unknown"), tone: "neutral" };
   }
 }
 
@@ -2012,7 +2012,7 @@ export function AdminPaymentsPage() {
           window.clearInterval(timer);
           reject(
             new Error(
-              "Midtrans Snap is still loading. Please refresh and try again.",
+              t("midtransSnapLoading"),
             ),
           );
         }
@@ -2062,7 +2062,7 @@ export function AdminPaymentsPage() {
           },
           onPending: () => {
             toast.warning(
-              "Payment is pending. Complete it in Midtrans, then refresh this page.",
+              t("paymentPendingInMidtrans"),
             );
             void refresh();
             resolve();
@@ -2106,7 +2106,7 @@ export function AdminPaymentsPage() {
     { key: "ALL" as const, label: t("all"), count: items.length },
     { key: "PAID" as const, label: t("paid"), count: paid.length },
     { key: "PENDING" as const, label: t("pending"), count: pending.length },
-    { key: "FAILED" as const, label: "Failed", count: failed.length },
+    { key: "FAILED" as const, label: t("failed"), count: failed.length },
   ];
 
   return (
@@ -2158,7 +2158,7 @@ export function AdminPaymentsPage() {
               disabled={loading}
               className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
             >
-              {loading ? "Refreshing…" : "Refresh"}
+              {loading ? t("refreshing") : t("refresh")}
             </button>
           }
         >
@@ -2217,7 +2217,7 @@ export function AdminPaymentsPage() {
                 ) : null}
 
                 {visible.map((item) => {
-                  const meta = paymentStatusMeta(item.status);
+                  const meta = paymentStatusMeta(item.status, t);
                   const canPrint = item.status === "PAID" && item.invoiceId;
                   const isExpired = item.expiresAt
                     ? new Date(item.expiresAt).getTime() <= Date.now()
@@ -2292,7 +2292,7 @@ export function AdminPaymentsPage() {
                               <Icon name="check" className="h-3.5 w-3.5" />
                               {payingOrderId === item.orderId
                                 ? "Processing…"
-                                : "Pay now"}
+                                : t("payNow")}
                             </button>
                           ) : null}
 

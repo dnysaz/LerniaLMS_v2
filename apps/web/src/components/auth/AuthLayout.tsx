@@ -41,14 +41,13 @@ export async function AuthLayout({
             />
 
             <div className="relative">
-              <Link
-                href="/"
-                className="f flex items-center gap-2 text-lg font-extrabold"
-              >
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15">
-                  <Icon name="cap" className="h-4 w-4" />
-                </span>
-                LerniaLMS
+              <Link href="/" className="flex shrink-0 items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://cdn.lernialms.com/lernia-logo/2.png"
+                  alt="LerniaLMS"
+                  className="h-10 w-auto max-w-[200px] object-contain"
+                />
               </Link>
 
               <h2 className="f mt-14 max-w-sm text-4xl font-bold leading-[1.1]">
@@ -79,12 +78,15 @@ export async function AuthLayout({
             <div className="mb-8 flex items-center justify-between gap-3">
               <Link
                 href="/"
-                className="f inline-flex items-center gap-2 text-lg font-extrabold lg:hidden"
+                aria-label="LerniaLMS"
+                className="inline-flex shrink-0 items-center rounded-xl bg-brand px-3 py-2 lg:hidden"
               >
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-onb">
-                  <Icon name="cap" className="h-4 w-4" />
-                </span>
-                LerniaLMS
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://cdn.lernialms.com/lernia-logo/2.png"
+                  alt="LerniaLMS"
+                  className="h-7 w-auto max-w-[150px] object-contain"
+                />
               </Link>
               <LocaleSwitcher className="ml-auto" />
             </div>

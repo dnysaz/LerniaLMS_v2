@@ -139,7 +139,7 @@ export function SysAdminSchoolsPage() {
     setDetailError(null);
     setDetailLoading(true);
     if (!token) {
-      setDetailError("Your session is not available. Please sign in again.");
+      setDetailError(t("sessionUnavailable"));
       setDetailLoading(false);
       return;
     }
@@ -250,7 +250,7 @@ export function SysAdminSchoolsPage() {
                             : "neutral"
                       }
                     >
-                      {s.planName ?? "No plan"}
+                      {s.planName ?? t("noPlan")}
                     </Badge>
                     {s.planStatus ? (
                       <span className="text-[10px] font-bold uppercase tracking-wide text-mute">
@@ -298,7 +298,7 @@ export function SysAdminSchoolsPage() {
 
       <FormModal
         open={detailOpen}
-        title={detail?.name ?? "School details"}
+        title={detail?.name ?? t("schoolDetails")}
         description={
           detail
             ? `${detail.slug} · joined ${formatDate(detail.createdAt)}`
@@ -352,7 +352,7 @@ export function SysAdminSchoolsPage() {
                 </div>
                 <p className="mt-1 text-xs text-mute">{detail.slug}</p>
                 <p className="mt-2 text-sm text-mute">
-                  {detail.profile.bio || "No institution description yet."}
+                  {detail.profile.bio || t("noInstitutionDescription")}
                 </p>
               </div>
             </div>
@@ -364,12 +364,12 @@ export function SysAdminSchoolsPage() {
               >
                 <dl className="grid gap-3 text-sm">
                   {[
-                    ["Email", detail.profile.email],
-                    ["Phone", detail.profile.phone],
-                    ["Address", detail.profile.address],
-                    ["City", detail.profile.city],
+                    [t("email"), detail.profile.email],
+                    [t("phone"), detail.profile.phone],
+                    [t("address"), detail.profile.address],
+                    [t("city"), detail.profile.city],
                     [
-                      "Academic period",
+                      t("academicPeriod"),
                       [detail.profile.academicYear, detail.profile.semester]
                         .filter(Boolean)
                         .join(" · "),
@@ -424,36 +424,36 @@ export function SysAdminSchoolsPage() {
                     <dl className="grid gap-2 text-sm">
                       {[
                         [
-                          "Monthly value",
+                          t("monthlyValue"),
                           rupiah(
                             detail.subscription.plan.pricePerStudent *
                               detail.subscription.plan.maxStudents,
                           ),
                         ],
                         [
-                          "Cycle",
+                          t("cycle"),
                           `${detail.subscription.plan.cycle} month${Number(detail.subscription.plan.cycle) === 1 ? "" : "s"}`,
                         ],
                         [
-                          "Student limit",
+                          t("studentLimit"),
                           String(detail.subscription.plan.maxStudents),
                         ],
                         [
-                          "Teacher limit",
+                          t("teacherLimit"),
                           String(detail.subscription.plan.maxTeachers),
                         ],
                         [
-                          "Admin limit",
+                          t("adminLimit"),
                           String(detail.subscription.plan.maxAdmins),
                         ],
                         [
-                          "Started",
+                          t("started"),
                           detail.subscription.startedAt
                             ? formatDate(detail.subscription.startedAt)
                             : "—",
                         ],
                         [
-                          "Renews",
+                          t("renews"),
                           detail.subscription.renewsAt
                             ? formatDate(detail.subscription.renewsAt)
                             : "—",
@@ -545,7 +545,7 @@ export function SysAdminSchoolsPage() {
                         </div>
                         <p className="text-xs text-mute">{admin.email}</p>
                         <p className="mt-0.5 text-[11px] text-mute">
-                          {admin.phone || "No phone number"} · Last login:{" "}
+                          {admin.phone || t("noPhoneNumber")} · {t("lastLogin")}:{" "}
                           {admin.lastLoginAt
                             ? formatDate(admin.lastLoginAt)
                             : "never"}
@@ -566,7 +566,7 @@ export function SysAdminSchoolsPage() {
         description={t("updateTheSchoolSDisplayName")}
         onClose={() => setEditing(null)}
  size="lg"
-        submitLabel="Save changes"
+        submitLabel={t("saveChanges")}
         submitting={saving}
         onSubmit={async () => {
           if (!token || !editing) return;
@@ -603,7 +603,7 @@ export function SysAdminSchoolsPage() {
             This will permanently remove{" "}
             <strong>{deleteTarget?.name ?? "the selected school"}</strong>{t("andAllOfItsDataThis")}</>
         }
-        confirmLabel="Delete school"
+        confirmLabel={t("deleteSchool")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
@@ -719,7 +719,7 @@ export function SysAdminUsersPage() {
     setUserDetailError(null);
     setUserDetailLoading(true);
     if (!token) {
-      setUserDetailError("Your session is not available. Please sign in again.");
+      setUserDetailError(t("sessionUnavailable"));
       setUserDetailLoading(false);
       return;
     }
@@ -864,7 +864,7 @@ export function SysAdminUsersPage() {
 
       <FormModal
         open={userDetailOpen}
-        title={userDetail?.name ?? "User details"}
+        title={userDetail?.name ?? t("userDetails")}
         description={
           userDetail
             ? `${ROLE_LABEL[userDetail.role] ?? userDetail.role} · ${userDetail.schoolName ?? "Platform"}`
@@ -933,14 +933,14 @@ export function SysAdminUsersPage() {
                   {[
                     ["Role", ROLE_LABEL[userDetail.role] ?? userDetail.role],
                     ["Status", userDetail.status],
-                    ["School", userDetail.schoolName || "Platform"],
+                    [t("school"), userDetail.schoolName || t("platform")],
                     ["Class", userDetail.className],
-                    ["Student code", userDetail.studentCode],
+                    [t("studentCode"), userDetail.studentCode],
                     [
-                      "Email verified",
+                      t("emailVerified"),
                       userDetail.emailVerifiedAt
                         ? formatDate(userDetail.emailVerifiedAt)
-                        : "Not verified",
+                        : t("notVerified"),
                     ],
                   ].map(([label, value]) => (
                     <div
@@ -959,12 +959,12 @@ export function SysAdminUsersPage() {
               <SectionCard title={t("contactProfile")} description={t("personalDetailsOnFile")}>
                 <dl className="grid gap-3 text-sm">
                   {[
-                    ["Phone", userDetail.phone],
-                    ["Parent name", userDetail.parentName],
-                    ["Previous school", userDetail.previousSchool],
-                    ["Entry year", userDetail.entryYear],
-                    ["Address", userDetail.address],
-                    ["Bio", userDetail.bio],
+                    [t("phone"), userDetail.phone],
+                    [t("parentName"), userDetail.parentName],
+                    [t("previousSchool"), userDetail.previousSchool],
+                    [t("entryYear"), userDetail.entryYear],
+                    [t("address"), userDetail.address],
+                    [t("bio"), userDetail.bio],
                   ].map(([label, value]) => (
                     <div
                       key={label}
@@ -989,7 +989,7 @@ export function SysAdminUsersPage() {
         description={t("updateTheUserSNameOr")}
         onClose={() => setEditing(null)}
         size="lg"
-        submitLabel="Save changes"
+        submitLabel={t("saveChanges")}
         submitting={saving}
         onSubmit={async () => {
           if (!token || !editing) return;
@@ -1038,7 +1038,7 @@ export function SysAdminUsersPage() {
             This will permanently remove{" "}
             <strong>{deleteTarget?.name ?? "the selected user"}</strong>{t("andRevokeTheirSessionsThisAction")}</>
         }
-        confirmLabel="Delete user"
+        confirmLabel={t("deleteUser")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
@@ -1208,7 +1208,7 @@ export function SysAdminPlansPage() {
               </p>
             </div>
             <Badge tone={plan.isPublic ? "brand" : "neutral"}>
-              {plan.isPublic ? "Public" : "Custom"}
+              {plan.isPublic ? t("public") : t("custom")}
             </Badge>
           </div>
 
@@ -1330,7 +1330,7 @@ export function SysAdminPlansPage() {
       {notice ? <p className="text-sm text-brand">{notice}</p> : null}
       <FormModal
         open={showForm}
-        title={editingId ? "Edit plan" : "Add plan"}
+        title={editingId ? t("editPlan") : t("addPlan")}
         description={
           editingId
             ? t("updateThisSubscriptionPlanAndIts")
@@ -1338,7 +1338,7 @@ export function SysAdminPlansPage() {
         }
         onClose={() => setShowForm(false)}
         size="lg"
-        submitLabel={editingId ? "Save changes" : "Create plan"}
+        submitLabel={editingId ? t("saveChanges") : t("createPlan")}
         submitting={submitting}
         draftSavedLabel={planDraftSavedLabel}
         onSubmit={async () => {
@@ -1474,7 +1474,7 @@ export function SysAdminPlansPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Total plans",
+            label: t("totalPlans"),
             value: String(plans.length),
             caption: t("configuredOnThePlatform"),
             icon: "shield",
@@ -1501,7 +1501,7 @@ export function SysAdminPlansPage() {
         />
         <StatCard
           stat={{
-            label: "Subscribed schools",
+            label: t("subscribedSchools"),
             value: String(subscribedSchools),
             caption: "across all plans",
             icon: "school",
@@ -1615,7 +1615,7 @@ export function SysAdminPlansPage() {
             This will permanently remove the{" "}
             <strong>{deleteTarget?.name ?? "selected"}</strong>{t("planSchoolsUsingItWillLose")}</>
         }
-        confirmLabel="Delete plan"
+        confirmLabel={t("deletePlan")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
@@ -1696,7 +1696,7 @@ export function SysAdminRevenuePage() {
           ? t("pending")
           : inv.status === "OVERDUE"
             ? t("overdue")
-            : "Cancelled",
+            : t("cancelled"),
   }));
   const paidTotal = (apiInvoices ?? [])
     .filter((inv: any) => inv.status === "PAID")
@@ -1719,14 +1719,14 @@ export function SysAdminRevenuePage() {
           icon="download"
           onClick={() =>
             setReport({
-              title: "Revenue Report",
+              title: t("revenueReport"),
               filename: "revenue-report",
-              columns: ["Invoice", "Schools", "Amount", "Date", "Status"],
+              columns: [t("invoice"), t("schools"), t("amount"), t("date"), t("status")],
               rows: invoices.map((inv: any) => [inv.id, inv.school, inv.amount, inv.date, inv.status]),
               summaryLines: [
                 ["MRR (paid)", rupiah(paidTotal)],
-                ["Paying schools", String(payingSchools)],
-                ["Invoices", String(invoices.length)],
+                [t("payingSchools"), String(payingSchools)],
+                [t("invoices"), String(invoices.length)],
                 ["Overdue", String(invoices.filter((i: any) => i.status === "Overdue").length)],
               ],
             })
@@ -1802,11 +1802,11 @@ export function SysAdminActivityPage() {
           icon="download"
           onClick={() =>
             setReport({
-              title: "Activity Log",
+              title: t("activityLog"),
               filename: "activity-log",
-              columns: ["Activity", "Detail", "Time"],
+              columns: [t("activity"), t("detail"), t("time")],
               rows: items.map((it: any) => [it.title, it.detail, it.time]),
-              summaryLines: [["Total entries", String(items.length)]],
+              summaryLines: [[t("totalEntries"), String(items.length)]],
             })
           }
         >{t("downloadLog")}</ActionButton>
@@ -1885,22 +1885,22 @@ export function SysAdminHealthPage() {
       value: health
         ? `Operational · uptime ${Math.floor(Number(health.uptime ?? 0) / 60)}m`
         : healthError
-          ? "Unreachable"
-          : "Checking…",
+          ? t("unreachable")
+          : t("checking"),
       status: health ? ("ok" as const) : healthError ? ("warn" as const) : ("warn" as const),
     },
     {
-      name: "PostgreSQL",
-      value: health ? "Connected" : healthError ? t("connectionCheckFailed") : "Checking…",
+      name: t("postgreSQL"),
+      value: health ? t("connected") : healthError ? t("connectionCheckFailed") : t("checking"),
       status: health ? ("ok" as const) : ("warn" as const),
     },
     {
-      name: "Email delivery",
+      name: t("emailDelivery"),
       value: email
         ? email.configured
           ? `Configured · ${email.provider ?? "provider"}`
-          : "Not configured"
-        : "Checking…",
+          : t("notConfigured")
+                  : t("checking"),
       status: email?.configured ? ("ok" as const) : ("warn" as const),
     },
   ];
@@ -1917,9 +1917,9 @@ export function SysAdminHealthPage() {
             setReport({
               title: t("platformHealthReport"),
               filename: "platform-health",
-              columns: ["Service", "Value", "Status"],
-              rows: services.map((sv: any) => [sv.name, sv.value, sv.status === "ok" ? t("normal") : "Warning"]),
-              summaryLines: [["Generated", new Date().toLocaleString()]],
+              columns: [t("service"), t("value"), t("status")],
+              rows: services.map((sv: any) => [sv.name, sv.value, sv.status === "ok" ? t("normal") : t("warning")]),
+              summaryLines: [[t("generated"), new Date().toLocaleString()]],
             })
           }
         >{t("downloadReport")}</ActionButton>

@@ -20,6 +20,7 @@ type Props = { studentId: string };
 
 export function AdminStudentDetailPage({ studentId }: Props) {
   const t = useTranslations("dashboard.adminStudentDetailPage");
+  const ts = useTranslations("dashboard.shared");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [student, setStudent] = useState<SchoolUser | null>(null);
@@ -181,7 +182,9 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 <p className="font-semibold">{student.name}</p>
                 <p className="text-xs text-mute">{student.email}</p>
                 <div className="mt-2">
-                  <Badge tone={statusTone(student.status)}>{statusLabel(student.status)}</Badge>
+                  <Badge tone={statusTone(student.status)}>
+                    {statusLabel(ts, student.status)}
+                  </Badge>
                 </div>
               </div>
               <div className="flex flex-wrap justify-center gap-2">

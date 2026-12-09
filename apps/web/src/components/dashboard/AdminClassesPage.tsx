@@ -48,17 +48,18 @@ const EMPTY_FORM = {
 };
 
 const WEEKDAY_OPTIONS = [
-  { value: 1, label: "Mon" },
-  { value: 2, label: "Tue" },
-  { value: 3, label: "Wed" },
-  { value: 4, label: "Thu" },
-  { value: 5, label: "Fri" },
-  { value: 6, label: "Sat" },
-  { value: 7, label: "Sun" },
-];
+  { value: 1, labelKey: "dayMon" },
+  { value: 2, labelKey: "dayTue" },
+  { value: 3, labelKey: "dayWed" },
+  { value: 4, labelKey: "dayThu" },
+  { value: 5, labelKey: "dayFri" },
+  { value: 6, labelKey: "daySat" },
+  { value: 7, labelKey: "daySun" },
+] as const;
 
 export function AdminClassesPage() {
   const t = useTranslations("dashboard.adminClassesPage");
+  const ts = useTranslations("dashboard.shared");
   const { accessToken: token } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[] | null>(null);
   const [teachers, setTeachers] = useState<SchoolUser[]>([]);
@@ -193,9 +194,7 @@ export function AdminClassesPage() {
     if (editingId && maxStudents !== null) {
       const currentRoster = list.find((c) => c.id === editingId)?.studentCount ?? 0;
       if (maxStudents < currentRoster) {
-        setError(
-          `Maximum students cannot be lower than the current roster (${currentRoster}).`,
-        );
+        setError(t("maxStudentsBelowRoster", { count: currentRoster }));
         return;
       }
     }
@@ -250,23 +249,23 @@ export function AdminClassesPage() {
           stat={{
             label: t("classes"),
             value: String(list.length),
-            caption: `${activeClasses} active`,
+            caption: t("activeCount", { count: activeClasses }),
             icon: "school",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Students placed",
+            label: t("studentsPlaced"),
             value: String(totalStudents),
-            caption: "across all classes",
+            caption: t("acrossAllClasses"),
             icon: "users",
             tone: "violet",
           }}
         />
         <StatCard
           stat={{
-            label: "Seats available",
+            label: t("seatsAvailable"),
             value: String(Math.max(0, totalCapacity - totalStudents)),
             caption: t("basedOnClassLimits"),
             icon: "inbox",
@@ -277,7 +276,7 @@ export function AdminClassesPage() {
           stat={{
             label: t("teachers"),
             value: String(teachers.length),
-            caption: "available as homeroom",
+            caption: t("availableAsHomeroom"),
             icon: "user",
             tone: "sun",
           }}
@@ -285,8 +284,7 @@ export function AdminClassesPage() {
       </div>
 
       <EmptyHint>
-        Classes must be created before students can be assigned. Student IDs use
-        the class code automatically, for example{" "}
+        {t("classesMustBeCreatedHint")}{" "}
         <strong>std-{"<class-code>"}-001</strong>.
       </EmptyHint>
 
@@ -355,7 +353,7 @@ export function AdminClassesPage() {
                         : "neutral"
                     }
                   >
-                    {capacityLabel(classroom)}
+                    {capacityLabel(ts, classroom)}
                   </Badge>
                 </td>
                 <td className="px-3 py-3 text-mute">
@@ -373,8 +371,8 @@ export function AdminClassesPage() {
                       className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold hover:bg-alt"
                     >{t("dailyReport")}</Link>
                     <RowActions
-                      editLabel={`Edit ${classroom.name}`}
-                      deleteLabel={`Delete ${classroom.name}`}
+                      editLabel={ts("editName", { name: classroom.name })}
+                      deleteLabel={ts("deleteName", { name: classroom.name })}
                       onEditClick={() => openEdit(classroom)}
                       onDeleteClick={() => setDeleteTarget(classroom)}
                     />
@@ -384,7 +382,9 @@ export function AdminClassesPage() {
             ))}
           </tbody>
         </TableShell>
-        <Pager range={`${filtered.length} of ${list.length} classes`} />
+        <Pager
+          range={t("pagerRange", { shown: filtered.length, total: list.length })}
+        />
       </SectionCard>
 
       <FormModal
@@ -436,11 +436,11 @@ export function AdminClassesPage() {
             <FormSelect
               label={t("homeroomTeacher")}
               options={[
-                { label: "Assign later", value: "" },
+                { label: t("assignLater"), value: "" },
                 ...teacherOptions.map((teacher) => ({
                   label:
                     teacher.status === "SUSPENDED"
-                      ? `${teacher.name} (suspended)`
+                      ? t("teacherSuspendedOption", { name: teacher.name })
                       : teacher.name,
                   value: teacher.id,
                 })),
@@ -477,7 +477,7 @@ export function AdminClassesPage() {
                         : "border-line hover:bg-alt"
                     }`}
                   >
-                    {day.label}
+                    {t(day.labelKey)}
                   </button>
                 );
               })}
@@ -548,12 +548,12 @@ export function AdminClassesPage() {
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.name ?? "class"}?`}
+        title={t("deleteClassTitle", { name: deleteTarget?.name ?? t("class") })}
         description={
-          <>{t("thisRemoves")}<strong>{deleteTarget?.name ?? "the class"}</strong>{t("studentsInClassKept")}
+          <>{t("thisRemoves")}<strong>{deleteTarget?.name ?? t("theClass")}</strong>{t("studentsInClassKept")}
           </>
         }
-        confirmLabel="Delete class"
+        confirmLabel={ts("deleteClass")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);

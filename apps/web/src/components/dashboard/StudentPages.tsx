@@ -207,7 +207,7 @@ export function StudentCoursesPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Courses active",
+            label: t("coursesActive"),
             value: String(courses?.length ?? 0),
             caption: t("publishedByYourSchool"),
             icon: "book",
@@ -218,25 +218,25 @@ export function StudentCoursesPage() {
           stat={{
             label: t("materials"),
             value: String(totalLessons),
-            caption: "lessons available",
+            caption: t("lessonsAvailable"),
             icon: "file",
             tone: "violet",
           }}
         />
         <StatCard
           stat={{
-            label: "Work submitted",
+            label: t("workSubmitted"),
             value: String(submissions.length),
-            caption: "quizzes & assignments",
+            caption: t("quizzesAndAssignments"),
             icon: "check",
             tone: "green",
           }}
         />
         <StatCard
           stat={{
-            label: "Average score",
+            label: t("averageScore"),
             value: percentLabel(average(graded)),
-            caption: `${graded.length} graded item${graded.length === 1 ? "" : "s"}`,
+            caption: t("gradedItemsCount", { count: graded.length }),
             icon: "chart",
             tone: "sun",
           }}
@@ -255,7 +255,7 @@ export function StudentCoursesPage() {
             description={course.teacherName ?? t("teacherNotAssigned")}
           >
             <p className="text-sm text-mute">
-              {course.description || "No description added yet."}
+              {course.description || t("noDescriptionAdded")}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-mute">
               <Badge tone="brand">
@@ -441,7 +441,7 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
         <>
           <SectionCard title={t("aboutThisCourse")}>
             <p className="text-sm text-mute">
-              {course.description || "No description added yet."}
+              {course.description || t("noDescriptionAdded")}
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               <Badge tone="brand">
@@ -593,11 +593,11 @@ export function StudentAssignmentsPage() {
       new Date(assignment.dueDate).getTime() < Date.now();
     const status = submission
       ? submission.score == null
-        ? "Submitted"
+        ? t("statusSubmitted")
         : t("graded")
       : overdue
         ? t("overdue")
-        : "Not submitted";
+        : t("statusNotSubmitted");
     const tone =
       submission
         ? submission.score == null
@@ -614,6 +614,8 @@ export function StudentAssignmentsPage() {
       deadline: formatDate(assignment.dueDate),
       status,
       tone,
+      overdue: Boolean(overdue),
+      hasSubmission: Boolean(submission),
     };
   });
 
@@ -670,28 +672,28 @@ export function StudentAssignmentsPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "To do",
+            label: t("toDo"),
             value: String(
               rows.filter(
                 (row) =>
-                  row.status === "Not submitted" || row.status === "Overdue",
+                  !row.hasSubmission,
               ).length,
             ),
-            caption: "not submitted",
+            caption: t("notSubmittedCaption"),
             icon: "file",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Submitted",
+            label: t("statusSubmitted"),
             value: String(
               rows.filter(
                 (row) =>
-                  row.status === "Submitted" || row.status === "Graded",
+                  row.hasSubmission,
               ).length,
             ),
-            caption: "of " + rows.length,
+            caption: t("ofTotal", { total: rows.length }),
             icon: "check",
             tone: "green",
           }}
@@ -699,17 +701,17 @@ export function StudentAssignmentsPage() {
         <StatCard
           stat={{
             label: t("overdue"),
-            value: String(rows.filter((row) => row.status === "Overdue").length),
-            caption: "past the deadline",
+            value: String(rows.filter((row) => row.overdue).length),
+            caption: t("pastDeadline"),
             icon: "clock",
             tone: "red",
           }}
         />
         <StatCard
           stat={{
-            label: "Average grade",
+            label: t("averageGrade"),
             value: percentLabel(average(graded)),
-            caption: `${graded.length} graded`,
+            caption: t("gradedCount", { count: graded.length }),
             icon: "chart",
             tone: "violet",
           }}
@@ -774,7 +776,7 @@ export function StudentAssignmentsPage() {
         {detail ? (
           <div className="grid gap-4 text-sm">
             <p className="whitespace-pre-line text-mute">
-              {detail.description || "No instructions provided."}
+              {detail.description || t("noInstructionsProvided")}
             </p>
             <p className="text-xs text-mute">{t("deadline")}<span className="font-semibold text-ink">{formatDate(detail.dueDate)}</span>
             </p>
@@ -785,7 +787,7 @@ export function StudentAssignmentsPage() {
                 <div className="rounded-xl border border-line bg-alt p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("yourSubmission")}</p>
                   <p className="mt-2 whitespace-pre-line">
-                    {submission.content || "No written answer."}
+                    {submission.content || t("noWrittenAnswer")}
                   </p>
                   {(() => {
                     const href = safeExternalUrl(submission.fileUrl);
@@ -936,16 +938,19 @@ export function StudentQuizzesPage() {
       new Date(quiz.dueDate).getTime() < Date.now();
     const status = submission
       ? submission.score == null
-        ? "Submitted"
-        : "Completed"
+        ? t("statusSubmitted")
+        : t("statusCompleted")
       : missed
-        ? "Missed"
+        ? t("statusMissed")
         : t("notStarted");
     return {
       quiz,
       submission,
       course: courseTitle(quiz.courseId),
       status,
+      hasSubmission: Boolean(submission),
+      hasScore: submission?.score != null,
+      missed: Boolean(missed),
       date: formatDate(quiz.dueDate),
       score: submission?.score ?? null,
     };
@@ -983,9 +988,9 @@ export function StudentQuizzesPage() {
         />
         <StatCard
           stat={{
-            label: "Completed",
+            label: t("completed"),
             value: String(rows.filter((row) => row.submission).length),
-            caption: "submitted",
+            caption: t("submittedCaption"),
             icon: "check",
             tone: "green",
           }}
@@ -994,7 +999,7 @@ export function StudentQuizzesPage() {
           stat={{
             label: "Average score",
             value: percentLabel(average(graded)),
-            caption: `${graded.length} graded`,
+            caption: t("gradedCount", { count: graded.length }),
             icon: "chart",
             tone: "violet",
           }}
@@ -1003,7 +1008,7 @@ export function StudentQuizzesPage() {
           stat={{
             label: t("notStarted"),
             value: String(rows.filter((row) => !row.submission).length),
-            caption: "waiting for you",
+            caption: t("waitingForYou"),
             icon: "clock",
             tone: "sun",
           }}
@@ -1056,11 +1061,11 @@ export function StudentQuizzesPage() {
                   <td className="px-3 py-3">
                     <Badge
                       tone={
-                        row.status === "Completed"
+                        row.hasScore
                           ? "green"
-                          : row.status === "Submitted"
+                          : row.hasSubmission
                             ? "sun"
-                            : row.status === "Missed"
+                            : row.missed
                               ? "red"
                               : "violet"
                       }
@@ -1141,17 +1146,17 @@ export function StudentSchedulePage() {
           icon="download"
           onClick={() =>
             setReport({
-              title: "Attendance Record",
+              title: t("attendanceRecord"),
               filename: "attendance-record",
-              columns: ["Date", "Status"],
+              columns: [t("dateColumn"), t("statusColumn")],
               rows: (attendance ?? []).map((entry) => [
                 formatDate(entry.date),
                 attendanceLabel(entry.status),
               ]),
               summaryLines: [
-                ["Student", user?.name ?? "—"],
+                [t("studentColumn"), user?.name ?? "—"],
                 ["Class", user?.className ?? t("notAssigned")],
-                ["Attendance rate", percentLabel(rate)],
+                [t("attendanceRate"), percentLabel(rate)],
               ],
             })
           }
@@ -1161,36 +1166,36 @@ export function StudentSchedulePage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Attendance rate",
+            label: t("attendanceRate"),
             value: percentLabel(rate),
-            caption: `${attendance?.length ?? 0} recorded days`,
+            caption: t("recordedDays", { count: attendance?.length ?? 0 }),
             icon: "ok",
             tone: "green",
           }}
         />
         <StatCard
           stat={{
-            label: "Present",
+            label: t("present"),
             value: String(present),
-            caption: "days",
+            caption: t("daysCaption"),
             icon: "check",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Late",
+            label: t("late"),
             value: String(late),
-            caption: "days",
+            caption: t("daysCaption"),
             icon: "clock",
             tone: "sun",
           }}
         />
         <StatCard
           stat={{
-            label: "Absent",
+            label: t("absent"),
             value: String(absent),
-            caption: "days",
+            caption: t("daysCaption"),
             icon: "flag",
             tone: "red",
           }}
@@ -1367,15 +1372,15 @@ export function StudentGradesPage() {
           icon="download"
           onClick={() =>
             setReport({
-              title: "Grade Report",
+              title: t("gradeReport"),
               filename: "grade-report",
               columns: [
-                "Item",
-                "Type",
-                "Course",
-                "Graded",
-                "Score",
-                "Feedback",
+                t("itemColumn"),
+                t("typeColumn"),
+                t("courseColumn"),
+                t("gradedColumn"),
+                t("scoreColumn"),
+                t("feedbackColumn"),
               ],
               rows: gradedRows.map((row) => [
                 row.title,
@@ -1386,10 +1391,10 @@ export function StudentGradesPage() {
                 row.submission.feedback ?? "",
               ]),
               summaryLines: [
-                ["Average", percentLabel(averageScore)],
-                ["Highest", highest == null ? "—" : String(Math.round(highest))],
-                ["Lowest", lowest == null ? "—" : String(Math.round(lowest))],
-                ["Graded items", String(gradedRows.length)],
+                [t("averageLabel"), percentLabel(averageScore)],
+                [t("highestLabel"), highest == null ? "—" : String(Math.round(highest))],
+                [t("lowestLabel"), lowest == null ? "—" : String(Math.round(lowest))],
+                [t("gradedItemsLabel"), String(gradedRows.length)],
               ],
             })
           }
@@ -1399,27 +1404,27 @@ export function StudentGradesPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Average",
+            label: t("averageLabel"),
             value: percentLabel(averageScore),
-            caption: "all graded items",
+            caption: t("allGradedItems"),
             icon: "chart",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Highest",
+            label: t("highestLabel"),
             value: highest == null ? "—" : String(Math.round(highest)),
-            caption: "best score",
+            caption: t("bestScore"),
             icon: "award",
             tone: "green",
           }}
         />
         <StatCard
           stat={{
-            label: "Lowest",
+            label: t("lowestLabel"),
             value: lowest == null ? "—" : String(Math.round(lowest)),
-            caption: "needs attention",
+            caption: t("needsAttention"),
             icon: "flag",
             tone: "red",
           }}
@@ -1570,8 +1575,8 @@ export function StudentCertificatesPage() {
                 onClick={() => download(certificate)}
               >
                 {downloading === certificate.id
-                  ? "Preparing…"
-                  : "Download PDF"}
+                  ? t("preparing")
+                  : t("downloadPdf")}
               </button>
               <Link
                 href={`/student/courses/${certificate.course.id}`}
@@ -1633,7 +1638,7 @@ export function StudentAnnouncementsPage() {
                   ? t("yourClass")
                   : announcement.audience === "STUDENTS"
                     ? t("students")
-                    : "Everyone"}{" "}
+                    : t("everyone")}{" "}
                 · {announcement.authorName ?? t("schoolLabel")} ·{" "}
                 {formatDateTime(announcement.createdAt)}
               </p>
@@ -1811,7 +1816,7 @@ export function StudentProfilePage() {
             disabled={saving || !dirty}
             onClick={() => void saveProfile()}
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? t("saving") : t("saveChanges")}
           </ActionButton>
         </>
       }
@@ -1824,7 +1829,7 @@ export function StudentProfilePage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={form.avatarUrl}
-                  alt={form.name || "Profile photo"}
+                  alt={form.name || t("profilePhoto")}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -2051,7 +2056,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
     <RoleDashboardPage
       role={STUDENT_ROLE}
       title={quiz.title}
-      subtitle={quiz.description || "Answer all questions, then submit."}
+      subtitle={quiz.description || t("answerAllQuestions")}
       actions={
         <Link
           href="/student/quizzes"
@@ -2158,7 +2163,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
             onClick={() => void handleSubmit()}
             disabled={submitting}
           >
-            {submitting ? "Submitting…" : "Submit quiz"}
+            {submitting ? t("submitting") : t("submitQuiz")}
           </ActionButton>
         </div>
       ) : null}

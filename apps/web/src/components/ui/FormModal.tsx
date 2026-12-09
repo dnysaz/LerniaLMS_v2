@@ -75,7 +75,7 @@ export function FormModal({
       className={
         inline
           ? "relative flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface"
-          : `relative flex w-full ${SIZE_CLASS[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-line bg-surface  shadow`
+          : `relative z-10 flex w-full ${SIZE_CLASS[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl ring-1 ring-black/5`
       }
     >
       <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
@@ -141,7 +141,7 @@ export function FormModal({
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
       role="presentation"
     >
-      <div className="absolute inset-0 bg-[#0d1220]/50 backdrop-blur-sm" />
+      <div aria-hidden="true" className="fixed inset-0 bg-[#0d1220]/45" />
       {panel}
     </div>,
     document.body,

@@ -29,7 +29,7 @@ export default async function CommunityPage() {
     <>
       <LandingEffects />
       <Header />
-      <main className="mx-auto max-w-4xl px-6 py-32">
+      <main className="mx-auto max-w-4xl px-6 py-44">
         <div className="text-center">
           <h1 className="f text-4xl font-bold md:text-5xl">{t("hero.title")}</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-mute">

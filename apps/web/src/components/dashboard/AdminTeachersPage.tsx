@@ -35,6 +35,7 @@ const ADMIN_ROLE = "ADMIN" as const;
 
 export function AdminTeachersPage() {
   const t = useTranslations("dashboard.adminTeachersPage");
+  const ts = useTranslations("dashboard.shared");
   const { accessToken: token } = useAuth();
   const [teachers, setTeachers] = useState<SchoolUser[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -142,8 +143,14 @@ export function AdminTeachersPage() {
       await refresh();
       toast.success(
         checked
-          ? `${classroom.name} is now assigned to ${assignTarget.name}.`
-          : `${classroom.name} is no longer assigned to ${assignTarget.name}.`,
+          ? t("classAssignedToTeacher", {
+              class: classroom.name,
+              name: assignTarget.name,
+            })
+          : t("classUnassignedFromTeacher", {
+              class: classroom.name,
+              name: assignTarget.name,
+            }),
       );
     } catch (assignError: any) {
       setError(assignError?.message ?? t("failedToUpdateTheClassAssignment"));
@@ -262,14 +269,16 @@ export function AdminTeachersPage() {
                   </td>
                   <td className="px-3 py-3">
                     <Badge tone={statusTone(teacher.status)}>
-                      {statusLabel(teacher.status)}
+                      {statusLabel(ts, teacher.status)}
                     </Badge>
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-1">
                       <button
                         type="button"
-                        aria-label={`Assign classes to ${teacher.name}`}
+                        aria-label={t("assignClassesToName", {
+                          name: teacher.name,
+                        })}
                         title={t("assignClasses")}
                         onClick={() => {
                           setAssignTarget(teacher);
@@ -281,9 +290,9 @@ export function AdminTeachersPage() {
                       </button>
                       <RowActions
                         onReset
-                        resetLabel={`Reset password for ${teacher.name}`}
-                        editLabel={`Edit ${teacher.name}`}
-                        deleteLabel={`Delete ${teacher.name}`}
+                        resetLabel={ts("resetPasswordFor", { name: teacher.name })}
+                        editLabel={ts("editName", { name: teacher.name })}
+                        deleteLabel={ts("deleteName", { name: teacher.name })}
                         onResetClick={() => setResetTarget(teacher)}
                         onEditClick={() => openEdit(teacher)}
                         onDeleteClick={() => setDeleteTarget(teacher)}
@@ -295,7 +304,9 @@ export function AdminTeachersPage() {
             })}
           </tbody>
         </TableShell>
-        <Pager range={`${filtered.length} of ${list.length} teachers`} />
+        <Pager
+          range={t("pagerRange", { shown: filtered.length, total: list.length })}
+        />
       </SectionCard>
 
       <FormModal
@@ -304,7 +315,7 @@ export function AdminTeachersPage() {
         description={t("createOneTeacherAccountPasswordsAre")}
         onClose={() => setCreateOpen(false)}
         size="lg"
-        submitLabel="Create teacher"
+        submitLabel={t("createTeacher")}
         submitting={submitting}
         draftSavedLabel={draftSavedLabel}
         onSubmit={async () => {
@@ -335,16 +346,23 @@ export function AdminTeachersPage() {
             setCreateOpen(false);
             const classNote =
               createForm.classIds.length > 0
-                ? ` Assigned as homeroom teacher for ${createForm.classIds.length} class${createForm.classIds.length === 1 ? "" : "es"}.`
+                ? t("homeroomAssignedNote", {
+                    count: createForm.classIds.length,
+                  })
                 : t("assignClassesFromTheTeacherList");
             const emailNote =
               created?.credentialsEmailPending === false
                 ? t("credentialsWereEmailedToThatAddress")
-                : ` ${emailFailureNote(created?.emailError)}`;
+                : emailFailureNote(ts, created?.emailError);
+            const createdMessage = t("teacherAccountCreated", {
+              email: createForm.email.trim(),
+              classNote: classNote.trim(),
+              emailNote: emailNote.trim(),
+            });
             if (created?.credentialsEmailPending === false) {
-              toast.success(`Teacher account created for ${createForm.email.trim()}.${classNote}${emailNote}`);
+              toast.success(createdMessage);
             } else {
-              toast.warning(`Teacher account created for ${createForm.email.trim()}.${classNote}${emailNote}`);
+              toast.warning(createdMessage);
             }
           } catch (createError: any) {
             setError(createError?.message ?? t("failedToCreateTheTeacher"));
@@ -356,7 +374,7 @@ export function AdminTeachersPage() {
         <div className="grid gap-4">
           <FormField
             label={t("fullName")}
-            placeholder="Jordan Lee"
+            placeholder={t("fullNamePlaceholder")}
             value={createForm.name}
             onChange={(event: any) =>
               setCreateForm({ ...createForm, name: event.target.value })
@@ -392,10 +410,16 @@ export function AdminTeachersPage() {
                           {classroom.name}
                         </span>
                         <span className="mt-0.5 block text-xs text-mute">
-                          {classroom.studentCount} students ·{" "}
-                          {classroom.isActive ? t("active") : "Inactive"}
+                          {t("studentCountLabel", {
+                            count: classroom.studentCount,
+                          })}{" "}
+                          {classroom.isActive ? t("active") : t("inactive")}
                           {classroom.homeroomTeacherId
-                            ? ` · Currently ${classroom.homeroomTeacherName ?? "another teacher"}`
+                            ? ` · ${t("currentlyHeldBy", {
+                                name:
+                                  classroom.homeroomTeacherName ??
+                                  t("anotherTeacher"),
+                              })}`
                             : ""}
                         </span>
                       </span>
@@ -423,7 +447,9 @@ export function AdminTeachersPage() {
 
       <FormModal
         open={assignTarget !== null}
-        title={`Assign classes to ${assignTarget?.name ?? "teacher"}`}
+        title={t("assignClassesToName", {
+          name: assignTarget?.name ?? t("teacher"),
+        })}
         description={t("checkTheClassesThisTeacherIs")}
         onClose={() => setAssignTarget(null)}
         size="lg"
@@ -448,10 +474,16 @@ export function AdminTeachersPage() {
                     {classroom.name}
                   </span>
                   <span className="mt-0.5 block text-xs text-mute">
-                    {classroom.studentCount} students ·{" "}
-                    {classroom.isActive ? t("active") : "Inactive"}
+                    {t("studentCountLabel", {
+                      count: classroom.studentCount,
+                    })}{" "}
+                    {classroom.isActive ? t("active") : t("inactive")}
                     {heldByOther
-                      ? ` · Currently ${classroom.homeroomTeacherName ?? "another teacher"}`
+                      ? ` · ${t("currentlyHeldBy", {
+                          name:
+                            classroom.homeroomTeacherName ??
+                            t("anotherTeacher"),
+                        })}`
                       : ""}
                   </span>
                 </span>
@@ -481,7 +513,7 @@ export function AdminTeachersPage() {
         description={t("updateTheTeacherSNameOr")}
         onClose={() => setEditing(null)}
         size="lg"
-        submitLabel="Save changes"
+        submitLabel={t("saveChanges")}
         submitting={saving}
         onSubmit={async () => {
           if (!token || !editing) return;
@@ -551,13 +583,15 @@ export function AdminTeachersPage() {
       <ConfirmModal
         open={resetTarget !== null}
         variant="info"
-        title={`Reset password for ${resetTarget?.name ?? "teacher"}?`}
+        title={t("resetPasswordTitle", {
+          name: resetTarget?.name ?? t("teacher"),
+        })}
         description={
           <>
-            A single-use reset link will be emailed to{" "}
+            {t("singleUseResetLink")}{" "}
             <strong>{resetTarget?.email}</strong>{t("theUserChoosesTheirOwnNew")}</>
         }
-        confirmLabel="Reset password"
+        confirmLabel={t("resetPassword")}
         loading={resetting}
         onClose={() => {
           if (!resetting) setResetTarget(null);
@@ -569,9 +603,15 @@ export function AdminTeachersPage() {
           try {
             const reset = await usersApi.resetPassword(token, resetTarget.id);
             if (reset.resetLinkEmailPending === false) {
-              toast.success(`A password reset link was emailed to ${resetTarget.email}.`);
+              toast.success(
+                t("resetLinkEmailedTo", { email: resetTarget.email }),
+              );
             } else {
-              toast.error(`A password reset link could not be sent to ${resetTarget.email}. ${emailFailureNote(reset.emailError)}`);
+              toast.error(
+                t("resetLinkFailedFor", { email: resetTarget.email }) +
+                  " " +
+                  emailFailureNote(ts, reset.emailError),
+              );
             }
             setResetTarget(null);
           } catch (resetError: any) {
@@ -585,13 +625,16 @@ export function AdminTeachersPage() {
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.name ?? "teacher"}?`}
+        title={t("deleteTeacherTitle", {
+          name: deleteTarget?.name ?? t("teacher"),
+        })}
         description={
           <>
-            This permanently removes{" "}
-            <strong>{deleteTarget?.name ?? "the teacher"}</strong>{t("andRevokesTheirSessionsTheirHomeroom")}</>
+            {t("thisPermanentlyRemoves")}{" "}
+            <strong>{deleteTarget?.name ?? t("theTeacher")}</strong>
+            {t("andRevokesTheirSessionsTheirHomeroom")}</>
         }
-        confirmLabel="Delete teacher"
+        confirmLabel={ts("deleteTeacher")}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
