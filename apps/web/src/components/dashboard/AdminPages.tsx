@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { PlanCarousel, type ApiPlan } from "@/components/landing/Pricing";
 import { useAuth } from "@/lib/auth";
 import { authApi } from "@/lib/api";
@@ -1288,6 +1288,7 @@ export function AdminSettingsPage() {
 
 export function AdminPlanPage() {
   const t = useTranslations("dashboard.plan");
+  const locale = useLocale();
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [plans, setPlans] = useState<ApiPlan[]>([]);
@@ -1638,29 +1639,29 @@ export function AdminPlanPage() {
               <p className="rounded-xl bg-alt px-4 py-3 text-xs text-mute">
                 {subscription?.startedAt ? (
                   <>
-                    Active since{" "}
+                    {t("activeSince")} {" "}
                     <span className="font-semibold text-ink">
                       {new Date(subscription.startedAt).toLocaleDateString(
-                        "id-ID",
+                        locale === "en" ? "en-US" : "id-ID",
                         { day: "2-digit", month: "long", year: "numeric" },
                       )}
-                    </span>{" "}
+                    </span>
+                    {subscription?.renewsAt ? " " : ". "}
                   </>
                 ) : null}
                 {subscription?.renewsAt ? (
                   <>
-                    and valid until{" "}
+                    {t("validUntil")} {" "}
                     <span className="font-semibold text-ink">
                       {new Date(subscription.renewsAt).toLocaleDateString(
-                        "id-ID",
+                        locale === "en" ? "en-US" : "id-ID",
                         { day: "2-digit", month: "long", year: "numeric" },
                       )}
                     </span>
                     .{" "}
                   </>
                 ) : null}
-                Changing to another plan takes effect immediately; the previous
-                plan ends when the new one starts.
+                {t("planChangeImmediate")}
               </p>
             </div>
           ) : (
@@ -1819,7 +1820,8 @@ export function AdminPlanPage() {
                         return;
                       }
                       setPayPlan(plan);
-                      setPayMonths(6);
+                      const cycle = Number(plan.cycle);
+                      setPayMonths([1, 3, 6, 12].includes(cycle) ? cycle : 6);
                     },
                     disabled: isCurrent || subscribingId !== null,
                   };
@@ -1852,10 +1854,8 @@ export function AdminPlanPage() {
         {payPlan ? (
           <div className="grid gap-4">
             <div className="grid gap-2">
-              {[6, 12].map((months) => {
-                const total = payPlan
-                  ? planBreakdown(payPlan, months).total
-                  : 0;
+              {[1, 3, 6, 12].map((months) => {
+                const total = planBreakdown(payPlan, months).total;
                 const selected = payMonths === months;
                 return (
                   <button

@@ -99,7 +99,7 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
         aria-label={t("closeDialog")}
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 bg-[#0d1220]/50 backdrop-blur-sm"
+        className="fixed inset-0 h-full w-full bg-[#0d1220]/50 backdrop-blur-sm"
       />
 
       <div

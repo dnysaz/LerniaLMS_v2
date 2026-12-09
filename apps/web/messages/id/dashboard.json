@@ -969,6 +969,9 @@
   },
   "plan": {
     "activeUntil": "aktif hingga",
+    "planChangeImmediate": "Perubahan ke paket lain berlaku segera; paket sebelumnya berakhir saat paket baru dimulai.",
+    "validUntil": "dan berlaku hingga",
+    "activeSince": "Aktif sejak",
     "applyCustomPricingCode": "Terapkan kode harga khusus",
     "approvedCustomPlan": "Paket khusus yang disetujui",
     "availablePlans": "Paket yang tersedia",

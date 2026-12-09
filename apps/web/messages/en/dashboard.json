@@ -969,6 +969,9 @@
   },
   "plan": {
     "activeUntil": "active until",
+    "planChangeImmediate": "Changing to another plan takes effect immediately; the previous plan ends when the new one starts.",
+    "validUntil": "and valid until",
+    "activeSince": "Active since",
     "applyCustomPricingCode": "Apply custom pricing code",
     "approvedCustomPlan": "Approved custom plan",
     "availablePlans": "Available plans",
