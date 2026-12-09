@@ -87,7 +87,7 @@ export class AuthService {
             { schoolId: school.id, key: "email", value: email },
             { schoolId: school.id, key: "phone", value: "" },
             { schoolId: school.id, key: "academicYear", value: "2026/2027" },
-            { schoolId: school.id, key: "semester", value: "Odd" },
+            { schoolId: school.id, key: "semester", value: "Ganjil" },
             { schoolId: school.id, key: "attendanceEmail", value: "true" },
             { schoolId: school.id, key: "assignmentReminders", value: "true" },
             { schoolId: school.id, key: "schoolNews", value: "false" },

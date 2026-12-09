@@ -886,7 +886,11 @@
     "shortDescriptionOfYourInstitution": "Deskripsi singkat institusi Anda",
     "shownOnReportsAndDashboards": "Ditampilkan di laporan dan dasbor.",
     "streetAndNumber": "Jalan dan nomor",
-    "theNameAndDescriptionShownTo": "Nama dan deskripsi yang tampil untuk komunitas sekolah Anda."
+    "theNameAndDescriptionShownTo": "Nama dan deskripsi yang tampil untuk komunitas sekolah Anda.",
+    "semesterOdd": "Semester ganjil",
+    "semesterEven": "Semester genap",
+    "uploaded": "Sudah diunggah",
+    "notSet": "Belum diatur"
   },
   "reportDownloadModal": {
     "cancel": "Batal",

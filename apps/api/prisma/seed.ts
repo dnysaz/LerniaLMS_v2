@@ -19,12 +19,12 @@ const ACCOUNTS = [
   },
   {
     email: "teacher@lernialms.com",
-    name: "Teacher LerniaLMS",
+    name: "Guru LerniaLMS",
     role: "TEACHER",
   },
   {
     email: "student@lernialms.com",
-    name: "Student LerniaLMS",
+    name: "Siswa LerniaLMS",
     role: "STUDENT",
   },
 ] as const;
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     { key: "email", value: "" },
     { key: "phone", value: "" },
     { key: "academicYear", value: "2026/2027" },
-    { key: "semester", value: "Odd" },
+    { key: "semester", value: "Ganjil" },
     { key: "attendanceEmail", value: "true" },
     { key: "assignmentReminders", value: "true" },
     { key: "schoolNews", value: "false" },
@@ -116,52 +116,60 @@ async function main(): Promise<void> {
   // Seed default plans/packages
   const defaultPlans = [
     {
-      name: "Mini Package",
-      pricePerStudent: 9900,  // Rp. 9.900 per student per month
+      name: "Paket Mini",
+      legacyName: "Mini Package",
+      pricePerStudent: 9900, // Rp 9.900 per siswa per bulan
       maxStudents: 50,
       maxTeachers: 5,
       taxPercentage: 11,
       isPopular: false,
-      features: "Email Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
-      cycle: "1", // monthly
+      features:
+        "Dukungan lewat email\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
+      cycle: "1", // bulanan
     },
     {
-      name: "Normal Package",
-      pricePerStudent: 7900,  // Rp. 7.900 per student per month
+      name: "Paket Normal",
+      legacyName: "Normal Package",
+      pricePerStudent: 7900, // Rp 7.900 per siswa per bulan
       maxStudents: 150,
       maxTeachers: 15,
       maxAdmins: 3,
       taxPercentage: 11,
       isPopular: true,
-      features: "Email Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
-      cycle: "1", // monthly
+      features:
+        "Dukungan lewat email\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
+      cycle: "1", // bulanan
     },
     {
-      name: "Pro Package",
-      pricePerStudent: 5900,  // Rp. 5.900 per student per month
+      name: "Paket Pro",
+      legacyName: "Pro Package",
+      pricePerStudent: 5900, // Rp 5.900 per siswa per bulan
       maxStudents: 350,
       maxTeachers: 35,
       maxAdmins: 3,
       taxPercentage: 11,
       isPopular: false,
-      features: "Priority Support\nFree Trainee App via Zoom\nPay 6month / 12 Month",
-      cycle: "1", // monthly
+      features:
+        "Dukungan prioritas\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
+      cycle: "1", // bulanan
     },
     {
-      name: "Free Package",
-      pricePerStudent: 0,  // Rp. 0 per student per month
+      name: "Paket Gratis",
+      legacyName: "Free Package",
+      pricePerStudent: 0, // Rp 0 per siswa per bulan
       maxStudents: 10,
       maxTeachers: 1,
       taxPercentage: 11,
       isPopular: false,
-      features: "In App Support\nFree Trainee App via Zoom",
-      cycle: "1", // monthly
+      features: "Dukungan di dalam aplikasi\nPelatihan gratis via Zoom",
+      cycle: "1", // bulanan
     },
   ];
 
   for (const plan of defaultPlans) {
+    // Nama lama berbahasa Inggris diganti agar seed ulang tidak membuat paket ganda.
     const existingPlan = await prisma.plan.findFirst({
-      where: { name: plan.name },
+      where: { name: { in: [plan.name, plan.legacyName] } },
     });
 
     if (!existingPlan) {
@@ -181,8 +189,10 @@ async function main(): Promise<void> {
       console.log(`Created plan: ${plan.name}`);
     } else {
       await prisma.plan.update({
-        where: { name: plan.name },
+        where: { id: existingPlan.id },
         data: {
+          name: plan.name,
+          features: plan.features,
           maxAdmins: plan.maxAdmins ?? 1,
           taxPercentage: plan.taxPercentage,
           isPopular: plan.isPopular,

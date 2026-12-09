@@ -540,7 +540,7 @@ export function AdminProfilePage() {
     email: "",
     phone: "",
     academicYear: "2026/2027",
-    semester: "Odd",
+    semester: "Ganjil",
   });
 
   async function handleLogo(file: File | undefined) {
@@ -645,7 +645,7 @@ export function AdminProfilePage() {
           email: values.get("email") || "",
           phone: values.get("phone") || "",
           academicYear: values.get("academicYear") || "2026/2027",
-          semester: values.get("semester") || "Odd",
+          semester: values.get("semester") || "Ganjil",
         };
         const nextLogo = values.get("logoUrl") || null;
 
@@ -811,8 +811,8 @@ export function AdminProfilePage() {
                   <FormSelect
                     label={t("semester")}
                     options={[
-                      { label: "Odd", value: "Odd" },
-                      { label: "Even", value: "Even" },
+                      { label: t("semesterOdd"), value: "Ganjil" },
+                      { label: t("semesterEven"), value: "Genap" },
                     ]}
                     value={form.semester}
                     onChange={(e: any) => setForm({ ...form, semester: e.target.value })}
@@ -835,13 +835,19 @@ export function AdminProfilePage() {
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-mute">{t("academicPeriod")}</dt>
                     <dd className="text-right font-semibold">
-                      {form.academicYear} · {form.semester}
+                      {form.academicYear} · {
+                        form.semester === "Ganjil" || form.semester === "Odd"
+                          ? t("semesterOdd")
+                          : form.semester === "Genap" || form.semester === "Even"
+                            ? t("semesterEven")
+                            : form.semester
+                      }
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-mute">{t("logo")}</dt>
                     <dd className="text-right font-semibold">
-                      {logoUrl ? "Uploaded" : "Not set"}
+                      {logoUrl ? t("uploaded") : t("notSet")}
                     </dd>
                   </div>
                 </dl>
