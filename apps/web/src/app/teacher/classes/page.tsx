@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { TeacherClassesPage } from "@/components/dashboard/TeacherClassesPage";
 
 export const metadata: Metadata = {
-  title: "Classes · LerniaLMS",
+  title: "Kelas",
 };
 
 export default function Page() {

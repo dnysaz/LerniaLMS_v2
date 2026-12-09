@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+
+import { applyLocale } from "@/app/actions/locale";
 
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -16,6 +18,14 @@ import { authApi, ensureCsrfToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 import { useLocalePreference } from "./I18nProvider";
+
+/**
+ * Internal query marker. Next caches the RSC payload per URL, so a plain
+ * `router.refresh()` can replay the previous locale; a unique URL guarantees
+ * a fresh server render. The marker is removed from the address bar right
+ * after the new tree is rendered.
+ */
+const LOCALE_PARAM = "_lang";
 
 /** Switches the UI language and persists it to the account or to the guest store. */
 export function useChangeLocale() {
@@ -31,6 +41,12 @@ export function useChangeLocale() {
       if (next === locale) return;
 
       await setLocale(next);
+
+      try {
+        await applyLocale(next);
+      } catch {
+        // The browser cookie written by `setLocale` still applies.
+      }
 
       if (user) {
         try {
@@ -50,18 +66,16 @@ export function useChangeLocale() {
         window.localStorage.setItem(guestLocaleStorageKey, next);
       }
 
-      startTransition(() => router.refresh());
+      // Server Components still hold the previous locale. A plain refresh
+      // reuses the cached RSC payload for the same URL, so give the switch a
+      // unique URL; an effect below removes the marker from the address bar.
+      const url = new URL(window.location.href);
+      url.searchParams.set(LOCALE_PARAM, next);
+      startTransition(() => {
+        router.replace(`${url.pathname}${url.search}${url.hash}`);
+      });
     },
-    [
-      accessToken,
-      locale,
-      router,
-      setLocale,
-      t,
-      toast,
-      updateUser,
-      user,
-    ],
+    [accessToken, locale, router, setLocale, t, toast, updateUser, user],
   );
 }
 
@@ -69,8 +83,22 @@ export function LocaleSwitcher({ className = "" }: { className?: string }) {
   const { locale } = useLocalePreference();
   const changeLocale = useChangeLocale();
   const t = useTranslations("language");
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+
+  // Drop the internal marker once the server-rendered tree is on screen.
+  useEffect(() => {
+    if (!searchParams?.has(LOCALE_PARAM)) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete(LOCALE_PARAM);
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [searchParams]);
 
   useEffect(() => {
     if (!open) return;

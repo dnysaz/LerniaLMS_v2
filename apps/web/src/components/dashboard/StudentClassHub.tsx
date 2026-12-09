@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -54,6 +55,7 @@ function formatDate(value: string | null): string {
 }
 
 export function StudentClassesPage() {
+  const t = useTranslations("dashboard.esPage");
   const { accessToken: token, user } = useAuth();
   const classId = user?.classId ?? "";
   const [day, setDay] = useState<ClassDay | null>(null);
@@ -84,14 +86,12 @@ export function StudentClassesPage() {
   return (
     <RoleDashboardPage
       role="STUDENT"
-      title="My classes"
-      subtitle="Open a class to see your classmates, courses, assignments, and quizzes."
+      title={t("myClasses")}
+      subtitle={t("openAClassToSeeYour")}
     >
       {!classId ? (
-        <SectionCard title="No class yet">
-          <p className="text-sm text-mute">
-            Ask your school admin to assign you to a class.
-          </p>
+        <SectionCard title={t("noClassYet")}>
+          <p className="text-sm text-mute">{t("askYourSchoolAdminToAssign")}</p>
         </SectionCard>
       ) : loading && !day ? (
         <div className="h-40 animate-pulse rounded-2xl bg-alt" />
@@ -102,11 +102,9 @@ export function StudentClassesPage() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mute">
-                Your class
-              </p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mute">{t("yourClass")}</p>
               <h2 className="mt-1 text-2xl font-black">
-                {classroom?.name ?? user?.className ?? "My class"}
+                {classroom?.name ?? user?.className ?? t("myClass")}
               </h2>
               <p className="mt-1 text-sm text-mute">
                 {classroom?.code ? `${classroom.code} · ` : ""}
@@ -116,14 +114,12 @@ export function StudentClassesPage() {
                   : ""}
               </p>
             </div>
-            <span className="btn btn-p px-4 py-2 text-xs">Open class →</span>
+            <span className="btn btn-p px-4 py-2 text-xs">{t("openClass")}</span>
           </div>
 
           {day && day.students.length > 0 ? (
             <div className="mt-5 border-t border-line pt-4">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                Classmates
-              </p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("classmates")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {day.students.slice(0, 8).map((student) => (
                   <span
@@ -155,6 +151,7 @@ export function StudentClassWorkspace({
   classId: string;
   initialTab?: string;
 }) {
+  const t = useTranslations("dashboard.workspace");
   const { accessToken: token, user } = useAuth();
   const [tab, setTab] = useState<Tab>(() =>
     TABS.some((item) => item.id === initialTab)
@@ -190,7 +187,7 @@ export function StudentClassWorkspace({
       );
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to load this class.",
+        cause instanceof Error ? cause.message : t("failedToLoadThisClass"),
       );
     }
   }, [classId, token]);
@@ -207,7 +204,7 @@ export function StudentClassWorkspace({
   );
   const classQuizzes = day?.quizzes ?? [];
   const courseTitle = (courseId: string) =>
-    courses.find((course) => course.id === courseId)?.title ?? "Course";
+    courses.find((course) => course.id === courseId)?.title ?? t("course");
 
   const sessionNotes = day?.session?.notes ?? "";
   const notesAreLong =
@@ -233,7 +230,7 @@ export function StudentClassWorkspace({
       await load();
     } catch (cause) {
       setFormError(
-        cause instanceof Error ? cause.message : "Failed to submit assignment.",
+        cause instanceof Error ? cause.message : t("failedToSubmitAssignment"),
       );
     } finally {
       setSubmitting(false);
@@ -243,15 +240,13 @@ export function StudentClassWorkspace({
   return (
     <RoleDashboardPage
       role="STUDENT"
-      title="Class workspace"
-      subtitle="Everything in this class: classmates, courses, assignments, and quizzes."
+      title={t("classWorkspace")}
+      subtitle={t("everythingInThisClassClassmatesCourses")}
       actions={
         <Link
           href="/student/classes"
           className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
-        >
-          All classes
-        </Link>
+        >{t("allClasses")}</Link>
       }
     >
       {error ? (
@@ -271,7 +266,7 @@ export function StudentClassWorkspace({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-mute">
-                  Hello, {user?.name ?? "Student"}
+                  Hello, {user?.name ?? t("student")}
                 </p>
                 <h2 className="mt-1 text-2xl font-black sm:text-3xl">
                   Welcome to {classroom?.name}
@@ -296,7 +291,7 @@ export function StudentClassWorkspace({
               >
                 {day.myAttendance
                   ? `Today: ${day.myAttendance.status.toLowerCase()}`
-                  : "Attendance not marked today"}
+                  : t("attendanceNotMarkedToday")}
               </Badge>
             </div>
           </article>
@@ -323,7 +318,7 @@ export function StudentClassWorkspace({
             <div className="space-y-5">
               <div className="grid gap-5 lg:grid-cols-2">
                 <SectionCard
-                  title="Classmates"
+                  title={t("classmates")}
                   description={`${day.students.length} student${day.students.length === 1 ? "" : "s"} in ${classroom?.name}`}
                 >
                   <ul className="space-y-2">
@@ -337,26 +332,24 @@ export function StudentClassWorkspace({
                           {student.name}
                         </span>
                         {student.id === user?.id ? (
-                          <Badge tone="brand">You</Badge>
+                          <Badge tone="brand">{t("you")}</Badge>
                         ) : null}
                       </li>
                     ))}
                   </ul>
                   {day.students.length === 0 ? (
-                    <p className="text-sm text-mute">
-                      No classmates have joined yet.
-                    </p>
+                    <p className="text-sm text-mute">{t("noClassmatesHaveJoinedYet")}</p>
                   ) : null}
                 </SectionCard>
 
                 <SectionCard
-                  title="Today's class"
+                  title={t("todaySClass")}
                   description={formatDate(day.date)}
                 >
                   <div className="space-y-3 text-sm">
                     <p>
-                      <span className="font-bold">Topic:</span>{" "}
-                      {day.session?.topic ?? "No activity saved yet"}
+                      <span className="font-bold">{t("topic")}</span>{" "}
+                      {day.session?.topic ?? t("noActivitySavedYet")}
                     </p>
                     {sessionNotes ? (
                       <div>
@@ -426,16 +419,12 @@ export function StudentClassWorkspace({
                   <Link
                     href={`/student/courses/${course.id}`}
                     className="btn btn-o mt-4 inline-flex items-center gap-2 px-3 py-2 text-xs"
-                  >
-                    Open course →
-                  </Link>
+                  >{t("openCourse")}</Link>
                 </SectionCard>
               ))}
               {courses.length === 0 ? (
-                <SectionCard title="No courses yet">
-                  <p className="text-sm text-mute">
-                    Your teacher has not added a course to this class yet.
-                  </p>
+                <SectionCard title={t("noCoursesYet")}>
+                  <p className="text-sm text-mute">{t("yourTeacherHasNotAddedA")}</p>
                 </SectionCard>
               ) : null}
             </div>
@@ -443,7 +432,7 @@ export function StudentClassWorkspace({
 
           {tab === "assignments" ? (
             <SectionCard
-              title="Assignments"
+              title={t("assignments")}
               description={`Work for ${classroom?.name ?? "this class"}.`}
             >
               <ul className="space-y-3">
@@ -484,7 +473,7 @@ export function StudentClassWorkspace({
                               ? "Submitted"
                               : `Score ${submission.score}`
                             : overdue
-                              ? "Overdue"
+                              ? t("overdue")
                               : "Not submitted"}
                         </Badge>
                       </div>
@@ -502,13 +491,13 @@ export function StudentClassWorkspace({
                               value={answer}
                               onChange={(event) => setAnswer(event.target.value)}
                               rows={4}
-                              placeholder="Write your answer…"
+                              placeholder={t("writeYourAnswer")}
                               className="board-input w-full resize-y rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none"
                             />
                             <input
                               value={fileUrl}
                               onChange={(event) => setFileUrl(event.target.value)}
-                              placeholder="Link to your work (optional)"
+                              placeholder={t("linkToYourWorkOptional")}
                               className="w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                             />
                             {formError ? (
@@ -523,7 +512,7 @@ export function StudentClassWorkspace({
                                 disabled={submitting}
                                 className="btn btn-p px-3 py-1.5 text-xs disabled:opacity-50"
                               >
-                                {submitting ? "Submitting…" : "Submit"}
+                                {submitting ? "Submitting…" : t("submit")}
                               </button>
                               <button
                                 type="button"
@@ -532,9 +521,7 @@ export function StudentClassWorkspace({
                                   setFormError(null);
                                 }}
                                 className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-mute hover:bg-alt"
-                              >
-                                Cancel
-                              </button>
+                              >{t("cancel")}</button>
                             </div>
                           </div>
                         ) : (
@@ -545,9 +532,7 @@ export function StudentClassWorkspace({
                               setFormError(null);
                             }}
                             className="mt-2 text-xs font-bold text-brand hover:underline"
-                          >
-                            Submit work →
-                          </button>
+                          >{t("submitWork")}</button>
                         )
                       ) : null}
                     </li>
@@ -555,16 +540,14 @@ export function StudentClassWorkspace({
                 })}
               </ul>
               {classAssignments.length === 0 ? (
-                <p className="text-sm text-mute">
-                  No assignments for this class yet.
-                </p>
+                <p className="text-sm text-mute">{t("noAssignmentsForThisClassYet")}</p>
               ) : null}
             </SectionCard>
           ) : null}
 
           {tab === "quizzes" ? (
             <SectionCard
-              title="Quizzes"
+              title={t("quizzes")}
               description={`Quizzes attached to ${classroom?.name ?? "this class"}.`}
             >
               <ul className="space-y-3">
@@ -593,13 +576,13 @@ export function StudentClassWorkspace({
                               : `Score ${submission.score}`}
                           </Badge>
                         ) : (
-                          <Badge tone="violet">Not started</Badge>
+                          <Badge tone="violet">{t("notStarted")}</Badge>
                         )}
                         <Link
                           href={`/student/quizzes/${quiz.id}`}
                           className="btn btn-o px-3 py-1.5 text-xs"
                         >
-                          {submission ? "Review" : "Start"}
+                          {submission ? t("review") : "Start"}
                         </Link>
                       </div>
                     </li>
@@ -607,9 +590,7 @@ export function StudentClassWorkspace({
                 })}
               </ul>
               {classQuizzes.length === 0 ? (
-                <p className="text-sm text-mute">
-                  No quizzes for this class yet.
-                </p>
+                <p className="text-sm text-mute">{t("noQuizzesForThisClassYet")}</p>
               ) : null}
             </SectionCard>
           ) : null}

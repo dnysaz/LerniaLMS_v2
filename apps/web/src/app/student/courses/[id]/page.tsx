@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { StudentCourseDetailPage } from "@/components/dashboard/StudentPages";
 
 export const metadata: Metadata = {
-  title: "Course",
+  title: "Kursus",
 };
 
 export default async function Page({

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -18,6 +19,7 @@ const ADMIN_ROLE = "ADMIN" as const;
 type Props = { studentId: string };
 
 export function AdminStudentDetailPage({ studentId }: Props) {
+  const t = useTranslations("dashboard.adminStudentDetailPage");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [student, setStudent] = useState<SchoolUser | null>(null);
@@ -67,7 +69,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
         avatarUrl: user.avatarUrl ?? "",
       });
     } catch (e: any) {
-      setError(e?.message ?? "Failed to load student profile.");
+      setError(e?.message ?? t("failedToLoadStudentProfile"));
     } finally {
       setLoading(false);
     }
@@ -90,7 +92,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
       toast.error(
         error instanceof ImageCompressionError
           ? error.message
-          : "This image could not be processed.",
+          : t("thisImageCouldNotBeProcessed"),
       );
     } finally {
       if (fileRef.current) fileRef.current.value = "";
@@ -100,16 +102,16 @@ export function AdminStudentDetailPage({ studentId }: Props) {
   async function save() {
     if (!token) return;
     if (form.name.trim().length < 2) {
-      toast.error("Full name is required.");
+      toast.error(t("fullNameIsRequired"));
       return;
     }
     if (!isValidEmail(form.email)) {
-      toast.error("Enter a valid email address.");
+      toast.error(t("enterAValidEmailAddress"));
       return;
     }
     const entryYear = form.entryYear.trim() ? Number(form.entryYear.trim()) : null;
     if (form.entryYear.trim() && (!Number.isInteger(entryYear) || (entryYear as number) < 1900 || (entryYear as number) > 2100)) {
-      toast.error("Entry year must be a valid year.");
+      toast.error(t("entryYearMustBeAValid"));
       return;
     }
     setSaving(true);
@@ -142,9 +144,9 @@ export function AdminStudentDetailPage({ studentId }: Props) {
         previousSchool: updated.previousSchool ?? "",
         entryYear: updated.entryYear != null ? String(updated.entryYear) : "",
       }));
-      toast.success("Student profile updated.");
+      toast.success(t("studentProfileUpdated"));
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to update student profile.");
+      toast.error(e?.message ?? t("failedToUpdateStudentProfile"));
     } finally {
       setSaving(false);
     }
@@ -154,20 +156,18 @@ export function AdminStudentDetailPage({ studentId }: Props) {
     <RoleDashboardPage
       role={ADMIN_ROLE}
       title={student?.name ?? "Student profile"}
-      subtitle={student?.studentCode ? `Student ID: ${student.studentCode}` : "Student profile details"}
+      subtitle={student?.studentCode ? `Student ID: ${student.studentCode}` : t("studentProfileDetails")}
       actions={
         <Link href="/app/students" className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
-          <Icon name="chev" className="h-4 w-4 rotate-90" />
-          Back to students
-        </Link>
+          <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToStudents")}</Link>
       }
     >
-      {loading ? <p className="text-sm text-mute">Loading student profile…</p> : null}
+      {loading ? <p className="text-sm text-mute">{t("loadingStudentProfile")}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
       {student ? (
         <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <SectionCard title="Profile" description="Photo and account summary.">
+          <SectionCard title={t("profile")} description={t("photoAndAccountSummary")}>
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border border-line bg-alt text-2xl font-bold text-mute">
                 {form.avatarUrl ? (
@@ -186,12 +186,9 @@ export function AdminStudentDetailPage({ studentId }: Props) {
               </div>
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-o px-3 py-2 text-xs" onClick={() => fileRef.current?.click()}>
-                  <Icon name="upload" className="h-3.5 w-3.5" /> Upload photo
-                </button>
+                  <Icon name="upload" className="h-3.5 w-3.5" />{t("uploadPhoto")}</button>
                 {form.avatarUrl ? (
-                  <button type="button" className="btn btn-o px-3 py-2 text-xs" onClick={() => set("avatarUrl", "")}>
-                    Remove
-                  </button>
+                  <button type="button" className="btn btn-o px-3 py-2 text-xs" onClick={() => set("avatarUrl", "")}>{t("remove")}</button>
                 ) : null}
               </div>
               <input
@@ -201,21 +198,21 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 className="hidden"
                 onChange={(e) => void onPhotoChange(e.target.files?.[0])}
               />
-              <p className="text-[11px] text-mute">PNG, JPG or WebP up to 512 KB — stored as a compact WebP.</p>
+              <p className="text-[11px] text-mute">{t("pngJpgOrWebpUpTo")}</p>
             </div>
           </SectionCard>
 
-          <SectionCard title="Student details" description="Edit the full student profile.">
+          <SectionCard title={t("studentDetails")} description={t("editTheFullStudentProfile")}>
             <div className="grid gap-6">
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
-                  label="Full name"
+                  label={t("fullName")}
                   value={form.name}
                   onChange={(e: any) => set("name", e.target.value)}
-                  placeholder="Student full name"
+                  placeholder={t("studentFullName")}
                 />
                 <FormField
-                  label="Email"
+                  label={t("email")}
                   type="email"
                   value={form.email}
                   onChange={(e: any) => set("email", e.target.value)}
@@ -225,13 +222,13 @@ export function AdminStudentDetailPage({ studentId }: Props) {
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
-                  label="Phone number"
+                  label={t("phoneNumber")}
                   value={form.phone}
                   onChange={(e: any) => set("phone", e.target.value)}
                   placeholder="+62 812-3456-7890"
                 />
                 <FormField
-                  label="Entry year"
+                  label={t("entryYear")}
                   type="number"
                   value={form.entryYear}
                   onChange={(e: any) => set("entryYear", e.target.value)}
@@ -241,51 +238,51 @@ export function AdminStudentDetailPage({ studentId }: Props) {
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
-                  label="Parent / guardian name"
+                  label={t("parentGuardianName")}
                   value={form.parentName}
                   onChange={(e: any) => set("parentName", e.target.value)}
-                  placeholder="Parent or guardian name"
+                  placeholder={t("parentOrGuardianName")}
                 />
                 <FormField
-                  label="Previous school"
+                  label={t("previousSchool")}
                   value={form.previousSchool}
                   onChange={(e: any) => set("previousSchool", e.target.value)}
-                  placeholder="Previous school name"
+                  placeholder={t("previousSchoolName")}
                 />
               </div>
 
               <FormField
-                label="Address"
+                label={t("address")}
                 value={form.address}
                 onChange={(e: any) => set("address", e.target.value)}
-                placeholder="Student address"
+                placeholder={t("studentAddress")}
               />
 
               <FormTextarea
-                label="Bio"
+                label={t("bio")}
                 value={form.bio}
                 onChange={(e: any) => set("bio", e.target.value)}
-                placeholder="Short bio or notes about the student"
+                placeholder={t("shortBioOrNotesAboutThe")}
                 rows={4}
               />
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormSelect
-                  label="Class"
-                  hint="Changing class may update the student ID."
+                  label={t("class")}
+                  hint={t("changingClassMayUpdateTheStudent")}
                   options={[
-                    { label: "Not assigned", value: "" },
+                    { label: t("notAssigned"), value: "" },
                     ...classes.map((c) => ({ label: `${c.name} (${c.code})`, value: c.id })),
                   ]}
                   value={form.classId}
                   onChange={(e: any) => set("classId", e.target.value)}
                 />
                 <FormSelect
-                  label="Status"
+                  label={t("status")}
                   options={[
-                    { label: "Active", value: "ACTIVE" },
-                    { label: "Suspended", value: "SUSPENDED" },
-                    ...(student.status === "INVITED" ? [{ label: "Invited", value: "INVITED" }] : []),
+                    { label: t("active"), value: "ACTIVE" },
+                    { label: t("suspended"), value: "SUSPENDED" },
+                    ...(student.status === "INVITED" ? [{ label: t("invited"), value: "INVITED" }] : []),
                   ]}
                   value={form.status}
                   onChange={(e: any) => set("status", e.target.value)}

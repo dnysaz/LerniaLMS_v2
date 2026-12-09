@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import Link from "next/link";
@@ -8,6 +9,7 @@ import { subscriptionsApi, usersApi } from "@/lib/api";
 import { Badge, Progress } from "./Primitives";
 
 export function AdminPlanSidebarCard() {
+  const t = useTranslations("dashboard.adminPlanSidebarCard");
   const { accessToken: token } = useAuth();
   const [subscription, setSubscription] = useState<any | null>(null);
   const [usedStudents, setUsedStudents] = useState(0);
@@ -43,17 +45,15 @@ export function AdminPlanSidebarCard() {
     return (
       <div className="rounded-xl border border-line bg-alt/60 p-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-bold">No active plan</p>
-          <Badge tone="violet">Inactive</Badge>
+          <p className="text-xs font-bold">{t("noActivePlan")}</p>
+          <Badge tone="violet">{t("inactive")}</Badge>
         </div>
         <Progress value={0} className="mt-2.5" />
-        <p className="mt-1.5 text-[11px] text-mute">0 / 0 students</p>
+        <p className="mt-1.5 text-[11px] text-mute">{t("00Students")}</p>
         <Link
           href="/app/plans"
           className="mt-2 inline-flex text-xs font-bold text-brand hover:underline"
-        >
-          Manage plan →
-        </Link>
+        >{t("managePlan")}</Link>
       </div>
     );
   }
@@ -79,9 +79,7 @@ export function AdminPlanSidebarCard() {
       <Link
         href="/app/plans"
         className="mt-2 inline-flex text-xs font-bold text-brand hover:underline"
-      >
-        Manage plan →
-      </Link>
+      >{t("managePlan")}</Link>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { classesApi, usersApi } from "@/lib/api";
 import { useEffect, useState } from "react";
@@ -33,6 +34,7 @@ import {
 const ADMIN_ROLE = "ADMIN" as const;
 
 export function AdminTeachersPage() {
+  const t = useTranslations("dashboard.adminTeachersPage");
   const { accessToken: token } = useAuth();
   const [teachers, setTeachers] = useState<SchoolUser[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -144,7 +146,7 @@ export function AdminTeachersPage() {
           : `${classroom.name} is no longer assigned to ${assignTarget.name}.`,
       );
     } catch (assignError: any) {
-      setError(assignError?.message ?? "Failed to update the class assignment.");
+      setError(assignError?.message ?? t("failedToUpdateTheClassAssignment"));
     } finally {
       setAssigningClassId(null);
     }
@@ -153,12 +155,10 @@ export function AdminTeachersPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Teachers"
-      subtitle="Create teacher accounts and assign them to the classes they are responsible for."
+      title={t("teachers")}
+      subtitle={t("createTeacherAccountsAndAssignThem")}
       actions={
-        <ActionButton icon="plus" onClick={openCreate}>
-          Add teacher
-        </ActionButton>
+        <ActionButton icon="plus" onClick={openCreate}>{t("addTeacher")}</ActionButton>
       }
     >
       {error && !assignTarget && !createOpen && editing === null ? (
@@ -166,15 +166,13 @@ export function AdminTeachersPage() {
       ) : null}
 
       <EmptyHint>
-        New teacher accounts receive a temporary password by email. Passwords are
-        never shown to admins — use Reset password whenever you need to send a
-        fresh one.
+        {t("newTeacherAccountsTemporaryPassword")}
       </EmptyHint>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Teachers",
+            label: t("teachers"),
             value: String(list.length),
             caption: "total accounts",
             icon: "user",
@@ -185,7 +183,7 @@ export function AdminTeachersPage() {
           stat={{
             label: "Assigned",
             value: String(assignedTeachers),
-            caption: "with at least one class",
+            caption: t("withAtLeastOneClass"),
             icon: "school",
             tone: "green",
           }}
@@ -194,14 +192,14 @@ export function AdminTeachersPage() {
           stat={{
             label: "Unassigned",
             value: String(list.length - assignedTeachers),
-            caption: "waiting for a class",
+            caption: t("waitingForAClass"),
             icon: "clock",
             tone: "sun",
           }}
         />
         <StatCard
           stat={{
-            label: "Classes without homeroom",
+            label: t("classesWithoutHomeroom"),
             value: String(unassignedClasses),
             caption: "need a teacher",
             icon: "inbox",
@@ -211,22 +209,22 @@ export function AdminTeachersPage() {
       </div>
 
       <SectionCard
-        title="Teacher accounts"
-        description="Create teachers first, then use Assign classes to set their homeroom classes."
+        title={t("teacherAccounts")}
+        description={t("createTeachersFirstThenUseAssign")}
         bodyClassName="p-0"
       >
         <Toolbar
-          placeholder="Search name, email, or class…"
+          placeholder={t("searchNameEmailOrClass")}
           value={search}
           onChange={(event: any) => setSearch(event.target.value)}
         />
         <TableShell minWidth={960}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Teacher</th>
-              <th className="px-3 py-3 font-bold">Assigned classes</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("teacher")}</th>
+              <th className="px-3 py-3 font-bold">{t("assignedClasses")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -234,8 +232,8 @@ export function AdminTeachersPage() {
               <tr>
                 <td colSpan={4} className="px-5 py-8 text-center text-mute">
                   {list.length === 0
-                    ? "No teacher accounts yet. Add a teacher to get started."
-                    : "No teachers match your search."}
+                    ? t("noTeacherAccountsYetAddA")
+                    : t("noTeachersMatchYourSearch")}
                 </td>
               </tr>
             ) : null}
@@ -251,7 +249,7 @@ export function AdminTeachersPage() {
                   </td>
                   <td className="px-3 py-3">
                     {assignedClasses.length === 0 ? (
-                      <Badge tone="neutral">Not assigned</Badge>
+                      <Badge tone="neutral">{t("notAssigned")}</Badge>
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {assignedClasses.map((classroom) => (
@@ -272,14 +270,14 @@ export function AdminTeachersPage() {
                       <button
                         type="button"
                         aria-label={`Assign classes to ${teacher.name}`}
-                        title="Assign classes"
+                        title={t("assignClasses")}
                         onClick={() => {
                           setAssignTarget(teacher);
                           setError(null);
                         }}
                         className="grid h-8 w-8 place-items-center rounded-lg border border-line text-mute transition-colors hover:border-brand/40 hover:text-brand"
                       >
-                        <Icon name="school" className="h-3.5 w-3.5" />
+                        <Icon name={"school"} className="h-3.5 w-3.5" />
                       </button>
                       <RowActions
                         onReset
@@ -302,8 +300,8 @@ export function AdminTeachersPage() {
 
       <FormModal
         open={createOpen}
-        title="Add teacher"
-        description="Create one teacher account. Passwords are generated automatically and are never shown to the admin."
+        title={t("addTeacher")}
+        description={t("createOneTeacherAccountPasswordsAre")}
         onClose={() => setCreateOpen(false)}
         size="lg"
         submitLabel="Create teacher"
@@ -312,15 +310,15 @@ export function AdminTeachersPage() {
         onSubmit={async () => {
           if (!token) return;
           if (createForm.name.trim().length < 2) {
-            setError("Teacher name is required.");
+            setError(t("teacherNameIsRequired"));
             return;
           }
           if (!createForm.email.trim()) {
-            setError("Teacher email is required.");
+            setError(t("teacherEmailIsRequired"));
             return;
           }
           if (!isValidEmail(createForm.email)) {
-            setError("Enter a valid email address.");
+            setError(t("enterAValidEmailAddress"));
             return;
           }
           setSubmitting(true);
@@ -338,10 +336,10 @@ export function AdminTeachersPage() {
             const classNote =
               createForm.classIds.length > 0
                 ? ` Assigned as homeroom teacher for ${createForm.classIds.length} class${createForm.classIds.length === 1 ? "" : "es"}.`
-                : " Assign classes from the teacher list when you are ready.";
+                : t("assignClassesFromTheTeacherList");
             const emailNote =
               created?.credentialsEmailPending === false
-                ? " Credentials were emailed to that address."
+                ? t("credentialsWereEmailedToThatAddress")
                 : ` ${emailFailureNote(created?.emailError)}`;
             if (created?.credentialsEmailPending === false) {
               toast.success(`Teacher account created for ${createForm.email.trim()}.${classNote}${emailNote}`);
@@ -349,7 +347,7 @@ export function AdminTeachersPage() {
               toast.warning(`Teacher account created for ${createForm.email.trim()}.${classNote}${emailNote}`);
             }
           } catch (createError: any) {
-            setError(createError?.message ?? "Failed to create the teacher.");
+            setError(createError?.message ?? t("failedToCreateTheTeacher"));
           } finally {
             setSubmitting(false);
           }
@@ -357,7 +355,7 @@ export function AdminTeachersPage() {
       >
         <div className="grid gap-4">
           <FormField
-            label="Full name"
+            label={t("fullName")}
             placeholder="Jordan Lee"
             value={createForm.name}
             onChange={(event: any) =>
@@ -365,10 +363,10 @@ export function AdminTeachersPage() {
             }
           />
           <FormField
-            label="Email"
+            label={t("email")}
             type="email"
             placeholder="jordan@example.com"
-            hint="Use an email the teacher can access. Credentials and password resets are sent here once email delivery is configured."
+            hint={t("useAnEmailTheTeacherCan")}
             value={createForm.email}
             onChange={(event: any) =>
               setCreateForm({ ...createForm, email: event.target.value })
@@ -376,18 +374,10 @@ export function AdminTeachersPage() {
           />
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">
-              Homeroom classes (optional)
-            </span>
-            <p className="mb-2 text-xs text-mute">
-              Pick the classes this teacher is responsible for. You can change
-              this later with the Assign classes action.
-            </p>
+            <span className="mb-1.5 block text-sm font-bold">{t("homeroomClassesOptional")}</span>
+            <p className="mb-2 text-xs text-mute">{t("pickTheClassesThisTeacherIs")}</p>
             {classes.length === 0 ? (
-              <EmptyHint>
-                No classes yet. Create a class first from the Classes page, then
-                assign it here or later.
-              </EmptyHint>
+              <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
               <div className="grid gap-2">
                 {classes.map((classroom) => {
@@ -403,7 +393,7 @@ export function AdminTeachersPage() {
                         </span>
                         <span className="mt-0.5 block text-xs text-mute">
                           {classroom.studentCount} students ·{" "}
-                          {classroom.isActive ? "Active" : "Inactive"}
+                          {classroom.isActive ? t("active") : "Inactive"}
                           {classroom.homeroomTeacherId
                             ? ` · Currently ${classroom.homeroomTeacherName ?? "another teacher"}`
                             : ""}
@@ -434,16 +424,13 @@ export function AdminTeachersPage() {
       <FormModal
         open={assignTarget !== null}
         title={`Assign classes to ${assignTarget?.name ?? "teacher"}`}
-        description="Check the classes this teacher is responsible for. Assigning a class replaces its current homeroom teacher."
+        description={t("checkTheClassesThisTeacherIs")}
         onClose={() => setAssignTarget(null)}
         size="lg"
       >
         <div className="grid gap-2">
           {classes.length === 0 ? (
-            <EmptyHint>
-              No classes have been created yet. Create a class first from the
-              Classes page.
-            </EmptyHint>
+            <EmptyHint>{t("noClassesHaveBeenCreatedYet")}</EmptyHint>
           ) : null}
           {classes.map((classroom) => {
             const checked = classroom.homeroomTeacherId === assignTarget?.id;
@@ -462,7 +449,7 @@ export function AdminTeachersPage() {
                   </span>
                   <span className="mt-0.5 block text-xs text-mute">
                     {classroom.studentCount} students ·{" "}
-                    {classroom.isActive ? "Active" : "Inactive"}
+                    {classroom.isActive ? t("active") : "Inactive"}
                     {heldByOther
                       ? ` · Currently ${classroom.homeroomTeacherName ?? "another teacher"}`
                       : ""}
@@ -491,7 +478,7 @@ export function AdminTeachersPage() {
       <FormModal
         open={editing !== null}
         title={`Edit ${editing?.name ?? "teacher"}`}
-        description="Update the teacher's name or email, or suspend access. Use Assign classes to change their homeroom classes."
+        description={t("updateTheTeacherSNameOr")}
         onClose={() => setEditing(null)}
         size="lg"
         submitLabel="Save changes"
@@ -499,15 +486,15 @@ export function AdminTeachersPage() {
         onSubmit={async () => {
           if (!token || !editing) return;
           if (editName.trim().length < 2) {
-            setError("Teacher name must be at least 2 characters.");
+            setError(t("teacherNameMustBeAtLeast"));
             return;
           }
           if (!editEmail.trim()) {
-            setError("Teacher email is required.");
+            setError(t("teacherEmailIsRequired"));
             return;
           }
           if (!isValidEmail(editEmail)) {
-            setError("Enter a valid email address.");
+            setError(t("enterAValidEmailAddress"));
             return;
           }
           setSaving(true);
@@ -520,9 +507,9 @@ export function AdminTeachersPage() {
             });
             await refresh();
             setEditing(null);
-            toast.success("Teacher updated.");
+            toast.success(t("teacherUpdated"));
           } catch (updateError: any) {
-            setError(updateError?.message ?? "Failed to update the teacher.");
+            setError(updateError?.message ?? t("failedToUpdateTheTeacher"));
           } finally {
             setSaving(false);
           }
@@ -531,28 +518,28 @@ export function AdminTeachersPage() {
         <div className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Full name"
+              label={t("fullName")}
               value={editName}
               onChange={(event: any) => setEditName(event.target.value)}
             />
             <FormField
-              label="Email"
+              label={t("email")}
               type="email"
               value={editEmail}
               onChange={(event: any) => setEditEmail(event.target.value)}
-              hint="The teacher signs in with this address."
+              hint={t("theTeacherSignsInWithThis")}
             />
           </div>
           <FormSelect
-            label="Status"
+            label={t("status")}
             hint={
               editing?.status === "INVITED"
-                ? "This teacher has not signed in yet. The account becomes Active automatically on first sign-in."
-                : "Suspending revokes the teacher's active sessions immediately."
+                ? t("thisTeacherHasNotSignedIn")
+                : t("suspendingRevokesTheTeacherSActive")
             }
             options={[
-              { label: "Active", value: "ACTIVE" },
-              { label: "Suspended", value: "SUSPENDED" },
+              { label: t("active"), value: "ACTIVE" },
+              { label: t("suspended"), value: "SUSPENDED" },
             ]}
             value={editStatus}
             onChange={(event: any) => setEditStatus(event.target.value)}
@@ -568,9 +555,7 @@ export function AdminTeachersPage() {
         description={
           <>
             A single-use reset link will be emailed to{" "}
-            <strong>{resetTarget?.email}</strong>. The user chooses their own new
-            password; passwords are never shown to admins.
-          </>
+            <strong>{resetTarget?.email}</strong>{t("theUserChoosesTheirOwnNew")}</>
         }
         confirmLabel="Reset password"
         loading={resetting}
@@ -590,7 +575,7 @@ export function AdminTeachersPage() {
             }
             setResetTarget(null);
           } catch (resetError: any) {
-            setError(resetError?.message ?? "Failed to reset the password.");
+            setError(resetError?.message ?? t("failedToResetThePassword"));
           } finally {
             setResetting(false);
           }
@@ -604,10 +589,7 @@ export function AdminTeachersPage() {
         description={
           <>
             This permanently removes{" "}
-            <strong>{deleteTarget?.name ?? "the teacher"}</strong> and revokes
-            their sessions. Their homeroom classes will become unassigned. This
-            action cannot be undone.
-          </>
+            <strong>{deleteTarget?.name ?? "the teacher"}</strong>{t("andRevokesTheirSessionsTheirHomeroom")}</>
         }
         confirmLabel="Delete teacher"
         loading={deleting}
@@ -621,10 +603,10 @@ export function AdminTeachersPage() {
           try {
             await usersApi.remove(token, deleteTarget.id);
             await refresh();
-            toast.success("Teacher deleted.");
+            toast.success(t("teacherDeleted"));
             setDeleteTarget(null);
           } catch (deleteError: any) {
-            setError(deleteError?.message ?? "Failed to delete the teacher.");
+            setError(deleteError?.message ?? t("failedToDeleteTheTeacher"));
           } finally {
             setDeleting(false);
           }

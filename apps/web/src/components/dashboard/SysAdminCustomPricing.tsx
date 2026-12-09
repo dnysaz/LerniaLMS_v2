@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -25,43 +26,43 @@ const SYSADMIN_ROLE = "SUPERADMIN" as const;
 type StatusMeta = { label: string; tone: Tone; icon: IconName; hint: string };
 
 const DEFAULT_STATUS: StatusMeta = {
-  label: "Pending review",
+  label: "statusPendingReview",
   tone: "sun",
   icon: "clock",
-  hint: "Waiting for superadmin review.",
+  hint: "statusPendingReviewHint",
 };
 
 const STATUS_META: Record<string, StatusMeta> = {
   PENDING: DEFAULT_STATUS,
   COUNTERED: {
-    label: "Offer sent",
+    label: "statusOfferSent",
     tone: "violet",
     icon: "sliders",
-    hint: "Waiting for the school admin to respond.",
+    hint: "statusOfferSentHint",
   },
   ACCEPTED: {
-    label: "Offer accepted",
+    label: "statusOfferAccepted",
     tone: "brand",
     icon: "ok",
-    hint: "Ready to finalize and notify the school.",
+    hint: "statusOfferAcceptedHint",
   },
   APPROVED: {
-    label: "Approved",
+    label: "statusApproved",
     tone: "green",
     icon: "shield",
-    hint: "Code is ready to be redeemed by the school.",
+    hint: "statusApprovedHint",
   },
   REDEEMED: {
-    label: "Redeemed",
+    label: "statusRedeemed",
     tone: "brand",
     icon: "check",
-    hint: "The custom package is active.",
+    hint: "statusRedeemedHint",
   },
   REJECTED: {
-    label: "Declined",
+    label: "statusDeclined",
     tone: "red",
     icon: "flag",
-    hint: "This request was declined.",
+    hint: "statusDeclinedHint",
   },
 };
 
@@ -70,9 +71,9 @@ const FILTERS = [
   { key: "PENDING", label: "Pending" },
   { key: "COUNTERED", label: "Offered" },
   { key: "ACCEPTED", label: "Accepted" },
-  { key: "APPROVED", label: "Approved" },
-  { key: "REDEEMED", label: "Redeemed" },
-  { key: "REJECTED", label: "Declined" },
+  { key: "APPROVED", label: "statusApproved" },
+  { key: "REDEEMED", label: "statusRedeemed" },
+  { key: "REJECTED", label: "statusDeclined" },
 ] as const;
 
 function rupiah(value: number | null | undefined): string {
@@ -111,7 +112,7 @@ function statusOf(request: CustomPricingRequestSummary): StatusMeta {
 function displayPrice(request: CustomPricingRequestSummary) {
   if (request.status === "APPROVED" || request.status === "REDEEMED") {
     return {
-      label: "Final price",
+      label: "finalPrice",
       value: netPrice(
         request.finalPrice ?? request.planPrice ?? null,
         request.taxPercentage,
@@ -120,9 +121,9 @@ function displayPrice(request: CustomPricingRequestSummary) {
     };
   }
   if (request.status === "COUNTERED") {
-    return { label: "Your offer", value: request.counterPrice };
+    return { label: "yourOffer", value: request.counterPrice };
   }
-  return { label: "Requested price", value: request.proposedPrice };
+  return { label: "requestedPrice", value: request.proposedPrice };
 }
 
 function estimatedTotal(
@@ -152,6 +153,7 @@ function requestIsActive(request: CustomPricingRequestSummary) {
 }
 
 export function SysAdminCustomPricingPage() {
+  const t = useTranslations("dashboard.customPricing.customPricingPage");
   const { accessToken: token } = useAuth();
   const [requests, setRequests] = useState<CustomPricingRequestSummary[] | null>(
     null,
@@ -245,8 +247,8 @@ export function SysAdminCustomPricingPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Custom pricing"
-      subtitle="Inspect what each school asked for, review their price, and reply with an approval or counter-offer."
+      title={t("customPricing")}
+      subtitle={t("inspectWhatEachSchoolAskedFor")}
     >
       {notice ? (
         <div
@@ -270,9 +272,9 @@ export function SysAdminCustomPricingPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Pending review",
+            label: t("statusPendingReview"),
             value: String(counts.PENDING),
-            caption: "waiting for your reply",
+            caption: t("waitingForYourReply"),
             icon: "clock",
             tone: "sun",
           }}
@@ -288,7 +290,7 @@ export function SysAdminCustomPricingPage() {
         />
         <StatCard
           stat={{
-            label: "Approved",
+            label: "statusApproved",
             value: String(counts.APPROVED),
             caption: "ready to redeem",
             icon: "ok",
@@ -297,7 +299,7 @@ export function SysAdminCustomPricingPage() {
         />
         <StatCard
           stat={{
-            label: "Redeemed",
+            label: "statusRedeemed",
             value: String(counts.REDEEMED),
             caption: "active custom plans",
             icon: "shield",
@@ -309,7 +311,7 @@ export function SysAdminCustomPricingPage() {
       <section className="panel overflow-hidden rounded-2xl">
         <div className="flex flex-col gap-4 border-b border-line px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-base font-bold">Requests</h2>
+            <h2 className="text-base font-bold">{t("requests")}</h2>
             <p className="mt-0.5 text-xs text-mute">
               {rows.length} request{rows.length === 1 ? "" : "s"} total. Open a
               request to see its requirements and negotiation process.
@@ -362,10 +364,8 @@ export function SysAdminCustomPricingPage() {
             <span className="grid h-12 w-12 place-items-center rounded-xl bg-alt text-mute">
               <Icon name="inbox" className="h-5 w-5" />
             </span>
-            <p className="mt-3 text-sm font-bold">No requests in this view</p>
-            <p className="mt-1 text-xs text-mute">
-              New custom pricing requests from school admins will appear here.
-            </p>
+            <p className="mt-3 text-sm font-bold">{t("noRequestsInThisView")}</p>
+            <p className="mt-1 text-xs text-mute">{t("newCustomPricingRequestsFromSchool")}</p>
           </div>
         ) : (
           <div className="divide-y divide-line">
@@ -402,7 +402,7 @@ export function SysAdminCustomPricingPage() {
                         >
                           {request.code}
                         </Link>
-                        <Badge tone={meta.tone}>{meta.label}</Badge>
+                        <Badge tone={meta.tone}>{t(meta.label)}</Badge>
                       </div>
                       <p className="mt-1 truncate text-sm font-bold">
                         {request.institution}
@@ -431,7 +431,7 @@ export function SysAdminCustomPricingPage() {
                     <div className="mt-2.5 flex flex-wrap items-end gap-x-5 gap-y-2">
                       <div>
                         <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                          {price.label}
+                          {t(price.label)}
                         </p>
                         <p className="text-sm font-bold">
                           {price.value == null
@@ -440,9 +440,7 @@ export function SysAdminCustomPricingPage() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                          Est. total
-                        </p>
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("estTotal")}</p>
                         <p className="text-sm font-bold text-mute">
                           {total == null ? "—" : rupiah(total)}
                         </p>
@@ -454,9 +452,7 @@ export function SysAdminCustomPricingPage() {
                     <Link
                       href={`/sys-admin/custom-pricing/${request.id}`}
                       className="btn btn-o inline-flex items-center gap-1.5 px-3 py-2 text-xs"
-                    >
-                      Review
-                      <Icon name="arrow" className="h-3.5 w-3.5" />
+                    >{t("review")}<Icon name="arrow" className="h-3.5 w-3.5" />
                     </Link>
                     <div className="flex items-center gap-3">
                       {requestIsActive(request) ? (
@@ -464,14 +460,12 @@ export function SysAdminCustomPricingPage() {
                           type="button"
                           onClick={() => setRejectTarget(request)}
                           className="text-xs font-bold text-mute transition-colors hover:text-red-500"
-                        >
-                          Decline
-                        </button>
+                        >{t("decline")}</button>
                       ) : null}
                       <button
                         type="button"
                         aria-label={`Delete request ${request.code}`}
-                        title="Delete request"
+                        title={t("deleteRequest")}
                         onClick={() => setDeleteTarget(request)}
                         className="grid h-7 w-7 place-items-center rounded-lg text-mute transition-colors hover:bg-red-500/10 hover:text-red-500"
                       >
@@ -491,12 +485,9 @@ export function SysAdminCustomPricingPage() {
         variant="warning"
         title={`Decline ${rejectTarget?.code ?? "request"}?`}
         description={
-          <>
-            The school admin will be notified that this request was declined.
-            They can still submit new requirements later.
-          </>
+          <>{t("theSchoolAdminWillBeNotified")}</>
         }
-        confirmLabel="Decline request"
+        confirmLabel={t("declineRequest")}
         loading={working}
         onClose={() => {
           if (!working) setRejectTarget(null);
@@ -508,8 +499,8 @@ export function SysAdminCustomPricingPage() {
         open={deleteTarget !== null}
         variant="danger"
         title={`Delete ${deleteTarget?.code ?? "request"}?`}
-        description="This permanently removes the request and its negotiation record. This action cannot be undone."
-        confirmLabel="Delete request"
+        description={t("thisPermanentlyRemovesTheRequestAnd")}
+        confirmLabel={t("deleteRequest")}
         loading={working}
         onClose={() => {
           if (!working) setDeleteTarget(null);
@@ -521,6 +512,7 @@ export function SysAdminCustomPricingPage() {
 }
 
 export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
+  const t = useTranslations("dashboard.customPricing.customPricingDetailPage");
   const { accessToken: token } = useAuth();
   const [request, setRequest] = useState<CustomPricingRequestSummary | null>(
     null,
@@ -579,7 +571,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
   async function approve(price: number | null | undefined) {
     if (!token || !request) return;
     if (price == null || !Number.isFinite(price) || price <= 0) {
-      setError("Enter a valid final price per student first.");
+      setError(t("enterAValidFinalPricePer"));
       return;
     }
     setWorking("approve");
@@ -608,7 +600,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     if (!token || !request) return;
     const value = Number(offerPrice);
     if (!Number.isFinite(value) || value <= 0) {
-      setError("Enter a valid counter-offer price per student.");
+      setError(t("enterAValidCounterOfferPrice"));
       return;
     }
     setWorking("counter");
@@ -641,7 +633,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     try {
       const updated = await customPricingApi.reject(token, request.id);
       setRequest(updated);
-      setNotice("Request declined. The school admin has been notified.");
+      setNotice(t("requestDeclinedTheSchoolAdminHas"));
       setRejectOpen(false);
     } catch (caught) {
       setError(
@@ -657,15 +649,13 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     return (
       <RoleDashboardPage
         role={SYSADMIN_ROLE}
-        title="Custom pricing request"
-        subtitle="Loading request details…"
+        title={t("customPricingRequest")}
+        subtitle={t("loadingRequestDetails")}
         actions={
           <Link
             href="/sys-admin/custom-pricing"
             className="btn btn-o px-4 py-2 text-sm"
-          >
-            All requests
-          </Link>
+          >{t("allRequests")}</Link>
         }
       >
         <div className="panel rounded-2xl p-8">
@@ -680,15 +670,13 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     return (
       <RoleDashboardPage
         role={SYSADMIN_ROLE}
-        title="Custom pricing request"
-        subtitle="The request could not be loaded."
+        title={t("customPricingRequest")}
+        subtitle={t("theRequestCouldNotBeLoaded")}
         actions={
           <Link
             href="/sys-admin/custom-pricing"
             className="btn btn-o px-4 py-2 text-sm"
-          >
-            All requests
-          </Link>
+          >{t("allRequests")}</Link>
         }
       >
         {error ? (
@@ -784,7 +772,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
       setEditTax(String(updated.taxPercentage ?? 0));
       setEditDiscount(String(updated.discountPercentage ?? 0));
       setEditMode(null);
-      setNotice("Plan updated. The final price, tax and discount were saved.");
+      setNotice(t("planUpdatedTheFinalPriceTax"));
     } catch (caught) {
       setEditError(
         caught instanceof ApiError
@@ -831,7 +819,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     ...(request.approvedAt
       ? [
           {
-            title: "Approved",
+            title: "statusApproved",
             detail: `Final price ${rupiah(netFinalPrice ?? finalPrice)} per student. The school admin was notified.`,
             date: formatDateTime(request.approvedAt),
             active: request.status === "APPROVED",
@@ -853,7 +841,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     ...(request.status === "REJECTED"
       ? [
           {
-            title: "Request declined",
+            title: t("requestDeclined"),
             detail: "The school admin was notified that this request was not approved.",
             date: "Current stage",
             active: true,
@@ -873,9 +861,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
           href="/sys-admin/custom-pricing"
           className="btn btn-o inline-flex items-center gap-2 px-4 py-2 text-sm"
         >
-          <span aria-hidden="true">←</span>
-          All requests
-        </Link>
+          <span aria-hidden="true">←</span>{t("allRequests")}</Link>
       }
     >
       {notice ? (
@@ -904,14 +890,14 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
               <span className="font-bold tracking-[0.22em] text-mute">
                 {request.code}
               </span>
-              <Badge tone={meta.tone}>{meta.label}</Badge>
+              <Badge tone={meta.tone}>{t(meta.label)}</Badge>
             </div>
             <h2 className="mt-2 text-xl font-bold">{request.institution}</h2>
-            <p className="mt-1 text-sm text-mute">{meta.hint}</p>
+            <p className="mt-1 text-sm text-mute">{t(meta.hint)}</p>
           </div>            <div className="rounded-xl bg-alt/60 px-4 py-3 sm:text-right">
               <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
                 {request.status === "APPROVED" || request.status === "REDEEMED"
-                  ? "Final price"
+                  ? t("finalPrice")
                   : "Current price"}
               </p>
               <p className="mt-0.5 text-lg font-bold">
@@ -933,70 +919,57 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
               (request.status === "APPROVED" ||
                 request.status === "REDEEMED") ? (
                 <p className="mt-0.5 text-[10px] font-semibold text-mute">
-                  after tax &amp; discount · base {rupiah(finalPrice)}
+                  {t("afterTaxDiscounted")} · {t("basePrice")}{" "}
+                  {rupiah(finalPrice)}
                 </p>
               ) : null}
             </div>
         </div>
         <div className="grid divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           <div className="px-5 py-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-              Students
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("students")}</p>
             <p className="mt-1 text-lg font-bold">{request.students}</p>
           </div>
           <div className="px-5 py-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-              Teachers
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("teachers")}</p>
             <p className="mt-1 text-lg font-bold">{request.teachers}</p>
           </div>
           <div className="px-5 py-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-              Billing cycle
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("billingCycle")}</p>
             <p className="mt-1 text-lg font-bold">{request.cycle} months</p>
           </div>
           <div className="px-5 py-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-              Estimated total
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("estimatedTotal")}</p>
             <p className="mt-1 text-lg font-bold">
               {rupiah(netFinalTotal ?? total)}
             </p>
             {hasTerms ? (
               <p className="text-[10px] font-semibold text-mute">
-                after tax &amp; discount
+                {t("afterTaxDiscounted")}
               </p>
             ) : null}
           </div>
         </div>
       </section>        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(340px,0.55fr)]">
         <div className="space-y-5">
-          <SectionCard title="What the school requested">
+          <SectionCard title={t("whatTheSchoolRequested")}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Institution
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("institution")}</p>
                 <p className="mt-1 text-sm font-bold">{request.institution}</p>
                 {request.schoolName ? (
                   <p className="text-xs text-mute">{request.schoolName}</p>
                 ) : null}
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Requested package
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("requestedPackage")}</p>
                 <p className="mt-1 text-sm font-bold">
                   {request.students} students · {request.teachers} teachers
                 </p>
                 <p className="text-xs text-mute">{request.cycle} month cycle</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Requested price
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("requestedPrice")}</p>
                 <p className="mt-1 text-sm font-bold">
                   {requestedPrice == null
                     ? "Not set"
@@ -1011,9 +984,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Submitted
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("submitted")}</p>
                 <p className="mt-1 text-sm font-bold">
                   {formatDateTime(request.createdAt)}
                 </p>
@@ -1022,9 +993,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
             </div>
             {request.needs ? (
               <div className="mt-5 rounded-xl border border-line bg-alt/40 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Their notes
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("theirNotes")}</p>
                 <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6">
                   {request.needs}
                 </p>
@@ -1034,12 +1003,10 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
 
           {(request.status === "APPROVED" || request.status === "REDEEMED") &&
           request.planId != null ? (
-            <SectionCard title="Plan terms">
+            <SectionCard title={t("planTerms")}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-line p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Plan
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("plan")}</p>
                   <p className="mt-1 text-base font-bold tracking-wide">
                     {request.planName ?? "—"}
                   </p>
@@ -1049,15 +1016,13 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                   </p>
                 </div>
                 <div className="rounded-xl border border-line p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Final price
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("finalPrice")}</p>
                   <p className="mt-1 text-base font-bold">
                     {rupiah(finalPrice)}
-                    <span className="text-[11px] text-mute"> / student</span>
+                    <span className="text-[11px] text-mute">{t("student")}</span>
                   </p>
                   <p className="text-[11px] text-mute">
-                    After tax &amp; discount:{" "}
+                    {t("afterTaxDiscountLabel")}{" "}
                     <strong className="text-ink">
                       {rupiah(
                         netUnitPrice(
@@ -1085,9 +1050,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
               {editMode === "terms" ? (
                 <div className="mt-4 space-y-3 border-t border-line pt-4">
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <label className="text-xs font-bold">
-                      Final price / student
-                      <input
+                    <label className="text-xs font-bold">{t("finalPriceStudent")}<input
                         type="number"
                         min={1}
                         inputMode="numeric"
@@ -1096,9 +1059,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                         className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm font-semibold outline-none focus:border-brand"
                       />
                     </label>
-                    <label className="text-xs font-bold">
-                      Tax (%)
-                      <input
+                    <label className="text-xs font-bold">{t("tax")}<input
                         type="number"
                         min={0}
                         max={100}
@@ -1108,9 +1069,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                         className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm font-semibold outline-none focus:border-brand"
                       />
                     </label>
-                    <label className="text-xs font-bold">
-                      Discount (%)
-                      <input
+                    <label className="text-xs font-bold">{t("discount")}<input
                         type="number"
                         min={0}
                         max={100}
@@ -1122,7 +1081,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     </label>
                   </div>
                   <p className="text-[11px] text-mute">
-                    Price / student after tax &amp; discount:{" "}
+                    {t("pricePerStudentAfterTaxLabel")}{" "}
                     <strong className="text-ink">
                       {rupiah(
                         netUnitPrice(
@@ -1171,31 +1130,27 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                         setEditDiscount(String(request.discountPercentage ?? 0));
                       }}
                       className="btn btn-o px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Cancel
-                    </button>
+                    >{t("cancel")}</button>
                   </div>
                 </div>
               ) : (
                 <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-sm">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-mute">Tax</dt>
+                    <dt className="text-mute">{t("tax2")}</dt>
                     <dd className="font-bold">{request.taxPercentage ?? 0}%</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-mute">Discount</dt>
+                    <dt className="text-mute">{t("discount2")}</dt>
                     <dd className="font-bold">
                       {request.discountPercentage ?? 0}%
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-mute">Final price / student</dt>
+                    <dt className="text-mute">{t("finalPriceStudent")}</dt>
                     <dd className="font-bold">{rupiah(finalPrice)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-mute">
-                      Price / student after tax &amp; discount
-                    </dt>
+                    <dt className="text-mute">{t("priceStudentAfterTaxAmpDiscount")}</dt>
                     <dd className="font-bold">
                       {rupiah(
                         netUnitPrice(
@@ -1207,9 +1162,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="text-mute">
-                      Total per cycle after discount and tax
-                    </dt>
+                    <dt className="text-mute">{t("totalPerCycleAfterDiscountAnd")}</dt>
                     <dd className="font-bold">
                       {rupiah(
                         totalWithTerms(
@@ -1225,21 +1178,17 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                       type="button"
                       onClick={() => setEditMode("terms")}
                       className="btn btn-o mt-1 w-full px-4 py-2 text-sm"
-                    >
-                      Edit price, tax &amp; discount
-                    </button>
+                    >{t("editPriceTaxAmpDiscount")}</button>
                   ) : null}
                 </dl>
               )}
             </SectionCard>
           ) : null}
 
-          <SectionCard title="Pricing summary">
+          <SectionCard title={t("pricingSummary")}>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-line p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  School proposed
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("schoolProposed")}</p>
                 <p className="mt-1 text-base font-bold">
                   {rupiah(netRequestedPrice)}
                 </p>
@@ -1249,9 +1198,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 </p>
               </div>
               <div className="rounded-xl border border-line p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Your offer
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("yourOffer")}</p>
                 <p className="mt-1 text-base font-bold">
                   {rupiah(netOfferedPrice ?? offeredPrice)}
                 </p>
@@ -1263,9 +1210,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 </p>
               </div>
               <div className="rounded-xl border border-line p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Final price
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("finalPrice")}</p>
                 <p className="mt-1 text-base font-bold">
                   {rupiah(netFinalPrice ?? finalPrice)}
                 </p>
@@ -1285,8 +1230,8 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
           </SectionCard>
 
           <SectionCard
-            title="Process"
-            description="A record of how this request is progressing."
+            title={t("process")}
+            description={t("aRecordOfHowThisRequest")}
           >
             <ol className="space-y-0">
               {timeline.map((item, index) => (
@@ -1322,11 +1267,11 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
         </div>
 
         <div className="space-y-5">
-          <SectionCard title="Your response">
+          <SectionCard title={t("yourResponse")}>
             {request.status === "PENDING" ? (
               <div className="space-y-5">
                 <div>
-                  <p className="text-xs text-mute">The school proposed</p>
+                  <p className="text-xs text-mute">{t("theSchoolProposed")}</p>
                   <p className="mt-1 text-2xl font-bold">
                     {rupiah(requestedPrice)}
                     <span className="text-xs font-semibold text-mute">
@@ -1344,18 +1289,14 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                       ? "Approving…"
                       : "Accept this price"}
                   </button>
-                  <p className="mt-2 text-[11px] text-mute">
-                    Approving generates the code and notifies the school admin.
-                  </p>
+                  <p className="mt-2 text-[11px] text-mute">{t("approvingGeneratesTheCodeAndNotifies")}</p>
                 </div>
 
                 <div className="border-t border-line pt-5">
                   <label
                     htmlFor="counter-price"
                     className="text-xs font-bold"
-                  >
-                    Or offer a different price
-                  </label>
+                  >{t("orOfferADifferentPrice")}</label>
                   <div className="mt-2 flex items-stretch overflow-hidden rounded-xl border border-line bg-bg focus-within:border-brand">
                     <span className="grid place-items-center border-r border-line px-3 text-xs font-bold text-mute">
                       Rp
@@ -1368,7 +1309,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                       value={offerPrice}
                       onChange={(event) => setOfferPrice(event.target.value)}
                       className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm font-semibold outline-none"
-                      placeholder="Price per student"
+                      placeholder={t("pricePerStudent")}
                     />
                   </div>
                   <p className="mt-1.5 text-[11px] text-mute">
@@ -1389,10 +1330,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                       ? "Sending…"
                       : "Send counter-offer"}
                   </button>
-                  <p className="mt-2 text-[11px] text-mute">
-                    The school admin can accept it, reply with another price, or
-                    leave the request pending.
-                  </p>
+                  <p className="mt-2 text-[11px] text-mute">{t("theSchoolAdminCanAcceptIt")}</p>
                 </div>
               </div>
             ) : null}
@@ -1400,7 +1338,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
             {request.status === "COUNTERED" ? (
               <div className="space-y-4">
                 <div>
-                  <p className="text-xs text-mute">Your current offer</p>
+                  <p className="text-xs text-mute">{t("yourCurrentOffer")}</p>
                   <p className="mt-1 text-2xl font-bold">
                     {rupiah(offeredPrice)}
                     <span className="text-xs font-semibold text-mute">
@@ -1408,18 +1346,13 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                       / student
                     </span>
                   </p>
-                  <p className="mt-1 text-xs text-mute">
-                    Waiting for the school admin to accept it or send another
-                    price.
-                  </p>
+                  <p className="mt-1 text-xs text-mute">{t("waitingForTheSchoolAdminTo")}</p>
                 </div>
                 <div className="border-t border-line pt-4">
                   <label
                     htmlFor="revised-counter-price"
                     className="text-xs font-bold"
-                  >
-                    Revise your offer
-                  </label>
+                  >{t("reviseYourOffer")}</label>
                   <input
                     id="revised-counter-price"
                     type="number"
@@ -1428,7 +1361,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     value={offerPrice}
                     onChange={(event) => setOfferPrice(event.target.value)}
                     className="mt-2 w-full rounded-xl border border-line bg-bg px-3 py-3 text-sm font-semibold outline-none focus:border-brand"
-                    placeholder="Price per student"
+                    placeholder={t("pricePerStudent")}
                   />
                   <button
                     type="button"
@@ -1445,9 +1378,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
             {request.status === "ACCEPTED" ? (
               <div className="space-y-4">
                 <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4">
-                  <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                    School accepted your offer
-                  </p>
+                  <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{t("schoolAcceptedYourOffer")}</p>
                   <p className="mt-1 text-2xl font-bold">
                     {rupiah(approvePrice)}
                     <span className="text-xs font-semibold text-mute">
@@ -1466,10 +1397,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     ? "Approving…"
                     : "Approve & notify school"}
                 </button>
-                <p className="text-[11px] text-mute">
-                  This finalizes the package and sends an approval notification
-                  to the school admin.
-                </p>
+                <p className="text-[11px] text-mute">{t("thisFinalizesThePackageAndSends")}</p>
               </div>
             ) : null}
 
@@ -1478,12 +1406,10 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
                   <Icon name="ok" className="h-5 w-5" />
                 </span>
-                <p className="text-sm font-bold">Approved and ready</p>
+                <p className="text-sm font-bold">{t("approvedAndReady")}</p>
                 <p className="text-xs leading-5 text-mute">
                   The school admin has been notified. They can redeem code{" "}
-                  <strong className="text-ink">{request.code}</strong> in Plans
-                  &amp; billing.
-                </p>
+                  <strong className="text-ink">{request.code}</strong>{t("inPlansAmpBilling")}</p>
               </div>
             ) : null}
 
@@ -1492,7 +1418,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 text-brand">
                   <Icon name="shield" className="h-5 w-5" />
                 </span>
-                <p className="text-sm font-bold">Package activated</p>
+                <p className="text-sm font-bold">{t("packageActivated")}</p>
                 <p className="text-xs leading-5 text-mute">
                   The school redeemed this code on{" "}
                   {formatDateTime(request.redeemedAt)}. No further action is
@@ -1506,11 +1432,8 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-red-500/10 text-red-500">
                   <Icon name="flag" className="h-5 w-5" />
                 </span>
-                <p className="text-sm font-bold">Request declined</p>
-                <p className="text-xs leading-5 text-mute">
-                  The school admin has been notified. They can submit a new
-                  request with different requirements.
-                </p>
+                <p className="text-sm font-bold">{t("requestDeclined")}</p>
+                <p className="text-xs leading-5 text-mute">{t("theSchoolAdminHasBeenNotified")}</p>
               </div>
             ) : null}
 
@@ -1519,13 +1442,11 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 type="button"
                 onClick={() => setRejectOpen(true)}
                 className="mt-5 w-full rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-mute transition-colors hover:border-red-500/40 hover:text-red-500"
-              >
-                Decline request
-              </button>
+              >{t("declineRequest")}</button>
             ) : null}
           </SectionCard>
 
-          <SectionCard title="Requester">
+          <SectionCard title={t("requester")}>
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/10 text-sm font-bold text-brand">
                 {request.contactName
@@ -1549,19 +1470,19 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
             </div>
             <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-mute">School</dt>
+                <dt className="text-mute">{t("school")}</dt>
                 <dd className="text-right font-semibold">
                   {request.schoolName ?? "—"}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-mute">Request code</dt>
+                <dt className="text-mute">{t("requestCode")}</dt>
                 <dd className="font-semibold tracking-[0.16em]">
                   {request.code}
                 </dd>
               </div>
               <div className="flex items-start justify-between gap-4">
-                <dt className="text-mute">Plan</dt>
+                <dt className="text-mute">{t("plan")}</dt>
                 <dd className="text-right font-semibold">
                   {request.planName ?? "Not created yet"}
                 </dd>
@@ -1573,8 +1494,8 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
         open={rejectOpen}
         variant="warning"
         title={`Decline ${request.code}?`}
-        description="The school admin will be notified that this request was not approved. The negotiation will stop."
-        confirmLabel="Decline request"
+        description={t("theSchoolAdminWillBeNotified")}
+        confirmLabel={t("declineRequest")}
         loading={working !== null}
         onClose={() => {
           if (working === null) setRejectOpen(false);

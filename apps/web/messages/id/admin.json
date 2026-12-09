@@ -1,68 +1,199 @@
 {
-  "dashboard.welcome": "Selamat datang di halaman admin",
-  "dashboard.overview": "Ringkasan",
-  "dashboard.totalStudents": "Total siswa",
-  "dashboard.totalTeachers": "Total guru",
-  "dashboard.totalCourses": "Total kursus",
-  "dashboard.today": "Hari ini",
-  "dashboard.thisWeek": "Minggu ini",
-  "dashboard.pendingActions": "Tindakan yang menunggu",
-  "users.title": "Pengguna",
-  "users.list": "Daftar pengguna",
-  "users.name": "Nama",
-  "users.email": "Email",
-  "users.role": "Peran",
-  "users.status": "Status",
-  "users.actions": "Aksi",
-  "schools.title": "Sekolah",
-  "schools.list": "Daftar sekolah",
-  "schools.name": "Nama sekolah",
-  "schools.slug": "Slug",
-  "schools.actions": "Aksi",
-  "courses.title": "Kursus",
-  "courses.list": "Daftar kursus",
-  "courses.name": "Nama kursus",
-  "courses.code": "Kode",
-  "courses.level": "Tingkat",
-  "courses.status": "Status",
-  "courses.actions": "Aksi",
-  "classes.title": "Kelas",
-  "classes.list": "Daftar kelas",
-  "classes.name": "Nama kelas",
-  "classes.subject": "Mata pelajaran",
-  "classes.teacher": "Guru",
-  "classes.studentCount": "Jumlah siswa",
-  "classes.actions": "Aksi",
-  "quizzes.title": "Kuis",
-  "quizzes.list": "Daftar kuis",
-  "quizzes.name": "Nama kuis",
-  "quizzes.course": "Kursus",
-  "quizzes.questions": "Pertanyaan",
-  "quizzes.actions": "Aksi",
-  "assignments.title": "Judul tugas",
-  "assignments.list": "Daftar tugas",
-  "assignments.dueDate": "Tenggat waktu",
-  "assignments.actions": "Aksi",
-  "announcements.title": "Judul pengumuman",
-  "announcements.list": "Daftar pengumuman",
-  "announcements.body": "Isi pengumuman",
-  "announcements.posted": "Diposting",
-  "announcements.actions": "Aksi",
-  "analytics.title": "Analitik",
-  "analytics.students": "Siswa",
-  "analytics.teachers": "Guru",
-  "analytics.courses": "Kursus",
-  "analytics.activity": "Aktivitas",
-  "settings.title": "Pengaturan",
-  "settings.general": "Umum",
-  "settings.school": "Sekolah",
-  "settings.system": "Sistem",
-  "common.create": "Buat",
-  "common.edit": "Edit",
-  "common.delete": "Hapus",
-  "common.save": "Simpan",
-  "common.cancel": "Batal",
-  "common.search": "Cari",
-  "common.noData": "Tidak ada data",
-  "common.loading": "Memuat"
+  "dashboard": {
+    "welcome": "Selamat datang di halaman admin",
+    "overview": "Ringkasan",
+    "totalStudents": "Total siswa",
+    "totalTeachers": "Total guru",
+    "totalCourses": "Total kursus",
+    "today": "Hari ini",
+    "thisWeek": "Minggu ini",
+    "pendingActions": "Tindakan yang menunggu"
+  },
+  "users": {
+    "title": "Pengguna",
+    "list": "Daftar pengguna",
+    "name": "Nama",
+    "email": "Email",
+    "role": "Peran",
+    "status": "Status",
+    "actions": "Aksi"
+  },
+  "schools": {
+    "title": "Sekolah",
+    "list": "Daftar sekolah",
+    "name": "Nama sekolah",
+    "slug": "Slug",
+    "actions": "Aksi"
+  },
+  "courses": {
+    "title": "Kursus",
+    "list": "Daftar kursus",
+    "name": "Nama kursus",
+    "code": "Kode",
+    "level": "Tingkat",
+    "status": "Status",
+    "actions": "Aksi"
+  },
+  "classes": {
+    "title": "Kelas",
+    "list": "Daftar kelas",
+    "name": "Nama kelas",
+    "subject": "Mata pelajaran",
+    "teacher": "Guru",
+    "studentCount": "Jumlah siswa",
+    "actions": "Aksi"
+  },
+  "quizzes": {
+    "title": "Kuis",
+    "list": "Daftar kuis",
+    "name": "Nama kuis",
+    "course": "Kursus",
+    "questions": "Pertanyaan",
+    "actions": "Aksi"
+  },
+  "assignments": {
+    "title": "Judul tugas",
+    "list": "Daftar tugas",
+    "dueDate": "Tenggat waktu",
+    "actions": "Aksi"
+  },
+  "announcements": {
+    "title": "Judul pengumuman",
+    "list": "Daftar pengumuman",
+    "body": "Isi pengumuman",
+    "posted": "Diposting",
+    "actions": "Aksi"
+  },
+  "analytics": {
+    "title": "Analitik",
+    "students": "Siswa",
+    "teachers": "Guru",
+    "courses": "Kursus",
+    "activity": "Aktivitas"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "general": "Umum",
+    "school": "Sekolah",
+    "system": "Sistem"
+  },
+  "common": {
+    "create": "Buat",
+    "edit": "Ubah",
+    "delete": "Hapus",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "search": "Cari",
+    "noData": "Tidak ada data",
+    "loading": "Memuat"
+  },
+  "dashboardHome": {
+    "roleLabel": "Admin sekolah",
+    "eyebrow": "Dasbor admin",
+    "title": "Ringkasan sekolah",
+    "subtitle": "Pantau pertumbuhan siswa, kehadiran, dan aktivitas akademik di {school} dalam satu tampilan.",
+    "subtitleFallback": "institusi Anda",
+    "downloadReport": "Unduh laporan",
+    "report": {
+      "title": "Laporan Sekolah",
+      "filename": "laporan-sekolah",
+      "columns": {
+        "metric": "Metrik",
+        "value": "Nilai"
+      },
+      "plan": "Paket",
+      "students": "Siswa",
+      "teachers": "Guru",
+      "classes": "Kelas",
+      "attendanceRate": "Tingkat kehadiran"
+    },
+    "portal": {
+      "title": "Portal sekolah",
+      "description": "Guru dan siswa masuk melalui subdomain ini.",
+      "customize": "Sesuaikan portal"
+    },
+    "profile": {
+      "title": "Profil institusi",
+      "description": "Profil institusi Anda belum lengkap sepenuhnya.",
+      "progressLabel": "Kelengkapan profil",
+      "completed": "{done} dari {total} detail institusi sudah dilengkapi.",
+      "complete": "Lengkapi profil institusi"
+    },
+    "fields": {
+      "institutionName": "Nama institusi",
+      "address": "Alamat",
+      "city": "Kota",
+      "email": "Email",
+      "phone": "Telepon",
+      "bio": "Bio / Deskripsi"
+    },
+    "stats": {
+      "studentsActive": "Siswa aktif",
+      "teachers": "Guru",
+      "classesActive": "Kelas aktif",
+      "attendanceRate": "Tingkat kehadiran",
+      "limit": "batas {count}",
+      "noPlanLimit": "tanpa batas paket",
+      "ofQuota": "{percent}% dari kuota",
+      "totalClasses": "{count} kelas total",
+      "currentSchoolData": "Data sekolah saat ini",
+      "records": "{count} catatan",
+      "allAttendance": "Seluruh kehadiran tercatat"
+    },
+    "snapshot": {
+      "title": "Ringkasan sekolah",
+      "description": "Siswa, guru, dan kelas saat ini",
+      "activeClasses": "{count} kelas aktif",
+      "students": "Siswa",
+      "teachers": "Guru",
+      "classes": "Kelas",
+      "note": "Riwayat pendaftaran bulanan belum disimpan, jadi ringkasan ini menampilkan total saat ini, bukan grafik tren."
+    },
+    "attendance": {
+      "title": "Kehadiran hari ini",
+      "description": "Semua kelas",
+      "present": "Hadir",
+      "notPresent": "Tidak hadir",
+      "recordsNote": "{count} catatan kehadiran di sekolah Anda.",
+      "noRecords": "Belum ada catatan kehadiran."
+    },
+    "invoices": {
+      "title": "Tagihan menunggu pembayaran",
+      "description": "Tagihan yang menunggu pembayaran",
+      "viewAll": "Lihat semua",
+      "none": "Tidak ada tagihan tertunda.",
+      "review": "Tinjau",
+      "number": "Tagihan #{id}"
+    },
+    "plan": {
+      "label": "Paket: {name}",
+      "noPlan": "Belum ada paket aktif",
+      "perStudent": "{price} / siswa / bulan",
+      "studentQuota": "Kuota siswa",
+      "teacherQuota": "Kuota guru",
+      "nextRenewal": "Perpanjangan berikutnya",
+      "manage": "Kelola paket"
+    },
+    "classes": {
+      "title": "Kelas dan guru",
+      "description": "Daftar kelas saat ini dan wali kelas",
+      "all": "Semua kelas",
+      "className": "Kelas",
+      "teachers": "Guru",
+      "students": "Siswa",
+      "status": "Status",
+      "none": "Belum ada kelas.",
+      "notAssigned": "Belum ditetapkan",
+      "active": "Aktif",
+      "inactive": "Tidak aktif"
+    },
+    "activity": {
+      "title": "Aktivitas terbaru",
+      "description": "Hari ini di institusi Anda",
+      "none": "Belum ada pengumuman terbaru.",
+      "schoolFallback": "Sekolah",
+      "school": "Sekolah",
+      "class": "Kelas"
+    }
+  }
 }

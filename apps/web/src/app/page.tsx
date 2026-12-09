@@ -63,8 +63,6 @@ async function HomePage() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("landing.home");
-
   const slug = (await headers()).get("x-school-slug");
 
   if (slug) {
@@ -78,8 +76,9 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   return {
-    title: t("meta.title"),
-    description: t("meta.description"),
+    title: "LerniaLMS",
+    description:
+      "Sistem manajemen pembelajaran serbaguna untuk sekolah, universitas, dan pusat pelatihan.",
   };
 }
 

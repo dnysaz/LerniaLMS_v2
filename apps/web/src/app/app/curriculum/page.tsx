@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { AdminCoursesPage } from "@/components/dashboard/AdminCoursesPage";
 
 export const metadata: Metadata = {
-  title: "Curriculum · LerniaLMS",
+  title: "Kurikulum",
 };
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("dashboard.pageHeaders");
   return (
     <AdminCoursesPage
-      title="Curriculum"
-      subtitle="Set the curriculum outline, upload the official PDF, and share reference materials with teachers."
+      title={t("curriculumTitle")}
+      subtitle={t("curriculumSubtitle")}
     />
   );
 }

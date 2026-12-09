@@ -42,5 +42,7 @@
   "dismissNotification": "Tutup notifikasi",
   "notificationsLabel": "Notifikasi",
   "closeDialog": "Tutup dialog",
-  "progress": "Kemajuan"
+  "progress": "Kemajuan",
+  "showPassword": "Tampilkan kata sandi",
+  "hidePassword": "Sembunyikan kata sandi"
 }

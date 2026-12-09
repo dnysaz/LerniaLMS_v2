@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getLocale, getMessages } from "next-intl/server";
 
 import "./globals.css";
 
@@ -37,31 +37,54 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("meta");
-
-  return {
-    metadataBase: new URL("https://lernialms.com"),
-    title: {
-      default: t("title"),
-      template: "%s · LerniaLMS",
-    },
-    description: t("description"),
-    manifest: "/manifest.json",
-    appleWebApp: {
-      capable: true,
-      statusBarStyle: "default",
-      title: "LerniaLMS",
-    },
-    icons: {
-      icon: [
-        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-        { url: "/favicon.ico", sizes: "48x48" },
-      ],
-      apple: "/apple-touch-icon.png",
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL("https://lernialms.com"),
+  title: {
+    default: "LerniaLMS – Pembelajaran daring yang rapi untuk setiap institusi",
+    template: "%s · LerniaLMS",
+  },
+  description:
+    "Materi, tugas, nilai, dan kehadiran dalam satu sistem yang mudah dipakai guru, siswa, dan admin.",
+  keywords: [
+    "LMS Indonesia",
+    "sistem manajemen pembelajaran",
+    "aplikasi sekolah",
+    "e-learning sekolah",
+    "LerniaLMS",
+  ],
+  applicationName: "LerniaLMS",
+  authors: [{ name: "LerniaLMS", url: "https://lernialms.com" }],
+  creator: "LerniaLMS",
+  publisher: "LerniaLMS",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "LerniaLMS",
+    title: "LerniaLMS – Pembelajaran daring yang rapi untuk setiap institusi",
+    description:
+      "Materi, tugas, nilai, dan kehadiran dalam satu sistem yang mudah dipakai guru, siswa, dan admin.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LerniaLMS – Pembelajaran daring yang rapi untuk setiap institusi",
+    description:
+      "Materi, tugas, nilai, dan kehadiran dalam satu sistem yang mudah dipakai guru, siswa, dan admin.",
+  },
+  robots: { index: true, follow: true },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "LerniaLMS",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+};
 
 export default async function RootLayout({
   children,
@@ -83,13 +106,13 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <AuthProvider>
-          <ToastProvider>
-            <I18nProvider initialLocale={locale} initialMessages={messages}>
+          <I18nProvider initialLocale={locale} initialMessages={messages}>
+            <ToastProvider>
               <LocaleAccountSync />
               {children}
               <PWA />
-            </I18nProvider>
-          </ToastProvider>
+            </ToastProvider>
+          </I18nProvider>
         </AuthProvider>
       </body>
     </html>

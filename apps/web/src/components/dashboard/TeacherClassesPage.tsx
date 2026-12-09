@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -49,6 +50,7 @@ type ClassCourse = {
 };
 
 export function TeacherClassesPage() {
+  const t = useTranslations("teacher.page.teacherClassesPage");
   const { user, accessToken: token } = useAuth();
   const [classes, setClasses] = useState<TeacherClass[] | null>(null);
   const [search, setSearch] = useState("");
@@ -78,7 +80,7 @@ export function TeacherClassesPage() {
       .catch(() => {
         if (!cancelled) {
           setClasses([]);
-          setError("Failed to load your classes.");
+          setError(t("failedToLoadYourClasses"));
         }
       });
     return () => {
@@ -111,7 +113,7 @@ export function TeacherClassesPage() {
         setCourses(allCourses.filter((course) => course.classId === selectedId));
       })
       .catch(() => {
-        if (!cancelled) setError("Failed to load class details.");
+        if (!cancelled) setError(t("failedToLoadClassDetails"));
       })
       .finally(() => {
         if (!cancelled) setLoadingDetail(false);
@@ -152,8 +154,8 @@ export function TeacherClassesPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Classes"
-      subtitle="Pick a class to see its roster and the courses you teach in it."
+      title={t("classes")}
+      subtitle={t("pickAClassToSeeIts")}
     >
       {error ? (
         <div
@@ -167,7 +169,7 @@ export function TeacherClassesPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "My classes",
+            label: t("myClasses"),
             value: String(list.length),
             caption: "assigned to you",
             icon: "school",
@@ -176,7 +178,7 @@ export function TeacherClassesPage() {
         />
         <StatCard
           stat={{
-            label: "Active",
+            label: t("active"),
             value: String(activeClasses),
             caption: "currently running",
             icon: "ok",
@@ -185,7 +187,7 @@ export function TeacherClassesPage() {
         />
         <StatCard
           stat={{
-            label: "Students",
+            label: t("students"),
             value: String(totalStudents),
             caption: "across your classes",
             icon: "users",
@@ -194,7 +196,7 @@ export function TeacherClassesPage() {
         />
         <StatCard
           stat={{
-            label: "Homeroom",
+            label: t("homeroom"),
             value: String(homeroomClasses),
             caption: "classes you lead",
             icon: "shield",
@@ -205,15 +207,15 @@ export function TeacherClassesPage() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <SectionCard
-          title="My classes"
-          description="Homeroom classes and classes with your courses."
+          title={t("myClasses")}
+          description={t("homeroomClassesAndClassesWithYour")}
           bodyClassName="p-0"
         >
           <div className="border-b border-line p-4">
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by class name or code…"
+              placeholder={t("searchByClassNameOrCode")}
               className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
             />
           </div>
@@ -229,7 +231,7 @@ export function TeacherClassesPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="px-4 py-10 text-center">
-              <p className="text-sm font-bold">No classes found</p>
+              <p className="text-sm font-bold">{t("noClassesFound")}</p>
               <p className="mt-1 text-xs text-mute">
                 {list.length === 0
                   ? "Your school admin has not assigned you to a class yet."
@@ -254,9 +256,9 @@ export function TeacherClassesPage() {
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold">{classroom.name}</span>
                         <Badge tone={classroom.isActive ? "green" : "neutral"}>
-                          {classroom.isActive ? "Active" : "Inactive"}
+                          {classroom.isActive ? t("active") : t("inactive")}
                         </Badge>
-                        {isHomeroom ? <Badge tone="brand">Homeroom</Badge> : null}
+                        {isHomeroom ? <Badge tone="brand">{t("homeroom")}</Badge> : null}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mute">
                         <span className="font-semibold uppercase tracking-wide">
@@ -283,16 +285,14 @@ export function TeacherClassesPage() {
             <Link
               href={`/teacher/classes/${selected.id}`}
               className="mb-4 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white hover:opacity-90"
-            >
-              Open class workspace →
-            </Link>
+            >{t("openClassWorkspace")}</Link>
 
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={selected.isActive ? "green" : "neutral"}>
-                {selected.isActive ? "Active" : "Inactive"}
+                {selected.isActive ? t("active") : t("inactive")}
               </Badge>
               {selected.homeroomTeacherId === user?.id ? (
-                <Badge tone="brand">You are the homeroom teacher</Badge>
+                <Badge tone="brand">{t("youAreTheHomeroomTeacher")}</Badge>
               ) : null}
               <Badge tone="violet">
                 {selected.studentCount} students
@@ -305,7 +305,7 @@ export function TeacherClassesPage() {
             {capacity != null ? (
               <Progress
                 value={capacity}
-                label="Seat usage"
+                label={t("seatUsage")}
                 className="mt-4"
               />
             ) : null}
@@ -318,14 +318,14 @@ export function TeacherClassesPage() {
 
             <div className="mt-5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold">Courses in this class</h3>
+                <h3 className="text-sm font-bold">{t("coursesInThisClass")}</h3>
                 <span className="text-[11px] text-mute">
                   {courses?.length ?? 0} course
                   {(courses?.length ?? 0) === 1 ? "" : "s"}
                 </span>
               </div>
               {loadingDetail ? (
-                <p className="mt-2 text-xs text-mute">Loading…</p>
+                <p className="mt-2 text-xs text-mute">{t("loading")}</p>
               ) : courses && courses.length > 0 ? (
                 <ul className="mt-2 space-y-2">
                   {courses.map((course) => (
@@ -354,29 +354,27 @@ export function TeacherClassesPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-xs text-mute">
-                  No courses assigned to this class yet.
-                </p>
+                <p className="mt-2 text-xs text-mute">{t("noCoursesAssignedToThisClass")}</p>
               )}
             </div>
 
             <div className="mt-5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold">Students</h3>
+                <h3 className="text-sm font-bold">{t("students")}</h3>
                 <span className="text-[11px] text-mute">
                   {roster?.length ?? 0} enrolled
                 </span>
               </div>
               {loadingDetail ? (
-                <p className="mt-2 text-xs text-mute">Loading roster…</p>
+                <p className="mt-2 text-xs text-mute">{t("loadingRoster")}</p>
               ) : roster && roster.length > 0 ? (
                 <div className="mt-2">
                   <TableShell minWidth={480}>
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                        <th className="px-3 py-2 font-bold">Student</th>
-                        <th className="px-3 py-2 font-bold">Student code</th>
-                        <th className="px-3 py-2 font-bold">Status</th>
+                        <th className="px-3 py-2 font-bold">{t("student")}</th>
+                        <th className="px-3 py-2 font-bold">{t("studentCode")}</th>
+                        <th className="px-3 py-2 font-bold">{t("status")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -409,7 +407,7 @@ export function TeacherClassesPage() {
                               }
                             >
                               {student.status === "ACTIVE"
-                                ? "Active"
+                                ? t("active")
                                 : (student.status ?? "—")}
                             </Badge>
                           </td>
@@ -419,19 +417,17 @@ export function TeacherClassesPage() {
                   </TableShell>
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-mute">
-                  No students have been enrolled in this class yet.
-                </p>
+                <p className="mt-2 text-xs text-mute">{t("noStudentsHaveBeenEnrolledIn")}</p>
               )}
             </div>
           </SectionCard>
         ) : (
           <SectionCard
-            title="Class detail"
-            description="Select a class on the left to see its roster and courses."
+            title={t("classDetail")}
+            description={t("selectAClassOnTheLeft")}
           >
             <div className="py-8 text-center">
-              <p className="text-sm font-bold">No class selected</p>
+              <p className="text-sm font-bold">{t("noClassSelected")}</p>
               <p className="mt-1 text-xs text-mute">
                 {classes === null
                   ? "Loading your classes…"

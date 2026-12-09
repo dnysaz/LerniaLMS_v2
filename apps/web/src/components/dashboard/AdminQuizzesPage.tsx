@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -88,6 +89,7 @@ export function AdminQuizzesPage({
   title = "Quizzes & assignments",
   subtitle = "Create a quiz shell, then open it to build the question set.",
 }: AdminQuizzesPageProps = {}) {
+  const t = useTranslations("dashboard.adminQuizzesPage");
   const { accessToken: token, user } = useAuth();
   const isAdmin = role === "ADMIN";
   const [quizzes, setQuizzes] = useState<AdminQuiz[] | null>(null);
@@ -198,7 +200,7 @@ export function AdminQuizzesPage({
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : "Failed to process the quiz thumbnail.",
+          : t("failedToProcessTheQuizThumbnail"),
       );
     } finally {
       setCompressing(false);
@@ -209,11 +211,11 @@ export function AdminQuizzesPage({
   async function saveQuiz() {
     if (!token) return;
     if (form.title.trim().length < 2) {
-      setError("Quiz title is required (at least 2 characters).");
+      setError(t("quizTitleIsRequiredAtLeast"));
       return;
     }
     if (!form.courseId) {
-      setError("Choose the course this quiz belongs to.");
+      setError(t("chooseTheCourseThisQuizBelongs"));
       return;
     }
 
@@ -233,9 +235,9 @@ export function AdminQuizzesPage({
       await refreshQuizzes();
       setFormOpen(false);
       resetForm();
-      setNotice("Quiz created. Open it to add questions and build the quiz.");
+      setNotice(t("quizCreatedOpenItToAdd"));
     } catch (saveError: any) {
-      setError(saveError?.message ?? "Failed to create the quiz.");
+      setError(saveError?.message ?? t("failedToCreateTheQuiz"));
     } finally {
       setSubmitting(false);
     }
@@ -300,7 +302,7 @@ export function AdminQuizzesPage({
       setAssignmentForm(EMPTY_ASSIGNMENT_FORM);
     } catch (saveError: any) {
       setAssignmentError(
-        saveError?.message ?? "Failed to save the assignment.",
+        saveError?.message ?? t("failedToSaveTheAssignment"),
       );
     } finally {
       setAssignmentSubmitting(false);
@@ -320,17 +322,13 @@ export function AdminQuizzesPage({
               className="inline-flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none"
               onClick={openCreate}
             >
-              <Icon name="plus" className="h-4 w-4 me-2" />
-              Add quiz
-            </button>
+              <Icon name="plus" className="h-4 w-4 me-2" />{t("addQuiz")}</button>
             <button
               type="button"
               className="btn btn-o px-4 py-2.5 text-sm"
               onClick={openCreateAssignment}
             >
-              <Icon name="plus" className="h-4 w-4 me-2" />
-              Add assignment
-            </button>
+              <Icon name="plus" className="h-4 w-4 me-2" />{t("addAssignment")}</button>
           </div>
         )
       }
@@ -341,7 +339,7 @@ export function AdminQuizzesPage({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Quizzes",
+            label: t("quizzes"),
             value: String(list.length),
             caption: "across your courses",
             icon: "quiz",
@@ -359,16 +357,16 @@ export function AdminQuizzesPage({
         />
         <StatCard
           stat={{
-            label: "Questions",
+            label: t("questions"),
             value: String(questionCount),
-            caption: "multiple choice, short answer, video, custom",
+            caption: t("multipleChoiceShortAnswerVideoCustom"),
             icon: "file",
             tone: "violet",
           }}
         />
         <StatCard
           stat={{
-            label: "Submissions",
+            label: t("submissions"),
             value: String(submissionCount),
             caption: "student responses received",
             icon: "inbox",
@@ -379,30 +377,30 @@ export function AdminQuizzesPage({
 
       <EmptyHint>
         {isAdmin
-          ? "This is a monitoring view. Teachers create quizzes, assignments, and questions for their courses. You can open a quiz to review or update its details, and remove work that should not be published."
-          : "Creating a quiz only sets up its title, description, thumbnail, due date, and status. Open a quiz to add multiple-choice, short-answer, video assignment, or custom questions, then save and publish it when the question set is ready."}
+          ? t("thisIsAMonitoringViewTeachers")
+          : t("creatingAQuizOnlySetsUp")}
       </EmptyHint>
 
       <SectionCard
-        title="All quizzes"
-        description="Open a quiz to manage its details and questions."
+        title={t("allQuizzes")}
+        description={t("openAQuizToManageIts")}
         bodyClassName="p-0"
       >
         <Toolbar
-          placeholder="Search quiz, description, or course…"
+          placeholder={t("searchQuizDescriptionOrCourse")}
           value={search}
           onChange={(event: any) => setSearch(event.target.value)}
         />
         <TableShell minWidth={1000}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Quiz</th>
-              <th className="px-3 py-3 font-bold">Course</th>
-              <th className="px-3 py-3 font-bold">Questions</th>
-              <th className="px-3 py-3 font-bold">Due date</th>
-              <th className="px-3 py-3 font-bold">Submissions</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("quiz")}</th>
+              <th className="px-3 py-3 font-bold">{t("course")}</th>
+              <th className="px-3 py-3 font-bold">{t("questions")}</th>
+              <th className="px-3 py-3 font-bold">{t("dueDate")}</th>
+              <th className="px-3 py-3 font-bold">{t("submissions")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -411,9 +409,9 @@ export function AdminQuizzesPage({
                 <td colSpan={7} className="px-5 py-8 text-center text-mute">
                   {list.length === 0
                     ? isAdmin
-                      ? "No quizzes yet. Quizzes created by teachers appear here."
-                      : "No quizzes yet. Create your first quiz for a course."
-                    : "No quizzes match your search."}
+                      ? t("noQuizzesYetQuizzesCreatedBy")
+                      : t("noQuizzesYetCreateYourFirst")
+                    : t("noQuizzesMatchYourSearch")}
                 </td>
               </tr>
             ) : null}
@@ -465,10 +463,10 @@ export function AdminQuizzesPage({
                         <span className="text-mute">
                           {formatDueDate(quiz.dueDate)}
                         </span>
-                        {overdue ? <Badge tone="red">Overdue</Badge> : null}
+                        {overdue ? <Badge tone="red">{t("overdue")}</Badge> : null}
                       </div>
                     ) : (
-                      <span className="text-mute">No due date</span>
+                      <span className="text-mute">{t("noDueDate")}</span>
                     )}
                   </td>
                   <td className="px-3 py-3">
@@ -511,11 +509,11 @@ export function AdminQuizzesPage({
       </SectionCard>
 
       <SectionCard
-        title="Assignments"
+        title={t("assignments")}
         description={
           isAdmin
-            ? "Assignments created by teachers. Review, correct, or remove them without authoring new work."
-            : "Create assignments for your courses and keep their deadlines and status up to date."
+            ? t("assignmentsCreatedByTeachersReviewCorrect")
+            : t("createAssignmentsForYourCoursesAnd")
         }
         bodyClassName="p-0"
       >
@@ -528,12 +526,12 @@ export function AdminQuizzesPage({
         <TableShell minWidth={900}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Assignment</th>
-              <th className="px-3 py-3 font-bold">Course</th>
-              <th className="px-3 py-3 font-bold">Due date</th>
-              <th className="px-3 py-3 font-bold">Submissions</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("assignment")}</th>
+              <th className="px-3 py-3 font-bold">{t("course")}</th>
+              <th className="px-3 py-3 font-bold">{t("dueDate")}</th>
+              <th className="px-3 py-3 font-bold">{t("submissions")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -541,8 +539,8 @@ export function AdminQuizzesPage({
               <tr>
                 <td colSpan={6} className="px-5 py-8 text-center text-mute">
                   {isAdmin
-                    ? "No assignments yet. Assignments created by teachers appear here."
-                    : "No assignments yet. Create one for a course you teach."}
+                    ? t("noAssignmentsYetAssignmentsCreatedBy")
+                    : t("noAssignmentsYetCreateOneFor")}
                 </td>
               </tr>
             ) : null}
@@ -560,7 +558,7 @@ export function AdminQuizzesPage({
                 <td className="px-3 py-3 text-mute">
                   {assignment.dueDate
                     ? formatDueDate(assignment.dueDate)
-                    : "No due date"}
+                    : t("noDueDate")}
                 </td>
                 <td className="px-3 py-3">
                   <Badge
@@ -593,9 +591,9 @@ export function AdminQuizzesPage({
       <FormModal
         open={assignmentFormOpen}
         title={
-          editingAssignmentId ? "Edit assignment" : "Add assignment"
+          editingAssignmentId ? "Edit assignment" : t("addAssignment")
         }
-        description="Assignments appear inside the selected course for its learners."
+        description={t("assignmentsAppearInsideTheSelectedCourse")}
         onClose={() => {
           setAssignmentFormOpen(false);
           setEditingAssignmentId(null);
@@ -611,16 +609,16 @@ export function AdminQuizzesPage({
       >
         <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <FormField
-            label="Assignment title"
-            placeholder="Week 4 — Data collection worksheet"
+            label={t("assignmentTitle")}
+            placeholder={t("week4DataCollectionWorksheet")}
             value={assignmentForm.title}
             onChange={(event: any) =>
               setAssignmentForm({ ...assignmentForm, title: event.target.value })
             }
           />
           <FormSelect
-            label="Status"
-            hint="Drafts stay hidden from learners."
+            label={t("status")}
+            hint={t("draftsStayHiddenFromLearners")}
             options={[
               { label: "Draft", value: "DRAFT" },
               { label: "Published", value: "PUBLISHED" },
@@ -632,9 +630,9 @@ export function AdminQuizzesPage({
           />
         </div>
         <FormSelect
-          label="Course"
+          label={t("course")}
           options={[
-            { label: "Select a course", value: "" },
+            { label: t("selectACourse"), value: "" },
             ...courses.map((course) => ({
               label: course.title,
               value: course.id,
@@ -646,8 +644,8 @@ export function AdminQuizzesPage({
           }
         />
         <FormTextarea
-          label="Instructions"
-          hint="Explain what learners need to submit."
+          label={t("instructions")}
+          hint={t("explainWhatLearnersNeedToSubmit")}
           value={assignmentForm.description}
           rows={4}
           onChange={(event: any) =>
@@ -658,9 +656,9 @@ export function AdminQuizzesPage({
           }
         />
         <FormField
-          label="Due date"
+          label={t("dueDate")}
           type="datetime-local"
-          hint="Optional. Leave empty when there is no deadline."
+          hint={t("optionalLeaveEmptyWhenThereIs")}
           value={assignmentForm.dueDate}
           onChange={(event: any) =>
             setAssignmentForm({ ...assignmentForm, dueDate: event.target.value })
@@ -676,8 +674,7 @@ export function AdminQuizzesPage({
         variant="danger"
         title={`Delete ${deleteAssignmentTarget?.title ?? "assignment"}?`}
         description={
-          <>
-            This removes <strong>{deleteAssignmentTarget?.title}</strong> from{" "}
+          <>{t("thisRemoves")}<strong>{deleteAssignmentTarget?.title}</strong> from{" "}
             <strong>
               {deleteAssignmentTarget
                 ? courseName.get(deleteAssignmentTarget.courseId)
@@ -705,7 +702,7 @@ export function AdminQuizzesPage({
             setDeleteAssignmentTarget(null);
           } catch (deleteError: any) {
             setAssignmentError(
-              deleteError?.message ?? "Failed to delete the assignment.",
+              deleteError?.message ?? t("failedToDeleteTheAssignment"),
             );
           } finally {
             setDeletingAssignment(false);
@@ -715,8 +712,8 @@ export function AdminQuizzesPage({
 
       <FormModal
         open={formOpen}
-        title="Add quiz"
-        description="Set up the quiz details first. You can add questions on its own page after saving."
+        title={t("addQuiz")}
+        description={t("setUpTheQuizDetailsFirst")}
         onClose={() => {
           setFormOpen(false);
           resetForm();
@@ -731,7 +728,7 @@ export function AdminQuizzesPage({
             {coverImage ? (
               <img
                 src={coverImage}
-                alt="Quiz thumbnail preview"
+                alt={t("quizThumbnailPreview")}
                 className="h-16 w-24 rounded-xl object-cover"
               />
             ) : (
@@ -757,9 +754,7 @@ export function AdminQuizzesPage({
                     setCoverInfo("");
                   }}
                   className="btn btn-o px-3 py-2 text-xs"
-                >
-                  Remove
-                </button>
+                >{t("remove")}</button>
               ) : null}
             </div>
             <input
@@ -777,16 +772,16 @@ export function AdminQuizzesPage({
 
           <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <FormField
-              label="Quiz title"
-              placeholder="Week 3 — Fractions check-in"
+              label={t("quizTitle")}
+              placeholder={t("week3FractionsCheckIn")}
               value={form.title}
               onChange={(event: any) =>
                 setForm({ ...form, title: event.target.value })
               }
             />
             <FormSelect
-              label="Status"
-              hint="Drafts stay hidden from learners."
+              label={t("status")}
+              hint={t("draftsStayHiddenFromLearners")}
               options={[
                 { label: "Draft", value: "DRAFT" },
                 { label: "Published", value: "PUBLISHED" },
@@ -799,14 +794,14 @@ export function AdminQuizzesPage({
           </div>
 
           <FormSelect
-            label="Course"
+            label={t("course")}
             hint={
               courses.length === 0
-                ? "No courses yet — create a course first so the quiz can be attached."
-                : "The quiz will appear inside this course for its learners."
+                ? t("noCoursesYetCreateACourse")
+                : t("theQuizWillAppearInsideThis")
             }
             options={[
-              { label: "Select a course", value: "" },
+              { label: t("selectACourse"), value: "" },
               ...courses.map((course) => ({
                 label: course.title,
                 value: course.id,
@@ -820,10 +815,10 @@ export function AdminQuizzesPage({
 
           {isAdmin ? (
             <FormSelect
-              label="Assigned teacher"
-              hint="Leave empty to follow the course's own teacher."
+              label={t("assignedTeacher")}
+              hint={t("leaveEmptyToFollowTheCourse")}
               options={[
-                { label: "Follow course teacher", value: "" },
+                { label: t("followCourseTeacher"), value: "" },
                 ...teachers.map((teacher: any) => ({
                   label: teacher.name,
                   value: teacher.id,
@@ -836,9 +831,9 @@ export function AdminQuizzesPage({
             />
           ) : null}
           <FormTextarea
-            label="Description"
-            hint="Explain what the quiz covers and any instructions for learners."
-            placeholder="A short check-in covering fractions, decimals, and percentages."
+            label={t("description")}
+            hint={t("explainWhatTheQuizCoversAnd")}
+            placeholder={t("aShortCheckInCoveringFractions")}
             value={form.description}
             rows={3}
             onChange={(event: any) =>
@@ -847,19 +842,16 @@ export function AdminQuizzesPage({
           />
 
           <FormField
-            label="Due date"
+            label={t("dueDate")}
             type="datetime-local"
-            hint="Optional. Leave empty when the quiz has no deadline."
+            hint={t("optionalLeaveEmptyWhenTheQuiz")}
             value={form.dueDate}
             onChange={(event: any) =>
               setForm({ ...form, dueDate: event.target.value })
             }
           />
 
-          <p className="rounded-xl bg-alt/50 px-3 py-2 text-xs text-mute">
-            Questions are added on the quiz page after it is created. Publish the
-            quiz only when its question set is ready.
-          </p>
+          <p className="rounded-xl bg-alt/50 px-3 py-2 text-xs text-mute">{t("questionsAreAddedOnTheQuiz")}</p>
         </div>
         {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
       </FormModal>
@@ -869,8 +861,7 @@ export function AdminQuizzesPage({
         variant="danger"
         title={`Delete ${deleteTarget?.title ?? "quiz"}?`}
         description={
-          <>
-            This removes <strong>{deleteTarget?.title ?? "the quiz"}</strong> from{" "}
+          <>{t("thisRemoves")}<strong>{deleteTarget?.title ?? "the quiz"}</strong> from{" "}
             <strong>
               {deleteTarget ? courseName.get(deleteTarget.courseId) : ""}
             </strong>
@@ -895,10 +886,10 @@ export function AdminQuizzesPage({
           try {
             await quizzesApi.remove(token, deleteTarget.id);
             await refreshQuizzes();
-            setNotice("Quiz deleted.");
+            setNotice(t("quizDeleted"));
             setDeleteTarget(null);
           } catch (deleteError: any) {
-            setError(deleteError?.message ?? "Failed to delete the quiz.");
+            setError(deleteError?.message ?? t("failedToDeleteTheQuiz"));
           } finally {
             setDeleting(false);
           }

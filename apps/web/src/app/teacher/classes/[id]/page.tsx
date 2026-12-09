@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { TeacherClassWorkspace } from "@/components/dashboard/TeacherClassWorkspace";
 
 export const metadata: Metadata = {
-  title: "Class workspace · LerniaLMS",
+  title: "Ruang kerja kelas",
 };
 
 export default async function Page({

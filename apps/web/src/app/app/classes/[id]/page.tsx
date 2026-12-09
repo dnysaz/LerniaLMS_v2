@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ClassDayView } from "@/components/dashboard/ClassDayView";
 
 export const metadata: Metadata = {
-  title: "Class daily report · LerniaLMS",
+  title: "Laporan harian kelas",
 };
 
 export default async function Page({

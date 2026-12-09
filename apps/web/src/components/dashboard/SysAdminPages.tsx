@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { EmailDeliveryBanner } from "./EmailDeliveryBanner";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { useAuth } from "@/lib/auth";
@@ -67,6 +68,7 @@ function formatDate(value: unknown): string {
 
 /* ---------------- Schools ---------------- */
 export function SysAdminSchoolsPage() {
+  const t = useTranslations("dashboard.schools");
   const { accessToken: token } = useAuth();
   const [apiSchools, setApiSchools] = useState<any[] | null>(null);
   const [search, setSearch] = useState("");
@@ -95,7 +97,7 @@ export function SysAdminSchoolsPage() {
     if (!token) return;
     refreshSchools().catch(() => {
       setApiSchools([]);
-      setError("Failed to load schools. Please refresh the page.");
+      setError(t("failedToLoadSchoolsPleaseRefresh"));
     });
   }, [token]);
 
@@ -153,12 +155,10 @@ export function SysAdminSchoolsPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Schools"
-      subtitle="Manage schools registered on the platform."
+      title={t("schools")}
+      subtitle={t("manageSchoolsRegisteredOnThePlatform")}
       actions={
-        <div className="rounded-xl border border-line bg-alt/60 px-4 py-2 text-xs text-mute">
-          Schools sign up via the public registration page. Only edit or delete below.
-        </div>
+        <div className="rounded-xl border border-line bg-alt/60 px-4 py-2 text-xs text-mute">{t("schoolsSignUpViaThePublic")}</div>
       }
     >
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
@@ -171,12 +171,12 @@ export function SysAdminSchoolsPage() {
         <StatCard stat={{ label: "Self-registered", value: String(schools.length), caption: "via public form", icon: "shield", tone: "sun" }} />
       </div>
       <SectionCard
-        title="School list"
+        title={t("schoolList")}
         description={`${filtered.length} of ${schools.length} school${schools.length === 1 ? "" : "s"}`}
         bodyClassName="p-0"
       >
         <Toolbar
-          placeholder="Search school, slug, or plan…"
+          placeholder={t("searchSchoolSlugOrPlan")}
           value={search}
           onChange={(e: any) => setSearch(e.target.value)}
         />
@@ -193,13 +193,13 @@ export function SysAdminSchoolsPage() {
         ) : filtered.length === 0 ? (
           <div className="grid place-items-center px-5 py-14 text-center">
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-alt text-mute">
-              <Icon name="school" className="h-6 w-6" />
+              <Icon name={"school"} className="h-6 w-6" />
             </span>
-            <p className="mt-3 text-sm font-semibold">No schools found</p>
+            <p className="mt-3 text-sm font-semibold">{t("noSchoolsFound")}</p>
             <p className="mt-1 text-xs text-mute">
               {search.trim()
-                ? "Try a different school name, slug, or plan."
-                : "Schools that register will appear here."}
+                ? t("tryADifferentSchoolNameSlug")
+                : t("schoolsThatRegisterWillAppearHere")}
             </p>
           </div>
         ) : (
@@ -224,7 +224,7 @@ export function SysAdminSchoolsPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <Icon name="school" className="h-5 w-5" />
+                        <Icon name={"school"} className="h-5 w-5" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -264,26 +264,20 @@ export function SysAdminSchoolsPage() {
                       <p className="f text-lg font-bold leading-none">
                         {s.users.toLocaleString("en-US")}
                       </p>
-                      <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute">
-                        Users
-                      </p>
+                      <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute">{t("users")}</p>
                     </div>
                     <div className="rounded-xl bg-alt/60 px-3 py-2.5">
                       <p className="text-xs font-bold leading-none">
                         {formatDate(s.joinedAt)}
                       </p>
-                      <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-mute">
-                        Joined
-                      </p>
+                      <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-wide text-mute">{t("joined")}</p>
                     </div>
                   </div>
                 </button>
 
                 <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-mute">
-                    <Icon name="eye" className="h-3.5 w-3.5" />
-                    View details
-                  </span>
+                    <Icon name="eye" className="h-3.5 w-3.5" />{t("viewDetails")}</span>
                   <RowActions
                     onEdit
                     onDelete
@@ -308,7 +302,7 @@ export function SysAdminSchoolsPage() {
         description={
           detail
             ? `${detail.slug} · joined ${formatDate(detail.createdAt)}`
-            : "Institution profile, active plan, and admin contacts."
+            : t("institutionProfileActivePlanAndAdmin")
         }
         onClose={() => {
           setDetailOpen(false);
@@ -316,10 +310,10 @@ export function SysAdminSchoolsPage() {
           setDetailError(null);
         }}
         size="xl"
-        cancelLabel="Close"
+        cancelLabel={t("close")}
       >
         {detailLoading ? (
-          <p className="text-sm text-mute">Loading school details…</p>
+          <p className="text-sm text-mute">{t("loadingSchoolDetails")}</p>
         ) : null}
         {detailError ? (
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
@@ -338,7 +332,7 @@ export function SysAdminSchoolsPage() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <Icon name="school" className="h-7 w-7" />
+                  <Icon name={"school"} className="h-7 w-7" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
@@ -365,8 +359,8 @@ export function SysAdminSchoolsPage() {
 
             <div className="grid gap-5 md:grid-cols-2">
               <SectionCard
-                title="Institution profile"
-                description="Profile information filled in by the school admin."
+                title={t("institutionProfile")}
+                description={t("profileInformationFilledInByThe")}
               >
                 <dl className="grid gap-3 text-sm">
                   {[
@@ -393,18 +387,16 @@ export function SysAdminSchoolsPage() {
                   ))}
                 </dl>
                 {detail.profile.logoUrl ? (
-                  <p className="mt-4 rounded-lg bg-alt px-3 py-2 text-[11px] text-mute">
-                    School logo has been uploaded.
-                  </p>
+                  <p className="mt-4 rounded-lg bg-alt px-3 py-2 text-[11px] text-mute">{t("schoolLogoHasBeenUploaded")}</p>
                 ) : null}
               </SectionCard>
 
               <SectionCard
-                title="Active plan"
+                title={t("activePlan")}
                 description={
                   detail.subscription
-                    ? "Current subscription and plan limits."
-                    : "This school has not subscribed to a plan."
+                    ? t("currentSubscriptionAndPlanLimits")
+                    : t("thisSchoolHasNotSubscribedTo")
                 }
               >
                 {detail.subscription ? (
@@ -484,23 +476,22 @@ export function SysAdminSchoolsPage() {
                   </div>
                 ) : (
                   <p className="text-sm text-mute">
-                    No active plan. The school can subscribe from Plans &amp;
-                    billing.
+                    {t("noActivePlanSubscribe")}
                   </p>
                 )}
               </SectionCard>
             </div>
 
             <SectionCard
-              title="School usage"
-              description="Current records linked to this school."
+              title={t("schoolUsage")}
+              description={t("currentRecordsLinkedToThisSchool")}
               bodyClassName="p-5"
             >
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { label: "Students", value: detail.counts.students },
-                  { label: "Teachers", value: detail.counts.teachers },
-                  { label: "Classes", value: detail.counts.classes },
+                  { label: t("students"), value: detail.counts.students },
+                  { label: t("teachers"), value: detail.counts.teachers },
+                  { label: t("classes"), value: detail.counts.classes },
                   { label: "Courses", value: detail.counts.courses },
                 ].map((item) => (
                   <div
@@ -519,14 +510,12 @@ export function SysAdminSchoolsPage() {
             </SectionCard>
 
             <SectionCard
-              title="School admins"
+              title={t("schoolAdmins")}
               description={`${detail.admins.length} admin account${detail.admins.length === 1 ? "" : "s"} linked to this school.`}
               bodyClassName="p-5"
             >
               {detail.admins.length === 0 ? (
-                <p className="text-sm text-mute">
-                  No admin account is linked to this school yet.
-                </p>
+                <p className="text-sm text-mute">{t("noAdminAccountIsLinkedTo")}</p>
               ) : (
                 <ul className="divide-y divide-line">
                   {detail.admins.map((admin) => (
@@ -573,8 +562,8 @@ export function SysAdminSchoolsPage() {
 
       <FormModal
         open={editing !== null}
-        title="Rename school"
-        description="Update the school's display name."
+        title={t("renameSchool")}
+        description={t("updateTheSchoolSDisplayName")}
         onClose={() => setEditing(null)}
  size="lg"
         submitLabel="Save changes"
@@ -587,9 +576,9 @@ export function SysAdminSchoolsPage() {
             await schoolsApi.update(token, editing.id, { name: editName.trim() });
             await refreshSchools();
             setEditing(null);
-            setNotice("School updated.");
+            setNotice(t("schoolUpdated"));
           } catch (e: any) {
-            setError(e?.message ?? "Failed to update school");
+            setError(e?.message ?? t("failedToUpdateSchool"));
           } finally {
             setSaving(false);
           }
@@ -597,7 +586,7 @@ export function SysAdminSchoolsPage() {
       >
         <div className="grid gap-4">
           <FormField
-            label="School name"
+            label={t("schoolName")}
             value={editName}
             onChange={(e: any) => setEditName(e.target.value)}
           />
@@ -608,13 +597,11 @@ export function SysAdminSchoolsPage() {
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.name ?? "school"}?`}
+        title={`Delete ${deleteTarget?.name ?? t("schoolLabel")}?`}
         description={
           <>
             This will permanently remove{" "}
-            <strong>{deleteTarget?.name ?? "the selected school"}</strong> and
-            all of its data. This action cannot be undone.
-          </>
+            <strong>{deleteTarget?.name ?? "the selected school"}</strong>{t("andAllOfItsDataThis")}</>
         }
         confirmLabel="Delete school"
         loading={deleting}
@@ -629,10 +616,10 @@ export function SysAdminSchoolsPage() {
           try {
             await schoolsApi.remove(token, deleteTarget.id);
             await refreshSchools();
-            setNotice("School deleted.");
+            setNotice(t("schoolDeleted"));
             setDeleteTarget(null);
           } catch (e: any) {
-            setError(e?.message ?? "Failed to delete school");
+            setError(e?.message ?? t("failedToDeleteSchool"));
           } finally {
             setDeleting(false);
           }
@@ -644,6 +631,7 @@ export function SysAdminSchoolsPage() {
 
 /* ---------------- Users ---------------- */
 export function SysAdminUsersPage() {
+  const t = useTranslations("dashboard.users");
   const { accessToken: token } = useAuth();
   const [apiUsers, setApiUsers] = useState<any[] | null>(null);
   const [search, setSearch] = useState("");
@@ -688,18 +676,18 @@ export function SysAdminUsersPage() {
         school: u.schoolName ?? "Platform",
         status:
           u.status === "ACTIVE"
-            ? "Active"
+            ? t("active")
             : u.status === "INVITED"
-              ? "Invited"
-              : "Suspended",
+              ? t("invited")
+              : t("suspended"),
         statusKey: u.status,
       }))
     : [];
 
   const tabs = [
     { key: "ADMIN" as const, label: "Admin", icon: "school" as const },
-    { key: "TEACHER" as const, label: "Teacher", icon: "cap" as const },
-    { key: "STUDENT" as const, label: "Student", icon: "users" as const },
+    { key: "TEACHER" as const, label: t("teacher"), icon: "cap" as const },
+    { key: "STUDENT" as const, label: t("student"), icon: "users" as const },
   ];
   const tabUsers = users.filter((u) => u.roleKey === roleTab);
   const filtered = tabUsers.filter((u) => {
@@ -747,8 +735,8 @@ export function SysAdminUsersPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Platform users"
-      subtitle="Manage all users across schools. School accounts are created by school admins; here you can edit or suspend them."
+      title={t("platformUsers")}
+      subtitle={t("manageAllUsersAcrossSchoolsSchool")}
     >
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
@@ -756,11 +744,11 @@ export function SysAdminUsersPage() {
         <StatCard stat={{ label: "Total users", value: String(users.length), caption: "all roles", icon: "users", tone: "brand" }} />
         <StatCard stat={{ label: "Superadmin", value: String(users.filter((u) => u.roleKey === "SUPERADMIN").length), caption: "platform", icon: "shield", tone: "green" }} />
         <StatCard stat={{ label: "School admin", value: String(users.filter((u) => u.roleKey === "ADMIN").length), caption: "active", icon: "school", tone: "violet" }} />
-        <StatCard stat={{ label: "Teachers & students", value: String(users.filter((u) => u.roleKey === "TEACHER" || u.roleKey === "STUDENT").length), caption: "active", icon: "cap", tone: "sun" }} />
+        <StatCard stat={{ label: t("teachersStudents"), value: String(users.filter((u) => u.roleKey === "TEACHER" || u.roleKey === "STUDENT").length), caption: "active", icon: "cap", tone: "sun" }} />
       </div>
       <SectionCard
-        title="Platform user list"
-        description="Browse platform accounts by role."
+        title={t("platformUserList")}
+        description={t("browsePlatformAccountsByRole")}
         bodyClassName="p-0"
       >
         <div className="flex flex-wrap items-center gap-1 border-b border-line px-4 pt-3 sm:px-5">
@@ -806,22 +794,22 @@ export function SysAdminUsersPage() {
             value={statusFilter}
             onChange={(e: any) => setStatusFilter(e.target.value)}
             className="h-9 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-mute"
-            aria-label="Filter by status"
+            aria-label={t("filterByStatus")}
           >
-            <option value="">All status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INVITED">Invited</option>
-            <option value="SUSPENDED">Suspended</option>
+            <option value="">{t("allStatus")}</option>
+            <option value="ACTIVE">{t("active")}</option>
+            <option value="INVITED">{t("invited")}</option>
+            <option value="SUSPENDED">{t("suspended")}</option>
           </select>
         </Toolbar>
 
         <TableShell minWidth={680}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Users</th>
-              <th className="px-3 py-3 font-bold">School</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("users")}</th>
+              <th className="px-3 py-3 font-bold">{t("schoolLabel")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -880,7 +868,7 @@ export function SysAdminUsersPage() {
         description={
           userDetail
             ? `${ROLE_LABEL[userDetail.role] ?? userDetail.role} · ${userDetail.schoolName ?? "Platform"}`
-            : "Account profile and contact details."
+            : t("accountProfileAndContactDetails")
         }
         onClose={() => {
           setUserDetailOpen(false);
@@ -888,10 +876,10 @@ export function SysAdminUsersPage() {
           setUserDetailError(null);
         }}
         size="lg"
-        cancelLabel="Close"
+        cancelLabel={t("close")}
       >
         {userDetailLoading ? (
-          <p className="text-sm text-mute">Loading user details…</p>
+          <p className="text-sm text-mute">{t("loadingUserDetails")}</p>
         ) : null}
         {userDetailError ? (
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
@@ -940,7 +928,7 @@ export function SysAdminUsersPage() {
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
-              <SectionCard title="Account" description="Role and school information.">
+              <SectionCard title={t("account")} description={t("roleAndSchoolInformation")}>
                 <dl className="grid gap-3 text-sm">
                   {[
                     ["Role", ROLE_LABEL[userDetail.role] ?? userDetail.role],
@@ -968,7 +956,7 @@ export function SysAdminUsersPage() {
                 </dl>
               </SectionCard>
 
-              <SectionCard title="Contact & profile" description="Personal details on file.">
+              <SectionCard title={t("contactProfile")} description={t("personalDetailsOnFile")}>
                 <dl className="grid gap-3 text-sm">
                   {[
                     ["Phone", userDetail.phone],
@@ -997,8 +985,8 @@ export function SysAdminUsersPage() {
 
       <FormModal
         open={editing !== null}
-        title="Edit user"
-        description="Update the user's name or suspend/activate the account."
+        title={t("editUser")}
+        description={t("updateTheUserSNameOr")}
         onClose={() => setEditing(null)}
         size="lg"
         submitLabel="Save changes"
@@ -1014,9 +1002,9 @@ export function SysAdminUsersPage() {
             });
             await refreshUsers();
             setEditing(null);
-            setNotice("User updated.");
+            setNotice(t("userUpdated"));
           } catch (e: any) {
-            setError(e?.message ?? "Failed to update user");
+            setError(e?.message ?? t("failedToUpdateUser"));
           } finally {
             setSaving(false);
           }
@@ -1024,15 +1012,15 @@ export function SysAdminUsersPage() {
       >
         <div className="grid gap-4">
           <FormField
-            label="Full name"
+            label={t("fullName")}
             value={editName}
             onChange={(e: any) => setEditName(e.target.value)}
           />
           <FormSelect
-            label="Status"
+            label={t("status")}
             options={[
-              { label: "Active", value: "ACTIVE" },
-              { label: "Suspended", value: "SUSPENDED" },
+              { label: t("active"), value: "ACTIVE" },
+              { label: t("suspended"), value: "SUSPENDED" },
             ]}
             value={editStatus}
             onChange={(e: any) => setEditStatus(e.target.value)}
@@ -1048,9 +1036,7 @@ export function SysAdminUsersPage() {
         description={
           <>
             This will permanently remove{" "}
-            <strong>{deleteTarget?.name ?? "the selected user"}</strong> and revoke
-            their sessions. This action cannot be undone.
-          </>
+            <strong>{deleteTarget?.name ?? "the selected user"}</strong>{t("andRevokeTheirSessionsThisAction")}</>
         }
         confirmLabel="Delete user"
         loading={deleting}
@@ -1064,10 +1050,10 @@ export function SysAdminUsersPage() {
           try {
             await usersApi.remove(token, deleteTarget.id);
             await refreshUsers();
-            setNotice("User deleted.");
+            setNotice(t("userDeleted"));
             setDeleteTarget(null);
           } catch (e: any) {
-            setError(e?.message ?? "Failed to delete user");
+            setError(e?.message ?? t("failedToDeleteUser"));
           } finally {
             setDeleting(false);
           }
@@ -1079,6 +1065,7 @@ export function SysAdminUsersPage() {
 
 /* ---------------- Plans ---------------- */
 export function SysAdminPlansPage() {
+  const t = useTranslations("dashboard.plans");
   const { accessToken: token } = useAuth();
   const [apiPlans, setApiPlans] = useState<any[] | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -1211,13 +1198,13 @@ export function SysAdminPlansPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="truncate font-bold">{plan.name}</h3>
                 {plan.recommended ? (
-                  <Badge tone="brand">Recommended</Badge>
+                  <Badge tone="brand">{t("recommended")}</Badge>
                 ) : null}
               </div>
               <p className="mt-1 text-[11px] text-mute">
                 {plan.isPublic
-                  ? "Shown on homepage and /pricing"
-                  : "Private plan for a custom agreement"}
+                  ? t("shownOnHomepageAndPricing")
+                  : t("privatePlanForACustomAgreement")}
               </p>
             </div>
             <Badge tone={plan.isPublic ? "brand" : "neutral"}>
@@ -1229,9 +1216,7 @@ export function SysAdminPlansPage() {
             <span className="f text-2xl font-bold leading-none">
               {plan.price}
             </span>
-            <span className="pb-0.5 text-[11px] text-mute">
-              / student / month
-            </span>
+            <span className="pb-0.5 text-[11px] text-mute">{t("studentMonth")}</span>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1248,8 +1233,8 @@ export function SysAdminPlansPage() {
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             {[
-              { label: "Students", value: plan.students, icon: "users" as const },
-              { label: "Teachers", value: plan.teachers, icon: "cap" as const },
+              { label: t("students"), value: plan.students, icon: "users" as const },
+              { label: t("teachers"), value: plan.teachers, icon: "cap" as const },
               { label: "Admins", value: plan.admins, icon: "shield" as const },
             ].map((limit) => (
               <div
@@ -1271,11 +1256,9 @@ export function SysAdminPlansPage() {
           </div>
 
           <div className="mt-4 flex-1 border-t border-line pt-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-              Included features
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("includedFeatures")}</p>
             {features.length === 0 ? (
-              <p className="mt-2 text-xs text-mute">No features listed yet.</p>
+              <p className="mt-2 text-xs text-mute">{t("noFeaturesListedYet")}</p>
             ) : (
               <ul className="mt-2 space-y-1.5">
                 {features.slice(0, 5).map((feature: string) => (
@@ -1315,9 +1298,7 @@ export function SysAdminPlansPage() {
                 className="btn btn-o px-2.5 py-1.5 text-xs"
                 title={`Edit ${plan.name}`}
               >
-                <Icon name="edit" className="h-3.5 w-3.5" />
-                Edit
-              </button>
+                <Icon name="edit" className="h-3.5 w-3.5" />{t("edit")}</button>
               <button type="button"
                 onClick={() => setDeleteTarget({ id: plan.id, name: plan.name })}
                 className="btn btn-o px-2 py-1.5 text-xs text-mute hover:bg-alt hover:text-ink"
@@ -1335,14 +1316,14 @@ export function SysAdminPlansPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Plans & billing"
-      subtitle="Manage platform subscription plans with dynamic pricing."
+      title={t("plansBilling")}
+      subtitle={t("managePlatformSubscriptionPlansWithDynamic")}
       actions={
         <ActionButton
           icon="plus"
           onClick={() => (showForm ? setShowForm(false) : openCreate())}
         >
-          {showForm ? "Close" : "Add plan"}
+          {showForm ? t("close") : "Add plan"}
         </ActionButton>
       }
     >
@@ -1352,8 +1333,8 @@ export function SysAdminPlansPage() {
         title={editingId ? "Edit plan" : "Add plan"}
         description={
           editingId
-            ? "Update this subscription plan and its dynamic pricing."
-            : "Create a new subscription plan with dynamic pricing."
+            ? t("updateThisSubscriptionPlanAndIts")
+            : t("createANewSubscriptionPlanWith")
         }
         onClose={() => setShowForm(false)}
         size="lg"
@@ -1368,7 +1349,7 @@ export function SysAdminPlansPage() {
             form.maxStudents === "" ||
             form.maxTeachers === "" || form.maxAdmins === ""
           ) {
-            setError("All required fields are required.");
+            setError(t("allRequiredFieldsAreRequired"));
             return;
           }
           setSubmitting(true);
@@ -1400,9 +1381,9 @@ export function SysAdminPlansPage() {
             setForm(emptyForm);
             setEditingId(null);
             setShowForm(false);
-            setNotice(editingId ? "Plan updated." : "Plan created.");
+            setNotice(editingId ? t("planUpdated") : t("planCreated"));
           } catch (e: any) {
-            setError(e?.message ?? "Failed to save plan");
+            setError(e?.message ?? t("failedToSavePlan"));
           } finally {
             setSubmitting(false);
           }
@@ -1410,58 +1391,58 @@ export function SysAdminPlansPage() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Plan name"
+              label={t("planName")}
               value={form.name}
               onChange={(e: any) => setForm({ ...form, name: e.target.value })}
             />
             <FormField
-              label="Price per student"
+              label={t("pricePerStudent")}
               value={form.pricePerStudent}
               onChange={(e: any) =>
                 setForm({ ...form, pricePerStudent: e.target.value })
               }
             />
             <FormField
-              label="Max students"
+              label={t("maxStudents")}
               value={form.maxStudents}
               onChange={(e: any) =>
                 setForm({ ...form, maxStudents: e.target.value })
               }
             />
             <FormField
-              label="Max teachers"
+              label={t("maxTeachers")}
               value={form.maxTeachers}
               onChange={(e: any) =>
                 setForm({ ...form, maxTeachers: e.target.value })
               }
             />
             <FormField
-              label="Max admins"
+              label={t("maxAdmins")}
               value={form.maxAdmins}
               onChange={(e: any) =>
                 setForm({ ...form, maxAdmins: e.target.value })
               }
             />
             <FormField
-              label="Cycle (months)"
+              label={t("cycleMonths")}
               value={form.cycle}
               onChange={(e: any) => setForm({ ...form, cycle: e.target.value })}
             />
             <FormField
-              label="Tax %"
+              label={t("tax")}
               value={form.taxPercentage}
               onChange={(e: any) => setForm({ ...form, taxPercentage: e.target.value })}
             />
             <FormField
-              label="Discount %"
+              label={t("discount")}
               value={form.discountPercentage}
               onChange={(e: any) => setForm({ ...form, discountPercentage: e.target.value })}
             />
           </div>
           <div className="mt-4">
             <FormTextarea
-              label="Features (one per line)"
-              hint="Fill one feature per line, for example: Unlimited courses, Custom branding, Priority support. Empty lines will be ignored."
+              label={t("featuresOnePerLine")}
+              hint={t("fillOneFeaturePerLine")}
               value={form.features}
               onChange={(e: any) => setForm({ ...form, features: e.target.value })}
               rows={7}
@@ -1469,20 +1450,20 @@ export function SysAdminPlansPage() {
           </div>
           <div className="mt-4 grid gap-2">
             <ToggleRow
-              label="Recommended"
-              description="Show this plan with a black background as the most popular."
+              label={t("recommended")}
+              description={t("showThisPlanWithABlack")}
               checked={form.recommended}
               onChange={(e: any) => setForm({ ...form, recommended: e.target.checked })}
             />
             <ToggleRow
-              label="Show discount"
-              description="Show a discount ribbon with the percentage and crossed-out price."
+              label={t("showDiscount")}
+              description={t("showADiscountRibbonWithThe")}
               checked={form.showDiscount}
               onChange={(e: any) => setForm({ ...form, showDiscount: e.target.checked })}
             />
             <ToggleRow
-              label="Public plan"
-              description="Show this plan on the homepage and /pricing page. Disable for custom pricing plans."
+              label={t("publicPlan")}
+              description={t("showThisPlanOnTheHomepage")}
               checked={form.isPublic}
               onChange={(e: any) => setForm({ ...form, isPublic: e.target.checked })}
             />
@@ -1495,14 +1476,14 @@ export function SysAdminPlansPage() {
           stat={{
             label: "Total plans",
             value: String(plans.length),
-            caption: "configured on the platform",
+            caption: t("configuredOnThePlatform"),
             icon: "shield",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Public plans",
+            label: t("publicPlans"),
             value: String(publicPlans.length),
             caption: "visible on the pricing page",
             icon: "file",
@@ -1511,7 +1492,7 @@ export function SysAdminPlansPage() {
         />
         <StatCard
           stat={{
-            label: "Custom plans",
+            label: t("customPlans"),
             value: String(customPlans.length),
             caption: "private negotiated pricing",
             icon: "chart",
@@ -1532,10 +1513,8 @@ export function SysAdminPlansPage() {
       <section className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="f text-lg font-bold">Public plans</h2>
-            <p className="mt-0.5 text-xs text-mute">
-              Plans shown on the homepage and pricing page.
-            </p>
+            <h2 className="f text-lg font-bold">{t("publicPlans")}</h2>
+            <p className="mt-0.5 text-xs text-mute">{t("plansShownOnTheHomepageAnd")}</p>
           </div>
           <Badge tone="brand">
             {publicPlans.length} plan{publicPlans.length === 1 ? "" : "s"} live
@@ -1546,13 +1525,9 @@ export function SysAdminPlansPage() {
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">
               <Icon name="shield" className="h-6 w-6" />
             </span>
-            <p className="mt-3 text-sm font-bold">No public plans yet</p>
-            <p className="mt-1 max-w-sm text-xs text-mute">
-              Create a plan to make it available on the public pricing page.
-            </p>
-            <ActionButton icon="plus" className="mt-4" onClick={openCreate}>
-              Create public plan
-            </ActionButton>
+            <p className="mt-3 text-sm font-bold">{t("noPublicPlansYet")}</p>
+            <p className="mt-1 max-w-sm text-xs text-mute">{t("createAPlanToMakeIt")}</p>
+            <ActionButton icon="plus" className="mt-4" onClick={openCreate}>{t("createPublicPlan")}</ActionButton>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -1564,10 +1539,8 @@ export function SysAdminPlansPage() {
       <section className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="f text-lg font-bold">Custom pricing plans</h2>
-            <p className="mt-0.5 text-xs text-mute">
-              Private plans created from approved custom pricing requests.
-            </p>
+            <h2 className="f text-lg font-bold">{t("customPricingPlans")}</h2>
+            <p className="mt-0.5 text-xs text-mute">{t("privatePlansCreatedFromApprovedCustom")}</p>
           </div>
           <Badge tone="neutral">
             {customPlans.length} plan{customPlans.length === 1 ? "" : "s"}
@@ -1578,10 +1551,8 @@ export function SysAdminPlansPage() {
             <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">
               <Icon name="chart" className="h-6 w-6" />
             </span>
-            <p className="mt-3 text-sm font-bold">No custom plans yet</p>
-            <p className="mt-1 max-w-sm text-xs text-mute">
-              Approved custom pricing requests will appear here as private plans.
-            </p>
+            <p className="mt-3 text-sm font-bold">{t("noCustomPlansYet")}</p>
+            <p className="mt-1 max-w-sm text-xs text-mute">{t("approvedCustomPricingRequestsWillAppear")}</p>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -1591,21 +1562,17 @@ export function SysAdminPlansPage() {
       </section>
 
       <SectionCard
-        title="Plan distribution"
-        description="Schools subscribed to each plan."
+        title={t("planDistribution")}
+        description={t("schoolsSubscribedToEachPlan")}
       >
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-xl border border-line bg-alt/30 p-4">
             <div className="mb-4 flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wide text-mute">
-                Public plans
-              </p>
+              <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("publicPlans")}</p>
               <Badge tone="brand">{publicPlans.length}</Badge>
             </div>
             {publicPlans.length === 0 ? (
-              <p className="py-6 text-center text-xs text-mute">
-                No public plans yet.
-              </p>
+              <p className="py-6 text-center text-xs text-mute">{t("noPublicPlansYet2")}</p>
             ) : (
               <BarChart
                 bars={publicPlans.map((plan) => ({
@@ -1619,15 +1586,11 @@ export function SysAdminPlansPage() {
           </div>
           <div className="rounded-xl border border-line bg-alt/30 p-4">
             <div className="mb-4 flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wide text-mute">
-                Custom plans
-              </p>
+              <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("customPlans")}</p>
               <Badge tone="neutral">{customPlans.length}</Badge>
             </div>
             {customPlans.length === 0 ? (
-              <p className="py-6 text-center text-xs text-mute">
-                No custom plans yet.
-              </p>
+              <p className="py-6 text-center text-xs text-mute">{t("noCustomPlansYet2")}</p>
             ) : (
               <BarChart
                 bars={customPlans.map((plan) => ({
@@ -1640,9 +1603,7 @@ export function SysAdminPlansPage() {
             )}
           </div>
         </div>
-        <p className="mt-4 text-[11px] text-mute">
-          Bar height represents the number of schools subscribed to each plan.
-        </p>
+        <p className="mt-4 text-[11px] text-mute">{t("barHeightRepresentsTheNumberOf")}</p>
       </SectionCard>
 
       <ConfirmModal
@@ -1652,10 +1613,7 @@ export function SysAdminPlansPage() {
         description={
           <>
             This will permanently remove the{" "}
-            <strong>{deleteTarget?.name ?? "selected"}</strong> plan. Schools
-            using it will lose access to this pricing option. This action cannot
-            be undone.
-          </>
+            <strong>{deleteTarget?.name ?? "selected"}</strong>{t("planSchoolsUsingItWillLose")}</>
         }
         confirmLabel="Delete plan"
         loading={deleting}
@@ -1670,10 +1628,10 @@ export function SysAdminPlansPage() {
           try {
             await plansApi.remove(token, deleteTarget.id);
             await refreshPlans();
-            setNotice("Plan deleted.");
+            setNotice(t("planDeleted"));
             setDeleteTarget(null);
           } catch (e: any) {
-            setError(e?.message ?? "Failed to delete plan");
+            setError(e?.message ?? t("failedToDeletePlan"));
           } finally {
             setDeleting(false);
           }
@@ -1685,6 +1643,7 @@ export function SysAdminPlansPage() {
 
 /* ---------------- Revenue ---------------- */
 export function SysAdminRevenuePage() {
+  const t = useTranslations("dashboard.revenue");
   const { accessToken: token } = useAuth();
   const [apiInvoices, setApiInvoices] = useState<any[] | null>(null);
   const [apiSchools, setApiSchools] = useState<any[] | null>(null);
@@ -1723,7 +1682,7 @@ export function SysAdminRevenuePage() {
   }, [token]);
 
   const schoolName = (schoolId: string) =>
-    (apiSchools ?? []).find((s: any) => s.id === schoolId)?.name ?? "School";
+    (apiSchools ?? []).find((s: any) => s.id === schoolId)?.name ?? t("schoolLabel");
 
   const invoices = (apiInvoices ?? []).map((inv: any) => ({
     id: inv.id.slice(0, 10).toUpperCase(),
@@ -1732,11 +1691,11 @@ export function SysAdminRevenuePage() {
     date: formatDate(inv.issuedAt),
     status:
       inv.status === "PAID"
-        ? "Paid"
+        ? t("paid")
         : inv.status === "PENDING"
-          ? "Pending"
+          ? t("pending")
           : inv.status === "OVERDUE"
-            ? "Overdue"
+            ? t("overdue")
             : "Cancelled",
   }));
   const paidTotal = (apiInvoices ?? [])
@@ -1752,8 +1711,8 @@ export function SysAdminRevenuePage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Revenue"
-      subtitle="Subscription revenue and billing history."
+      title={t("revenue")}
+      subtitle={t("subscriptionRevenueAndBillingHistory")}
       actions={
         <ActionButton
           variant="outline"
@@ -1772,38 +1731,34 @@ export function SysAdminRevenuePage() {
               ],
             })
           }
-        >
-          Download report
-        </ActionButton>
+        >{t("downloadReport")}</ActionButton>
       }
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard stat={{ label: "MRR", value: rupiah(paidTotal), caption: "total paid", icon: "chart", tone: "brand" }} />
+        <StatCard stat={{ label: t("mrr"), value: rupiah(paidTotal), caption: "total paid", icon: "chart", tone: "brand" }} />
         <StatCard stat={{ label: "Paying schools", value: String(payingSchools), caption: `of ${(apiSchools ?? []).length}`, icon: "school", tone: "violet" }} />
         <StatCard stat={{ label: "Invoices", value: String(invoices.length), caption: "issued", icon: "file", tone: "sun" }} />
-        <StatCard stat={{ label: "Overdue", value: String(invoices.filter((i) => i.status === "Overdue").length), caption: "invoices", icon: "ok", tone: "green" }} />
+        <StatCard stat={{ label: t("overdue"), value: String(invoices.filter((i) => i.status === "Overdue").length), caption: "invoices", icon: "ok", tone: "green" }} />
       </div>
-      <SectionCard title="Revenue trends" description="Last six months · million rupiah">
+      <SectionCard title={t("revenueTrends")} description={t("lastSixMonthsMillionRupiah")}>
         <BarChart bars={bars} />
       </SectionCard>
-      <SectionCard title="Invoice history" bodyClassName="p-0">
+      <SectionCard title={t("invoiceHistory")} bodyClassName="p-0">
         <TableShell minWidth={620}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Invoice</th>
-              <th className="px-3 py-3 font-bold">Schools</th>
-              <th className="px-3 py-3 font-bold">Amount</th>
-              <th className="px-3 py-3 font-bold">Date</th>
-              <th className="px-3 py-3 font-bold">Status</th>
+              <th className="px-5 py-3 font-bold">{t("invoice")}</th>
+              <th className="px-3 py-3 font-bold">{t("schools")}</th>
+              <th className="px-3 py-3 font-bold">{t("amount")}</th>
+              <th className="px-3 py-3 font-bold">{t("date")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {invoices.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-mute">
-                  No invoices yet.
-                </td>
+                <td colSpan={5} className="px-5 py-8 text-center text-mute">{t("noInvoicesYet")}</td>
               </tr>
             ) : null}
             {invoices.map((inv) => (
@@ -1828,6 +1783,7 @@ export function SysAdminRevenuePage() {
 
 /* ---------------- Activity ---------------- */
 export function SysAdminActivityPage() {
+  const t = useTranslations("dashboard.activity");
   const [report, setReport] = useState<ReportData | null>(null);
   const items: {
     title: string;
@@ -1838,8 +1794,8 @@ export function SysAdminActivityPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Activity"
-      subtitle="Platform activity across all schools."
+      title={t("activity")}
+      subtitle={t("platformActivityAcrossAllSchools")}
       actions={
         <ActionButton
           variant="outline"
@@ -1853,16 +1809,14 @@ export function SysAdminActivityPage() {
               summaryLines: [["Total entries", String(items.length)]],
             })
           }
-        >
-          Download log
-        </ActionButton>
+        >{t("downloadLog")}</ActionButton>
       }
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
-      <SectionCard title="Activity log">
+      <SectionCard title={t("activityLog")}>
         <ol className="relative space-y-5">
           {items.length === 0 ? (
-            <li className="text-sm text-mute">No activity recorded yet.</li>
+            <li className="text-sm text-mute">{t("noActivityRecordedYet")}</li>
           ) : null}
           {items.map((item, index) => (
             <li key={item.title} className="relative flex gap-3">
@@ -1887,6 +1841,7 @@ export function SysAdminActivityPage() {
 
 /* ---------------- Health ---------------- */
 export function SysAdminHealthPage() {
+  const t = useTranslations("dashboard.health");
   const { accessToken: token } = useAuth();
   const [report, setReport] = useState<ReportData | null>(null);
   const [health, setHealth] = useState<any | null>(null);
@@ -1926,7 +1881,7 @@ export function SysAdminHealthPage() {
 
   const services = [
     {
-      name: "API & gateway",
+      name: t("apiGateway"),
       value: health
         ? `Operational · uptime ${Math.floor(Number(health.uptime ?? 0) / 60)}m`
         : healthError
@@ -1936,7 +1891,7 @@ export function SysAdminHealthPage() {
     },
     {
       name: "PostgreSQL",
-      value: health ? "Connected" : healthError ? "Connection check failed" : "Checking…",
+      value: health ? "Connected" : healthError ? t("connectionCheckFailed") : "Checking…",
       status: health ? ("ok" as const) : ("warn" as const),
     },
     {
@@ -1952,24 +1907,22 @@ export function SysAdminHealthPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Platform health"
-      subtitle="Service status and incidents."
+      title={t("platformHealth")}
+      subtitle={t("serviceStatusAndIncidents")}
       actions={
         <ActionButton
           variant="outline"
           icon="download"
           onClick={() =>
             setReport({
-              title: "Platform Health Report",
+              title: t("platformHealthReport"),
               filename: "platform-health",
               columns: ["Service", "Value", "Status"],
-              rows: services.map((sv: any) => [sv.name, sv.value, sv.status === "ok" ? "Normal" : "Warning"]),
+              rows: services.map((sv: any) => [sv.name, sv.value, sv.status === "ok" ? t("normal") : "Warning"]),
               summaryLines: [["Generated", new Date().toLocaleString()]],
             })
           }
-        >
-          Download report
-        </ActionButton>
+        >{t("downloadReport")}</ActionButton>
       }
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
@@ -1979,7 +1932,7 @@ export function SysAdminHealthPage() {
             <div className="flex items-center justify-between">
               <p className="text-sm text-mute">{s.value}</p>
               <Badge tone={s.status === "ok" ? "green" : "sun"}>
-                {s.status === "ok" ? "Normal" : "Warning"}
+                {s.status === "ok" ? t("normal") : "Warning"}
               </Badge>
             </div>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-alt">
@@ -1988,7 +1941,7 @@ export function SysAdminHealthPage() {
           </SectionCard>
         ))}
       </div>
-      <EmptyHint>Advanced monitoring (uptime and latency per endpoint) will appear here once configured.</EmptyHint>
+      <EmptyHint>{t("advancedMonitoringUptimeAndLatencyPer")}</EmptyHint>
     </RoleDashboardPage>
   );
 }
@@ -2008,6 +1961,7 @@ const SETTING_DEFAULTS: Record<string, string> = {
 };
 
 export function SysAdminSettingsPage() {
+  const t = useTranslations("dashboard.settings");
   const { accessToken: token } = useAuth();
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -2044,9 +1998,9 @@ export function SysAdminSettingsPage() {
           settingsApi.upsertPlatform(token, { key, value: valueOf(key) }),
         ),
       );
-      setNotice("Settings saved.");
+      setNotice(t("settingsSaved"));
     } catch (e: any) {
-      setError(e?.message ?? "Failed to save settings");
+      setError(e?.message ?? t("failedToSaveSettings"));
     } finally {
       setSaving(false);
     }
@@ -2055,36 +2009,36 @@ export function SysAdminSettingsPage() {
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
-      title="Platform settings"
-      subtitle="LerniaLMS platform configuration."
+      title={t("platformSettings")}
+      subtitle={t("lernialmsPlatformConfiguration")}
       actions={
         <ActionButton icon="check" disabled={saving} onClick={save}>
-          {saving ? "Saving..." : "Save"}
+          {saving ? t("saving") : t("save")}
         </ActionButton>
       }
     >
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
-      <SectionCard title="General">
+      <SectionCard title={t("general")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
-            label="Platform name"
+            label={t("platformName")}
             value={valueOf("platformName")}
             onChange={(e: any) => setValue("platformName", e.target.value)}
           />
           <FormField
-            label="Web URL"
+            label={t("webUrl")}
             value={valueOf("webUrl")}
             onChange={(e: any) => setValue("webUrl", e.target.value)}
           />
           <FormField
-            label="Support email"
+            label={t("supportEmail")}
             type="email"
             value={valueOf("supportEmail")}
             onChange={(e: any) => setValue("supportEmail", e.target.value)}
           />
           <FormSelect
-            label="Time zone"
+            label={t("timeZone")}
             options={[
               { value: "Asia/Makassar", label: "Asia/Makassar" },
               { value: "Asia/Jakarta", label: "Asia/Jakarta" },
@@ -2095,47 +2049,47 @@ export function SysAdminSettingsPage() {
           />
         </div>
       </SectionCard>
-      <SectionCard title="Security">
+      <SectionCard title={t("security")}>
         <ToggleRow
-          label="Require 2FA for superadmin"
-          description="Enable two-factor authentication."
+          label={t("require2faForSuperadmin")}
+          description={t("enableTwoFactorAuthentication")}
           checked={valueOf("require2fa") === "true"}
           onChange={(e: any) => setValue("require2fa", String(e.target.checked))}
         />
         <ToggleRow
-          label="API rate limit"
-          description="Limit requests per IP."
+          label={t("apiRateLimit")}
+          description={t("limitRequestsPerIp")}
           checked={valueOf("apiRateLimit") === "true"}
           onChange={(e: any) => setValue("apiRateLimit", String(e.target.checked))}
         />
         <ToggleRow
-          label="Audit log"
-          description="Log all admin actions."
+          label={t("auditLog")}
+          description={t("logAllAdminActions")}
           checked={valueOf("auditLog") === "true"}
           onChange={(e: any) => setValue("auditLog", String(e.target.checked))}
         />
       </SectionCard>
-      <SectionCard title="Email & notifications">
+      <SectionCard title={t("emailNotifications")}>
         <EmailDeliveryBanner />
         <ToggleRow
-          label="Transactional email (preference)"
-          description="Saved preference for platform account emails. Actual delivery depends on the Brevo status shown above."
+          label={t("transactionalEmailPreference")}
+          description={t("savedPreferenceForPlatformAccountEmails")}
           checked={valueOf("transactionalEmail") === "true"}
           onChange={(e: any) =>
             setValue("transactionalEmail", String(e.target.checked))
           }
         />
         <ToggleRow
-          label="Payment notifications"
-          description="Send payment confirmation to the school."
+          label={t("paymentNotifications")}
+          description={t("sendPaymentConfirmationToTheSchool")}
           checked={valueOf("paymentNotifications") === "true"}
           onChange={(e: any) =>
             setValue("paymentNotifications", String(e.target.checked))
           }
         />
         <ToggleRow
-          label="Newsletter"
-          description="Send the monthly newsletter."
+          label={t("newsletter")}
+          description={t("sendTheMonthlyNewsletter")}
           checked={valueOf("newsletter") === "true"}
           onChange={(e: any) => setValue("newsletter", String(e.target.checked))}
         />

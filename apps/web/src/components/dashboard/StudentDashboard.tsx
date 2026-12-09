@@ -70,10 +70,13 @@ type Deadline = {
   href: string;
 };
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "No due date";
+function formatDate(
+  value: string | null | undefined,
+  t: (key: string) => string,
+): string {
+  if (!value) return t("dashboard.noDueDate");
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "No due date";
+  if (Number.isNaN(date.getTime())) return t("dashboard.noDueDate");
   return date.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -81,13 +84,16 @@ function formatDate(value: string | null | undefined): string {
   });
 }
 
-function relativeDue(value: string): string {
+function relativeDue(
+  value: string,
+  t: (key: string, values?: Record<string, number>) => string,
+): string {
   const diff = new Date(value).getTime() - Date.now();
   const days = Math.ceil(diff / 86_400_000);
-  if (days < 0) return `${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} overdue`;
-  if (days === 0) return "Due today";
-  if (days === 1) return "Due tomorrow";
-  return `Due in ${days} days`;
+  if (days < 0) return t("studentDashboard.overdueDays", { days: Math.abs(days) });
+  if (days === 0) return t("studentDashboard.dueToday");
+  if (days === 1) return t("studentDashboard.dueTomorrow");
+  return t("studentDashboard.dueInDays", { days });
 }
 
 const deadlineTone: Record<Deadline["type"], Tone> = {
@@ -142,7 +148,8 @@ export function StudentDashboard() {
   }, [token]);
 
   const courseTitle = (courseId: string) =>
-    courses.find((course) => course.id === courseId)?.title ?? "Course";
+    courses.find((course) => course.id === courseId)?.title ??
+    t("studentDashboard.courseFallback");
 
   const classId = user?.classId ?? "";
   const classHref = (tab: "overview" | "courses" | "assignments" | "quizzes") =>
@@ -212,8 +219,8 @@ export function StudentDashboard() {
           );
       return {
         id: submission.id,
-        title: item?.title ?? "Course work",
-        course: item ? courseTitle(item.courseId) : "Course",
+        title: item?.title ?? t("studentDashboard.courseWork"),
+        course: item ? courseTitle(item.courseId) : t("studentDashboard.courseFallback"),
         score: Math.round(submission.score as number),
       };
     });
@@ -223,48 +230,43 @@ export function StudentDashboard() {
   return (
     <DashboardShell
       role="STUDENT"
-      roleLabel={t("student.roleLabel")}
+      roleLabel={t("roleLabel")}
       nav={studentNav}
-      eyebrow={t("student.eyebrow")}
-      title={`Hello, ${user?.name ?? t("student.nameFallback")}`}
-      subtitle={`Welcome to ${user?.schoolName ?? "your school"} — your classes, deadlines, and school updates in one place.`}
+      eyebrow={t("eyebrow")}
+      title={t("dashboard.greeting", { name: user?.name ?? t("nameFallback") })}
+      subtitle={t("dashboard.subtitle", {
+        school: user?.schoolName ?? t("dashboard.schoolFallback"),
+      })}
       actions={
         <>
           <Link
             href="/student/classes"
             className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
           >
-            <Icon name="school" className="h-4 w-4" />
-            My classes
-          </Link>
+            <Icon name={"school"} className="h-4 w-4" />{t("studentDashboard.myClasses")}</Link>
           <Link
             href={current ? `/student/courses/${current.id}` : classHref("courses")}
             className="btn btn-p inline-flex items-center gap-2 px-4 py-2.5 text-sm"
           >
-            <Icon name="play" className="h-4 w-4" />
-            Continue learning
-          </Link>
+            <Icon name="play" className="h-4 w-4" />{t("studentDashboard.continueLearning")}</Link>
         </>
       }
       sidebarCard={
         <div className="rounded-xl border border-line bg-alt/60 p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold">My class</p>
-            <Badge tone="brand">{user?.className ?? "No class"}</Badge>
+            <p className="text-xs font-bold">{t("studentDashboard.myClass")}</p>
+            <Badge tone="brand">{user?.className ?? t("dashboard.sidebar.noClass")}</Badge>
           </div>
           <p className="mt-2 text-sm font-bold">
-            {user?.studentCode ?? user?.id ?? "Student"}
+            {user?.studentCode ?? user?.id ?? t("nameFallback")}
           </p>
           <p className="mt-1 text-[11px] text-mute">
-            {courses.length} course{courses.length === 1 ? "" : "s"} published
-            for your class.
+            {t("dashboard.sidebar.publishedCount", { count: courses.length })}
           </p>
           <Link
             href="/student/classes"
             className="mt-2 inline-flex text-xs font-bold text-brand hover:underline"
-          >
-            Open my class →
-          </Link>
+          >{t("studentDashboard.openMyClass")}</Link>
         </div>
       }
     >
@@ -282,24 +284,24 @@ export function StudentDashboard() {
           <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold">
               <Icon name="book" className="h-3 w-3" />
-              {current ? "Current course" : "Get started"}
+              {current ? t("dashboard.hero.currentCourse") : t("dashboard.hero.getStarted")}
             </span>
             <p className="mt-4 text-xs font-semibold opacity-80">
               {current
-                ? `${current.className ?? user?.className ?? "Your class"} · ${current.teacherName ?? "Teacher not assigned"}`
-                : "No published course yet"}
+                ? `${current.className ?? user?.className ?? t("dashboard.hero.yourClass")} · ${
+                    current.teacherName ?? t("dashboard.hero.teacherNotAssigned")
+                  }`
+                : t("dashboard.hero.noPublishedCourse")}
             </p>
             <h2 className="f mt-1 max-w-xl text-2xl font-bold leading-tight sm:text-3xl">
-              {current?.title ?? "Your courses will appear here"}
+              {current?.title ?? t("dashboard.hero.yourCoursesAppearHere")}
             </h2>
             <p className="mt-2 max-w-xl text-sm opacity-85">
-              {current?.description ||
-                "Once your school publishes a course for your class, you can open its materials here."}
+              {current?.description || t("dashboard.hero.oncePublished")}
             </p>
             {current ? (
               <p className="mt-4 text-[11px] font-bold opacity-90">
-                {current.lessonCount} material
-                {current.lessonCount === 1 ? "" : "s"} available
+                {t("dashboard.hero.materialsAvailable", { count: current.lessonCount })}
               </p>
             ) : null}
           </div>
@@ -308,26 +310,24 @@ export function StudentDashboard() {
             href={current ? `/student/courses/${current.id}` : classHref("courses")}
             className="btn bg-white text-[#2548f5] shadow hover:bg-white/90"
           >
-            {current ? "Open course" : "Browse courses"}{" "}
+            {current ? t("dashboard.myCourses.openCourse") : t("dashboard.myCourses.browseCourses")}{" "}
             <Icon name="arrow" className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
       <SectionCard
-        title="Announcements"
-        description={`Latest from ${user?.schoolName ?? "your school"}`}
+        title={t("studentDashboard.announcements")}
+        description={t("dashboard.announcements.latestFrom", { school: user?.schoolName ?? t("dashboard.schoolFallback") })}
         action={
           <Link
             href="/student/announcements"
             className="text-xs font-bold text-brand hover:underline"
-          >
-            All announcements
-          </Link>
+          >{t("studentDashboard.allAnnouncements")}</Link>
         }
       >
         {!loading && announcements.length === 0 ? (
-          <p className="text-sm text-mute">No announcements yet.</p>
+          <p className="text-sm text-mute">{t("studentDashboard.noAnnouncementsYet")}</p>
         ) : null}
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {announcements.map((announcement) => (
@@ -340,7 +340,7 @@ export function StudentDashboard() {
                 {announcement.body}
               </p>
               <p className="mt-2 text-[10px] text-mute">
-                {formatDate(announcement.createdAt)}
+                {formatDate(announcement.createdAt, t)}
               </p>
             </li>
           ))}
@@ -350,36 +350,36 @@ export function StudentDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Courses active",
+            label: t("dashboard.stats.coursesActive"),
             value: String(courses.length),
-            caption: "published for your class",
+            caption: t("dashboard.stats.publishedForYourClass"),
             icon: "book",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Due this week",
+            label: t("dashboard.stats.dueThisWeek"),
             value: String(dueThisWeek),
-            caption: deadlines.length ? "upcoming deadlines" : "nothing due",
+            caption: deadlines.length ? t("dashboard.stats.upcomingDeadlines") : t("dashboard.stats.nothingDue"),
             icon: "clock",
             tone: "sun",
           }}
         />
         <StatCard
           stat={{
-            label: "Work submitted",
+            label: t("dashboard.stats.workSubmitted"),
             value: String(submissions.length),
-            caption: "quizzes & assignments",
+            caption: t("dashboard.stats.quizzesAndAssignments"),
             icon: "check",
             tone: "green",
           }}
         />
         <StatCard
           stat={{
-            label: "Average grade",
+            label: t("dashboard.stats.averageGrade"),
             value: averageGrade == null ? "—" : `${Math.round(averageGrade)}%`,
-            caption: `${graded.length} graded item${graded.length === 1 ? "" : "s"}`,
+            caption: t("dashboard.stats.gradedItems", { count: graded.length }),
             icon: "award",
             tone: "violet",
           }}
@@ -389,27 +389,21 @@ export function StudentDashboard() {
       <div className="grid gap-5 xl:grid-cols-3">
         <SectionCard
           className="xl:col-span-2"
-          title="My courses"
-          description={`${courses.length} active course${courses.length === 1 ? "" : "s"}`}
+          title={t("studentDashboard.myCourses")}
+          description={t("dashboard.myCourses.activeCourses", { count: courses.length })}
           action={
             <Link
               href={classHref("courses")}
               className="text-xs font-bold text-brand hover:underline"
-            >
-              View all
-            </Link>
+            >{t("studentDashboard.viewAll")}</Link>
           }
         >
           <ul className="space-y-3">
             {loading ? (
-              <li className="py-6 text-center text-sm text-mute">
-                Loading courses…
-              </li>
+              <li className="py-6 text-center text-sm text-mute">{t("studentDashboard.loadingCourses")}</li>
             ) : null}
             {!loading && courses.length === 0 ? (
-              <li className="py-6 text-center text-sm text-mute">
-                You are not enrolled in any published course yet.
-              </li>
+              <li className="py-6 text-center text-sm text-mute">{t("studentDashboard.youAreNotEnrolledInAny")}</li>
             ) : null}
             {courses.slice(0, 5).map((course) => (
               <li
@@ -427,40 +421,33 @@ export function StudentDashboard() {
                     ) : null}
                   </div>
                   <p className="mt-0.5 text-[11px] text-mute">
-                    {course.teacherName ?? "Teacher not assigned"} ·{" "}
-                    {course.lessonCount} material
-                    {course.lessonCount === 1 ? "" : "s"}
+                    {course.teacherName ?? t("dashboard.hero.teacherNotAssigned")} ·{" "}
+                    {t("dashboard.hero.materialsAvailable", { count: course.lessonCount })}
                   </p>
                 </div>
                 <Link
                   href={`/student/courses/${course.id}`}
                   className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[11px] font-bold text-brand hover:border-brand"
-                >
-                  Open
-                </Link>
+                >{t("open")}</Link>
               </li>
             ))}
           </ul>
         </SectionCard>
 
         <SectionCard
-          title="Nearest deadlines"
-          description={`${deadlines.length} upcoming`}
+          title={t("studentDashboard.nearestDeadlines")}
+          description={t("dashboard.deadlines.upcoming", { count: deadlines.length })}
           action={
             <Link
               href={classHref("assignments")}
               className="text-xs font-bold text-brand hover:underline"
-            >
-              All
-            </Link>
+            >{t("all")}</Link>
           }
           bodyClassName="p-2 sm:p-3"
         >
           <ul className="divide-y divide-line">
             {!loading && deadlines.length === 0 ? (
-              <li className="px-3 py-8 text-center text-sm text-mute">
-                No upcoming deadlines.
-              </li>
+              <li className="px-3 py-8 text-center text-sm text-mute">{t("studentDashboard.noUpcomingDeadlines")}</li>
             ) : null}
             {deadlines.map((deadline) => {
               const overdue = new Date(deadline.dueDate).getTime() < Date.now();
@@ -490,12 +477,12 @@ export function StudentDashboard() {
                         }
                       >
                         <Icon name="clock" className="h-3 w-3" />
-                        {relativeDue(deadline.dueDate)} ·{" "}
-                        {formatDate(deadline.dueDate)}
+                        {relativeDue(deadline.dueDate, t)} ·{" "}
+                        {formatDate(deadline.dueDate, t)}
                       </p>
                     </div>
                     <Badge tone={overdue ? "red" : deadlineTone[deadline.type]}>
-                      {deadline.type}
+                      {deadline.type === "Quiz" ? t("dashboard.typeQuiz") : t("dashboard.typeAssignment")}
                     </Badge>
                   </Link>
                 </li>
@@ -508,26 +495,22 @@ export function StudentDashboard() {
       <div className="grid gap-5 xl:grid-cols-3">
         <SectionCard
           className="xl:col-span-2"
-          title="Latest grades"
+          title={t("studentDashboard.latestGrades")}
           description={
             averageGrade == null
-              ? "No grades recorded"
-              : `Average ${Math.round(averageGrade)}%`
+              ? t("studentDashboard.noGradesRecorded")
+              : t("dashboard.averagePercent", { percent: Math.round(averageGrade) })
           }
           action={
             <Link
               href="/student/grades"
               className="text-xs font-bold text-brand hover:underline"
-            >
-              Full report card
-            </Link>
+            >{t("studentDashboard.fullReportCard")}</Link>
           }
         >
           <ul className="divide-y divide-line">
             {!loading && latestGrades.length === 0 ? (
-              <li className="py-6 text-center text-sm text-mute">
-                No grades yet.
-              </li>
+              <li className="py-6 text-center text-sm text-mute">{t("studentDashboard.noGradesYet")}</li>
             ) : null}
             {latestGrades.map((grade) => (
               <li
@@ -547,19 +530,14 @@ export function StudentDashboard() {
         </SectionCard>
 
         <SectionCard
-          title="My class"
-          description={user?.className ?? "No class assigned"}
+          title={t("studentDashboard.myClass")}
+          description={user?.className ?? t("dashboard.heroNoClassAssigned")}
         >
-          <p className="text-sm text-mute">
-            Open your class to see your classmates, courses, assignments, and
-            quizzes.
-          </p>
+          <p className="text-sm text-mute">{t("studentDashboard.openYourClassToSeeYour")}</p>
           <Link
             href="/student/classes"
             className="btn btn-o mt-4 inline-flex items-center gap-2 px-3 py-2 text-xs"
-          >
-            Open my class →
-          </Link>
+          >{t("studentDashboard.openMyClass")}</Link>
         </SectionCard>
       </div>
     </DashboardShell>

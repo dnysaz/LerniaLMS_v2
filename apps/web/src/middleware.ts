@@ -38,7 +38,22 @@ function getSubdomain(host: string): string | null {
   return label.split(".")[0] || null;
 }
 
+/**
+ * RSC payloads are rendered per request (locale cookie, session), so they must
+ * never be reused from the browser cache. Otherwise `router.refresh()` after a
+ * language switch receives the payload of the previous locale and the page
+ * stays in the old language.
+ */
+function noStore(response: NextResponse) {
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
+
 export function middleware(request: NextRequest) {
+  const isRscRequest =
+    request.headers.get("rsc") === "1" ||
+    request.nextUrl.searchParams.has("_rsc");
+
   const host =
     request.headers.get("x-forwarded-host") ??
     request.headers.get("host") ??
@@ -47,7 +62,8 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!slug) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    return isRscRequest ? noStore(response) : response;
   }
 
   const isAllowed = TENANT_ALLOWED_PREFIXES.some(
@@ -75,7 +91,7 @@ export function middleware(request: NextRequest) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
   });
-  return response;
+  return isRscRequest ? noStore(response) : response;
 }
 
 export const config = {

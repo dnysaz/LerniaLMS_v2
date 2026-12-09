@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
 
@@ -52,8 +54,8 @@ const columns = [
   },
 ];
 
-export async function Footer() {
-  const t = await getTranslations("landing.footer");
+export function Footer() {
+  const t = useTranslations("landing.footer");
 
   return (
     <footer className="relative mt-10 bg-[#0b1020] text-slate-200">

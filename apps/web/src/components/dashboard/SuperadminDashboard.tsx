@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -80,6 +81,7 @@ function changeLabel(current: number, previous: number): string {
 }
 
 export function SuperadminDashboard() {
+  const t = useTranslations("dashboard.superadminDashboard");
   const { user, accessToken: token, ready } = useAuth();
   const [data, setData] = useState<PlatformAnalytics | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +103,7 @@ export function SuperadminDashboard() {
   useEffect(() => {
     if (!ready) return;
     if (!token) {
-      setError("Your session is not available. Please sign in again.");
+      setError(t("yourSessionIsNotAvailablePlease"));
       return;
     }
 
@@ -114,7 +116,7 @@ export function SuperadminDashboard() {
       })
       .catch((err: any) => {
         if (active) {
-          setError(err?.message ?? "Failed to load platform analytics.");
+          setError(err?.message ?? t("failedToLoadPlatformAnalytics"));
         }
       });
 
@@ -180,7 +182,7 @@ export function SuperadminDashboard() {
       },
     },
     {
-      label: "Teachers",
+      label: t("teachers"),
       value: (totals?.teachers ?? 0).toLocaleString("en-US"),
       caption: "across all schools",
       icon: "cap",
@@ -188,7 +190,7 @@ export function SuperadminDashboard() {
       trend: { value: "Active accounts", direction: "flat" },
     },
     {
-      label: "Revenue this month",
+      label: t("revenueThisMonth"),
       value: revenueValue,
       caption: revenueCaption,
       icon: "chart",
@@ -253,7 +255,7 @@ export function SuperadminDashboard() {
   }
 
   const health = [
-    { label: "API & gateway", value: "Operational", status: "ok" as const },
+    { label: t("apiGateway"), value: "Operational", status: "ok" as const },
     { label: "PostgreSQL", value: "Connected", status: "ok" as const },
   ];
 
@@ -263,14 +265,14 @@ export function SuperadminDashboard() {
       roleLabel="Superadmin"
       nav={superadminNav}
       eyebrow="Superadmin dashboard"
-      title="Platform overview"
+      title={t("platformOverview")}
       subtitle={`Monitor institution growth, subscriptions, and platform health of LerniaLMS. Signed in as ${
         user?.name ?? "superadmin"
       }.`}
       sidebarCard={
         <div className="rounded-xl border border-line bg-alt/60 p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold">Active subscriptions</p>
+            <p className="text-xs font-bold">{t("activeSubscriptions")}</p>
             <Badge tone={subscriptionPercent >= 50 ? "green" : "sun"}>
               {subscriptionPercent}%
             </Badge>
@@ -291,9 +293,7 @@ export function SuperadminDashboard() {
           <Link
             href="/sys-admin/plans"
             className="mt-2 inline-flex text-xs font-bold text-brand hover:underline"
-          >
-            View plans →
-          </Link>
+          >{t("viewPlans")}</Link>
         </div>
       }
     >
@@ -303,7 +303,7 @@ export function SuperadminDashboard() {
         </p>
       ) : null}
       {!data && !error ? (
-        <p className="text-sm text-mute">Loading platform data…</p>
+        <p className="text-sm text-mute">{t("loadingPlatformData")}</p>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -336,8 +336,8 @@ export function SuperadminDashboard() {
         <SectionCard
           id="revenue"
           className="xl:col-span-2"
-          title="Subscription revenue"
-          description="Monthly recurring revenue · collected payments for the last six months"
+          title={t("subscriptionRevenue")}
+          description={t("monthlyRecurringRevenueCollectedPaymentsFor")}
           action={
             <Badge
               tone={
@@ -355,35 +355,31 @@ export function SuperadminDashboard() {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="f text-3xl font-bold leading-none">{rupiah(mrr)}</p>
-              <p className="mt-1.5 text-xs text-mute">
-                Monthly recurring revenue (MRR)
-              </p>
+              <p className="mt-1.5 text-xs text-mute">{t("monthlyRecurringRevenueMrr")}</p>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-semibold text-mute">
-              <span className="h-2.5 w-2.5 rounded-full bg-brand" />
-              Collected payments
-            </div>
+              <span className="h-2.5 w-2.5 rounded-full bg-brand" />{t("collectedPayments")}</div>
           </div>
           <BarChart bars={bars} />
         </SectionCard>
 
         <SectionCard
           id="plans"
-          title="Plan distribution"
+          title={t("planDistribution")}
           description={`${activeSchools} active school${activeSchools === 1 ? "" : "s"}`}
         >
           <div className="flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
             <Donut
               segments={planSegments}
               value={String(activeSchools)}
-              label="Schools"
+              label={t("schools")}
             />
             <div className="w-full">
               <Legend items={planDetail} />
               <p className="mt-4 rounded-lg bg-alt px-3 py-2 text-[11px] leading-relaxed text-mute">
                 {activeSchools
-                  ? "Distribution of active subscriptions across plans."
-                  : "No active subscriptions yet."}
+                  ? t("distributionOfActiveSubscriptionsAcrossPlans")
+                  : t("noActiveSubscriptionsYet")}
               </p>
             </div>
           </div>
@@ -392,17 +388,15 @@ export function SuperadminDashboard() {
 
       <div className="grid gap-5 xl:grid-cols-3">
         <SectionCard
-          id="school"
+          id={"school"}
           className="xl:col-span-2"
-          title="Newest schools"
+          title={t("newestSchools")}
           description={`${schools.length} school${schools.length === 1 ? "" : "s"} shown`}
           action={
             <Link
               href="/sys-admin/schools"
               className="text-xs font-bold text-brand hover:underline"
-            >
-              All schools
-            </Link>
+            >{t("allSchools")}</Link>
           }
           bodyClassName="px-5 pb-5 pt-2"
         >
@@ -410,19 +404,17 @@ export function SuperadminDashboard() {
             <table className="w-full min-w-[620px] text-sm">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                  <th className="py-3 pr-3 font-bold">Schools</th>
-                  <th className="py-3 pr-3 font-bold">Plans</th>
-                  <th className="py-3 pr-3 font-bold">Students</th>
-                  <th className="py-3 pr-3 font-bold">MRR</th>
-                  <th className="py-3 font-bold">Status</th>
+                  <th className="py-3 pr-3 font-bold">{t("schools")}</th>
+                  <th className="py-3 pr-3 font-bold">{t("plans")}</th>
+                  <th className="py-3 pr-3 font-bold">{t("students")}</th>
+                  <th className="py-3 pr-3 font-bold">{t("mrr")}</th>
+                  <th className="py-3 font-bold">{t("status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {schools.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-mute">
-                      No schools yet.
-                    </td>
+                    <td colSpan={5} className="py-8 text-center text-mute">{t("noSchoolsYet")}</td>
                   </tr>
                 ) : null}
                 {schools.map((school) => (
@@ -443,7 +435,7 @@ export function SuperadminDashboard() {
                     <td className="py-3 pr-3 font-semibold">{school.mrr}</td>
                     <td className="py-3">
                       <Badge tone={schoolStatusTone[school.status]}>
-                        {school.status}
+                        {t(`schoolStatus${school.status}`)}
                       </Badge>
                     </td>
                   </tr>
@@ -455,23 +447,19 @@ export function SuperadminDashboard() {
 
         <SectionCard
           id="pending"
-          title="Needs action"
-          description="Cross-school requests"
+          title={t("needsAction")}
+          description={t("crossSchoolRequests")}
           action={
             <Link
               href="/sys-admin/custom-pricing"
               className="text-xs font-bold text-brand hover:underline"
-            >
-              All
-            </Link>
+            >{t("all")}</Link>
           }
           bodyClassName="p-2 sm:p-3"
         >
           <ul className="divide-y divide-line">
             {pending.length === 0 ? (
-              <li className="px-3 py-8 text-center text-sm text-mute">
-                No pending requests.
-              </li>
+              <li className="px-3 py-8 text-center text-sm text-mute">{t("noPendingRequests")}</li>
             ) : null}
             {pending.map((item) => (
               <li
@@ -496,9 +484,7 @@ export function SuperadminDashboard() {
                 <Link
                   href="/sys-admin/custom-pricing"
                   className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[11px] font-bold text-brand hover:border-brand"
-                >
-                  Review
-                </Link>
+                >{t("review")}</Link>
               </li>
             ))}
           </ul>
@@ -509,13 +495,13 @@ export function SuperadminDashboard() {
         <SectionCard
           id="activity"
           className="xl:col-span-2"
-          title="Platform activity"
-          description="Recent events across all schools"
+          title={t("platformActivity")}
+          description={t("recentEventsAcrossAllSchools")}
           bodyClassName="p-5"
         >
           <ol className="relative space-y-5">
             {activity.length === 0 ? (
-              <li className="text-sm text-mute">No recent activity.</li>
+              <li className="text-sm text-mute">{t("noRecentActivity")}</li>
             ) : null}
             {activity.map((item, index) => (
               <li key={`${item.type}-${index}-${item.createdAt}`} className="relative flex gap-3">
@@ -559,8 +545,8 @@ export function SuperadminDashboard() {
 
         <SectionCard
           id="health"
-          title="Platform health"
-          description="Current service status"
+          title={t("platformHealth")}
+          description={t("currentServiceStatus")}
           action={
             <Badge tone={error ? "red" : "green"}>
               <span
@@ -569,7 +555,7 @@ export function SuperadminDashboard() {
                   error ? "bg-red-500" : "bg-emerald-500",
                 )}
               />
-              {error ? "Degraded" : "Normal"}
+              {error ? "Degraded" : t("normal")}
             </Badge>
           }
         >
@@ -584,7 +570,7 @@ export function SuperadminDashboard() {
                   <p className="text-sm font-semibold">{item.label}</p>
                   <p className="text-[11px] text-mute">{item.value}</p>
                 </div>
-                <Badge tone="green">Normal</Badge>
+                <Badge tone="green">{t("normal")}</Badge>
               </li>
             ))}
           </ul>
@@ -592,8 +578,8 @@ export function SuperadminDashboard() {
             {data
               ? "Last checked just now."
               : error
-                ? "Health check request failed."
-                : "Checking service status…"}
+                ? t("healthCheckRequestFailed")
+                : t("checkingServiceStatus")}
           </p>
         </SectionCard>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function ReportDownloadModal({ open, onClose, report }: Props) {
+  const t = useTranslations("dashboard.reportDownloadModal");
   const { user, accessToken } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [format, setFormat] = useState<ReportFormat>("pdf");
@@ -75,16 +77,16 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
       }
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to generate report");
+      setError(e instanceof Error ? e.message : t("failedToGenerateReport"));
     } finally {
       setBusy(false);
     }
   }
 
   const formats: Array<{ value: ReportFormat; label: string; hint: string }> = [
-    { value: "pdf", label: "PDF", hint: "Recommended · with header and footer" },
-    { value: "xlsx", label: "Excel (.xlsx)", hint: "Spreadsheet · kop + data + footer" },
-    { value: "csv", label: "CSV", hint: "Comma-separated · simple table" },
+    { value: "pdf", label: "PDF", hint: t("recommendedWithHeaderAndFooter") },
+    { value: "xlsx", label: "Excel (.xlsx)", hint: t("spreadsheetKopDataFooter") },
+    { value: "csv", label: "CSV", hint: t("commaSeparatedSimpleTable") },
   ];
 
   return createPortal(
@@ -94,7 +96,7 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
     >
       <button
         type="button"
-        aria-label="Close dialog"
+        aria-label={t("closeDialog")}
         tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 bg-[#0d1220]/50 backdrop-blur-sm"
@@ -103,19 +105,19 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Download report"
+        aria-label={t("downloadReport")}
         className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-surface  shadow"
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold">Download report</h2>
+            <h2 className="text-lg font-bold">{t("downloadReport")}</h2>
             <p className="mt-1 text-sm text-mute">
-              {report?.title ?? "Choose format, then download."}
+              {report?.title ?? t("chooseFormatThenDownload")}
             </p>
           </div>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t("close")}
             onClick={onClose}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-mute transition-colors hover:bg-alt hover:text-ink"
           >
@@ -125,7 +127,7 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
 
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
           <fieldset>
-            <legend className="text-sm font-bold">Format</legend>
+            <legend className="text-sm font-bold">{t("format")}</legend>
             <div className="mt-2 space-y-2">
               {formats.map((f) => (
                 <label
@@ -149,7 +151,7 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
                     <span className="block truncate text-xs text-mute">{f.hint}</span>
                   </span>
                   {format === f.value ? (
-                    <span className="text-xs font-bold text-brand">Selected</span>
+                    <span className="text-xs font-bold text-brand">{t("selected")}</span>
                   ) : null}
                 </label>
               ))}
@@ -164,17 +166,12 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
               className="h-4 w-4 shrink-0"
             />
             <span className="flex-1">
-              <span className="block text-sm font-bold">Download ZIP (all formats)</span>
-              <span className="block text-xs text-mute">
-                Include PDF + Excel + CSV together in one ZIP. All report information is activated.
-              </span>
+              <span className="block text-sm font-bold">{t("downloadZipAllFormats")}</span>
+              <span className="block text-xs text-mute">{t("includePdfExcelCsvTogetherIn")}</span>
             </span>
           </label>
 
-          <p className="text-xs text-mute">
-            Header shows school name and date for admins, otherwise LerniaLMS. Footer: Exporter
-            from LerniaLMS | year. PDF uses a formatted table; Excel and CSV are plain tables.
-          </p>
+          <p className="text-xs text-mute">{t("headerShowsSchoolNameAndDate")}</p>
 
           {error ? <p className="text-sm text-red-500">{error}</p> : null}
         </div>
@@ -184,16 +181,14 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
             type="button"
             onClick={onClose}
             className="btn btn-o px-4 py-2.5 text-sm"
-          >
-            Cancel
-          </button>
+          >{t("cancel")}</button>
           <button
             type="button"
             onClick={() => void handleSubmit()}
             disabled={busy || !report}
             className="btn btn-p px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? "Generating…" : asZip ? "Download ZIP" : `Download ${extFor(format).toUpperCase()}`}
+            {busy ? t("generating") : asZip ? t("downloadZip") : t("downloadFormat", { format: extFor(format).toUpperCase() })}
           </button>
         </div>
       </div>

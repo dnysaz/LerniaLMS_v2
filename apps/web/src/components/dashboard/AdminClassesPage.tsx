@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useAuth } from "@/lib/auth";
@@ -57,6 +58,7 @@ const WEEKDAY_OPTIONS = [
 ];
 
 export function AdminClassesPage() {
+  const t = useTranslations("dashboard.adminClassesPage");
   const { accessToken: token } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[] | null>(null);
   const [teachers, setTeachers] = useState<SchoolUser[]>([]);
@@ -144,7 +146,7 @@ export function AdminClassesPage() {
       scheduleDays: classroom.scheduleDays ?? [],
     });
     setImageUrl(classroom.imageUrl);
-    setImageInfo(classroom.imageUrl ? "Current class image" : "");
+    setImageInfo(classroom.imageUrl ? t("currentClassImage") : "");
     setError(null);
     setNotice(null);
     setFormOpen(true);
@@ -164,7 +166,7 @@ export function AdminClassesPage() {
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : "Failed to process the class image.",
+          : t("failedToProcessTheClassImage"),
       );
     } finally {
       setCompressing(false);
@@ -175,7 +177,7 @@ export function AdminClassesPage() {
   async function saveClass() {
     if (!token) return;
     if (form.name.trim().length < 2) {
-      setError("Class name is required.");
+      setError(t("classNameIsRequired"));
       return;
     }
 
@@ -184,7 +186,7 @@ export function AdminClassesPage() {
       : null;
 
     if (maxStudents !== null && (!Number.isFinite(maxStudents) || maxStudents < 1)) {
-      setError("Maximum students must be a positive number.");
+      setError(t("maximumStudentsMustBeAPositive"));
       return;
     }
 
@@ -214,18 +216,18 @@ export function AdminClassesPage() {
 
       if (editingId) {
         await classesApi.update(token, editingId, body);
-        setNotice("Class updated.");
+        setNotice(t("classUpdated"));
       } else {
         await classesApi.create(token, body);
         clearDraft();
-        setNotice("Class created. You can now add students and assign them to this class.");
+        setNotice(t("classCreatedYouCanNowAdd"));
       }
 
       await refreshClasses();
       setFormOpen(false);
       resetForm();
     } catch (saveError: any) {
-      setError(saveError?.message ?? "Failed to save the class.");
+      setError(saveError?.message ?? t("failedToSaveTheClass"));
     } finally {
       setSubmitting(false);
     }
@@ -234,12 +236,10 @@ export function AdminClassesPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Classes"
-      subtitle="Create the dynamic classes that students and teachers will be assigned to."
+      title={t("classes")}
+      subtitle={t("createTheDynamicClassesThatStudents")}
       actions={
-        <ActionButton icon="plus" onClick={openCreate}>
-          Add class
-        </ActionButton>
+        <ActionButton icon="plus" onClick={openCreate}>{t("addClass")}</ActionButton>
       }
     >
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
@@ -248,7 +248,7 @@ export function AdminClassesPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Classes",
+            label: t("classes"),
             value: String(list.length),
             caption: `${activeClasses} active`,
             icon: "school",
@@ -268,14 +268,14 @@ export function AdminClassesPage() {
           stat={{
             label: "Seats available",
             value: String(Math.max(0, totalCapacity - totalStudents)),
-            caption: "based on class limits",
+            caption: t("basedOnClassLimits"),
             icon: "inbox",
             tone: "green",
           }}
         />
         <StatCard
           stat={{
-            label: "Teachers",
+            label: t("teachers"),
             value: String(teachers.length),
             caption: "available as homeroom",
             icon: "user",
@@ -291,23 +291,23 @@ export function AdminClassesPage() {
       </EmptyHint>
 
       <SectionCard
-        title="School classes"
-        description="Manage class details, capacity, visibility, and homeroom teachers."
+        title={t("schoolClasses")}
+        description={t("manageClassDetailsCapacityVisibilityAnd")}
         bodyClassName="p-0"
       >
         <Toolbar
-          placeholder="Search class name, code, or teacher…"
+          placeholder={t("searchClassNameCodeOrTeacher")}
           value={search}
           onChange={(event: any) => setSearch(event.target.value)}
         />
         <TableShell minWidth={900}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Class</th>
-              <th className="px-3 py-3 font-bold">Students</th>
-              <th className="px-3 py-3 font-bold">Homeroom teacher</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("class")}</th>
+              <th className="px-3 py-3 font-bold">{t("students")}</th>
+              <th className="px-3 py-3 font-bold">{t("homeroomTeacher")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -315,8 +315,8 @@ export function AdminClassesPage() {
               <tr>
                 <td colSpan={5} className="px-5 py-8 text-center text-mute">
                   {list.length === 0
-                    ? "No classes yet. Create your first class to start organizing students."
-                    : "No classes match your search."}
+                    ? t("noClassesYetCreateYourFirst")
+                    : t("noClassesMatchYourSearch")}
                 </td>
               </tr>
             ) : null}
@@ -332,7 +332,7 @@ export function AdminClassesPage() {
                       />
                     ) : (
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-                        <Icon name="school" className="h-5 w-5" />
+                        <Icon name={"school"} className="h-5 w-5" />
                       </span>
                     )}
                     <div className="min-w-0">
@@ -359,11 +359,11 @@ export function AdminClassesPage() {
                   </Badge>
                 </td>
                 <td className="px-3 py-3 text-mute">
-                  {classroom.homeroomTeacherName ?? "Not assigned"}
+                  {classroom.homeroomTeacherName ?? t("notAssigned")}
                 </td>
                 <td className="px-3 py-3">
                   <Badge tone={classroom.isActive ? "green" : "neutral"}>
-                    {classroom.isActive ? "Active" : "Inactive"}
+                    {classroom.isActive ? t("active") : "Inactive"}
                   </Badge>
                 </td>
                 <td className="px-5 py-3">
@@ -371,9 +371,7 @@ export function AdminClassesPage() {
                     <Link
                       href={`/app/classes/${classroom.id}`}
                       className="rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold hover:bg-alt"
-                    >
-                      Daily report
-                    </Link>
+                    >{t("dailyReport")}</Link>
                     <RowActions
                       editLabel={`Edit ${classroom.name}`}
                       deleteLabel={`Delete ${classroom.name}`}
@@ -391,11 +389,11 @@ export function AdminClassesPage() {
 
       <FormModal
         open={formOpen}
-        title={editingId ? "Edit class" : "Add class"}
+        title={editingId ? "Edit class" : t("addClass")}
         description={
           editingId
-            ? "Update class details. Renaming the class also refreshes its student ID prefix."
-            : "Create a class before assigning students. Only the class name is required."
+            ? t("updateClassDetailsRenamingTheClass")
+            : t("createAClassBeforeAssigningStudents")
         }
         onClose={() => {
           setFormOpen(false);
@@ -409,15 +407,15 @@ export function AdminClassesPage() {
       >
         <div className="grid gap-4">
           <FormField
-            label="Class name"
-            placeholder="Class 7A"
+            label={t("className")}
+            placeholder={t("class7a")}
             value={form.name}
             onChange={(event: any) =>
               setForm({ ...form, name: event.target.value })
             }
           />
           <FormTextarea
-            label="Description"
+            label={t("description")}
             value={form.description}
             rows={3}
             onChange={(event: any) =>
@@ -426,8 +424,8 @@ export function AdminClassesPage() {
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Maximum students"
-              hint="Leave empty for no limit."
+              label={t("maximumStudents")}
+              hint={t("leaveEmptyForNoLimit")}
               type="number"
               placeholder="32"
               value={form.maxStudents}
@@ -436,7 +434,7 @@ export function AdminClassesPage() {
               }
             />
             <FormSelect
-              label="Homeroom teacher"
+              label={t("homeroomTeacher")}
               options={[
                 { label: "Assign later", value: "" },
                 ...teacherOptions.map((teacher) => ({
@@ -455,11 +453,8 @@ export function AdminClassesPage() {
           </div>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">Class days</span>
-            <p className="mb-2 text-xs text-mute">
-              Days this class meets. Daily activity and attendance navigation
-              only stops on these days. Leave empty for every day.
-            </p>
+            <span className="mb-1.5 block text-sm font-bold">{t("classDays")}</span>
+            <p className="mb-2 text-xs text-mute">{t("daysThisClassMeetsDailyActivity")}</p>
             <div className="flex flex-wrap gap-2">
               {WEEKDAY_OPTIONS.map((day) => {
                 const selected = (form.scheduleDays ?? []).includes(day.value);
@@ -490,19 +485,17 @@ export function AdminClassesPage() {
           </div>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">
-              Class image (optional)
-            </span>
+            <span className="mb-1.5 block text-sm font-bold">{t("classImageOptional")}</span>
             <div className="flex flex-wrap items-center gap-3">
               {imageUrl ? (
                 <img
                   src={imageUrl}
-                  alt="Class preview"
+                  alt={t("classPreview")}
                   className="h-16 w-16 rounded-xl object-cover"
                 />
               ) : (
                 <span className="grid h-16 w-16 place-items-center rounded-xl bg-brand/10 text-brand">
-                  <Icon name="school" className="h-6 w-6" />
+                  <Icon name={"school"} className="h-6 w-6" />
                 </span>
               )}
               <div className="flex flex-wrap items-center gap-2">
@@ -523,9 +516,7 @@ export function AdminClassesPage() {
                       setImageInfo("");
                     }}
                     className="btn btn-o px-3 py-2 text-xs"
-                  >
-                    Remove
-                  </button>
+                  >{t("remove")}</button>
                 ) : null}
               </div>
               <input
@@ -543,8 +534,8 @@ export function AdminClassesPage() {
           </div>
 
           <ToggleRow
-            label="Active class"
-            description="Inactive classes stay visible but cannot accept new students."
+            label={t("activeClass")}
+            description={t("inactiveClassesStayVisibleButCannot")}
             checked={form.isActive}
             onChange={(event: any) =>
               setForm({ ...form, isActive: event.target.checked })
@@ -559,10 +550,7 @@ export function AdminClassesPage() {
         variant="danger"
         title={`Delete ${deleteTarget?.name ?? "class"}?`}
         description={
-          <>
-            This removes <strong>{deleteTarget?.name ?? "the class"}</strong>.
-            Students in this class are kept, but they will be unassigned and
-            receive a pending student ID. This action cannot be undone.
+          <>{t("thisRemoves")}<strong>{deleteTarget?.name ?? "the class"}</strong>{t("studentsInClassKept")}
           </>
         }
         confirmLabel="Delete class"
@@ -577,10 +565,10 @@ export function AdminClassesPage() {
           try {
             await classesApi.remove(token, deleteTarget.id);
             await refreshClasses();
-            setNotice("Class deleted. Affected students are now unassigned.");
+            setNotice(t("classDeletedAffectedStudentsAreNow"));
             setDeleteTarget(null);
           } catch (deleteError: any) {
-            setError(deleteError?.message ?? "Failed to delete the class.");
+            setError(deleteError?.message ?? t("failedToDeleteTheClass"));
           } finally {
             setDeleting(false);
           }

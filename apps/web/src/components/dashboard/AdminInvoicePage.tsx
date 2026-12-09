@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -33,6 +34,7 @@ function formatDateTime(value: string | null | undefined): string {
 }
 
 export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
+  const t = useTranslations("dashboard.adminInvoicePage");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
@@ -54,7 +56,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
         }
       })
       .catch((caught: any) => {
-        if (!cancelled) setError(caught?.message ?? "Failed to load invoice.");
+        if (!cancelled) setError(caught?.message ?? t("failedToLoadInvoice"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -70,9 +72,9 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
     setDownloading(true);
     try {
       await downloadInvoicePdf(sheetRef.current, invoice);
-      toast.success("Invoice PDF downloaded.");
+      toast.success(t("invoicePdfDownloaded"));
     } catch {
-      toast.error("Failed to generate the invoice PDF.");
+      toast.error(t("failedToGenerateTheInvoicePdf"));
     } finally {
       setDownloading(false);
     }
@@ -109,9 +111,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
               href="/app/payments"
               className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs"
             >
-              <Icon name="chev" className="h-3.5 w-3.5 rotate-90" />
-              Back to payments
-            </Link>
+              <Icon name="chev" className="h-3.5 w-3.5 rotate-90" />{t("backToPayments")}</Link>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -119,9 +119,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                 disabled={!invoice}
                 className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs disabled:opacity-60"
               >
-                <Icon name="file" className="h-3.5 w-3.5" />
-                Print invoice
-              </button>
+                <Icon name="file" className="h-3.5 w-3.5" />{t("printInvoice")}</button>
               <button
                 type="button"
                 onClick={() => void handleDownload()}
@@ -135,20 +133,16 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
           </div>
 
           {loading ? (
-            <p className="panel rounded-2xl p-8 text-center text-sm text-mute">
-              Loading invoice…
-            </p>
+            <p className="panel rounded-2xl p-8 text-center text-sm text-mute">{t("loadingInvoice")}</p>
           ) : error || !invoice ? (
             <div className="panel rounded-2xl p-8 text-center">
               <p className="text-sm text-red-500">
-                {error ?? "Invoice not found."}
+                {error ?? t("invoiceNotFound")}
               </p>
               <Link
                 href="/app/payments"
                 className="btn btn-o mt-4 inline-flex px-3 py-2 text-xs"
-              >
-                Back to payments
-              </Link>
+              >{t("backToPayments")}</Link>
             </div>
           ) : (
             <article
@@ -165,22 +159,18 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                     <p className="f text-lg font-extrabold leading-tight">
                       LerniaLMS
                     </p>
-                    <p className="text-[11px] text-mute">
-                      Neat online learning for every institution
-                    </p>
+                    <p className="text-[11px] text-mute">{t("neatOnlineLearningForEveryInstitution")}</p>
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mute">
-                    Invoice
-                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mute">{t("invoice")}</p>
                   <p className="f mt-1 text-lg font-bold">{number}</p>
                   <div className="mt-2 flex justify-end">
                     <Badge
                       tone={invoice.status === "PAID" ? "green" : "sun"}
                     >
-                      {invoice.status === "PAID" ? "Paid" : invoice.status}
+                      {invoice.status === "PAID" ? t("paid") : invoice.status}
                     </Badge>
                   </div>
                 </div>
@@ -190,9 +180,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
 
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mute">
-                    Billed to
-                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mute">{t("billedTo")}</p>
                   <p className="mt-2 text-base font-bold">
                     {invoice.school.name}
                   </p>
@@ -201,19 +189,19 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
 
                 <dl className="grid gap-2 text-sm sm:justify-self-end sm:text-right">
                   <div className="flex gap-6 sm:justify-end">
-                    <dt className="text-mute">Issued</dt>
+                    <dt className="text-mute">{t("issued")}</dt>
                     <dd className="font-semibold">
                       {formatDate(invoice.issuedAt)}
                     </dd>
                   </div>
                   <div className="flex gap-6 sm:justify-end">
-                    <dt className="text-mute">Paid</dt>
+                    <dt className="text-mute">{t("paid")}</dt>
                     <dd className="font-semibold">
                       {formatDate(invoice.paidAt)}
                     </dd>
                   </div>
                   <div className="flex gap-6 sm:justify-end">
-                    <dt className="text-mute">Reference</dt>
+                    <dt className="text-mute">{t("reference")}</dt>
                     <dd className="font-mono text-xs font-semibold">
                       {invoice.order?.orderId ?? number}
                     </dd>
@@ -225,12 +213,10 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                 <table className="w-full text-sm">
                   <thead className="bg-alt text-left text-[11px] uppercase tracking-wide text-mute">
                     <tr>
-                      <th className="px-4 py-3 font-bold">Description</th>
-                      <th className="px-3 py-3 text-right font-bold">Qty</th>
-                      <th className="px-3 py-3 text-right font-bold">
-                        Unit price
-                      </th>
-                      <th className="px-4 py-3 text-right font-bold">Amount</th>
+                      <th className="px-4 py-3 font-bold">{t("description")}</th>
+                      <th className="px-3 py-3 text-right font-bold">{t("qty")}</th>
+                      <th className="px-3 py-3 text-right font-bold">{t("unitPrice")}</th>
+                      <th className="px-4 py-3 text-right font-bold">{t("amount")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -244,7 +230,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                               } × ${breakdown.months} month${
                                 breakdown.months === 1 ? "" : "s"
                               }`
-                            : "Plan subscription payment"}
+                            : t("planSubscriptionPayment")}
                         </p>
                       </td>
                       <td className="px-3 py-4 text-right">{quantity}</td>
@@ -264,14 +250,14 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                   {breakdown ? (
                     <>
                       <div className="flex items-center justify-between gap-4">
-                        <dt className="text-mute">Subtotal</dt>
+                        <dt className="text-mute">{t("subtotal")}</dt>
                         <dd className="font-semibold">
                           {rupiah(breakdown.subtotal)}
                         </dd>
                       </div>
                       {breakdown.discount > 0 ? (
                         <div className="flex items-center justify-between gap-4">
-                          <dt className="text-mute">Discount</dt>
+                          <dt className="text-mute">{t("discount")}</dt>
                           <dd className="font-semibold text-brand">
                             −{rupiah(breakdown.discount)}
                           </dd>
@@ -279,7 +265,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                       ) : null}
                       {breakdown.tax > 0 ? (
                         <div className="flex items-center justify-between gap-4">
-                          <dt className="text-mute">Tax</dt>
+                          <dt className="text-mute">{t("tax")}</dt>
                           <dd className="font-semibold">
                             +{rupiah(breakdown.tax)}
                           </dd>
@@ -288,7 +274,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                     </>
                   ) : null}
                   <div className="mt-1 flex items-center justify-between gap-4 border-t border-line pt-3">
-                    <dt className="text-base font-bold">Total</dt>
+                    <dt className="text-base font-bold">{t("total")}</dt>
                     <dd className="f text-lg font-bold text-brand">
                       {rupiah(invoice.amount)}
                     </dd>
@@ -300,22 +286,17 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
                 <p>
                   Payment status:{" "}
                   <span className="font-semibold text-ink">
-                    {invoice.status === "PAID" ? "Paid" : invoice.status}
+                    {invoice.status === "PAID" ? t("paid") : invoice.status}
                   </span>
                   {invoice.paidAt
                     ? ` · ${formatDateTime(invoice.paidAt)}`
                     : ""}
                 </p>
-                <p className="mt-1">
-                  This invoice was generated automatically by the LerniaLMS
-                  billing system.
-                </p>
+                <p className="mt-1">{t("thisInvoiceWasGeneratedAutomaticallyBy")}</p>
               </div>
 
               <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-5 text-xs text-mute">
-                <p className="font-semibold text-ink">
-                  Thank you for choosing LerniaLMS.
-                </p>
+                <p className="font-semibold text-ink">{t("thankYouForChoosingLernialms")}</p>
                 <p>lernialms.com</p>
               </footer>
             </article>

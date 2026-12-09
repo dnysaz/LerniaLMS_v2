@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SchoolBrandingPage } from "@/components/dashboard/SchoolBrandingPage";
 
 export const metadata: Metadata = {
-  title: "School portal",
+  title: "Portal sekolah",
 };
 
 export default function Page() {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -210,6 +211,7 @@ export function AdminQuizDetailPage({
   role = "ADMIN",
   basePath = "/app/quizzes",
 }: Props) {
+  const t = useTranslations("dashboard.adminQuizDetailPage");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const isAdmin = role === "ADMIN";
@@ -274,7 +276,7 @@ export function AdminQuizDetailPage({
       setEditingQuestionKey(null);
       setQuestionError(null);
     } catch (loadError: any) {
-      setError(loadError?.message ?? "Failed to load the quiz.");
+      setError(loadError?.message ?? t("failedToLoadTheQuiz"));
     } finally {
       setLoading(false);
     }
@@ -304,7 +306,7 @@ export function AdminQuizDetailPage({
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : "Failed to process the quiz thumbnail.",
+          : t("failedToProcessTheQuizThumbnail"),
       );
     } finally {
       setCompressing(false);
@@ -474,11 +476,11 @@ export function AdminQuizDetailPage({
   async function saveAll() {
     if (!token) return;
     if (form.title.trim().length < 2) {
-      setError("Quiz title is required (at least 2 characters).");
+      setError(t("quizTitleIsRequiredAtLeast"));
       return;
     }
     if (!form.courseId) {
-      setError("Choose the course this quiz belongs to.");
+      setError(t("chooseTheCourseThisQuizBelongs"));
       return;
     }
     if (questionDraft.prompt.trim() || editingQuestionKey) {
@@ -537,9 +539,9 @@ export function AdminQuizDetailPage({
             }
           : current,
       );
-      toast.success("Quiz saved.");
+      toast.success(t("quizSaved"));
     } catch (saveError: any) {
-      const message = saveError?.message ?? "Failed to save the quiz.";
+      const message = saveError?.message ?? t("failedToSaveTheQuiz");
       setError(message);
       toast.error(message);
     } finally {
@@ -561,7 +563,7 @@ export function AdminQuizDetailPage({
       subtitle={
         courseName
           ? `${courseName} · ${published ? "Published" : "Draft"}`
-          : "Quiz details and questions"
+          : t("quizDetailsAndQuestions")
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -569,9 +571,7 @@ export function AdminQuizDetailPage({
             href={basePath}
             className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
           >
-            <Icon name="chev" className="h-4 w-4 rotate-90" />
-            Back to quizzes
-          </Link>
+            <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToQuizzes")}</Link>
           <button
             type="button"
             className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"
@@ -583,7 +583,7 @@ export function AdminQuizDetailPage({
         </div>
       }
     >
-      {loading ? <p className="text-sm text-mute">Loading quiz…</p> : null}
+      {loading ? <p className="text-sm text-mute">{t("loadingQuiz")}</p> : null}
       {error && !loading ? <p className="text-sm text-red-500">{error}</p> : null}
 
       {!loading && quiz ? (
@@ -591,9 +591,9 @@ export function AdminQuizDetailPage({
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               stat={{
-                label: "Questions",
+                label: t("questions"),
                 value: String(questions.length),
-                caption: "across all question types",
+                caption: t("acrossAllQuestionTypes"),
                 icon: "quiz",
                 tone: "brand",
               }}
@@ -609,7 +609,7 @@ export function AdminQuizDetailPage({
             />
             <StatCard
               stat={{
-                label: "Submissions",
+                label: t("submissions"),
                 value: String(quiz.submissionCount),
                 caption: "student responses received",
                 icon: "inbox",
@@ -618,7 +618,7 @@ export function AdminQuizDetailPage({
             />
             <StatCard
               stat={{
-                label: "Status",
+                label: t("status"),
                 value: published ? "Published" : "Draft",
                 caption: published
                   ? "visible to learners"
@@ -633,15 +633,11 @@ export function AdminQuizDetailPage({
             <TabButton
               active={activeTab === "details"}
               onClick={() => setActiveTab("details")}
-            >
-              Details
-            </TabButton>
+            >{t("details")}</TabButton>
             <TabButton
               active={activeTab === "questions"}
               onClick={() => setActiveTab("questions")}
-            >
-              Questions
-              <span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-[11px]">
+            >{t("questions")}<span className="ml-2 rounded-full bg-black/10 px-2 py-0.5 text-[11px]">
                 {questions.length}
               </span>
             </TabButton>
@@ -649,15 +645,15 @@ export function AdminQuizDetailPage({
 
           {activeTab === "details" ? (
             <SectionCard
-              title="Quiz details"
-              description="Title, thumbnail, course, due date, and status."
+              title={t("quizDetails")}
+              description={t("titleThumbnailCourseDueDateAnd")}
             >
               <div className="grid gap-5">
                 <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-alt/40 p-4">
                   {coverImage ? (
                     <img
                       src={coverImage}
-                      alt="Quiz thumbnail preview"
+                      alt={t("quizThumbnailPreview")}
                       className="h-16 w-24 rounded-xl object-cover"
                     />
                   ) : (
@@ -683,9 +679,7 @@ export function AdminQuizDetailPage({
                           setCoverInfo("");
                         }}
                         className="btn btn-o px-3 py-2 text-xs"
-                      >
-                        Remove
-                      </button>
+                      >{t("remove")}</button>
                     ) : null}
                   </div>
                   <input
@@ -705,15 +699,15 @@ export function AdminQuizDetailPage({
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <FormField
-                    label="Quiz title"
+                    label={t("quizTitle")}
                     value={form.title}
                     onChange={(event: any) =>
                       setForm({ ...form, title: event.target.value })
                     }
                   />
                   <FormSelect
-                    label="Status"
-                    hint="Drafts stay hidden from learners."
+                    label={t("status")}
+                    hint={t("draftsStayHiddenFromLearners")}
                     options={[
                       { label: "Draft", value: "DRAFT" },
                       { label: "Published", value: "PUBLISHED" },
@@ -724,7 +718,7 @@ export function AdminQuizDetailPage({
                     }
                   />
                   <FormSelect
-                    label="Course"
+                    label={t("course")}
                     options={courses.map((course) => ({
                       label: course.title,
                       value: course.id,
@@ -736,10 +730,10 @@ export function AdminQuizDetailPage({
                   />
                   {isAdmin ? (
                     <FormSelect
-                      label="Assigned teacher"
-                      hint="Leave empty to follow the course's own teacher."
+                      label={t("assignedTeacher")}
+                      hint={t("leaveEmptyToFollowTheCourse")}
                       options={[
-                        { label: "Follow course teacher", value: "" },
+                        { label: t("followCourseTeacher"), value: "" },
                         ...teachers.map((teacher: any) => ({
                           label: teacher.name,
                           value: teacher.id,
@@ -752,9 +746,9 @@ export function AdminQuizDetailPage({
                     />
                   ) : null}
                   <FormField
-                    label="Due date"
+                    label={t("dueDate")}
                     type="datetime-local"
-                    hint="Optional. Leave empty when the quiz has no deadline."
+                    hint={t("optionalLeaveEmptyWhenTheQuiz")}
                     value={form.dueDate}
                     onChange={(event: any) =>
                       setForm({ ...form, dueDate: event.target.value })
@@ -763,8 +757,8 @@ export function AdminQuizDetailPage({
                 </div>
 
                 <FormTextarea
-                  label="Description"
-                  hint="Explain what the quiz covers and any instructions for learners."
+                  label={t("description")}
+                  hint={t("explainWhatTheQuizCoversAnd")}
                   value={form.description}
                   rows={4}
                   onChange={(event: any) =>
@@ -789,8 +783,8 @@ export function AdminQuizDetailPage({
             </SectionCard>
           ) : (
             <SectionCard
-              title="Questions"
-              description="Build the quiz learners will answer. Choose a question type, fill in the required details, and save when the set is ready."
+              title={t("questions")}
+              description={t("buildTheQuizLearnersWillAnswer")}
               action={
                 <Badge tone={questions.length > 0 ? "brand" : "neutral"}>
                   {questions.length} question{questions.length === 1 ? "" : "s"}
@@ -800,8 +794,8 @@ export function AdminQuizDetailPage({
               {questions.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
                   {isAdmin
-                    ? "No questions yet. The teacher has not added questions to this quiz."
-                    : "No questions yet. Add at least one so learners have something to answer."}
+                    ? t("noQuestionsYetTheTeacherHas")
+                    : t("noQuestionsYetAddAtLeast")}
                 </p>
               ) : (
                 <ul className="grid gap-2">
@@ -854,8 +848,7 @@ export function AdminQuizDetailPage({
 
               {isAdmin ? (
                 <p className="mt-4 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
-                  Questions are authored by the teacher. Admins can review the
-                  question set but cannot add, edit, or remove questions.
+                  {t("questionsAuthoredByTeacher")}
                 </p>
               ) : (
               <>
@@ -864,9 +857,7 @@ export function AdminQuizDetailPage({
                   <h3 className="text-sm font-bold">
                     {editingQuestionKey ? "Edit question" : "Add question"}
                   </h3>
-                  <p className="mt-0.5 text-xs text-mute">
-                    Select the question type, then fill in the fields below.
-                  </p>
+                  <p className="mt-0.5 text-xs text-mute">{t("selectTheQuestionTypeThenFill")}</p>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -895,10 +886,10 @@ export function AdminQuizDetailPage({
                   }
                   placeholder={
                     questionDraft.type === "VIDEO_ASSIGNMENT"
-                      ? "Record a 60-second video explaining the water cycle."
+                      ? t("recordA60SecondVideoExplaining")
                       : questionDraft.type === "CUSTOM"
-                        ? "Describe the task learners need to complete."
-                        : "What is 3 × 4?"
+                        ? t("describeTheTaskLearnersNeedTo")
+                        : t("whatIs34")
                   }
                   value={questionDraft.prompt}
                   onChange={(event: any) =>
@@ -908,7 +899,7 @@ export function AdminQuizDetailPage({
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <FormField
-                    label="Points"
+                    label={t("points")}
                     type="number"
                     min={0}
                     value={questionDraft.points}
@@ -918,8 +909,8 @@ export function AdminQuizDetailPage({
                   />
                   {questionDraft.type === "SHORT_ANSWER" ? (
                     <FormField
-                      label="Answer key (optional)"
-                      hint="Used as a reference when grading manually."
+                      label={t("answerKeyOptional")}
+                      hint={t("usedAsAReferenceWhenGrading")}
                       placeholder="12"
                       value={questionDraft.answerKey}
                       onChange={(event: any) =>
@@ -930,9 +921,9 @@ export function AdminQuizDetailPage({
                   {questionDraft.type === "VIDEO_ASSIGNMENT" ||
                   questionDraft.type === "CUSTOM" ? (
                     <FormField
-                      label="Grading notes / rubric (optional)"
-                      hint="Only visible to staff when reviewing the submission."
-                      placeholder="Look for a clear explanation and a valid link."
+                      label={t("gradingNotesRubricOptional")}
+                      hint={t("onlyVisibleToStaffWhenReviewing")}
+                      placeholder={t("lookForAClearExplanationAnd")}
                       value={questionDraft.answerKey}
                       onChange={(event: any) =>
                         updateQuestionDraft({ answerKey: event.target.value })
@@ -943,7 +934,7 @@ export function AdminQuizDetailPage({
 
                 {questionDraft.type === "MULTIPLE_CHOICE" ? (
                   <div className="grid gap-2">
-                    <span className="text-sm font-medium">Options</span>
+                    <span className="text-sm font-medium">{t("options")}</span>
                     {questionDraft.options.map((option, index) => (
                       <div
                         key={option.key}
@@ -977,26 +968,20 @@ export function AdminQuizDetailPage({
                       </div>
                     ))}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[11px] text-mute">
-                        Select the radio button next to the correct option.
-                      </p>
+                      <p className="text-[11px] text-mute">{t("selectTheRadioButtonNextTo")}</p>
                       <button
                         type="button"
                         onClick={addDraftOption}
                         className="btn btn-o px-3 py-2 text-xs"
                       >
-                        <Icon name="plus" className="h-3.5 w-3.5" />
-                        Add option
-                      </button>
+                        <Icon name="plus" className="h-3.5 w-3.5" />{t("addOption")}</button>
                     </div>
                   </div>
                 ) : null}
 
                 {questionDraft.type === "VIDEO_ASSIGNMENT" ? (
                   <div className="grid gap-2">
-                    <span className="text-sm font-medium">
-                      Accepted video platforms
-                    </span>
+                    <span className="text-sm font-medium">{t("acceptedVideoPlatforms")}</span>
                     <div className="flex flex-wrap gap-2">
                       {VIDEO_PLATFORMS.map((platform) => {
                         const selected = questionDraft.allowedPlatforms.includes(
@@ -1019,29 +1004,25 @@ export function AdminQuizDetailPage({
                         );
                       })}
                     </div>
-                    <p className="text-[11px] text-mute">
-                      Learners can submit a link from any selected platform.
-                    </p>
+                    <p className="text-[11px] text-mute">{t("learnersCanSubmitALinkFrom")}</p>
                   </div>
                 ) : null}
 
                 {questionDraft.type === "SHORT_ANSWER" ? (
                   <p className="rounded-xl bg-alt/50 px-3 py-2 text-xs text-mute">
-                    Learners type their answer directly. This question is graded
-                    manually using the answer key as a reference.
+                    {t("learnersTypeAnswerDirectly")}
                   </p>
                 ) : null}
 
                 {questionDraft.type === "CUSTOM" ? (
                   <p className="rounded-xl bg-alt/50 px-3 py-2 text-xs text-mute">
-                    Use a custom question for any other task. Learners submit
-                    their response, and staff grade it manually.
+                    {t("useCustomQuestionForAnyTask")}
                   </p>
                 ) : null}
 
                 <FormTextarea
-                  label="Explanation (optional)"
-                  hint="Shown to learners after the quiz is graded."
+                  label={t("explanationOptional")}
+                  hint={t("shownToLearnersAfterTheQuiz")}
                   value={questionDraft.explanation}
                   rows={2}
                   onChange={(event: any) =>
@@ -1061,9 +1042,7 @@ export function AdminQuizDetailPage({
                       type="button"
                       onClick={resetQuestionEditor}
                       className="btn btn-o px-3 py-2 text-xs"
-                    >
-                      Cancel edit
-                    </button>
+                    >{t("cancelEdit")}</button>
                   ) : null}
                   <button
                     type="button"
@@ -1077,9 +1056,7 @@ export function AdminQuizDetailPage({
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-                <p className="text-xs text-mute">
-                  Saving replaces the quiz question set with the list above.
-                </p>
+                <p className="text-xs text-mute">{t("savingReplacesTheQuizQuestionSet")}</p>
                 <button
                   type="button"
                   className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"

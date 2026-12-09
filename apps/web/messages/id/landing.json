@@ -85,8 +85,24 @@
     }
   },
   "hero": {
-    "title": "Community",
-    "subtitle": "Connect with educators, administrators, and builders who are shaping better learning experiences."
+    "badge": "Gratis untuk 10 siswa pertama",
+    "title": "Pembelajaran daring yang rapi untuk setiap sekolah.",
+    "subtitle": "Materi, tugas, nilai, dan kehadiran dalam satu sistem yang mudah digunakan guru, siswa, dan admin.",
+    "startFree": "Mulai gratis",
+    "viewFeatures": "Lihat fitur",
+    "preview": {
+      "dashboard": "Dasbor",
+      "welcome": "Selamat datang",
+      "productPreview": "Pratinjau produk",
+      "students": "Siswa",
+      "teachers": "Guru",
+      "courses": "Kursus",
+      "attendance": "Kehadiran",
+      "enrollmentTrend": "Tren pendaftaran",
+      "classProgress": "Progres kelas",
+      "quizzesInProgress": "Kuis berlangsung",
+      "studentsWorking": "{count} siswa sedang belajar"
+    }
   },
   "features": {
     "title": "Semua yang dibutuhkan kelas Anda, tanpa ribet.",
@@ -122,27 +138,33 @@
     }
   },
   "roles": {
-    "title": "Role Kami Rekrut",
-    "description": "Kami tidak sedang merekrut untuk setiap role di bawah ini. Contoh ini menunjukkan orang-orang yang berkembang di tim kami — kirim aplikasi umum dan kami akan menyimpannya.",
-    "seniorFullStack": "Senior Full-Stack Engineer",
-    "seniorFullStackDescription": "Build core platform features with Next.js, NestJS, and PostgreSQL. 5+ years experience required.",
-    "applySenior": "Senior Full-Stack Engineer",
-    "productDesigner": "Product Designer",
-    "productDesignerDescription": "Design intuitive interfaces for educators and students. Experience with EdTech or B2B SaaS preferred.",
-    "applyProduct": "Product Designer",
-    "customerSuccess": "Customer Success Manager",
-    "customerSuccessDescription": "Help schools succeed with LerniaLMS. Education background and technical skills a plus.",
-    "applyCs": "Customer Success Manager",
-    "devOps": "DevOps Engineer",
-    "devOpsDescription": "Scale our infrastructure and improve deployment pipelines. Experience with Kubernetes and AWS/GCP required.",
-    "applyDevOps": "DevOps Engineer",
-    "dontSee": "Tidak Melihat Role yang Sesuai?",
-    "dontSeeDescription": "Kami selalu mencari orang-orang bakat untuk bergabung dengan tim kami. Kirimkan resume kami dan ceritakan mengapa Anda akan menjadi kandidat yang bagus untuk LerniaLMS.",
-    "sendApplication": "Kirim Aplikasi Umum",
-    "learnMore": "Pelajari Lebih Lanjut",
-    "about": "/about",
-    "equalOpportunity": {
-      "statement": "LerniaLMS adalah pekerjaan yang sepadan peluang. Kami merayakan keragaman dan berkomitmen untuk menciptakan lingkungan inklusif bagi semua karyawan."
+    "title": "Satu login, tiga dasbor.",
+    "subtitle": "Setiap sekolah mendapatkan subdomain gratisnya sendiri, siap dalam beberapa menit. Kustomisasi domain, branding, dan warna sekolah Anda dengan mudah — tanpa penyiapan atau biaya tambahan.",
+    "list": {
+      "schoolAdmin": {
+        "name": "Admin sekolah",
+        "perks": {
+          "0": "Membuat akun guru dan siswa",
+          "1": "Melihat rekap kehadiran dan analitik",
+          "2": "Mengelola paket dan pengaturan"
+        }
+      },
+      "teachers": {
+        "name": "Guru",
+        "perks": {
+          "0": "Membuat kursus, kuis, dan tugas",
+          "1": "Menilai jawaban dan mencatat kehadiran",
+          "2": "Mengirim pengumuman"
+        }
+      },
+      "students": {
+        "name": "Siswa",
+        "perks": {
+          "0": "Mendaftar dan mengikuti kursus",
+          "1": "Mengerjakan kuis dengan pengatur waktu",
+          "2": "Mendapatkan sertifikat PDF"
+        }
+      }
     }
   },
   "pricing": {
@@ -150,7 +172,7 @@
     "subtitle": "Harga per siswa yang sederhana. Semakin banyak siswa, semakin rendah biaya per siswa. Tanpa biaya tersembunyi — semua harga terbuka sejak awal.",
     "loadError": "Tidak dapat memuat paket. Silakan coba lagi nanti.",
     "loading": "Memuat paket…",
-    "noPlans": "Belum ada paket tersedia. Periksa kembali nanti atau",
+    "noPlans": "Belum ada paket tersedia. Cek lagi nanti atau",
     "requestCustomLink": "ajukan harga khusus",
     "needDifferent": "Butuh yang berbeda?",
     "requestCustomCta": "Ajukan harga khusus",
@@ -172,7 +194,7 @@
     "freeForever": "Gratis selamanya — tanpa batas waktu",
     "recommended": "Direkomendasikan",
     "discount": "Diskon {percent}%",
-    "priceUpTo": "Harga untuk hingga {students} siswa",
+    "priceUpTo": "Harga untuk maksimal {students} siswa",
     "subtotal": "Subtotal ({months} bln)",
     "discountLine": "Diskon ({percent}%)",
     "tax": "Pajak ({percent}%)",
@@ -260,9 +282,9 @@
     "support": "Dukungan"
   },
   "cta": {
-    "title": "Want product updates?",
-    "description": "Follow our roadmap or get in touch for announcements.",
-    "viewRoadmap": "View Roadmap"
+    "title": "Pindahkan kelas Anda ke LerniaLMS hari ini.",
+    "subtitle": "Akun admin siap dalam beberapa menit.",
+    "button": "Buat akun gratis"
   },
   "school": {
     "notFound": {
@@ -344,7 +366,7 @@
     "responseNote": "Kami biasanya merespons dalam 24 jam pada hari kerja"
   },
   "contact": {
-    "cta": "Contact Us"
+    "cta": "Hubungi Kami"
   },
   "about": {
     "meta": {
@@ -405,9 +427,13 @@
     "numbers": {
       "title": "Dalam Angka",
       "institutions": "Institusi Dilayani",
+      "institutionsValue": "120+",
       "learners": "Pelajar Aktif",
+      "learnersValue": "18,4K+",
       "uptime": "SLA Uptime",
+      "uptimeValue": "99,9%",
       "support": "Dukungan Tersedia",
+      "supportValue": "24/7",
       "sampleNote": "Angka yang ditampilkan adalah data contoh untuk demonstrasi."
     },
     "join": {
@@ -419,39 +445,107 @@
     }
   },
   "blog": {
-    "tag": "Tag",
-    "product": "Produk",
-    "security": "Keamanan",
-    "bestPractices": "Praktik Terbaik",
-    "education": "Pendidikan"
+    "meta": {
+      "title": "Blog | LerniaLMS",
+      "description": "Pembaruan produk, catatan keamanan, dan panduan praktis menjalankan kelas dengan LerniaLMS."
+    },
+    "hero": {
+      "title": "Blog",
+      "subtitle": "Pembaruan produk, catatan keamanan, dan panduan praktis dari tim LerniaLMS."
+    },
+    "tag": {
+      "product": "Produk",
+      "security": "Keamanan",
+      "bestPractices": "Praktik Terbaik",
+      "education": "Pendidikan"
+    },
+    "cta": {
+      "title": "Ingin pembaruan produk?",
+      "description": "Ikuti peta jalan kami atau hubungi kami untuk pengumuman.",
+      "viewRoadmap": "Lihat Peta Jalan"
+    }
   },
   "careers": {
-    "meaningfulImpact": "Dampak yang bermakna",
+    "meta": {
+      "title": "Karier | LerniaLMS",
+      "description": "Bergabung dengan LerniaLMS dan bantu membangun alat pembelajaran yang sederhana dan mudah diakses untuk sekolah, universitas, dan pusat pelatihan."
+    },
+    "hero": {
+      "title": "Karier di LerniaLMS",
+      "subtitle": "Bantu kami membangun alat pembelajaran yang sederhana dan mudah diakses untuk setiap sekolah."
+    },
+    "values": {
+      "title": "Mengapa Bergabung dengan Kami"
+    },
+    "meaningfulImpact": "Dampak yang Bermakna",
     "meaningfulImpactDescription": "Kerja Anda langsung memengaruhi bagaimana siswa belajar dan guru mengajar. Lihat dampak nyata dari upaya Anda di kelas setiap hari.",
     "earlyStage": "Tim Produk Tahap Awal",
-    "earlyStageDescription": "Bergabung dengan tim kecil yang memiliki pengguna nyata dan misi yang jelas. Anda akan memiliki ruang untuk menyaksabungkus produk dan cara kita bekerja.",
+    "earlyStageDescription": "Bergabung dengan tim kecil yang memiliki pengguna nyata dan misi yang jelas. Anda akan memiliki ruang untuk membentuk produk dan cara kita bekerja.",
     "greatCulture": "Kultur Tim yang Luar Biasa",
     "greatCultureDescription": "Bekerja dengan orang yang memiliki passion dan bakat. Kami menghargai kolaborasi, pembelajaran, dan keseimbangan kerja.",
     "careerGrowth": "Pertumbuhan Karir",
-    "careerGrowthDescription": "Peluang untuk belajar, tumbuh, dan menghadapi tantangan baru. Kami promov dari dalam dan berinvestasi pada pengembangan profesional.",
-    "title": "Manfaat & Keunggulan",
-    "subtitle": "Keunggulan yang kami tawarkan",
-    "description": "Kami tidak sedang merekrut untuk setiap role di bawah ini. Contoh ini menunjukkan orang-orang yang berkembang di tim kami — kirim aplikasi umum dan kami akan menyimpannya."
+    "careerGrowthDescription": "Peluang untuk belajar, tumbuh, dan menghadapi tantangan baru. Kami mempromosikan dari dalam dan berinvestasi pada pengembangan profesional.",
+    "benefits": {
+      "title": "Manfaat & Keunggulan",
+      "competitiveSalary": "Gaji Kompetitif",
+      "competitiveSalaryDescription": "Kompensasi sesuai pasar dengan opsi ekuitas",
+      "healthCoverage": "Layanan Kesehatan",
+      "healthCoverageDescription": "Cakupan medis, gigi, dan mata yang menyeluruh",
+      "remoteFirst": "Remote-First",
+      "remoteFirstDescription": "Kerja dari mana saja dengan jam fleksibel",
+      "unlimitedPTO": "Cuti Tanpa Batas",
+      "unlimitedPTODescription": "Ambil cuti saat Anda membutuhkannya",
+      "learningBudget": "Anggaran Pembelajaran",
+      "learningBudgetDescription": "Anggaran tahunan untuk kursus dan konferensi",
+      "equipmentBudget": "Anggaran Peralatan",
+      "equipmentBudgetDescription": "MacBook Pro, monitor, dan perlengkapan kerja di rumah"
+    },
+    "roles": {
+      "title": "Peran yang Kami Rekrut",
+      "description": "Kami tidak sedang merekrut untuk setiap peran di bawah ini. Contoh ini menunjukkan orang-orang yang berkembang di tim kami — kirim aplikasi umum dan kami akan menyimpannya.",
+      "engineering": "Engineering",
+      "design": "Desain",
+      "remote": "Remote",
+      "fullTime": "Penuh waktu",
+      "applyNow": "Lamar Sekarang",
+      "seniorFullStack": "Senior Full-Stack Engineer",
+      "seniorFullStackDescription": "Bangun fitur inti platform dengan Next.js, NestJS, dan PostgreSQL. Diperlukan pengalaman 5+ tahun.",
+      "productDesigner": "Product Designer",
+      "productDesignerDescription": "Rancang antarmuka yang intuitif untuk guru dan siswa. Pengalaman di EdTech atau B2B SaaS lebih disukai.",
+      "customerSuccess": "Customer Success Manager",
+      "customerSuccessDescription": "Bantu sekolah berhasil dengan LerniaLMS. Latar belakang pendidikan dan keterampilan teknis menjadi nilai tambah.",
+      "devOps": "DevOps Engineer",
+      "devOpsDescription": "Skalakan infrastruktur kami dan tingkatkan pipeline deployment. Diperlukan pengalaman dengan Kubernetes dan AWS/GCP.",
+      "dontSee": "Tidak Melihat Peran yang Cocok?",
+      "dontSeeDescription": "Kami selalu mencari orang berbakat untuk bergabung. Kirimkan resume dan ceritakan mengapa Anda cocok untuk LerniaLMS.",
+      "sendApplication": "Kirim Aplikasi Umum",
+      "learnMore": "Pelajari Lebih Lanjut",
+      "about": "/about",
+      "equalOpportunity": {
+        "statement": "LerniaLMS adalah pemberi kerja dengan kesempatan yang setara. Kami merayakan keberagaman dan berkomitmen menciptakan lingkungan inklusif bagi semua karyawan."
+      }
+    }
   },
   "community": {
+    "meta": {
+      "title": "Komunitas | LerniaLMS",
+      "description": "Bergabung dengan komunitas LerniaLMS untuk terhubung dengan pendidik, berbagi masukan, dan mempelajari praktik terbaik."
+    },
+    "hero": {
+      "title": "Komunitas",
+      "subtitle": "Terhubung dengan pendidik, administrator, dan pembangun yang membentuk pengalaman belajar yang lebih baik."
+    },
     "discussions": "Diskusi",
     "discussionsDesc": "Ajukan pertanyaan, berbagi tips, dan pelajari dari institusi yang menggunakan LerniaLMS.",
     "featureIdeas": "Ide Fitur",
-    "featureIdeasDesc": "Suggest improvements and vote on features that matter to your workflow.",
+    "featureIdeasDesc": "Usulkan perbaikan dan beri suara untuk fitur yang penting bagi pekerjaan Anda.",
     "bestPractices": "Praktik Terbaik",
-    "bestPracticesDesc": "Discover practical guides for courses, attendance, grading, and engagement.",
-    "communityGuidelines": "Pedoman Komunitas",
+    "bestPracticesDesc": "Temukan panduan praktis untuk kursus, kehadiran, penilaian, dan keterlibatan siswa.",
     "communityGuidelinesTitle": "Pedoman Komunitas",
     "respectful": "Sopan dan konstruktif - kami ada di sini untuk membantu satu sama lain.",
     "practicalContext": "Bagikan konteks praktis saat meminta bantuan (role, goal, yang sudah Anda coba).",
     "privacy": "Lindungi privasi - tidak pernah membagikan data pribadi siswa atau kredensial.",
     "feedback": "Berikan umpan balik yang jelas dan fokus pada masalah yang harus diselesaikan.",
-    "getInvolved": "Terlibat",
     "getInvolvedTitle": "Terlibat",
     "getInvolvedDescription": "Mau umpan balik atau ingin terhubung? Hubungi kami dan bantu membentuk LerniaLMS.",
     "contact": "Kontak Kami",
@@ -1049,7 +1143,7 @@
       "signedInAdmin": "Admin yang masuk",
       "locked": "Permintaan ini dan kodenya terkunci pada akun ini.",
       "institution": "Nama institusi",
-      "institutionPlaceholder": "Springfield Academy",
+      "institutionPlaceholder": "SMA Nusantara",
       "phone": "Telepon (opsional)",
       "phonePlaceholder": "+62 812 3456 7890",
       "students": "Jumlah siswa",
@@ -1088,52 +1182,373 @@
       "back": "Kembali ke beranda"
     }
   },
-  "preview.attendance": "Kehadiran",
-  "preview.classProgress": "Progress kelas",
-  "preview.courses": "Kursus",
-  "preview.dashboard": "Dasbor",
-  "preview.enrollmentTrend": "Trend pendaftaran",
-  "preview.productPreview": "Privew produk",
-  "preview.quizzesInProgress": "Kuis yang sedang berlangsung",
-  "preview.students": "Siswa",
-  "preview.teachers": "Guru",
-  "preview.welcome": "Selamat datang",
-  "meta": {
-    "title": "Community | LerniaLMS",
-    "description": "Join the LerniaLMS community to connect with educators, share feedback, and learn best practices."
+  "price": {
+    "meta": {
+      "title": "Harga",
+      "description": "Harga LerniaLMS per siswa per bulan dengan paket Gratis, Basic, Premium, dan Pro. Semakin banyak siswanya, semakin murah biaya per siswa."
+    },
+    "hero": {
+      "badge": "Gratis untuk 10 siswa pertama",
+      "title": "Harga sederhana, per siswa, per bulan.",
+      "subtitle": "Bayar sesuai jumlah siswa, ditagih bulanan. Semakin banyak siswanya, semakin murah biaya per siswa."
+    }
   },
-  "numbers": {
-    "institutions": "120+",
-    "institutionsLabel": "Lembaga",
-    "courses": "18.4K+",
-    "coursesLabel": "Peserta",
-    "students": "99.9%",
-    "studentsLabel": "Uptime SLA",
-    "uptime": "24/7",
-    "uptimeLabel": "Support"
+  "contactPage": {
+    "meta": {
+      "title": "Hubungi Kami | Dukungan & Penjualan LerniaLMS",
+      "description": "Hubungi LerniaLMS untuk pertanyaan penjualan, dukungan teknis, kemitraan, atau pertanyaan umum. Kami siap membantu."
+    },
+    "hero": {
+      "title": "Hubungi Kami",
+      "subtitle": "Kami siap membantu. Hubungi kami untuk penjualan, dukungan, atau pertanyaan umum."
+    },
+    "channels": {
+      "general": {
+        "title": "Pertanyaan Umum",
+        "description": "Pertanyaan seputar LerniaLMS, harga, atau fitur"
+      },
+      "support": {
+        "title": "Dukungan Pelanggan",
+        "description": "Masalah teknis, bantuan akun, atau pertanyaan cara pakai",
+        "note": "Rata-rata waktu respons: < 24 jam"
+      },
+      "sales": {
+        "title": "Penjualan & Perusahaan",
+        "description": "Harga khusus, lisensi massal, dan solusi untuk institusi besar"
+      },
+      "partners": {
+        "title": "Kemitraan",
+        "description": "Mitra integrasi, reseller, dan kolaborasi strategis"
+      }
+    }
   },
-  "benefits": {
-    "title": "Manfaat & Keunggulan",
-    "competitiveSalary": "Gaji Kompetitif",
-    "competitiveSalaryDescription": "Kompensi sesuai pasar dengan opsi equiparasi",
-    "healthCoverage": "Layanan Kesehatan",
-    "healthCoverageDescription": "Keseluruhan medis, gigi, dan mata",
-    "remoteFirst": "First Work From Home",
-    "remoteFirstDescription": "Kerja dari mana saja dengan jam fleksibel",
-    "unlimitedPTO": "Cuti Tanpa Batas",
-    "unlimitedPTODescription": "Tangalkan cuti ketika Anda butuhnya",
-    "learningBudget": "Anggaran Pembelajaran",
-    "learningBudgetDescription": "Tahunannya tahunan untuk kursus dan konferensi",
-    "equipmentBudget": "Anggaran Peralatan",
-    "equipmentBudgetDescription": "MacBook Pro, monitor, dan setup rumah kerja"
+  "roadmap": {
+    "meta": {
+      "title": "Peta Jalan Produk | Rencana LerniaLMS",
+      "description": "Lihat apa yang akan hadir berikutnya di LerniaLMS. Peta jalan produk kami menampilkan fitur dan peningkatan yang direncanakan berdasarkan masukan pengguna."
+    },
+    "hero": {
+      "title": "Peta Jalan Produk",
+      "subtitle": "Lihat apa yang sedang kami bangun selanjutnya. Fitur diprioritaskan berdasarkan masukan pengguna dan kebutuhan pendidikan."
+    },
+    "launched": {
+      "title": "Baru Diluncurkan",
+      "badge": "Aktif",
+      "items": {
+        "pwa": {
+          "title": "Dukungan Progressive Web App (PWA)",
+          "description": "Pasang LerniaLMS di perangkat apa pun untuk pengalaman seperti aplikasi native, lengkap dengan akses offline dan notifikasi push."
+        },
+        "security": {
+          "title": "Fitur Keamanan yang Diperkuat",
+          "description": "Perlindungan CSRF, penguncian akun setelah percobaan gagal, pembatasan laju yang lebih baik, dan pencegahan XSS."
+        },
+        "certificates": {
+          "title": "Pembuatan Sertifikat",
+          "description": "Buat dan terbitkan sertifikat penyelesaian kursus secara otomatis dengan nomor seri unik dan verifikasi."
+        }
+      }
+    },
+    "developing": {
+      "title": "Sedang Dikembangkan",
+      "items": {
+        "grading": {
+          "title": "Asisten Penilaian Berbasis AI",
+          "description": "Penilaian esai otomatis dengan saran umpan balik berbasis AI untuk membantu guru menilai lebih cepat dan memberi umpan balik yang lebih konsisten.",
+          "when": "Kuartal 1 2027"
+        },
+        "video": {
+          "title": "Integrasi Konferensi Video",
+          "description": "Panggilan video bawaan untuk kelas virtual dengan berbagi layar, perekaman, dan ruang diskusi kelompok.",
+          "when": "Kuartal 1 2027"
+        },
+        "analytics": {
+          "title": "Dasbor Analitik Lanjutan",
+          "description": "Analitik prediktif untuk performa siswa, metrik keterlibatan, dan sistem peringatan dini bagi siswa yang berisiko.",
+          "when": "Kuartal 2 2027"
+        }
+      }
+    },
+    "planned": {
+      "title": "Fitur yang Direncanakan",
+      "items": {
+        "mobile": {
+          "title": "Aplikasi Mobile Native",
+          "description": "Aplikasi khusus iOS dan Android dengan mode offline, notifikasi push, dan integrasi native.",
+          "when": "Kuartal 2 2027"
+        },
+        "parent": {
+          "title": "Peningkatan Portal Orang Tua",
+          "description": "Dasbor khusus orang tua dengan pemantauan kemajuan waktu nyata, komunikasi langsung dengan guru, dan notifikasi mobile.",
+          "when": "Kuartal 3 2027"
+        },
+        "gamification": {
+          "title": "Gamifikasi & Lencana",
+          "description": "Sistem pencapaian dengan lencana, papan peringkat, dan poin untuk meningkatkan keterlibatan dan motivasi siswa.",
+          "when": "Kuartal 3 2027"
+        },
+        "api": {
+          "title": "API & Integrasi LMS",
+          "description": "REST API publik untuk integrasi pihak ketiga dengan sistem informasi siswa, gerbang pembayaran, dan alat lainnya.",
+          "when": "Kuartal 4 2027"
+        },
+        "languages": {
+          "title": "Dukungan Multi-Bahasa",
+          "description": "Terjemahan antarmuka untuk bahasa Spanyol, Prancis, Jerman, Indonesia, dan lainnya untuk melayani institusi global.",
+          "when": "Kuartal 4 2027"
+        }
+      }
+    },
+    "considering": {
+      "title": "Sedang Dipertimbangkan",
+      "items": {
+        "pathways": {
+          "title": "Jalur Pembelajaran",
+          "description": "Jalur belajar yang dapat disesuaikan dengan prasyarat, logika percabangan, dan konten adaptif berdasarkan performa siswa."
+        },
+        "forums": {
+          "title": "Forum Diskusi",
+          "description": "Papan diskusi khusus per kursus dengan percakapan bertingkat, alat moderasi, dan pembelajaran antarteman."
+        },
+        "marketplace": {
+          "title": "Pasar Konten",
+          "description": "Perpustakaan templat kursus siap pakai, rencana pelajaran, dan sumber belajar yang dibuat oleh para pendidik."
+        },
+        "blockchain": {
+          "title": "Sertifikat Blockchain",
+          "description": "Sertifikat terverifikasi yang disimpan di blockchain untuk verifikasi kredensial permanen dan anti-manipulasi."
+        }
+      }
+    },
+    "cta": {
+      "title": "Ingin Ikut Menentukan Peta Jalan Kami?",
+      "body": "Kami memprioritaskan fitur berdasarkan masukan pengguna dan kebutuhan pendidikan yang nyata. Masukan Anda menentukan apa yang kami bangun selanjutnya.",
+      "feedback": "Kirim Masukan Anda",
+      "community": "Gabung Diskusi Komunitas"
+    },
+    "note": {
+      "body": "Fitur dan jadwal dapat berubah sesuai prioritas pengembangan, masukan pengguna, dan pertimbangan teknis. Peta jalan ini diperbarui setiap kuartal.",
+      "updated": "Terakhir diperbarui: Desember 2026"
+    }
   },
-  "equalOpportunity": {
-    "statement": "LerniaLMS adalah pekerjaan yang sepadan peluang. Kami merayakan keragaman dan berkomitmen untuk menciptakan lingkungan inklusif bagi semua karyawan."
+  "whatIs": {
+    "meta": {
+      "title": "Apa itu LerniaLMS? | Sistem Manajemen Pembelajaran",
+      "description": "LerniaLMS adalah sistem manajemen pembelajaran lengkap untuk sekolah, universitas, dan lembaga pelatihan dalam mengelola kursus, tugas, nilai, dan kehadiran."
+    },
+    "hero": {
+      "title": "Apa itu LerniaLMS?",
+      "subtitle": "Sistem manajemen pembelajaran lengkap yang dibangun untuk pendidikan modern"
+    },
+    "overview": {
+      "title": "Ringkasan",
+      "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang dirancang untuk merampingkan operasional pendidikan bagi sekolah, universitas, lembaga pelatihan, dan penyelenggara kursus. Semua materi kursus, tugas, penilaian, pencatatan kehadiran, dan alat komunikasi tersedia dalam satu platform terpadu.",
+      "p2": "Dibangun dengan teknologi web modern, LerniaLMS menghadirkan antarmuka yang responsif dan mudah dipahami yang bekerja mulus di semua perangkat, sehingga pendidik dan siswa tetap terhubung baik di kelas maupun saat belajar jarak jauh."
+    },
+    "features": {
+      "title": "Fitur Utama",
+      "items": {
+        "courses": {
+          "title": "Manajemen Kursus",
+          "description": "Buat dan atur kursus dengan pelajaran, video, dokumen, dan konten multimedia. Susun kurikulum berdasarkan kelas dan jadwal."
+        },
+        "assessments": {
+          "title": "Tugas & Kuis",
+          "description": "Susun penilaian dengan berbagai tipe soal, tetapkan tenggat, nilai otomatis jawaban siswa, dan beri umpan balik yang mendetail."
+        },
+        "attendance": {
+          "title": "Pencatatan Kehadiran",
+          "description": "Catat dan pantau kehadiran siswa melalui sesi kelas harian, pengingat otomatis, dan laporan kehadiran yang lengkap."
+        },
+        "grades": {
+          "title": "Manajemen Nilai",
+          "description": "Kelola penilaian dengan rubrik yang dapat disesuaikan, tampilan buku nilai, pemantauan kemajuan, dan notifikasi otomatis ke orang tua/siswa."
+        },
+        "communication": {
+          "title": "Alat Komunikasi",
+          "description": "Pengumuman, notifikasi, papan kelas, dan pesan langsung menjaga semua orang tetap terinformasi dan terlibat."
+        },
+        "analytics": {
+          "title": "Analitik & Laporan",
+          "description": "Pantau performa siswa, tingkat penyelesaian kursus, tren kehadiran, dan buat laporan mendetail untuk pemangku kepentingan."
+        }
+      }
+    },
+    "who": {
+      "title": "Siapa yang Menggunakan LerniaLMS?",
+      "items": {
+        "schools": {
+          "title": "Sekolah Dasar & Menengah",
+          "description": "Sekolah dasar, menengah pertama, dan menengah atas menggunakan LerniaLMS untuk mengelola kelas harian, memantau kemajuan siswa, dan memudahkan komunikasi dengan orang tua."
+        },
+        "universities": {
+          "title": "Universitas & Perguruan Tinggi",
+          "description": "Institusi pendidikan tinggi memanfaatkan LerniaLMS untuk penyampaian kursus, pengelolaan jumlah mahasiswa besar, dan administrasi akademik."
+        },
+        "training": {
+          "title": "Pusat Pelatihan",
+          "description": "Lembaga pengembangan profesional dan pelatihan vokasi menggunakan LerniaLMS untuk kursus berbasis keterampilan dan program sertifikasi."
+        },
+        "online": {
+          "title": "Penyelenggara Kursus Online",
+          "description": "Bisnis e-learning dan pendidik perorangan menyelenggarakan kursus online dengan alat manajemen siswa yang lengkap."
+        }
+      }
+    },
+    "stack": {
+      "title": "Teknologi yang Digunakan",
+      "p1": "LerniaLMS dibangun dengan teknologi web terkini untuk memastikan performa, keamanan, dan skalabilitas. Platform ini menggunakan autentikasi modern, pembaruan waktu nyata, dan infrastruktur cloud untuk memberikan pengalaman yang andal bagi ribuan pengguna secara bersamaan.",
+      "p2": "Dengan desain responsif, kemampuan progressive web app, dan dukungan offline, LerniaLMS siap digunakan di mana pun pembelajaran berlangsung."
+    },
+    "cta": {
+      "title": "Siap Memulai?",
+      "body": "Bergabunglah dengan ribuan pendidik yang telah menggunakan LerniaLMS untuk mengubah pengalaman mengajar mereka.",
+      "start": "Mulai Uji Coba Gratis",
+      "pricing": "Lihat Harga"
+    }
   },
-  "getInvolved": {
-    "title": "Terlibat",
-    "description": "Mau umpan balik atau ingin terhubung? Hubungi kami dan bantu membentuk LerniaLMS.",
-    "contact": "Kontak Kami",
-    "roadmap": "Lihat Roadmap"
+  "whyLernia": {
+    "meta": {
+      "title": "Mengapa Memilih LerniaLMS? | Manfaat & Keunggulan",
+      "description": "Temukan alasan sekolah, universitas, dan pusat pelatihan memilih LerniaLMS untuk kebutuhan manajemen pembelajaran mereka. Sederhana, bertenaga, dan terjangkau."
+    },
+    "hero": {
+      "title": "Mengapa Memilih LerniaLMS?",
+      "subtitle": "Sistem manajemen pembelajaran yang dibangun oleh pendidik, untuk pendidik"
+    },
+    "built": {
+      "title": "Dirancang untuk Kelas Nyata",
+      "items": {
+        "easy": {
+          "title": "Mudah Digunakan",
+          "description": "Antarmuka yang intuitif hanya memerlukan sedikit pelatihan. Guru bisa langsung memakai LerniaLMS tanpa penyiapan rumit atau proses orientasi yang panjang."
+        },
+        "complete": {
+          "title": "Solusi Lengkap",
+          "description": "Semua yang Anda butuhkan dalam satu platform: kursus, tugas, nilai, kehadiran, komunikasi, dan analitik. Tidak perlu banyak alat atau integrasi."
+        },
+        "affordable": {
+          "title": "Harga Terjangkau",
+          "description": "Harga per siswa yang transparan tanpa biaya tersembunyi. Paket gratis tersedia untuk sekolah kecil dan pendidik perorangan. Berkembang sesuai kebutuhan Anda."
+        },
+        "secure": {
+          "title": "Aman & Andal",
+          "description": "Arsitektur yang mengutamakan keamanan dengan enkripsi saat transmisi, kontrol akses berbasis peran, pembatasan laju, dan log audit. Dirancang untuk mendukung penanganan data yang selaras dengan GDPR."
+        },
+        "mobile": {
+          "title": "Mengutamakan Mobile",
+          "description": "Desain responsif bekerja sempurna di perangkat apa pun. Fitur progressive web app memungkinkan akses offline dan pengalaman seperti aplikasi native di ponsel."
+        },
+        "support": {
+          "title": "Dukungan Prima",
+          "description": "Tim dukungan pelanggan khusus yang siap membantu. Dokumentasi lengkap, tutorial video, dan forum komunitas yang aktif."
+        }
+      }
+    },
+    "outcomes": {
+      "title": "Hasil yang Penting bagi Institusi",
+      "items": {
+        "admin": {
+          "title": "Beban Administrasi Berkurang",
+          "description": "Kehadiran, penilaian, dan pelaporan berada di satu tempat, sehingga guru lebih sedikit menghabiskan waktu untuk administrasi berulang dan lebih banyak bersama siswa."
+        },
+        "communication": {
+          "title": "Komunikasi Lebih Jelas",
+          "description": "Pengumuman, papan kelas, dan notifikasi menjaga siswa, guru, dan administrator tetap selaras tanpa alat yang tersebar."
+        },
+        "costs": {
+          "title": "Biaya yang Terukur",
+          "description": "Harga per siswa yang transparan memudahkan perencanaan anggaran dan penerapan platform di seluruh institusi."
+        }
+      }
+    },
+    "compare": {
+      "title": "Bandingkan Sendiri",
+      "columns": {
+        "feature": "Fitur",
+        "lernia": "LerniaLMS",
+        "traditional": "LMS Tradisional"
+      },
+      "rows": {
+        "setup": {
+          "feature": "Waktu Penyiapan",
+          "lernia": "5 menit",
+          "traditional": "Berhari-hari hingga berminggu-minggu"
+        },
+        "mobile": {
+          "feature": "Pengalaman Mobile",
+          "lernia": "Sangat baik",
+          "traditional": "Terbatas"
+        },
+        "pricing": {
+          "feature": "Transparansi Harga",
+          "lernia": "Jelas & Sederhana",
+          "traditional": "Biaya tersembunyi"
+        },
+        "support": {
+          "feature": "Respons Dukungan",
+          "lernia": "< 24 jam",
+          "traditional": "3-5 hari"
+        },
+        "updates": {
+          "feature": "Pembaruan & Fitur Baru",
+          "lernia": "Setiap minggu",
+          "traditional": "Setiap kuartal"
+        }
+      }
+    },
+    "cta": {
+      "title": "Siap Merasakan Bedanya?",
+      "subtitle": "Dirancang untuk sekolah, universitas, dan penyelenggara pelatihan dari segala ukuran",
+      "start": "Mulai Uji Coba Gratis — Tanpa Kartu Kredit",
+      "demo": "Jadwalkan Demo"
+    }
+  },
+  "customPricingRequest": {
+    "meta": "Ajukan harga khusus | LerniaLMS",
+    "badge": "Harga khusus",
+    "title": "Ceritakan kebutuhan institusi Anda.",
+    "subtitle": "Kirimkan kebutuhan Anda dan kami akan menyiapkan paket khusus. Setelah disetujui tim kami, Anda akan menerima kode 6 digit yang dapat ditempel di dasbor admin untuk mengaktifkan paket khusus.",
+    "success": {
+      "title": "Permintaan terkirim",
+      "bodyPrefix": "Permintaan untuk",
+      "bodySuffix": "sedang menunggu persetujuan.",
+      "codeLabel": "Kode 6 digit Anda",
+      "keepPrefix": "Simpan kode ini dengan aman. Tempelkan di dasbor admin pada menu",
+      "keepStrong": "Paket & tagihan → Tukar kode harga khusus",
+      "keepSuffix": "setelah disetujui.",
+      "register": "Daftarkan sekolah",
+      "viewPlans": "Lihat paket standar"
+    },
+    "errors": {
+      "institutionRequired": "Nama institusi wajib diisi.",
+      "studentsMin": "Jumlah siswa minimal 1.",
+      "teachersMin": "Jumlah guru minimal 1.",
+      "submitFailed": "Pengiriman gagal. Silakan coba lagi."
+    },
+    "account": {
+      "label": "Akun pemohon",
+      "fallbackName": "Admin yang masuk",
+      "locked": "Permintaan ini dan kodenya terikat pada akun ini."
+    },
+    "fields": {
+      "institution": "Nama institusi",
+      "institutionPlaceholder": "SMA Nusantara",
+      "phone": "Telepon (opsional)",
+      "students": "Jumlah siswa yang dibutuhkan",
+      "teachers": "Jumlah guru yang dibutuhkan",
+      "proposedPrice": "Usulan harga per siswa (Rp)",
+      "proposedPriceHint": "Usulan harga per siswa per bulan. Superadmin akan meninjau dan dapat mengajukan penawaran balik.",
+      "cycle": "Siklus penagihan",
+      "cycleHint": "Seberapa sering Anda ingin ditagih untuk langganan ini.",
+      "cycleMonthly": "Bulanan (1 bulan)",
+      "cycleQuarterly": "Triwulan (3 bulan)",
+      "cycleSemiAnnual": "Semester (6 bulan)",
+      "cycleAnnual": "Tahunan (12 bulan)",
+      "needs": "Apa yang Anda butuhkan? (opsional)",
+      "needsPlaceholder": "Jelaskan kebutuhan Anda, misalnya: branding khusus, penyimpanan lebih besar, atau dukungan prioritas."
+    },
+    "submit": "Kirim permintaan",
+    "submitting": "Mengirim…"
   }
 }

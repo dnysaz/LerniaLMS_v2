@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { boardApi, type BoardNote } from "@/lib/api";
@@ -46,6 +47,7 @@ type ClassBoardProps = {
 };
 
 export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
+  const t = useTranslations("dashboard.board");
   const { accessToken: token } = useAuth();
   const [notes, setNotes] = useState<BoardNote[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +68,7 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
       setNotes(result.items);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to load the board.",
+        cause instanceof Error ? cause.message : t("failedToLoadTheBoard"),
       );
       setNotes([]);
     }
@@ -97,11 +99,11 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
         content: content.trim(),
       });
       setContent("");
-      setNotice("Note posted. Every student in this class was notified.");
+      setNotice(t("notePostedEveryStudentInThis"));
       await load();
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to post the note.",
+        cause instanceof Error ? cause.message : t("failedToPostTheNote"),
       );
     } finally {
       setPosting(false);
@@ -117,11 +119,11 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
         content: editing.content.trim(),
       });
       setEditing(null);
-      setNotice("Note updated.");
+      setNotice(t("noteUpdated"));
       await load();
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to update the note.",
+        cause instanceof Error ? cause.message : t("failedToUpdateTheNote"),
       );
     } finally {
       setBusyId(null);
@@ -137,7 +139,7 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
       await load();
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to pin the note.",
+        cause instanceof Error ? cause.message : t("failedToPinTheNote"),
       );
     } finally {
       setBusyId(null);
@@ -150,11 +152,11 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
     setError(null);
     try {
       await boardApi.remove(token, note.id);
-      setNotice("Note deleted.");
+      setNotice(t("noteDeleted"));
       await load();
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Failed to delete the note.",
+        cause instanceof Error ? cause.message : t("failedToDeleteTheNote"),
       );
     } finally {
       setBusyId(null);
@@ -166,21 +168,21 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(note.id);
-      setNotice("Share link copied.");
+      setNotice(t("shareLinkCopied"));
       window.setTimeout(() => setCopiedId(null), 2000);
     } catch {
-      setError("Could not copy the link. Copy it from your browser instead.");
+      setError(t("couldNotCopyTheLinkCopy"));
     }
   };
 
   return (
     <>
     <SectionCard
-      title="Digital board"
+      title={t("digitalBoard")}
       description={
         canEdit
-          ? "Write anything for this class. Students see it and get a notification."
-          : "Notes from your teacher. New notes also appear in your notifications."
+          ? t("writeAnythingForThisClassStudents")
+          : t("notesFromYourTeacherNewNotes")
       }
     >
       {error ? (
@@ -206,13 +208,11 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
             value={content}
             onChange={(event) => setContent(event.target.value)}
             rows={7}
-            placeholder="Write a note, reminder, link, or anything the class should see…"
+            placeholder={t("writeANoteReminderLinkOr")}
             className="board-input min-h-40 w-full resize-y border-0 bg-transparent text-sm leading-6 outline-none placeholder:text-mute"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-            <p className="text-[11px] text-mute">
-              Everyone in this class can read it.
-            </p>
+            <p className="text-[11px] text-mute">{t("everyoneInThisClassCanRead")}</p>
             <button
               type="button"
               onClick={() => void postNote()}
@@ -233,11 +233,11 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
         </div>
       ) : notes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line px-4 py-10 text-center">
-          <p className="text-sm font-bold">The board is empty</p>
+          <p className="text-sm font-bold">{t("theBoardIsEmpty")}</p>
           <p className="mt-1 text-xs text-mute">
             {canEdit
-              ? "Write the first note above."
-              : "Your teacher has not posted anything yet."}
+              ? t("writeTheFirstNoteAbove")
+              : t("yourTeacherHasNotPostedAnything")}
           </p>
         </div>
       ) : (
@@ -268,23 +268,19 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
                         onClick={() => void saveEdit()}
                         disabled={busyId === note.id || !editing.content.trim()}
                         className="btn btn-p px-3 py-1.5 text-[11px] disabled:opacity-50"
-                      >
-                        Save
-                      </button>
+                      >{t("save")}</button>
                       <button
                         type="button"
                         onClick={() => setEditing(null)}
                         className="rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-mute hover:bg-alt"
-                      >
-                        Cancel
-                      </button>
+                      >{t("cancel")}</button>
                     </div>
                   </div>
                 ) : (
                   <>
                     {note.pinned ? (
                       <div className="mb-2">
-                        <Badge tone="brand">Pinned</Badge>
+                        <Badge tone="brand">{t("pinned")}</Badge>
                       </div>
                     ) : null}
 
@@ -294,7 +290,7 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-[11px] text-mute">
                       <span className="truncate">
-                        {note.authorName ?? "Teacher"} · {formatWhen(note.createdAt)}
+                        {note.authorName ?? t("teacher")} · {formatWhen(note.createdAt)}
                       </span>
                       <div className="flex items-center gap-1">
                         <button
@@ -322,16 +318,12 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
                                 })
                               }
                               className="rounded-md px-1.5 py-1 font-bold hover:bg-alt"
-                            >
-                              Edit
-                            </button>
+                            >{t("edit")}</button>
                             <button
                               type="button"
                               onClick={() => setConfirming(note)}
                               className="rounded-md px-1.5 py-1 font-bold text-red-600 hover:bg-alt dark:text-red-400"
-                            >
-                              Delete
-                            </button>
+                            >{t("delete")}</button>
                           </>
                         ) : null}
                       </div>
@@ -348,8 +340,8 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
       <ConfirmModal
         open={confirming !== null}
         variant="danger"
-        title="Delete this note?"
-        description="This note will be removed from the class board for everyone in the class and cannot be restored."
+        title={t("deleteThisNote")}
+        description={t("thisNoteWillBeRemovedFrom")}
         confirmLabel="Delete note"
         loading={confirming !== null && busyId === confirming.id}
         onClose={() => {

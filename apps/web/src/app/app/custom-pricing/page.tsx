@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminCustomPricingPage } from "@/components/dashboard/AdminPages";
 
 export const metadata: Metadata = {
-  title: "Custom pricing code",
+  title: "Kode harga khusus",
 };
 
 export default function AdminCustomPricingRoute() {

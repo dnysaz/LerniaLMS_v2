@@ -25,7 +25,16 @@ import {
   submissionsApi,
 } from "@/lib/api";
 
-const WEEKDAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAY_KEYS = [
+  "",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
 
 function todayNumber(): number {
   const day = new Date().getDay();
@@ -87,6 +96,7 @@ export function TeacherDashboard() {
   }, [token]);
 
   const today = todayNumber();
+  const todayLabel = t(`weekdays.${WEEKDAY_KEYS[today]}`);
   const todayClasses = classes.filter((classroom) =>
     (classroom.scheduleDays ?? []).includes(today),
   );
@@ -112,22 +122,22 @@ export function TeacherDashboard() {
       ? []
       : [
           {
-            label: "Hadir",
+            label: t("dashboardHome.present"),
             value: Math.round((present / attendanceTotal) * 100),
             tone: "green" as const,
           },
           {
-            label: "Terlambat",
+            label: t("dashboardHome.late"),
             value: Math.round((late / attendanceTotal) * 100),
             tone: "sun" as const,
           },
           {
-            label: "Tidak hadir",
+            label: t("dashboardHome.absent"),
             value: Math.round((absent / attendanceTotal) * 100),
             tone: "red" as const,
           },
           {
-            label: "Izinkan",
+            label: t("dashboardHome.excused"),
             value: Math.round((excused / attendanceTotal) * 100),
             tone: "violet" as const,
           },
@@ -142,39 +152,44 @@ export function TeacherDashboard() {
       roleLabel={t("dashboard.welcome")}
       nav={teacherNav}
       eyebrow={t("dashboard.welcome")}
-      title={`Welcome back, ${user?.name ?? "teacher"}`}
+      title={t("dashboardHome.welcomeBack", {
+        name: user?.name ?? t("dashboardHome.teacherFallback"),
+      })}
       subtitle={t("dashboard.subtitle")}
       actions={
         <>
           <Link href="/teacher/schedule" className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
             <Icon name="calendar" className="h-4 w-4" />
-            View schedule
+            {t("dashboardHome.viewSchedule")}
           </Link>
           <Link href="/teacher/courses" className="btn btn-p inline-flex items-center gap-2 px-4 py-2.5 text-sm">
             <Icon name="plus" className="h-4 w-4" />
-            Create course
+            {t("dashboardHome.createCourse")}
           </Link>
         </>
       }
       sidebarCard={
         <div className="rounded-xl border border-line bg-alt/60 p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold">Next class</p>
-            <Badge tone="brand">{nextClass ? WEEKDAYS[today] : "—"}</Badge>
+            <p className="text-xs font-bold">{t("dashboardHome.nextClass")}</p>
+            <Badge tone="brand">{nextClass ? todayLabel : "—"}</Badge>
           </div>
           <p className="mt-2 text-sm font-bold">
             {nextClass ? nextClass.name : t("dashboard.noClassToday")}
           </p>
           <p className="text-[11px] text-mute">
             {nextClass
-              ? `${nextClass.code} · ${nextClass.studentCount} students`
-              : t('dashboard.noClassHint')}
+              ? t("dashboardHome.nextClassMeta", {
+                  code: nextClass.code,
+                  count: nextClass.studentCount,
+                })
+              : t("dashboard.noClassHint")}
           </p>
           <Link
             href="/teacher/schedule"
             className="mt-2 inline-flex text-xs font-bold text-brand hover:underline"
           >
-            View schedule →
+            {t("dashboardHome.viewScheduleArrow")}
           </Link>
         </div>
       }
@@ -184,14 +199,18 @@ export function TeacherDashboard() {
           {error}
         </p>
       ) : null}
-      {loading ? <p className="text-sm text-mute">Loading your dashboard…</p> : null}
+      {loading ? (
+        <p className="text-sm text-mute">{t("dashboardHome.loading")}</p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
             label: t("dashboard.classesTaught"),
             value: String(classes.length),
-            caption: `${todayClasses.length} scheduled today`,
+            caption: t("dashboardHome.scheduledToday", {
+              count: todayClasses.length,
+            }),
             icon: "school",
             tone: "brand",
           }}
@@ -200,7 +219,7 @@ export function TeacherDashboard() {
           stat={{
             label: t("dashboard.students"),
             value: String(totalStudents),
-            caption: "across your classes",
+            caption: t("dashboardHome.acrossClasses"),
             icon: "users",
             tone: "violet",
           }}
@@ -209,16 +228,16 @@ export function TeacherDashboard() {
           stat={{
             label: t("grading.pendingGrading"),
             value: String(pending.length),
-            caption: "submissions",
+            caption: t("dashboardHome.submissions"),
             icon: "inbox",
             tone: "sun",
           }}
         />
         <StatCard
           stat={{
-            label: t("grading.averageGrade"),
+            label: t("dashboard.averageGrade"),
             value: averageGrade == null ? "—" : averageGrade.toFixed(1),
-            caption: `${graded.length} graded submission${graded.length === 1 ? "" : "s"}`,
+            caption: t("dashboardHome.gradedCount", { count: graded.length }),
             icon: "chart",
             tone: "green",
           }}
@@ -230,16 +249,19 @@ export function TeacherDashboard() {
           id="schedule"
           className="xl:col-span-2"
           title={t("dashboard.scheduledToday")}
-          description={`${todayClasses.length} class${todayClasses.length === 1 ? "" : "es"} on ${WEEKDAYS[today]}`}
+          description={t("dashboardHome.classesOnDay", {
+            count: todayClasses.length,
+            day: todayLabel,
+          })}
           action={
             <Link href="/teacher/schedule" className="text-xs font-bold text-brand hover:underline">
-              Full schedule
+              {t("dashboardHome.fullSchedule")}
             </Link>
           }
         >
           {todayClasses.length === 0 ? (
             <p className="py-8 text-center text-sm text-mute">
-              No classes scheduled today.
+              {t("dashboardHome.noClassesToday")}
             </p>
           ) : (
             <ul className="divide-y divide-line">
@@ -251,15 +273,20 @@ export function TeacherDashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{classroom.name}</p>
                     <p className="text-[11px] text-mute">
-                      {classroom.code} · {classroom.studentCount} students
-                      {classroom.homeroomTeacherId === user?.id ? " · Homeroom" : ""}
+                      {t("dashboardHome.classMeta", {
+                        code: classroom.code,
+                        count: classroom.studentCount,
+                      })}
+                      {classroom.homeroomTeacherId === user?.id
+                        ? t("dashboardHome.homeroom")
+                        : ""}
                     </p>
                   </div>
                   <Link
                     href={`/teacher/classes/${classroom.id}`}
                     className="rounded-full border border-line px-3 py-1.5 text-[11px] font-bold text-brand hover:border-brand"
                   >
-                    Open class
+                    {t("dashboardHome.openClass")}
                   </Link>
                 </li>
               ))}
@@ -268,14 +295,16 @@ export function TeacherDashboard() {
         </SectionCard>
 
         <SectionCard
-          title={t("teacher.attendance")}
-          description={`${attendanceTotal} record${attendanceTotal === 1 ? "" : "s"} in your classes`}
+          title={t("dashboard.attendance")}
+          description={t("dashboard.attendanceRecords", {
+            count: attendanceTotal,
+          })}
         >
           <div className="flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
             <Donut
               segments={attendanceSegments}
               value={attendanceTotal ? `${Math.round((present / attendanceTotal) * 100)}%` : "—"}
-              label="Present"
+              label={t("dashboardHome.present")}
             />
             <div className="w-full">
               <Legend
@@ -289,7 +318,8 @@ export function TeacherDashboard() {
                 href="/teacher/attendance"
                 className="btn btn-o mt-4 w-full py-2.5 text-sm"
               >
-                Record attendance <Icon name="check" className="h-4 w-4" />
+                {t("dashboard.recordAttendance")}{" "}
+                <Icon name="check" className="h-4 w-4" />
               </Link>
             </div>
           </div>
@@ -300,11 +330,13 @@ export function TeacherDashboard() {
         <SectionCard
           id="grading"
           className="xl:col-span-2"
-          title="Pending grading"
-          description={`${pending.length} submission${pending.length === 1 ? "" : "s"} awaiting review`}
+          title={t("dashboardHome.pendingGradingTitle")}
+          description={t("dashboardHome.pendingMeta", {
+            count: pending.length,
+          })}
           action={
             <Link href="/teacher/grading" className="text-xs font-bold text-brand hover:underline">
-              All grading
+              {t("dashboardHome.allGrading")}
             </Link>
           }
           bodyClassName="p-2 sm:p-3"
@@ -312,7 +344,7 @@ export function TeacherDashboard() {
           <ul className="divide-y divide-line">
             {pending.length === 0 ? (
               <li className="px-3 py-8 text-center text-sm text-mute">
-                Nothing to grade yet.
+                {t("dashboardHome.nothingToGrade")}
               </li>
             ) : null}
             {pending.slice(0, 5).map((submission) => (
@@ -331,7 +363,9 @@ export function TeacherDashboard() {
                   </p>
                   <p className="truncate text-xs text-mute">
                     {submission.taskTitle ??
-                      (submission.quizId ? "Assignment submission" : "Quiz submission")}
+                      (submission.quizId
+                        ? t("dashboardHome.assignmentSubmission")
+                        : t("dashboardHome.quizSubmission"))}
                   </p>
                 </div>
                 <div className="hidden shrink-0 text-right md:block">
@@ -346,7 +380,7 @@ export function TeacherDashboard() {
                   href="/teacher/grading"
                   className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[11px] font-bold text-brand hover:border-brand"
                 >
-                  Grade
+                  {t("dashboardHome.grade")}
                 </Link>
               </li>
             ))}
@@ -356,16 +390,20 @@ export function TeacherDashboard() {
         <SectionCard
           id="courses"
           title={t("courses.myCourses")}
-          description={`${courses.length} course${courses.length === 1 ? "" : "s"}`}
+          description={t("dashboardHome.courseCount", {
+            count: courses.length,
+          })}
           action={
             <Link href="/teacher/courses" className="text-xs font-bold text-brand hover:underline">
-              All
+              {t("dashboardHome.all")}
             </Link>
           }
         >
           <ul className="space-y-4">
             {courses.length === 0 ? (
-              <li className="py-4 text-sm text-mute">No courses yet.</li>
+              <li className="py-4 text-sm text-mute">
+                {t("dashboardHome.noCourses")}
+              </li>
             ) : null}
             {courses.slice(0, 5).map((course) => (
               <li key={course.id}>
@@ -374,13 +412,18 @@ export function TeacherDashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{course.title}</p>
                     <p className="text-[11px] text-mute">
-                      {course.className ?? t("students.allClasses")} · {course.lessonCount ?? 0} material
-                      {(course.lessonCount ?? 0) === 1 ? "" : "s"}
+                      {t("dashboardHome.courseMeta", {
+                        className:
+                          course.className ?? t("students.allClasses"),
+                        count: course.lessonCount ?? 0,
+                      })}
                     </p>
                   </div>
                 </div>
                 <p className="mt-2 text-[10px] font-semibold text-mute">
-                  {course.status === "PUBLISHED" ? "Published and visible to students" : "Draft — not visible to students yet"}
+                  {course.status === "PUBLISHED"
+                    ? t("dashboardHome.published")
+                    : t("dashboardHome.draft")}
                 </p>
               </li>
             ))}
@@ -395,7 +438,7 @@ export function TeacherDashboard() {
           description={t("announcements.postDescription")}
           action={
             <Link href="/teacher/announcements" className="text-xs font-bold text-brand hover:underline">
-              All announcements
+              {t("dashboardHome.allAnnouncements")}
             </Link>
           }
         >
@@ -408,36 +451,43 @@ export function TeacherDashboard() {
                   {latestAnnouncement.body}
                 </p>
                 <p className="mt-3 text-[11px] font-semibold text-mute">
-                  {latestAnnouncement.authorName ?? "School"} ·{" "}
+                  {latestAnnouncement.authorName ??
+                    t("dashboardHome.schoolFallback")}{" "}
+                  ·{" "}
                   {formatDate(latestAnnouncement.createdAt)}
                 </p>
               </div>
             </div>
           ) : (
-            <p className="py-6 text-sm text-mute">No announcements yet.</p>
+            <p className="py-6 text-sm text-mute">
+              {t("dashboardHome.noAnnouncements")}
+            </p>
           )}
         </SectionCard>
 
-        <SectionCard title="Quick actions" description="Start a teaching activity">
+        <SectionCard
+          title={t("dashboardHome.quickActions")}
+          description={t("dashboardHome.quickActionsDescription")}
+        >
           <div className="grid gap-2">
             {[
               {
                 label: t("courses.addCourse"),
-                description: "Questions and grading",
+                description: t("dashboardHome.actionQuizzes"),
                 icon: "quiz" as const,
                 tone: "brand" as const,
                 href: "/teacher/quizzes",
               },
               {
-                label: "Upload material",
-                description: "PDF, video, link",
+                label: t("dashboardHome.actionUpload"),
+                description: t("dashboardHome.actionUploadDescription"),
                 icon: "upload" as const,
                 tone: "sun" as const,
                 href: "/teacher/courses",
               },
               {
-                label: "Send announcement",
-                description: "To one or all classes",
+                label: t("dashboardHome.actionAnnounce"),
+                description: t("dashboardHome.actionAnnounceDescription"),
                 icon: "mega" as const,
                 tone: "green" as const,
                 href: "/teacher/announcements",

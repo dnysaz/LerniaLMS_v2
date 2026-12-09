@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { PlanCarousel, type ApiPlan } from "@/components/landing/Pricing";
 import { useAuth } from "@/lib/auth";
 import { authApi } from "@/lib/api";
@@ -52,6 +53,7 @@ function rupiah(value: number): string {
 }
 
 export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subtitle = "Track student attendance." }: { role?: "ADMIN" | "TEACHER"; title?: string; subtitle?: string } = {}) {
+  const t = useTranslations("dashboard.attendance");
   const { accessToken: token, user } = useAuth();
   const isAdmin = role === "ADMIN";
   const [records, setRecords] = useState<any[]>([]);
@@ -98,15 +100,14 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       {isAdmin ? (
         <EmptyHint>
-          Attendance is recorded by teachers. Review the records below, correct
-          a status when needed, or delete a record that should not exist.
+          {t("recordedByTeachersReview")}
         </EmptyHint>
       ) : null}
       {!isAdmin ? (
-      <SectionCard title="Record attendance" description="Add an attendance record for a student.">
+      <SectionCard title={t("recordAttendance")} description={t("addAnAttendanceRecordForA")}>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <FormSelect
-            label="Class"
+            label={t("class")}
             options={[{ label: "Select class", value: "" }, ...classes.map((c: any) => ({ label: `${c.name} · ${c.code ?? ""}`, value: c.id }))]}
             value={classId}
             onChange={(e: any) => {
@@ -115,7 +116,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
             }}
           />
           <FormSelect
-            label="Student"
+            label={t("student")}
             options={[
               { label: "Select student", value: "" },
               ...students
@@ -126,13 +127,13 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
             onChange={(e: any) => setStudentId(e.target.value)}
           />
           <FormField
-            label="Date"
+            label={t("date")}
             type="date"
             value={date}
             onChange={(e: any) => setDate(e.target.value)}
           />
           <FormSelect
-            label="Status"
+            label={t("status")}
             options={["PRESENT", "LATE", "ABSENT", "EXCUSED"].map((v) => ({ label: v, value: v }))}
             value={status}
             onChange={(e: any) => setStatus(e.target.value)}
@@ -144,7 +145,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
             disabled={submitting}
             onClick={async () => {
               if (!token || !classId || !studentId) {
-                setError("Class and student are required.");
+                setError(t("classAndStudentAreRequired"));
                 return;
               }
               setSubmitting(true);
@@ -152,35 +153,35 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
               try {
                 await attendanceApi.create(token, { classId, studentId, status, date });
                 await refresh();
-                setNotice("Attendance recorded.");
+                setNotice(t("attendanceRecorded"));
               } catch (e: any) {
-                setError(e?.message ?? "Failed to record attendance");
+                setError(e?.message ?? t("failedToRecordAttendance"));
               } finally {
                 setSubmitting(false);
               }
             }}
           >
-            {submitting ? "Saving…" : "Record attendance"}
+            {submitting ? "Saving…" : t("recordAttendance")}
           </ActionButton>
         </div>
       </SectionCard>
       ) : null}
       <SectionCard
-        title="Attendance records"
+        title={t("attendanceRecords")}
         description={
           isAdmin
-            ? "Records submitted by teachers."
-            : "Records for the classes you teach."
+            ? t("recordsSubmittedByTeachers")
+            : t("recordsForTheClassesYouTeach")
         }
         bodyClassName="p-0"
       >
-        <Toolbar placeholder="Filter by class…">
+        <Toolbar placeholder={t("filterByClass")}>
           <select
             value={filterClass}
             onChange={(e: any) => setFilterClass(e.target.value)}
             className="h-9 rounded-lg border border-line bg-surface px-3 text-xs"
           >
-            <option value="">All classes</option>
+            <option value="">{t("allClasses")}</option>
             {classes.map((c: any) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
@@ -189,19 +190,17 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
         <TableShell minWidth={700}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Student</th>
-              <th className="px-3 py-3 font-bold">Class</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-3 py-3 font-bold">Date</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("student")}</th>
+              <th className="px-3 py-3 font-bold">{t("class")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-3 py-3 font-bold">{t("date")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {filteredRecords.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-mute">
-                  No attendance records yet.
-                </td>
+                <td colSpan={5} className="px-5 py-8 text-center text-mute">{t("noAttendanceRecordsYet")}</td>
               </tr>
             ) : null}
             {filteredRecords.map((r: any) => (
@@ -228,9 +227,9 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
                       try {
                         await attendanceApi.remove(token, r.id);
                         await refresh();
-                        setNotice("Record deleted.");
+                        setNotice(t("recordDeleted"));
                       } catch (e: any) {
-                        setError(e?.message ?? "Failed to delete record");
+                        setError(e?.message ?? t("failedToDeleteRecord"));
                       }
                     }}
                   />
@@ -243,8 +242,8 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
 
       <FormModal
         open={editRecord !== null}
-        title="Edit attendance"
-        description="Correct the status for this dated record."
+        title={t("editAttendance")}
+        description={t("correctTheStatusForThisDated")}
         onClose={() => {
           if (!savingEdit) setEditRecord(null);
         }}
@@ -260,9 +259,9 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
             });
             await refresh();
             setEditRecord(null);
-            setNotice("Attendance updated.");
+            setNotice(t("attendanceUpdated"));
           } catch (editError: any) {
-            setError(editError?.message ?? "Failed to update attendance");
+            setError(editError?.message ?? t("failedToUpdateAttendance"));
           } finally {
             setSavingEdit(false);
           }
@@ -271,19 +270,19 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
         {editRecord ? (
           <div className="grid gap-3 text-sm">
             <p>
-              <span className="font-bold">Student:</span>{" "}
+              <span className="font-bold">{t("student2")}</span>{" "}
               {studentNameById.get(editRecord.studentId) ?? editRecord.studentId}
             </p>
             <p>
-              <span className="font-bold">Class:</span>{" "}
+              <span className="font-bold">{t("class2")}</span>{" "}
               {classNameById.get(editRecord.classId) ?? editRecord.classId}
             </p>
             <p>
-              <span className="font-bold">Date:</span>{" "}
+              <span className="font-bold">{t("date2")}</span>{" "}
               {new Date(editRecord.date).toLocaleDateString()}
             </p>
             <FormSelect
-              label="Status"
+              label={t("status")}
               options={["PRESENT", "LATE", "ABSENT", "EXCUSED"].map((value) => ({
                 label: value,
                 value,
@@ -300,6 +299,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
 }
 
 export function AdminAnnouncementsPage() {
+  const t = useTranslations("dashboard.announcements");
   const { accessToken: token } = useAuth();
   const [items, setItems] = useState<any[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -332,11 +332,11 @@ export function AdminAnnouncementsPage() {
 
   async function handleCreate() {
     if (!token || title.trim().length < 2 || body.trim().length < 2) {
-      setError("Title and body are required.");
+      setError(t("titleAndBodyAreRequired"));
       return;
     }
     if (audience === "CLASS" && !classId) {
-      setError("Choose a class for this announcement.");
+      setError(t("chooseAClassForThisAnnouncement"));
       return;
     }
     setSubmitting(true);
@@ -353,17 +353,17 @@ export function AdminAnnouncementsPage() {
       setAudience("ALL");
       setClassId("");
       await refresh();
-      setNotice("Announcement posted.");
+      setNotice(t("announcementPosted"));
       setModalOpen(false);
     } catch (e: any) {
-      setError(e?.message ?? "Failed to post announcement");
+      setError(e?.message ?? t("failedToPostAnnouncement"));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <RoleDashboardPage role={ADMIN_ROLE} title="Announcements" subtitle="School announcements.">
+    <RoleDashboardPage role={ADMIN_ROLE} title={t("announcements")} subtitle={t("schoolAnnouncements")}>
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       <div className="flex items-center gap-4 mb-4">
@@ -371,26 +371,22 @@ export function AdminAnnouncementsPage() {
           icon="plus"
           onClick={() => setModalOpen(true)}
           disabled={submitting}
-        >
-          Post announcement
-        </ActionButton>
+        >{t("postAnnouncement")}</ActionButton>
       </div>
-      <SectionCard title="Announcements" description="All announcements." bodyClassName="p-0">
+      <SectionCard title={t("announcements")} description={t("allAnnouncements")} bodyClassName="p-0">
         <TableShell minWidth={600}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Title</th>
-              <th className="px-3 py-3 font-bold">Audience</th>
-              <th className="px-3 py-3 font-bold">Body</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("title")}</th>
+              <th className="px-3 py-3 font-bold">{t("audience")}</th>
+              <th className="px-3 py-3 font-bold">{t("body")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-mute">
-                  No announcements yet.
-                </td>
+                <td colSpan={4} className="px-5 py-8 text-center text-mute">{t("noAnnouncementsYet")}</td>
               </tr>
             ) : null}
             {items.map((a: any) => (
@@ -399,11 +395,11 @@ export function AdminAnnouncementsPage() {
                 <td className="px-3 py-3">
                   <Badge tone={a.audience === "CLASS" ? "violet" : a.audience === "ALL" ? "brand" : "neutral"}>
                     {a.audience === "CLASS"
-                      ? classes.find((c: any) => c.id === a.classId)?.name ?? "Class"
+                      ? classes.find((c: any) => c.id === a.classId)?.name ?? t("class")
                       : a.audience === "STUDENTS"
-                        ? "Students"
+                        ? t("students")
                         : a.audience === "TEACHERS"
-                          ? "Teachers"
+                          ? t("teachers")
                           : "Everyone"}
                   </Badge>
                 </td>
@@ -417,9 +413,9 @@ export function AdminAnnouncementsPage() {
                       try {
                         await announcementsApi.remove(token, a.id);
                         await refresh();
-                        setNotice("Announcement deleted.");
+                        setNotice(t("announcementDeleted"));
                       } catch (e: any) {
-                        setError(e?.message ?? "Failed to delete announcement");
+                        setError(e?.message ?? t("failedToDeleteAnnouncement"));
                       }
                     }}
                   />
@@ -431,30 +427,30 @@ export function AdminAnnouncementsPage() {
       </SectionCard>
       <FormModal
         open={modalOpen}
-        title="Post announcement"
-        description="Create a new school announcement."
+        title={t("postAnnouncement")}
+        description={t("createANewSchoolAnnouncement")}
         onClose={() => setModalOpen(false)}
         onSubmit={handleCreate}
         submitting={submitting}
         submitLabel="Post"
-        cancelLabel="Cancel"
+        cancelLabel={t("cancel")}
       >
         <div className="grid gap-3">
-          <FormField label="Title" value={title} onChange={(e: any) => setTitle(e.target.value)} />
+          <FormField label={t("title")} value={title} onChange={(e: any) => setTitle(e.target.value)} />
           <FormSelect
-            label="Audience"
+            label={t("audience")}
             options={[
-              { label: "Everyone in the school", value: "ALL" },
+              { label: t("everyoneInTheSchool"), value: "ALL" },
               { label: "All students", value: "STUDENTS" },
               { label: "All teachers", value: "TEACHERS" },
-              { label: "One class only", value: "CLASS" },
+              { label: t("oneClassOnly"), value: "CLASS" },
             ]}
             value={audience}
             onChange={(e: any) => setAudience(e.target.value)}
           />
           {audience === "CLASS" ? (
             <FormSelect
-              label="Class"
+              label={t("class")}
               options={[
                 { label: "Select class", value: "" },
                 ...classes.map((c: any) => ({
@@ -467,7 +463,7 @@ export function AdminAnnouncementsPage() {
               required
             />
           ) : null}
-          <FormTextarea label="Body" value={body} onChange={(e: any) => setBody(e.target.value)} />
+          <FormTextarea label={t("body")} value={body} onChange={(e: any) => setBody(e.target.value)} />
         </div>
       </FormModal>
     </RoleDashboardPage>
@@ -475,6 +471,7 @@ export function AdminAnnouncementsPage() {
 }
 
 export function AdminAnalyticsPage() {
+  const t = useTranslations("dashboard.analytics");
   const { accessToken: token } = useAuth();
   const [overview, setOverview] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -484,17 +481,17 @@ export function AdminAnalyticsPage() {
     analyticsApi
       .overview(token)
       .then((res: any) => setOverview(res ?? null))
-      .catch(() => setError("Failed to load analytics"));
+      .catch(() => setError(t("failedToLoadAnalytics")));
   }, [token]);
 
   const entries = overview ? Object.entries(overview) : [];
 
   return (
-    <RoleDashboardPage role={ADMIN_ROLE} title="Analytics" subtitle="School analytics.">
+    <RoleDashboardPage role={ADMIN_ROLE} title={t("analytics")} subtitle={t("schoolAnalytics")}>
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {entries.length === 0 ? (
-          <EmptyHint>No analytics data yet.</EmptyHint>
+          <EmptyHint>{t("noAnalyticsDataYet")}</EmptyHint>
         ) : (
           entries.map(([key, value]) => (
             <StatCard
@@ -524,6 +521,7 @@ export function AdminCustomPricingPage() {
 }
 
 export function AdminProfilePage() {
+  const t = useTranslations("dashboard.profile");
   const { accessToken: token, user, updateUser } = useAuth();
   const toast = useToast();
   const [loading, setLoading] = useState(true);
@@ -556,12 +554,12 @@ export function AdminProfilePage() {
       setLogoInfo(
         `${compressed.width}×${compressed.height} · ${formatBytes(compressed.size)}`,
       );
-      toast.success("Logo uploaded.");
+      toast.success(t("logoUploaded"));
     } catch (error) {
       toast.error(
         error instanceof ImageCompressionError
           ? error.message
-          : "Failed to upload logo.",
+          : t("failedToUploadLogo"),
       );
     } finally {
       setUploading(false);
@@ -581,7 +579,7 @@ export function AdminProfilePage() {
   async function handleSave() {
     if (!token) return;
     if (form.name.trim().length < 2) {
-      toast.error("Institution name must be at least 2 characters.");
+      toast.error(t("institutionNameMustBeAtLeast"));
       return;
     }
     setSaving(true);
@@ -607,9 +605,9 @@ export function AdminProfilePage() {
       savedRef.current = snapshot;
       setForm(snapshot.form);
       if (user) updateUser({ ...user, schoolName: snapshot.form.name });
-      toast.success("Institution profile saved.");
+      toast.success(t("institutionProfileSaved"));
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to save profile.");
+      toast.error(e?.message ?? t("failedToSaveProfile"));
     } finally {
       setSaving(false);
     }
@@ -656,7 +654,7 @@ export function AdminProfilePage() {
         setLogoPreview(nextLogo);
         savedRef.current = { form: next, logoUrl: nextLogo };
       } catch {
-        if (!cancelled) toast.error("Failed to load institution profile.");
+        if (!cancelled) toast.error(t("failedToLoadInstitutionProfile"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -671,11 +669,11 @@ export function AdminProfilePage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Institution profile"
-      subtitle="Manage how your school appears across LerniaLMS."
+      title={t("institutionProfile")}
+      subtitle={t("manageHowYourSchoolAppearsAcross")}
     >
       {loading ? (
-        <p className="text-sm text-mute">Loading institution profile…</p>
+        <p className="text-sm text-mute">{t("loadingInstitutionProfile")}</p>
       ) : (
         <div className="grid gap-6">
           <section className="panel overflow-hidden rounded-2xl shadow">
@@ -687,11 +685,11 @@ export function AdminProfilePage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={logoPreview}
-                      alt="Institution logo"
+                      alt={t("institutionLogo")}
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <Icon name="school" className="h-9 w-9" />
+                    <Icon name={"school"} className="h-9 w-9" />
                   )}
                 </div>
                 <div className="pb-1">
@@ -699,7 +697,7 @@ export function AdminProfilePage() {
                   <p className="mt-0.5 text-sm text-mute">
                     {form.address || form.city
                       ? [form.address, form.city].filter(Boolean).join(", ")
-                      : "Add an address so students and parents can find you."}
+                      : t("addAnAddressSoStudentsAnd")}
                   </p>
                   <p className="mt-1 text-[11px] text-mute">
                     {logoInfo ||
@@ -726,9 +724,7 @@ export function AdminProfilePage() {
                       setLogoPreview(null);
                       setLogoInfo("");
                     }}
-                  >
-                    Remove
-                  </button>
+                  >{t("remove")}</button>
                 ) : null}
                 <input
                   ref={logoInputRef}
@@ -744,55 +740,55 @@ export function AdminProfilePage() {
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="grid gap-6">
               <SectionCard
-                title="Institution details"
-                description="The name and description shown to your school community."
+                title={t("institutionDetails")}
+                description={t("theNameAndDescriptionShownTo")}
               >
                 <div className="grid gap-5">
                   <FormField
-                    label="Institution name"
+                    label={t("institutionName")}
                     value={form.name}
                     onChange={(e: any) => setForm({ ...form, name: e.target.value })}
-                    placeholder="e.g. Lernia International School"
+                    placeholder={t("eGLerniaInternationalSchool")}
                   />
                   <FormTextarea
-                    label="Bio / description"
+                    label={t("bioDescription")}
                     value={form.bio}
                     onChange={(e: any) => setForm({ ...form, bio: e.target.value })}
-                    placeholder="Short description of your institution"
+                    placeholder={t("shortDescriptionOfYourInstitution")}
                     rows={4}
                   />
                 </div>
               </SectionCard>
 
               <SectionCard
-                title="Contact information"
-                description="How parents and staff can reach the institution."
+                title={t("contactInformation")}
+                description={t("howParentsAndStaffCanReach")}
               >
                 <div className="grid gap-5 sm:grid-cols-2">
                   <FormField
-                    label="Email"
+                    label={t("email")}
                     type="email"
                     value={form.email}
                     onChange={(e: any) => setForm({ ...form, email: e.target.value })}
                     placeholder="school@example.com"
                   />
                   <FormField
-                    label="Phone"
+                    label={t("phone")}
                     value={form.phone}
                     onChange={(e: any) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+62 21 1234 5678"
                   />
                   <FormField
-                    label="Address"
+                    label={t("address")}
                     value={form.address}
                     onChange={(e: any) => setForm({ ...form, address: e.target.value })}
-                    placeholder="Street and number"
+                    placeholder={t("streetAndNumber")}
                   />
                   <FormField
-                    label="City"
+                    label={t("city")}
                     value={form.city}
                     onChange={(e: any) => setForm({ ...form, city: e.target.value })}
-                    placeholder="City"
+                    placeholder={t("city")}
                   />
                 </div>
               </SectionCard>
@@ -800,12 +796,12 @@ export function AdminProfilePage() {
 
             <div className="grid gap-6">
               <SectionCard
-                title="Academic period"
-                description="Shown on reports and dashboards."
+                title={t("academicPeriod")}
+                description={t("shownOnReportsAndDashboards")}
               >
                 <div className="grid gap-5">
                   <FormField
-                    label="Academic year"
+                    label={t("academicYear")}
                     value={form.academicYear}
                     onChange={(e: any) =>
                       setForm({ ...form, academicYear: e.target.value })
@@ -813,7 +809,7 @@ export function AdminProfilePage() {
                     placeholder="2026/2027"
                   />
                   <FormSelect
-                    label="Semester"
+                    label={t("semester")}
                     options={[
                       { label: "Odd", value: "Odd" },
                       { label: "Even", value: "Even" },
@@ -824,26 +820,26 @@ export function AdminProfilePage() {
                 </div>
               </SectionCard>
 
-              <SectionCard title="At a glance" description="Institution summary.">
+              <SectionCard title={t("atAGlance")} description={t("institutionSummary")}>
                 <dl className="grid gap-3 text-sm">
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-mute">Name</dt>
+                    <dt className="text-mute">{t("name")}</dt>
                     <dd className="text-right font-semibold">{form.name || "—"}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-mute">Contact</dt>
+                    <dt className="text-mute">{t("contact")}</dt>
                     <dd className="text-right font-semibold">
                       {form.email || form.phone || "—"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-mute">Academic period</dt>
+                    <dt className="text-mute">{t("academicPeriod")}</dt>
                     <dd className="text-right font-semibold">
                       {form.academicYear} · {form.semester}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-mute">Logo</dt>
+                    <dt className="text-mute">{t("logo")}</dt>
                     <dd className="text-right font-semibold">
                       {logoUrl ? "Uploaded" : "Not set"}
                     </dd>
@@ -854,18 +850,14 @@ export function AdminProfilePage() {
           </div>
 
           <div className="panel sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-5 py-4 shadow-lg">
-            <p className="text-xs text-mute">
-              Changes apply to everyone in your institution.
-            </p>
+            <p className="text-xs text-mute">{t("changesApplyToEveryoneInYour")}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 className="btn btn-o px-4 py-2.5 text-sm"
                 onClick={resetForm}
                 disabled={saving}
-              >
-                Cancel
-              </button>
+              >{t("cancel")}</button>
               <button
                 type="button"
                 className="btn btn-p px-4 py-2.5 text-sm"
@@ -883,6 +875,7 @@ export function AdminProfilePage() {
 }
 
 export function AdminSettingsPage() {
+  const t = useTranslations("dashboard.settings");
   const { accessToken: token, user, updateUser, logout } = useAuth();
   const toast = useToast();
   const [name, setName] = useState(user?.name ?? "");
@@ -954,12 +947,12 @@ export function AdminSettingsPage() {
       setAvatarPreview(compressed.dataUrl);
       setAvatarUrl(uploaded.url);
       setAvatarInfo(`${compressed.width}×${compressed.height} · ${formatBytes(compressed.size)}`);
-      toast.success("Photo uploaded.");
+      toast.success(t("photoUploaded"));
     } catch (caught) {
       toast.error(
         caught instanceof ImageCompressionError
           ? caught.message
-          : "This image could not be processed. Please choose another file.",
+          : t("thisImageCouldNotBeProcessed"),
       );
     } finally {
       setUploading(false);
@@ -980,7 +973,7 @@ export function AdminSettingsPage() {
   async function saveProfile() {
     if (!token) return;
     if (name.trim().length < 2) {
-      toast.error("Full name must be at least 2 characters.");
+      toast.error(t("fullNameMustBeAtLeast"));
       return;
     }
     setSaving(true);
@@ -992,9 +985,9 @@ export function AdminSettingsPage() {
       if (user) {
         updateUser({ ...user, name: name.trim(), avatarUrl });
       }
-      toast.success("Settings saved.");
+      toast.success(t("settingsSaved"));
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to save settings.");
+      toast.error(e?.message ?? t("failedToSaveSettings"));
     } finally {
       setSaving(false);
     }
@@ -1003,11 +996,11 @@ export function AdminSettingsPage() {
   async function changePasswordSubmit() {
     if (!token) return;
     if (password.newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters.");
+      toast.error(t("newPasswordMustBeAtLeast"));
       return;
     }
     if (password.newPassword !== password.confirmPassword) {
-      toast.error("New password and confirmation do not match.");
+      toast.error(t("newPasswordAndConfirmationDoNot"));
       return;
     }
     setPasswordSaving(true);
@@ -1018,9 +1011,9 @@ export function AdminSettingsPage() {
         confirmPassword: password.confirmPassword,
       });
       setPassword({ currentPassword: "", newPassword: "", confirmPassword: "" });
-      toast.success("Password updated.");
+      toast.success(t("passwordUpdated"));
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to update password.");
+      toast.error(e?.message ?? t("failedToUpdatePassword"));
     } finally {
       setPasswordSaving(false);
     }
@@ -1029,8 +1022,8 @@ export function AdminSettingsPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Admin settings"
-      subtitle="Manage your administrator account and security."
+      title={t("adminSettings")}
+      subtitle={t("manageYourAdministratorAccountAndSecurity")}
     >
       <div className="grid gap-6">
         <section className="panel overflow-hidden rounded-2xl shadow">
@@ -1068,7 +1061,7 @@ export function AdminSettingsPage() {
                 className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs disabled:opacity-60"
               >
                 <Icon name="upload" className="h-3.5 w-3.5" />
-                {uploading ? "Uploading…" : "Upload photo"}
+                {uploading ? "Uploading…" : t("uploadPhoto")}
               </button>
               {avatarPreview ? (
                 <button
@@ -1079,9 +1072,7 @@ export function AdminSettingsPage() {
                     setAvatarPreview(null);
                     setAvatarInfo("");
                   }}
-                >
-                  Remove
-                </button>
+                >{t("remove")}</button>
               ) : null}
               <input
                 ref={avatarInputRef}
@@ -1096,27 +1087,27 @@ export function AdminSettingsPage() {
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
           <SectionCard
-            title="Personal information"
-            description="This is how your name and photo appear in the dashboard."
+            title={t("personalInformation")}
+            description={t("thisIsHowYourNameAnd")}
           >
             <div className="grid gap-5">
               <FormField
-                label="Full name"
+                label={t("fullName")}
                 value={name}
                 onChange={(e: any) => setName(e.target.value)}
-                placeholder="Your full name"
+                placeholder={t("yourFullName")}
               />
               <FormField
-                label="Email"
+                label={t("email")}
                 value={user?.email ?? ""}
                 readOnly
-                hint="Email changes are handled by your institution administrator."
+                hint={t("emailChangesAreHandledByYour")}
               />
               <FormTextarea
-                label="Address"
+                label={t("address")}
                 value={address}
                 onChange={(e: any) => setAddress(e.target.value)}
-                placeholder="Your address"
+                placeholder={t("yourAddress")}
                 rows={3}
               />
               <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
@@ -1125,9 +1116,7 @@ export function AdminSettingsPage() {
                   className="btn btn-o px-4 py-2.5 text-sm"
                   onClick={resetProfile}
                   disabled={saving}
-                >
-                  Cancel
-                </button>
+                >{t("cancel")}</button>
                 <button
                   type="button"
                   className="btn btn-p px-4 py-2.5 text-sm"
@@ -1141,32 +1130,32 @@ export function AdminSettingsPage() {
           </SectionCard>
 
           <div className="grid gap-6">
-            <SectionCard title="Account" description="Account summary.">
+            <SectionCard title={t("account")} description={t("accountSummary")}>
               <dl className="grid gap-3 text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-mute">Role</dt>
+                  <dt className="text-mute">{t("role")}</dt>
                   <dd className="font-semibold">{user?.role ?? "ADMIN"}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-mute">Institution</dt>
+                  <dt className="text-mute">{t("institution")}</dt>
                   <dd className="text-right font-semibold">
                     {user?.schoolName || "—"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-mute">Photo</dt>
+                  <dt className="text-mute">{t("photo")}</dt>
                   <dd className="font-semibold">{avatarUrl ? "Uploaded" : "Not set"}</dd>
                 </div>
               </dl>
             </SectionCard>
 
             <SectionCard
-              title="Change password"
-              description="Use at least 8 characters."
+              title={t("changePassword")}
+              description={t("useAtLeast8Characters")}
             >
               <div className="grid gap-5">
                 <PasswordField
-                  label="Current password"
+                  label={t("currentPassword")}
                   value={password.currentPassword}
                   autoComplete="current-password"
                   onChange={(e) =>
@@ -1174,16 +1163,16 @@ export function AdminSettingsPage() {
                   }
                 />
                 <PasswordField
-                  label="New password"
+                  label={t("newPassword")}
                   value={password.newPassword}
                   autoComplete="new-password"
-                  hint="Use at least 8 characters."
+                  hint={t("useAtLeast8Characters")}
                   onChange={(e) =>
                     setPassword({ ...password, newPassword: e.target.value })
                   }
                 />
                 <PasswordField
-                  label="Confirm new password"
+                  label={t("confirmNewPassword")}
                   value={password.confirmPassword}
                   autoComplete="new-password"
                   onChange={(e) =>
@@ -1204,12 +1193,12 @@ export function AdminSettingsPage() {
           </div>
         </div>
 
-        <SectionCard title="Danger zone" description="Delete your admin account.">
+        <SectionCard title={t("dangerZone")} description={t("deleteYourAdminAccount")}>
           <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-4">
             <p className="text-sm font-semibold text-red-600">
               {isOnlyAdmin
-                ? "You are the only admin. Deleting your account will also delete the school and all of its data."
-                : "Deleting your account will remove your admin access."}
+                ? t("youAreTheOnlyAdminDeleting")
+                : t("deletingYourAccountWillRemoveYour")}
             </p>
             <button
               type="button"
@@ -1220,9 +1209,7 @@ export function AdminSettingsPage() {
               }}
               className="btn mt-3 border border-red-500/50 bg-surface px-3 py-2 text-xs font-semibold text-red-600 hover:border-red-500 hover:bg-red-500/5 hover:text-red-700"
             >
-              <Icon name="trash" className="h-3.5 w-3.5" />
-              Delete account
-            </button>
+              <Icon name="trash" className="h-3.5 w-3.5" />{t("deleteAccount")}</button>
           </div>
         </SectionCard>
       </div>
@@ -1230,21 +1217,18 @@ export function AdminSettingsPage() {
       <ConfirmModal
         open={deleteOpen}
         variant="danger"
-        title="Delete your account?"
+        title={t("deleteYourAccount")}
         description={
           <>
             <p>
               {isOnlyAdmin
-                ? "This will permanently delete your account and the entire school, including all students, teachers, and data. This cannot be undone."
-                : "This will permanently delete your account. This cannot be undone."}
+                ? t("thisWillPermanentlyDeleteYourAccount")
+                : t("thisWillPermanentlyDeleteYourAccount2")}
             </p>
-            <p className="mt-2">
-              Enter your password to confirm that you want to delete this
-              account.
-            </p>
+            <p className="mt-2">{t("enterYourPasswordToConfirmThat")}</p>
           </>
         }
-        confirmLabel="Delete account"
+        confirmLabel={t("deleteAccount")}
         loading={deleting}
         onClose={() => {
           if (!deleting) {
@@ -1265,14 +1249,14 @@ export function AdminSettingsPage() {
             await authApi.deleteMe(token, deletePassword);
             await logout?.();
           } catch (e: any) {
-            setDeleteError(e?.message ?? "Failed to delete account.");
+            setDeleteError(e?.message ?? t("failedToDeleteAccount"));
           } finally {
             setDeleting(false);
           }
         }}
       >
         <label className="block">
-          <span className="mb-2 block text-sm font-medium">Password</span>
+          <span className="mb-2 block text-sm font-medium">{t("password")}</span>
           <input
             type="password"
             value={deletePassword}
@@ -1280,7 +1264,7 @@ export function AdminSettingsPage() {
               setDeletePassword(e.target.value);
               setDeleteError(null);
             }}
-            placeholder="Enter your current password"
+            placeholder={t("enterYourCurrentPassword")}
             autoComplete="current-password"
             disabled={deleting}
             className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-red-500/30 disabled:opacity-60"
@@ -1297,6 +1281,7 @@ export function AdminSettingsPage() {
 }
 
 export function AdminPlanPage() {
+  const t = useTranslations("dashboard.plan");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [plans, setPlans] = useState<ApiPlan[]>([]);
@@ -1423,7 +1408,7 @@ export function AdminPlanPage() {
       setRedeemCode("");
       setRedeemPreview(result);
     } catch (error: any) {
-      setRedeemError(error?.message ?? "Failed to apply this code.");
+      setRedeemError(error?.message ?? t("failedToApplyThisCode"));
     } finally {
       setRedeemingCode(false);
     }
@@ -1444,7 +1429,7 @@ export function AdminPlanPage() {
           result?.subscription ?? (await subscriptionsApi.current(token)),
         );
         setRedeemPreview(null);
-        toast.success("Your custom plan is now active.");
+        toast.success(t("yourCustomPlanIsNowActive"));
         return;
       }
 
@@ -1497,7 +1482,7 @@ export function AdminPlanPage() {
         });
       });
     } catch (error: any) {
-      setRedeemError(error?.message ?? "Failed to start the payment.");
+      setRedeemError(error?.message ?? t("failedToStartThePayment"));
     } finally {
       setPayingCustom(false);
     }
@@ -1533,7 +1518,7 @@ export function AdminPlanPage() {
               setSubscription(
                 result?.subscription ?? (await subscriptionsApi.current(token)),
               );
-              toast.success("Payment successful. Your plan is now active.");
+              toast.success(t("paymentSuccessfulYourPlanIsNow"));
               resolve();
             } catch (error) {
               reject(error);
@@ -1554,7 +1539,7 @@ export function AdminPlanPage() {
         });
       });
     } catch (error: any) {
-      toast.error(error?.message ?? "Failed to process the payment.");
+      toast.error(error?.message ?? t("failedToProcessThePayment"));
       await refreshSubscription();
     } finally {
       setSubscribingId(null);
@@ -1599,13 +1584,13 @@ export function AdminPlanPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Plans & billing"
-      subtitle="Choose the plan that fits your school. Plans are managed by the LerniaLMS team."
+      title={t("plansBilling")}
+      subtitle={t("chooseThePlanThatFitsYour")}
     >
       <div className="grid gap-6">
         <SectionCard
-          title="Current subscription"
-          description="Your school's active plan and limits."
+          title={t("currentSubscription")}
+          description={t("yourSchoolSActivePlanAnd")}
         >
           {currentPlan ? (
             <div className="grid gap-5">
@@ -1622,14 +1607,14 @@ export function AdminPlanPage() {
                   <p className="text-sm font-bold">
                     {subscription?.status ?? "ACTIVE"}
                   </p>
-                  <p className="text-xs text-mute">status</p>
+                  <p className="text-xs text-mute">{t("statusLabel")}</p>
                 </div>
                 <div>
                   <p className="text-sm font-bold">
                     {currentPlan.cycle ?? "—"} month
                     {currentPlan.cycle === "1" ? "" : "s"}
                   </p>
-                  <p className="text-xs text-mute">billing cycle</p>
+                  <p className="text-xs text-mute">{t("billingCycle")}</p>
                 </div>
                 <div>
                   <p className="text-sm font-bold">
@@ -1640,7 +1625,7 @@ export function AdminPlanPage() {
                         )
                       : "—"}
                   </p>
-                  <p className="text-xs text-mute">active until</p>
+                  <p className="text-xs text-mute">{t("activeUntil")}</p>
                 </div>
               </div>
 
@@ -1673,25 +1658,25 @@ export function AdminPlanPage() {
               </p>
             </div>
           ) : (
-            <EmptyHint>No active subscription yet. Choose a plan below.</EmptyHint>
+            <EmptyHint>{t("noActiveSubscriptionYetChooseA")}</EmptyHint>
           )}
         </SectionCard>
 
         <SectionCard
           id="redeem-code"
-          title="Apply custom pricing code"
-          description="Enter your approved 6-digit code to review the custom plan and continue to payment."
+          title={t("applyCustomPricingCode")}
+          description={t("enterYourApproved6DigitCode")}
         >
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <FormField
-              label="Custom pricing code"
+              label={t("customPricingCode")}
               value={redeemCode}
               onChange={(e: any) => {
                 setRedeemCode(e.target.value.replace(/\D/g, "").slice(0, 6));
                 setRedeemError(null);
                 setRedeemPreview(null);
               }}
-              placeholder="e.g. 483920"
+              placeholder={t("exampleCode")}
               disabled={redeemingCode || payingCustom}
             />
             <button
@@ -1706,9 +1691,7 @@ export function AdminPlanPage() {
             </button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-mute">
-            Codes are exactly 6 digits and can only be used once. Applying a
-            code shows the approved plan first; your plan is activated only
-            after payment succeeds.
+            {t("codesAreExactly6Digits")}
           </p>
           {redeemError ? (
             <p className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
@@ -1720,9 +1703,7 @@ export function AdminPlanPage() {
             <div className="mt-4 overflow-hidden rounded-2xl border border-brand/30">
               <div className="flex flex-wrap items-start justify-between gap-3 bg-brand/5 px-4 py-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-brand">
-                    Approved custom plan
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-brand">{t("approvedCustomPlan")}</p>
                   <p className="mt-0.5 text-base font-bold">
                     {previewPlan.name}
                   </p>
@@ -1735,39 +1716,29 @@ export function AdminPlanPage() {
                   onClick={() => setRedeemPreview(null)}
                   disabled={payingCustom}
                   className="text-xs font-bold text-mute hover:text-ink disabled:opacity-50"
-                >
-                  Cancel
-                </button>
+                >{t("cancel")}</button>
               </div>
               <div className="grid gap-px bg-line sm:grid-cols-2">
                 <div className="bg-surface px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Students
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("students")}</p>
                   <p className="mt-0.5 text-sm font-bold">
                     {previewPlan.maxStudents}
                   </p>
                 </div>
                 <div className="bg-surface px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Teachers
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("teachers")}</p>
                   <p className="mt-0.5 text-sm font-bold">
                     {previewPlan.maxTeachers}
                   </p>
                 </div>
                 <div className="bg-surface px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Billing cycle
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("billingCycle2")}</p>
                   <p className="mt-0.5 text-sm font-bold">
                     {previewMonths} month{previewMonths === 1 ? "" : "s"}
                   </p>
                 </div>
                 <div className="bg-surface px-4 py-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Price per student
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("pricePerStudent")}</p>
                   <p className="mt-0.5 text-sm font-bold">
                     Rp{previewUnitPrice.toLocaleString("id-ID")}
                   </p>
@@ -1775,9 +1746,7 @@ export function AdminPlanPage() {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-4">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-                    Total payment
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("totalPayment")}</p>
                   <p className="text-xl font-bold">
                     Rp{previewTotal.toLocaleString("id-ID")}
                   </p>
@@ -1792,28 +1761,24 @@ export function AdminPlanPage() {
                   disabled={payingCustom || previewTotal <= 0}
                   className="btn btn-p px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {payingCustom ? "Opening payment…" : "Continue to payment"}
+                  {payingCustom ? "Opening payment…" : t("continueToPayment")}
                 </button>
               </div>
-              <p className="border-t border-line bg-alt/40 px-4 py-2.5 text-[11px] text-mute">
-                Your current plan stays active until this payment is completed.
-              </p>
+              <p className="border-t border-line bg-alt/40 px-4 py-2.5 text-[11px] text-mute">{t("yourCurrentPlanStaysActiveUntil")}</p>
             </div>
           ) : null}
         </SectionCard>
 
         <SectionCard
-          title="Available plans"
-          description="Prices are per student. Custom plans are arranged separately with our team."
+          title={t("availablePlans")}
+          description={t("pricesArePerStudentCustomPlans")}
         >
           {loading ? (
-            <p className="text-sm text-mute">Loading plans…</p>
+            <p className="text-sm text-mute">{t("loadingPlans")}</p>
           ) : (
             <>
               {plansError ? (
-                <p className="mb-4 text-sm text-red-500">
-                  Could not load plans. Please refresh the page and try again.
-                </p>
+                <p className="mb-4 text-sm text-red-500">{t("couldNotLoadPlansPleaseRefresh")}</p>
               ) : null}
               <PlanCarousel
                 plans={allPlans}
@@ -1861,7 +1826,7 @@ export function AdminPlanPage() {
 
       <FormModal
         open={payPlan !== null}
-        title="Choose billing period"
+        title={t("chooseBillingPeriod")}
         description={
           payPlan
             ? `Select the billing period for ${payPlan.name}. Tax and discounts are applied before payment.`
@@ -1869,7 +1834,7 @@ export function AdminPlanPage() {
         }
         onClose={() => setPayPlan(null)}
         size="md"
-        submitLabel="Continue to payment"
+        submitLabel={t("continueToPayment")}
         submitting={subscribingId !== null}
         onSubmit={async () => {
           if (!payPlan) return;
@@ -1910,23 +1875,23 @@ export function AdminPlanPage() {
             {paySummary ? (
               <div className="rounded-xl border border-line bg-alt/40 p-4 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-mute">Subtotal</span>
+                  <span className="text-mute">{t("subtotal")}</span>
                   <span className="font-semibold">{rupiah(paySummary.subtotal)}</span>
                 </div>
                 {payPlan.discountPercentage ? (
                   <div className="mt-1 flex items-center justify-between">
-                    <span className="text-mute">Discount</span>
+                    <span className="text-mute">{t("discount")}</span>
                     <span className="font-semibold">−{rupiah(paySummary.discount)}</span>
                   </div>
                 ) : null}
                 {payPlan.taxPercentage ? (
                   <div className="mt-1 flex items-center justify-between">
-                    <span className="text-mute">Tax</span>
+                    <span className="text-mute">{t("tax")}</span>
                     <span className="font-semibold">+{rupiah(paySummary.tax)}</span>
                   </div>
                 ) : null}
                 <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm font-bold">
-                  <span>Total</span>
+                  <span>{t("total")}</span>
                   <span>{rupiah(paySummary.total)}</span>
                 </div>
                 <div className="mt-2 text-[11px] text-mute">
@@ -1972,6 +1937,7 @@ function paymentStatusMeta(status: string): PaymentStatusMeta {
 }
 
 export function AdminPaymentsPage() {
+  const t = useTranslations("dashboard.payments");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [items, setItems] = useState<PaymentHistoryItem[]>([]);
@@ -1996,7 +1962,7 @@ export function AdminPaymentsPage() {
     } catch (error: any) {
       setItems([]);
       setFailedToLoad(true);
-      toast.error(error?.message ?? "Failed to load payment history.");
+      toast.error(error?.message ?? t("failedToLoadPaymentHistory"));
     } finally {
       setLoading(false);
     }
@@ -2051,7 +2017,7 @@ export function AdminPaymentsPage() {
   async function payNow(item: PaymentHistoryItem) {
     if (!token || !item.orderId || !item.planId) return;
     if (item.expiresAt && new Date(item.expiresAt).getTime() <= Date.now()) {
-      toast.warning("This payment has expired. Please choose the plan again.");
+      toast.warning(t("thisPaymentHasExpiredPleaseChoose"));
       return;
     }
 
@@ -2081,7 +2047,7 @@ export function AdminPaymentsPage() {
                 orderId as string,
                 item.months ?? undefined,
               );
-              toast.success("Payment successful.");
+              toast.success(t("paymentSuccessful"));
               await refresh();
               resolve();
             } catch (error) {
@@ -2102,7 +2068,7 @@ export function AdminPaymentsPage() {
         });
       });
     } catch (error: any) {
-      toast.error(error?.message ?? "Failed to process the payment.");
+      toast.error(error?.message ?? t("failedToProcessThePayment"));
       await refresh();
     } finally {
       setPayingOrderId(null);
@@ -2131,33 +2097,29 @@ export function AdminPaymentsPage() {
           : failed;
 
   const filters = [
-    { key: "ALL" as const, label: "All", count: items.length },
-    { key: "PAID" as const, label: "Paid", count: paid.length },
-    { key: "PENDING" as const, label: "Pending", count: pending.length },
+    { key: "ALL" as const, label: t("all"), count: items.length },
+    { key: "PAID" as const, label: t("paid"), count: paid.length },
+    { key: "PENDING" as const, label: t("pending"), count: pending.length },
     { key: "FAILED" as const, label: "Failed", count: failed.length },
   ];
 
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Payments & transactions"
-      subtitle="Payment history, pending charges and paid invoices for your school."
+      title={t("paymentsTransactions")}
+      subtitle={t("paymentHistoryPendingChargesAndPaid")}
     >
       <div className="grid gap-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div className="panel rounded-2xl p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-mute">
-              Total paid
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-mute">{t("totalPaid")}</p>
             <p className="f mt-2 text-2xl font-bold">{rupiah(paidTotal)}</p>
             <p className="mt-1 text-[11px] text-mute">
               {paid.length} paid transaction{paid.length === 1 ? "" : "s"}
             </p>
           </div>
           <div className="panel rounded-2xl p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-mute">
-              Pending
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-mute">{t("pending")}</p>
             <p className="f mt-2 text-2xl font-bold text-sun">
               {rupiah(pendingTotal)}
             </p>
@@ -2166,28 +2128,22 @@ export function AdminPaymentsPage() {
             </p>
           </div>
           <div className="panel rounded-2xl p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-mute">
-              Failed / expired
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-mute">{t("failedExpired")}</p>
             <p className="f mt-2 text-2xl font-bold text-red-600">
               {failed.length}
             </p>
-            <p className="mt-1 text-[11px] text-mute">
-              Transactions that did not complete
-            </p>
+            <p className="mt-1 text-[11px] text-mute">{t("transactionsThatDidNotComplete")}</p>
           </div>
           <div className="panel rounded-2xl p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-mute">
-              Transactions
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-mute">{t("transactions")}</p>
             <p className="f mt-2 text-2xl font-bold">{items.length}</p>
-            <p className="mt-1 text-[11px] text-mute">All payment records</p>
+            <p className="mt-1 text-[11px] text-mute">{t("allPaymentRecords")}</p>
           </div>
         </div>
 
         <SectionCard
-          title="Payment history"
-          description="Every Midtrans payment and invoice for your institution."
+          title={t("paymentHistory")}
+          description={t("everyMidtransPaymentAndInvoiceFor")}
           bodyClassName="p-0"
           action={
             <button
@@ -2228,23 +2184,19 @@ export function AdminPaymentsPage() {
           </div>
 
           {loading ? (
-            <p className="px-5 py-8 text-center text-sm text-mute">
-              Loading payment history…
-            </p>
+            <p className="px-5 py-8 text-center text-sm text-mute">{t("loadingPaymentHistory")}</p>
           ) : failedToLoad ? (
-            <p className="px-5 py-8 text-center text-sm text-red-500">
-              Could not load payment history. Please try again.
-            </p>
+            <p className="px-5 py-8 text-center text-sm text-red-500">{t("couldNotLoadPaymentHistoryPlease")}</p>
           ) : (
             <TableShell minWidth={820}>
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                  <th className="px-5 py-3 font-bold">Invoice</th>
-                  <th className="px-3 py-3 font-bold">Plan</th>
-                  <th className="px-3 py-3 font-bold">Amount</th>
-                  <th className="px-3 py-3 font-bold">Status</th>
-                  <th className="px-3 py-3 font-bold">Date</th>
-                  <th className="px-5 py-3 text-right font-bold">Actions</th>
+                  <th className="px-5 py-3 font-bold">{t("invoice")}</th>
+                  <th className="px-3 py-3 font-bold">{t("plan")}</th>
+                  <th className="px-3 py-3 font-bold">{t("amount")}</th>
+                  <th className="px-3 py-3 font-bold">{t("status")}</th>
+                  <th className="px-3 py-3 font-bold">{t("date")}</th>
+                  <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -2252,8 +2204,8 @@ export function AdminPaymentsPage() {
                   <tr>
                     <td colSpan={6} className="px-5 py-10 text-center text-mute">
                       {filter === "ALL"
-                        ? "No payments yet. Choose a plan to get started."
-                        : "No transactions match this filter."}
+                        ? t("noPaymentsYetChooseAPlan")
+                        : t("noTransactionsMatchThisFilter")}
                     </td>
                   </tr>
                 ) : null}
@@ -2285,9 +2237,7 @@ export function AdminPaymentsPage() {
                             Midtrans · {item.orderId}
                           </p>
                         ) : (
-                          <p className="mt-0.5 text-[11px] text-mute">
-                            Subscription invoice
-                          </p>
+                          <p className="mt-0.5 text-[11px] text-mute">{t("subscriptionInvoice")}</p>
                         )}
                       </td>
                       <td className="px-3 py-3">
@@ -2314,9 +2264,7 @@ export function AdminPaymentsPage() {
                               target="_blank"
                               className="btn btn-o inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
                             >
-                              <Icon name="file" className="h-3.5 w-3.5" />
-                              Print invoice
-                            </Link>
+                              <Icon name="file" className="h-3.5 w-3.5" />{t("printInvoice")}</Link>
                           ) : null}
 
                           {showPay ? (
@@ -2326,8 +2274,8 @@ export function AdminPaymentsPage() {
                               disabled={!canPay || payingOrderId === item.orderId}
                               title={
                                 !canPay
-                                  ? "This payment has expired"
-                                  : "Continue this payment"
+                                  ? t("thisPaymentHasExpired")
+                                  : t("continueThisPayment")
                               }
                               className={
                                 canPay
@@ -2350,9 +2298,7 @@ export function AdminPaymentsPage() {
                               onClick={() => setDeleteTarget(item)}
                               className="btn inline-flex items-center gap-1.5 border border-red-500/50 bg-surface px-3 py-1.5 text-xs font-semibold text-red-600 hover:border-red-500 hover:bg-red-500/5 hover:text-red-700"
                             >
-                              <Icon name="trash" className="h-3.5 w-3.5" />
-                              Delete
-                            </button>
+                              <Icon name="trash" className="h-3.5 w-3.5" />{t("delete")}</button>
                           ) : null}
 
                           {!canPrint && !showPay ? (
@@ -2371,7 +2317,7 @@ export function AdminPaymentsPage() {
       <ConfirmModal
         open={Boolean(deleteTarget)}
         variant="danger"
-        title="Delete this pending payment?"
+        title={t("deleteThisPendingPayment")}
         description={
           deleteTarget
             ? `Payment ${deleteTarget.orderId} will be removed from your payment history. Any open Midtrans transaction will no longer appear here.`
@@ -2388,10 +2334,10 @@ export function AdminPaymentsPage() {
           try {
             await paymentsApi.removeOrder(token, deleteTarget.orderId);
             setDeleteTarget(null);
-            toast.success("Pending payment deleted.");
+            toast.success(t("pendingPaymentDeleted"));
             await refresh();
           } catch (error: any) {
-            toast.error(error?.message ?? "Failed to delete the payment.");
+            toast.error(error?.message ?? t("failedToDeleteThePayment"));
           } finally {
             setDeleting(false);
           }

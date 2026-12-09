@@ -4,14 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("auth.page");
-
-  return {
-    title: t("forgotTitle"),
-    description: t("forgotDescription"),
-  };
-}
+export const metadata: Metadata = {
+  title: "Lupa kata sandi",
+  description:
+    "Minta tautan reset kata sandi LerniaLMS lewat email dan pilih kata sandi baru.",
+};
 
 export default async function ForgotPasswordPage() {
   const t = await getTranslations("auth.page");

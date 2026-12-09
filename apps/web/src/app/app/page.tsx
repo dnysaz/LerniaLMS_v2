@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
 
 export const metadata: Metadata = {
-  title: "Admin dashboard",
+  title: "Dasbor admin",
 };
 
 export default function AdminPage() {

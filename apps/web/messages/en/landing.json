@@ -85,8 +85,24 @@
     }
   },
   "hero": {
-    "title": "Community",
-    "subtitle": "Connect with educators, administrators, and builders who are shaping better learning experiences."
+    "badge": "Free for the first 10 students",
+    "title": "Neat online learning for every school.",
+    "subtitle": "Materials, assignments, grades, and attendance in one system easy to use for teachers, students, and admins.",
+    "startFree": "Start free",
+    "viewFeatures": "View features",
+    "preview": {
+      "dashboard": "Dashboard",
+      "welcome": "Welcome",
+      "productPreview": "Product preview",
+      "students": "Students",
+      "teachers": "Teachers",
+      "courses": "Courses",
+      "attendance": "Attendance",
+      "enrollmentTrend": "Enrollment trend",
+      "classProgress": "Class progress",
+      "quizzesInProgress": "Quizzes in progress",
+      "studentsWorking": "{count} students working"
+    }
   },
   "features": {
     "title": "Everything your class needs, without the hassle.",
@@ -266,9 +282,9 @@
     "support": "Support"
   },
   "cta": {
-    "title": "Want product updates?",
-    "description": "Follow our roadmap or get in touch for announcements.",
-    "viewRoadmap": "View Roadmap"
+    "title": "Move your class to LerniaLMS today.",
+    "subtitle": "Admin account ready in minutes.",
+    "button": "Create free account"
   },
   "school": {
     "notFound": {
@@ -411,9 +427,13 @@
     "numbers": {
       "title": "By the Numbers",
       "institutions": "Institutions Served",
+      "institutionsValue": "120+",
       "learners": "Active Learners",
+      "learnersValue": "18.4K+",
       "uptime": "Uptime SLA",
+      "uptimeValue": "99.9%",
       "support": "Support Available",
+      "supportValue": "24/7",
       "sampleNote": "Figures shown are sample data for demonstration."
     },
     "join": {
@@ -425,13 +445,38 @@
     }
   },
   "blog": {
-    "tag": "Tag",
-    "product": "Product",
-    "security": "Security",
-    "bestPractices": "Best Practices",
-    "education": "Education"
+    "meta": {
+      "title": "Blog | LerniaLMS",
+      "description": "Product updates, security notes, and practical guides for running classes with LerniaLMS."
+    },
+    "hero": {
+      "title": "Blog",
+      "subtitle": "Product updates, security notes, and practical guides from the LerniaLMS team."
+    },
+    "tag": {
+      "product": "Product",
+      "security": "Security",
+      "bestPractices": "Best Practices",
+      "education": "Education"
+    },
+    "cta": {
+      "title": "Want product updates?",
+      "description": "Follow our roadmap or get in touch for announcements.",
+      "viewRoadmap": "View Roadmap"
+    }
   },
   "careers": {
+    "meta": {
+      "title": "Careers | LerniaLMS",
+      "description": "Join LerniaLMS and help build simple, accessible learning tools for schools, universities, and training centers."
+    },
+    "hero": {
+      "title": "Careers at LerniaLMS",
+      "subtitle": "Help us build simple, accessible learning tools for every school."
+    },
+    "values": {
+      "title": "Why Work With Us"
+    },
     "meaningfulImpact": "Meaningful Impact",
     "meaningfulImpactDescription": "Your work directly affects how students learn and how teachers teach. See the real-world impact of your efforts in classrooms every day.",
     "earlyStage": "Early-Stage Product Team",
@@ -440,9 +485,6 @@
     "greatCultureDescription": "Work with passionate, talented people who care about education. We value collaboration, learning, and work-life balance.",
     "careerGrowth": "Career Growth",
     "careerGrowthDescription": "Opportunities to learn, grow, and take on new challenges. We promote from within and invest in professional development.",
-    "title": "Benefits & Perks",
-    "subtitle": "Our Benefits",
-    "description": "We are not actively hiring for every role below. These examples show the kinds of people who thrive on our team — send a general application and we will keep it on file.",
     "benefits": {
       "title": "Benefits & Perks",
       "competitiveSalary": "Competitive Salary",
@@ -461,18 +503,19 @@
     "roles": {
       "title": "Roles We Hire For",
       "description": "We are not actively hiring for every role below. These examples show the kinds of people who thrive on our team — send a general application and we will keep it on file.",
+      "engineering": "Engineering",
+      "design": "Design",
+      "remote": "Remote",
+      "fullTime": "Full-time",
+      "applyNow": "Apply Now",
       "seniorFullStack": "Senior Full-Stack Engineer",
       "seniorFullStackDescription": "Build core platform features with Next.js, NestJS, and PostgreSQL. 5+ years experience required.",
-      "applySenior": "Apply Now",
       "productDesigner": "Product Designer",
       "productDesignerDescription": "Design intuitive interfaces for educators and students. Experience with EdTech or B2B SaaS preferred.",
-      "applyProduct": "Apply Now",
       "customerSuccess": "Customer Success Manager",
       "customerSuccessDescription": "Help schools succeed with LerniaLMS. Education background and technical skills a plus.",
-      "applyCs": "Apply Now",
       "devOps": "DevOps Engineer",
       "devOpsDescription": "Scale our infrastructure and improve deployment pipelines. Experience with Kubernetes and AWS/GCP required.",
-      "applyDevOps": "Apply Now",
       "dontSee": "Don't See Your Role?",
       "dontSeeDescription": "We're always looking for talented people to join our team. Send us your resume and tell us why you'd be a great fit for LerniaLMS.",
       "sendApplication": "Send General Application",
@@ -484,19 +527,25 @@
     }
   },
   "community": {
+    "meta": {
+      "title": "Community | LerniaLMS",
+      "description": "Join the LerniaLMS community to connect with educators, share feedback, and learn best practices."
+    },
+    "hero": {
+      "title": "Community",
+      "subtitle": "Connect with educators, administrators, and builders who are shaping better learning experiences."
+    },
     "discussions": "Discussions",
     "discussionsDesc": "Ask questions, share tips, and learn from other institutions using LerniaLMS.",
     "featureIdeas": "Feature Ideas",
     "featureIdeasDesc": "Suggest improvements and vote on features that matter to your workflow.",
     "bestPractices": "Best Practices",
     "bestPracticesDesc": "Discover practical guides for courses, attendance, grading, and engagement.",
-    "communityGuidelines": "Community Guidelines",
     "communityGuidelinesTitle": "Community Guidelines",
     "respectful": "Be respectful and constructive - we're here to help each other.",
     "practicalContext": "Share practical context when asking for help (role, goal, what you tried).",
     "privacy": "Protect privacy - never share student personal data or credentials.",
     "feedback": "Give feedback clearly and focus on the problem to solve.",
-    "getInvolved": "Get involved",
     "getInvolvedTitle": "Get involved",
     "getInvolvedDescription": "Have feedback or want to connect? Reach out and help shape LerniaLMS.",
     "contact": "Contact Us",
@@ -1133,31 +1182,373 @@
       "back": "Back home"
     }
   },
-  "preview.attendance": "Attendance",
-  "preview.classProgress": "Class progress",
-  "preview.courses": "Courses",
-  "preview.dashboard": "Dashboard",
-  "preview.enrollmentTrend": "Enrollment trend",
-  "preview.productPreview": "Product preview",
-  "preview.quizzesInProgress": "Quizzes in progress",
-  "preview.students": "Students",
-  "preview.teachers": "Teachers",
-  "preview.welcome": "Welcome",
-  "meta": {
-    "title": "Community | LerniaLMS",
-    "description": "Join the LerniaLMS community to connect with educators, share feedback, and learn best practices."
+  "price": {
+    "meta": {
+      "title": "Pricing",
+      "description": "LerniaLMS pricing per student per month with Free, Basic, Premium, and Pro plans. The more students, the cheaper per student."
+    },
+    "hero": {
+      "badge": "Free for the first 10 students",
+      "title": "Simple pricing, per student, per month.",
+      "subtitle": "Pay per number of students, billed monthly. The more students, the cheaper per student."
+    }
   },
-  "numbers": {
-    "institutions": "120+",
-    "institutionsLabel": "Institutions",
-    "courses": "18.4K+",
-    "coursesLabel": "Courses",
-    "students": "99.9%",
-    "studentsLabel": "Uptime",
-    "uptime": "24/7",
-    "uptimeLabel": "Support"
+  "contactPage": {
+    "meta": {
+      "title": "Contact Us | LerniaLMS Support & Sales",
+      "description": "Get in touch with LerniaLMS for sales inquiries, technical support, partnerships, or general questions. We're here to help."
+    },
+    "hero": {
+      "title": "Contact Us",
+      "subtitle": "We're here to help. Reach out for sales, support, or general inquiries."
+    },
+    "channels": {
+      "general": {
+        "title": "General Inquiries",
+        "description": "Questions about LerniaLMS, pricing, or features"
+      },
+      "support": {
+        "title": "Customer Support",
+        "description": "Technical issues, account help, or how-to questions",
+        "note": "Average response time: < 24 hours"
+      },
+      "sales": {
+        "title": "Sales & Enterprise",
+        "description": "Custom pricing, volume licenses, and enterprise solutions"
+      },
+      "partners": {
+        "title": "Partnerships",
+        "description": "Integration partners, resellers, and strategic collaborations"
+      }
+    }
   },
-  "equalOpportunity": {
-    "statement": "LerniaLMS is an equal opportunity employer. We celebrate diversity and are committed to creating an inclusive environment for all employees."
+  "roadmap": {
+    "meta": {
+      "title": "Product Roadmap | LerniaLMS Future Plans",
+      "description": "See what's coming next for LerniaLMS. Our product roadmap shows planned features and improvements based on user feedback."
+    },
+    "hero": {
+      "title": "Product Roadmap",
+      "subtitle": "See what we're building next. Features are prioritized based on user feedback and educational needs."
+    },
+    "launched": {
+      "title": "Recently Launched",
+      "badge": "Live",
+      "items": {
+        "pwa": {
+          "title": "Progressive Web App (PWA) Support",
+          "description": "Install LerniaLMS on any device for a native-like experience with offline capabilities and push notifications."
+        },
+        "security": {
+          "title": "Enhanced Security Features",
+          "description": "CSRF protection, account lockout after failed attempts, improved rate limiting, and XSS prevention."
+        },
+        "certificates": {
+          "title": "Certificate Generation",
+          "description": "Automatically generate and issue course completion certificates with unique serial numbers and verification."
+        }
+      }
+    },
+    "developing": {
+      "title": "In Development",
+      "items": {
+        "grading": {
+          "title": "AI-Powered Grading Assistant",
+          "description": "Automated essay grading with AI-powered feedback suggestions to help teachers grade faster and provide more consistent feedback.",
+          "when": "Q1 2027"
+        },
+        "video": {
+          "title": "Video Conferencing Integration",
+          "description": "Built-in video calls for virtual classes with screen sharing, recording, and breakout rooms.",
+          "when": "Q1 2027"
+        },
+        "analytics": {
+          "title": "Advanced Analytics Dashboard",
+          "description": "Predictive analytics for student performance, engagement metrics, and early warning systems for at-risk students.",
+          "when": "Q2 2027"
+        }
+      }
+    },
+    "planned": {
+      "title": "Planned Features",
+      "items": {
+        "mobile": {
+          "title": "Mobile Native Apps",
+          "description": "Dedicated iOS and Android apps with offline mode, push notifications, and native integrations.",
+          "when": "Q2 2027"
+        },
+        "parent": {
+          "title": "Parent Portal Enhancement",
+          "description": "Dedicated parent dashboard with real-time progress tracking, direct teacher communication, and mobile notifications.",
+          "when": "Q3 2027"
+        },
+        "gamification": {
+          "title": "Gamification & Badges",
+          "description": "Achievement system with badges, leaderboards, and points to increase student engagement and motivation.",
+          "when": "Q3 2027"
+        },
+        "api": {
+          "title": "LMS API & Integrations",
+          "description": "Public REST API for third-party integrations with student information systems, payment gateways, and other tools.",
+          "when": "Q4 2027"
+        },
+        "languages": {
+          "title": "Multi-Language Support",
+          "description": "Interface translation for Spanish, French, German, Indonesian, and more to serve global institutions.",
+          "when": "Q4 2027"
+        }
+      }
+    },
+    "considering": {
+      "title": "Under Consideration",
+      "items": {
+        "pathways": {
+          "title": "Learning Pathways",
+          "description": "Customizable learning paths with prerequisites, branching logic, and adaptive content based on student performance."
+        },
+        "forums": {
+          "title": "Discussion Forums",
+          "description": "Course-specific discussion boards with threaded conversations, moderation tools, and peer-to-peer learning."
+        },
+        "marketplace": {
+          "title": "Content Marketplace",
+          "description": "Library of ready-made course templates, lesson plans, and educational resources created by educators."
+        },
+        "blockchain": {
+          "title": "Blockchain Certificates",
+          "description": "Verifiable certificates stored on blockchain for permanent, tamper-proof credential verification."
+        }
+      }
+    },
+    "cta": {
+      "title": "Want to Influence Our Roadmap?",
+      "body": "We prioritize features based on user feedback and real educational needs. Your input shapes what we build next.",
+      "feedback": "Share Your Feedback",
+      "community": "Join Community Discussion"
+    },
+    "note": {
+      "body": "Features and timelines are subject to change based on development priorities, user feedback, and technical considerations. This roadmap is updated quarterly.",
+      "updated": "Last updated: December 2026"
+    }
+  },
+  "whatIs": {
+    "meta": {
+      "title": "What is LerniaLMS? | Learning Management System",
+      "description": "LerniaLMS is a comprehensive learning management system designed for schools, universities, and training institutes to manage courses, assignments, grades, and attendance."
+    },
+    "hero": {
+      "title": "What is LerniaLMS?",
+      "subtitle": "A comprehensive learning management system built for modern education"
+    },
+    "overview": {
+      "title": "Overview",
+      "p1": "LerniaLMS is a general-purpose learning management system designed to streamline educational operations for schools, universities, training institutes, and course providers. It brings together course materials, assignments, grading, attendance tracking, and communication tools in one unified platform.",
+      "p2": "Built with modern web technologies, LerniaLMS offers a responsive, intuitive interface that works seamlessly across all devices, enabling educators and learners to stay connected whether they're in the classroom or learning remotely."
+    },
+    "features": {
+      "title": "Core Features",
+      "items": {
+        "courses": {
+          "title": "Course Management",
+          "description": "Create and organize courses with lessons, videos, documents, and multimedia content. Structure curriculum by classes and schedules."
+        },
+        "assessments": {
+          "title": "Assignments & Quizzes",
+          "description": "Build assessments with multiple question types, set deadlines, auto-grade submissions, and provide detailed feedback to students."
+        },
+        "attendance": {
+          "title": "Attendance Tracking",
+          "description": "Record and monitor student attendance with daily class sessions, automated reminders, and comprehensive attendance reports."
+        },
+        "grades": {
+          "title": "Grade Management",
+          "description": "Manage grading with customizable rubrics, gradebook views, progress tracking, and automated parent/student notifications."
+        },
+        "communication": {
+          "title": "Communication Tools",
+          "description": "Announcements, notifications, class boards, and direct messaging keep everyone informed and engaged."
+        },
+        "analytics": {
+          "title": "Analytics & Reports",
+          "description": "Track student performance, course completion rates, attendance trends, and generate detailed reports for stakeholders."
+        }
+      }
+    },
+    "who": {
+      "title": "Who Uses LerniaLMS?",
+      "items": {
+        "schools": {
+          "title": "K-12 Schools",
+          "description": "Elementary, middle, and high schools use LerniaLMS to manage daily classes, track student progress, and facilitate parent communication."
+        },
+        "universities": {
+          "title": "Universities & Colleges",
+          "description": "Higher education institutions leverage LerniaLMS for course delivery, large enrollment management, and academic administration."
+        },
+        "training": {
+          "title": "Training Centers",
+          "description": "Professional development and vocational training institutes use LerniaLMS for skills-based courses and certification programs."
+        },
+        "online": {
+          "title": "Online Course Providers",
+          "description": "E-learning businesses and individual educators deliver online courses with comprehensive student management tools."
+        }
+      }
+    },
+    "stack": {
+      "title": "Technology Stack",
+      "p1": "LerniaLMS is built with cutting-edge web technologies to ensure performance, security, and scalability. The platform uses modern authentication, real-time updates, and cloud infrastructure to deliver a reliable experience for thousands of concurrent users.",
+      "p2": "With mobile-responsive design, progressive web app capabilities, and offline support, LerniaLMS works wherever learning happens."
+    },
+    "cta": {
+      "title": "Ready to Get Started?",
+      "body": "Join thousands of educators already using LerniaLMS to transform their teaching experience.",
+      "start": "Start Free Trial",
+      "pricing": "View Pricing"
+    }
+  },
+  "whyLernia": {
+    "meta": {
+      "title": "Why Choose LerniaLMS? | Benefits & Advantages",
+      "description": "Discover why schools, universities, and training centers choose LerniaLMS for their learning management needs. Simple, powerful, and affordable."
+    },
+    "hero": {
+      "title": "Why Choose LerniaLMS?",
+      "subtitle": "The learning management system built for educators, by educators"
+    },
+    "built": {
+      "title": "Built for Real Classrooms",
+      "items": {
+        "easy": {
+          "title": "Easy to Use",
+          "description": "Intuitive interface requires minimal training. Teachers can start using LerniaLMS immediately without complicated setup or lengthy onboarding processes."
+        },
+        "complete": {
+          "title": "Complete Solution",
+          "description": "Everything you need in one platform: courses, assignments, grades, attendance, communication, and analytics. No need for multiple tools or integrations."
+        },
+        "affordable": {
+          "title": "Affordable Pricing",
+          "description": "Transparent per-student pricing with no hidden fees. Free plan available for small schools and individual educators. Scale as you grow."
+        },
+        "secure": {
+          "title": "Secure & Reliable",
+          "description": "Security-first architecture with encryption in transit, role-based access control, rate limiting, and audit logging. Designed to support GDPR-aligned data handling."
+        },
+        "mobile": {
+          "title": "Mobile First",
+          "description": "Responsive design works perfectly on any device. Progressive web app features enable offline access and a native-like experience on mobile."
+        },
+        "support": {
+          "title": "Excellent Support",
+          "description": "Dedicated customer support team ready to help. Comprehensive documentation, video tutorials, and an active community forum."
+        }
+      }
+    },
+    "outcomes": {
+      "title": "Outcomes Institutions Care About",
+      "items": {
+        "admin": {
+          "title": "Less Administrative Work",
+          "description": "Attendance, grading, and reporting live in one place, so teachers spend less time on repetitive admin and more time with students."
+        },
+        "communication": {
+          "title": "Clearer Communication",
+          "description": "Announcements, class boards, and notifications keep students, teachers, and administrators aligned without scattered tools."
+        },
+        "costs": {
+          "title": "Predictable Costs",
+          "description": "Transparent per-student pricing makes it easier to plan budgets and adopt the platform across a whole institution."
+        }
+      }
+    },
+    "compare": {
+      "title": "Compare for Yourself",
+      "columns": {
+        "feature": "Feature",
+        "lernia": "LerniaLMS",
+        "traditional": "Traditional LMS"
+      },
+      "rows": {
+        "setup": {
+          "feature": "Setup Time",
+          "lernia": "5 minutes",
+          "traditional": "Days to weeks"
+        },
+        "mobile": {
+          "feature": "Mobile Experience",
+          "lernia": "Excellent",
+          "traditional": "Limited"
+        },
+        "pricing": {
+          "feature": "Pricing Transparency",
+          "lernia": "Clear & Simple",
+          "traditional": "Hidden fees"
+        },
+        "support": {
+          "feature": "Support Response",
+          "lernia": "< 24 hours",
+          "traditional": "3-5 days"
+        },
+        "updates": {
+          "feature": "Updates & New Features",
+          "lernia": "Weekly",
+          "traditional": "Quarterly"
+        }
+      }
+    },
+    "cta": {
+      "title": "Ready to Experience the Difference?",
+      "subtitle": "Designed for schools, universities, and training providers of every size",
+      "start": "Start Free Trial — No Credit Card Required",
+      "demo": "Schedule a Demo"
+    }
+  },
+  "customPricingRequest": {
+    "meta": "Request custom pricing | LerniaLMS",
+    "badge": "Custom pricing",
+    "title": "Tell us what your institution needs.",
+    "subtitle": "Send your requirements and we will prepare a custom package. After approval from our team, you will receive a 6-digit code that can be pasted in your admin dashboard to activate the custom plan.",
+    "success": {
+      "title": "Request submitted",
+      "bodyPrefix": "Your request for",
+      "bodySuffix": "is waiting for approval.",
+      "codeLabel": "Your 6-digit code",
+      "keepPrefix": "Keep this code safe. Paste it in your admin dashboard under",
+      "keepStrong": "Plans & billing → Redeem custom pricing code",
+      "keepSuffix": "after approval.",
+      "register": "Register school",
+      "viewPlans": "View standard plans"
+    },
+    "errors": {
+      "institutionRequired": "Institution name is required.",
+      "studentsMin": "Students must be at least 1.",
+      "teachersMin": "Teachers must be at least 1.",
+      "submitFailed": "Submission failed. Please try again."
+    },
+    "account": {
+      "label": "Requesting account",
+      "fallbackName": "Signed-in admin",
+      "locked": "This request and its code are locked to this account."
+    },
+    "fields": {
+      "institution": "Institution name",
+      "institutionPlaceholder": "Springfield Academy",
+      "phone": "Phone (optional)",
+      "students": "Students needed",
+      "teachers": "Teachers needed",
+      "proposedPrice": "Proposed price per student (Rp)",
+      "proposedPriceHint": "Your proposed price per student per month. Sysadmin will review and may counter-offer.",
+      "cycle": "Billing cycle",
+      "cycleHint": "How often you want to be billed for the subscription.",
+      "cycleMonthly": "Monthly (1 month)",
+      "cycleQuarterly": "Quarterly (3 months)",
+      "cycleSemiAnnual": "Semi-annual (6 months)",
+      "cycleAnnual": "Annual (12 months)",
+      "needs": "What do you need? (optional)",
+      "needsPlaceholder": "Describe your needs, for example: custom branding, more storage, or priority support."
+    },
+    "submit": "Submit request",
+    "submitting": "Submitting…"
   }
 }

@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { AdminQuizzesPage } from "@/components/dashboard/AdminQuizzesPage";
 
 export const metadata: Metadata = {
-  title: "Quizzes & assignments · LerniaLMS",
+  title: "Kuis & tugas",
 };
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("dashboard.pageHeaders");
   return (
     <AdminQuizzesPage
-      role="TEACHER"
-      basePath="/teacher/quizzes"
-      title="Quizzes & assignments"
-      subtitle="Create quizzes and assignments for your courses, build questions, and manage deadlines."
+      title={t("teacherQuizzesTitle")}
+      subtitle={t("teacherQuizzesSubtitle")}
     />
   );
 }

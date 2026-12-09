@@ -5,14 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("auth.page");
-
-  return {
-    title: t("teacherTitle"),
-    description: t("teacherDescription"),
-  };
-}
+export const metadata: Metadata = {
+  title: "Masuk guru",
+  description:
+    "Masuk ke portal pembelajaran sekolah Anda sebagai guru.",
+};
 
 export default async function TeacherLoginPage() {
   const t = await getTranslations("auth.page");

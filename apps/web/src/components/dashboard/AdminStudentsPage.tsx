@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { authApi, classesApi, getCsrfToken, usersApi } from "@/lib/api";
 import Link from "next/link";
@@ -48,6 +49,7 @@ type BulkResult = {
 };
 
 export function AdminStudentsPage() {
+  const t = useTranslations("dashboard.adminStudentsPage");
   const { accessToken: token } = useAuth();
   const [students, setStudents] = useState<SchoolUser[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -168,7 +170,7 @@ export function AdminStudentsPage() {
           : `${student.name} was removed from the class. A pending student ID will be used until a class is assigned.`,
       );
     } catch (assignError: any) {
-      toast.error(assignError?.message ?? "Failed to update the class assignment.");
+      toast.error(assignError?.message ?? t("failedToUpdateTheClassAssignment"));
     } finally {
       setAssigningId(null);
     }
@@ -241,7 +243,7 @@ export function AdminStudentsPage() {
         }
       }
     } catch (importError: any) {
-      setBulkError(importError?.message ?? "Failed to import students.");
+      setBulkError(importError?.message ?? t("failedToImportStudents"));
     } finally {
       setBulkSubmitting(false);
     }
@@ -253,31 +255,25 @@ export function AdminStudentsPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="Students"
-      subtitle="Create student accounts one by one or import them from Excel, then assign each student to a class."
+      title={t("students")}
+      subtitle={t("createStudentAccountsOneByOne")}
       actions={
         <div className="flex flex-wrap gap-2">
-          <ActionButton icon="upload" variant="outline" onClick={openBulk}>
-            Bulk import
-          </ActionButton>
-          <ActionButton icon="plus" onClick={openCreate}>
-            Add student
-          </ActionButton>
+          <ActionButton icon="upload" variant="outline" onClick={openBulk}>{t("bulkImport")}</ActionButton>
+          <ActionButton icon="plus" onClick={openCreate}>{t("addStudent")}</ActionButton>
         </div>
       }
     >
 
 
       <EmptyHint>
-        New student accounts receive a temporary password by email. Passwords
-        are never shown to admins — use Reset password whenever you need to send
-        a fresh one.
+        {t("newStudentAccountsTemporaryPassword")}
       </EmptyHint>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Students",
+            label: t("students"),
             value: String(list.length),
             caption: "total accounts",
             icon: "users",
@@ -288,7 +284,7 @@ export function AdminStudentsPage() {
           stat={{
             label: "Assigned",
             value: String(assigned),
-            caption: "placed in a class",
+            caption: t("placedInAClass"),
             icon: "school",
             tone: "green",
           }}
@@ -297,14 +293,14 @@ export function AdminStudentsPage() {
           stat={{
             label: "Unassigned",
             value: String(list.length - assigned),
-            caption: "waiting for a class",
+            caption: t("waitingForAClass"),
             icon: "clock",
             tone: "sun",
           }}
         />
         <StatCard
           stat={{
-            label: "Invited",
+            label: t("invited"),
             value: String(pendingCredentials),
             caption: "credentials not delivered",
             icon: "inbox",
@@ -314,12 +310,12 @@ export function AdminStudentsPage() {
       </div>
 
       <SectionCard
-        title="Student accounts"
-        description="Student IDs are generated automatically. Assign a class to finalize the ID prefix."
+        title={t("studentAccounts")}
+        description={t("studentIdsAreGeneratedAutomaticallyAssign")}
         bodyClassName="p-0"
       >
         <Toolbar
-          placeholder="Search name, email, or student ID…"
+          placeholder={t("searchNameEmailOrStudentId")}
           value={search}
           onChange={(event: any) => setSearch(event.target.value)}
         >
@@ -327,10 +323,10 @@ export function AdminStudentsPage() {
             value={classFilter}
             onChange={(event: any) => setClassFilter(event.target.value)}
             className="h-9 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-mute"
-            aria-label="Filter by class"
+            aria-label={t("filterByClass")}
           >
-            <option value="">All classes</option>
-            <option value="unassigned">Not assigned</option>
+            <option value="">{t("allClasses")}</option>
+            <option value="unassigned">{t("notAssigned")}</option>
             {classes.map((classroom) => (
               <option key={classroom.id} value={classroom.id}>
                 {classroom.name}
@@ -341,11 +337,11 @@ export function AdminStudentsPage() {
         <TableShell minWidth={1040}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Student</th>
-              <th className="px-3 py-3 font-bold">Student ID</th>
-              <th className="px-3 py-3 font-bold">Class</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("student")}</th>
+              <th className="px-3 py-3 font-bold">{t("studentId")}</th>
+              <th className="px-3 py-3 font-bold">{t("class")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -353,8 +349,8 @@ export function AdminStudentsPage() {
               <tr>
                 <td colSpan={5} className="px-5 py-8 text-center text-mute">
                   {list.length === 0
-                    ? "No student accounts yet. Add one manually or import an Excel file."
-                    : "No students match your filters."}
+                    ? t("noStudentAccountsYetAddOne")
+                    : t("noStudentsMatchYourFilters")}
                 </td>
               </tr>
             ) : null}
@@ -371,7 +367,7 @@ export function AdminStudentsPage() {
                 </td>
                 <td className="px-3 py-3">
                   {isPendingStudentCode(student.studentCode) ? (
-                    <Badge tone="sun">Pending class assignment</Badge>
+                    <Badge tone="sun">{t("pendingClassAssignment")}</Badge>
                   ) : (
                     <code className="rounded-lg bg-alt px-2 py-1 text-[11px] font-semibold">
                       {student.studentCode ?? "Not generated"}
@@ -386,7 +382,7 @@ export function AdminStudentsPage() {
                     aria-label={`Class for ${student.name}`}
                     className="h-9 min-w-40 rounded-xl border border-line bg-bg px-2.5 text-xs font-semibold text-ink outline-none focus:border-brand disabled:opacity-60"
                   >
-                    <option value="">Not assigned</option>
+                    <option value="">{t("notAssigned")}</option>
                     {classes.map((classroom) => (
                       <option key={classroom.id} value={classroom.id}>
                         {classroom.name}
@@ -412,8 +408,8 @@ export function AdminStudentsPage() {
                     extraActions={<button
                       type="button"
                       className="btn btn-o px-2 py-1.5 text-xs"
-                      title="Resend email to this student"
-                      aria-label="Resend email to this student"
+                      title={t("resendEmailToThisStudent")}
+                      aria-label={t("resendEmailToThisStudent")}
                       onClick={() => setResendTarget(student)}
                     >
                       <Icon name="inbox" className="h-3.5 w-3.5" />
@@ -429,8 +425,8 @@ export function AdminStudentsPage() {
 
       <FormModal
         open={createOpen}
-        title="Add student"
-        description="Create one student account. The password is generated automatically and is never shown to the admin."
+        title={t("addStudent")}
+        description={t("createOneStudentAccountThePassword")}
         onClose={() => setCreateOpen(false)}
         size="lg"
         submitLabel="Create student"
@@ -439,15 +435,15 @@ export function AdminStudentsPage() {
         onSubmit={async () => {
           if (!token) return;
           if (createForm.name.trim().length < 2) {
-            setError("Student name is required.");
+            setError(t("studentNameIsRequired"));
             return;
           }
           if (!createForm.email.trim()) {
-            setError("Student email is required.");
+            setError(t("studentEmailIsRequired"));
             return;
           }
           if (!isValidEmail(createForm.email)) {
-            setError("Enter a valid email address.");
+            setError(t("enterAValidEmailAddress"));
             return;
           }
           setSubmitting(true);
@@ -468,7 +464,7 @@ export function AdminStudentsPage() {
               toast.warning(`Student account created for ${createForm.email.trim()}. ${emailFailureNote(created?.emailError)}`);
             }
           } catch (createError: any) {
-            setError(createError?.message ?? "Failed to create the student.");
+            setError(createError?.message ?? t("failedToCreateTheStudent"));
           } finally {
             setSubmitting(false);
           }
@@ -476,7 +472,7 @@ export function AdminStudentsPage() {
       >
         <div className="grid gap-6">
           <FormField
-            label="Full name"
+            label={t("fullName")}
             placeholder="Ayu Putri"
             value={createForm.name}
             onChange={(event: any) =>
@@ -484,18 +480,18 @@ export function AdminStudentsPage() {
             }
           />
           <FormField
-            label="Email"
+            label={t("email")}
             type="email"
             placeholder="ayu@example.com"
-            hint="Use an email the student can access. Credentials and password resets are sent here once email delivery is configured."
+            hint={t("useAnEmailTheStudentCan")}
             value={createForm.email}
             onChange={(event: any) =>
               setCreateForm({ ...createForm, email: event.target.value })
             }
           />
           <FormSelect
-            label="Class (optional)"
-            hint="You can also create the student first and assign a class from the list."
+            label={t("classOptional")}
+            hint={t("youCanAlsoCreateTheStudent")}
             options={[
               { label: "Assign later", value: "" },
               ...classes.map((classroom) => ({
@@ -514,8 +510,8 @@ export function AdminStudentsPage() {
 
       <FormModal
         open={bulkOpen}
-        title="Bulk import students"
-        description="Upload an Excel, CSV, or text file. Use Name and Email columns, or one name|email per line."
+        title={t("bulkImportStudents")}
+        description={t("uploadAnExcelCsvOrText")}
         onClose={() => setBulkOpen(false)}
         size="xl"
         submitLabel="Import students"
@@ -530,17 +526,13 @@ export function AdminStudentsPage() {
               className="btn btn-o px-3 py-2 text-xs"
             >
               <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true">↑</span>
-                Choose file
-              </span>
+                <span aria-hidden="true">↑</span>{t("chooseFile")}</span>
             </button>
             <button
               type="button"
               onClick={() => void downloadStudentTemplate()}
               className="btn btn-o px-3 py-2 text-xs"
-            >
-              Download Excel template
-            </button>
+            >{t("downloadExcelTemplate")}</button>
             <input
               ref={bulkInputRef}
               type="file"
@@ -553,10 +545,7 @@ export function AdminStudentsPage() {
             ) : null}
           </div>
 
-          <EmptyHint>
-            Student IDs and passwords are generated by the system. Passwords are
-            never displayed here. Only valid rows are imported.
-          </EmptyHint>
+          <EmptyHint>{t("studentIdsAndPasswordsAreGenerated")}</EmptyHint>
 
           {bulkRows.length > 0 ? (
             <div>
@@ -565,16 +554,16 @@ export function AdminStudentsPage() {
                 {invalidBulkCount > 0 ? (
                   <Badge tone="red">{invalidBulkCount} invalid</Badge>
                 ) : null}
-                <span>Review the rows before importing.</span>
+                <span>{t("reviewTheRowsBeforeImporting")}</span>
               </div>
               <div className="max-h-64 overflow-auto rounded-xl border border-line">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-surface text-left text-[11px] uppercase tracking-wide text-mute">
                     <tr>
-                      <th className="px-3 py-2 font-bold">Line</th>
-                      <th className="px-3 py-2 font-bold">Name</th>
-                      <th className="px-3 py-2 font-bold">Email</th>
-                      <th className="px-3 py-2 font-bold">Status</th>
+                      <th className="px-3 py-2 font-bold">{t("line")}</th>
+                      <th className="px-3 py-2 font-bold">{t("name")}</th>
+                      <th className="px-3 py-2 font-bold">{t("email")}</th>
+                      <th className="px-3 py-2 font-bold">{t("status")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -587,7 +576,7 @@ export function AdminStudentsPage() {
                           {row.error ? (
                             <span className="text-xs text-red-500">{row.error}</span>
                           ) : (
-                            <Badge tone="green">Ready</Badge>
+                            <Badge tone="green">{t("ready")}</Badge>
                           )}
                         </td>
                       </tr>
@@ -613,7 +602,7 @@ export function AdminStudentsPage() {
               ) : null}
               <p className="mt-2 text-xs text-mute">
                 {bulkResult.emailed
-                  ? "Credentials were emailed to each address."
+                  ? t("credentialsWereEmailedToEachAddress")
                   : emailFailureNote(bulkResult.emailError)}
               </p>
             </div>
@@ -628,7 +617,7 @@ export function AdminStudentsPage() {
       <FormModal
         open={editing !== null}
         title={`Edit ${editing?.name ?? "student"}`}
-        description="Update the name, email or class, or suspend access. Moving a student to another class issues a new student ID."
+        description={t("updateTheNameEmailOrClass")}
         onClose={() => setEditing(null)}
         size="lg"
         submitLabel="Save changes"
@@ -636,15 +625,15 @@ export function AdminStudentsPage() {
         onSubmit={async () => {
           if (!token || !editing) return;
           if (editName.trim().length < 2) {
-            setError("Student name must be at least 2 characters.");
+            setError(t("studentNameMustBeAtLeast"));
             return;
           }
           if (!editEmail.trim()) {
-            setError("Student email is required.");
+            setError(t("studentEmailIsRequired"));
             return;
           }
           if (!isValidEmail(editEmail)) {
-            setError("Enter a valid email address.");
+            setError(t("enterAValidEmailAddress"));
             return;
           }
           setSaving(true);
@@ -660,10 +649,10 @@ export function AdminStudentsPage() {
             setEditing(null);
             const classNote = updated?.classId
               ? ` Class: ${updated.className ?? "assigned"}.`
-              : " Now without a class.";
+              : t("nowWithoutAClass");
             toast.success(`Student updated.${classNote} Student ID: ${updated?.studentCode ?? "unchanged"}.`);
           } catch (updateError: any) {
-            toast.error(updateError?.message ?? "Failed to update the student.");
+            toast.error(updateError?.message ?? t("failedToUpdateTheStudent"));
           } finally {
             setSaving(false);
           }
@@ -672,24 +661,24 @@ export function AdminStudentsPage() {
         <div className="grid gap-6">
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField
-              label="Full name"
+              label={t("fullName")}
               value={editName}
               onChange={(event: any) => setEditName(event.target.value)}
             />
             <FormField
-              label="Email"
+              label={t("email")}
               type="email"
               value={editEmail}
               onChange={(event: any) => setEditEmail(event.target.value)}
-              hint="The teacher or student signs in with this address."
+              hint={t("theTeacherOrStudentSignsIn")}
             />
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <FormSelect
-              label="Class"
-              hint="Moving a student to another class issues a new student ID."
+              label={t("class")}
+              hint={t("movingAStudentToAnotherClass")}
               options={[
-                { label: "Not assigned", value: "" },
+                { label: t("notAssigned"), value: "" },
                 ...classes.map((classroom) => ({
                   label: `${classroom.name} · ${classroom.studentCount}/${classroom.maxStudents ?? "∞"}`,
                   value: classroom.id,
@@ -699,15 +688,15 @@ export function AdminStudentsPage() {
               onChange={(event: any) => setEditClassId(event.target.value)}
             />
             <FormSelect
-              label="Status"
+              label={t("status")}
               hint={
                 editing?.status === "INVITED"
-                  ? "This student has not signed in yet. The account becomes Active automatically on first sign-in."
-                  : "Suspending revokes the student's active sessions immediately."
+                  ? t("thisStudentHasNotSignedIn")
+                  : t("suspendingRevokesTheStudentSActive")
               }
               options={[
-                { label: "Active", value: "ACTIVE" },
-                { label: "Suspended", value: "SUSPENDED" },
+                { label: t("active"), value: "ACTIVE" },
+                { label: t("suspended"), value: "SUSPENDED" },
               ]}
               value={editStatus}
               onChange={(event: any) => setEditStatus(event.target.value)}
@@ -715,9 +704,7 @@ export function AdminStudentsPage() {
           </div>
           <EmptyHint>
             Student IDs follow the class code, for example{" "}
-            <strong>std-{"<class-code>"}-001</strong>. Renaming a class or moving this
-            student refreshes the ID automatically.
-          </EmptyHint>
+            <strong>std-{"<class-code>"}-001</strong>{t("renamingAClassOrMovingThis")}</EmptyHint>
         </div>
         {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
       </FormModal>
@@ -727,12 +714,9 @@ export function AdminStudentsPage() {
         variant="info"
         title={`Resend email to ${resendTarget?.email ?? ""}?`}
         description={
-          <>
-            A verification or credentials email will be sent to <strong>
+          <>{t("aVerificationOrCredentialsEmailWill")}<strong>
               {resendTarget?.email ?? ""}
-            </strong>. If email delivery is paused, the message is not sent and
-            the admin is not shown the password.
-          </>
+            </strong>{t("ifEmailDeliveryIsPausedThe")}</>
         }
         confirmLabel="Resend email"
         loading={resending}
@@ -755,7 +739,7 @@ export function AdminStudentsPage() {
             }
             setResendTarget(null);
           } catch (resendError: any) {
-            toast.error(resendError?.message ?? "Failed to resend the email.");
+            toast.error(resendError?.message ?? t("failedToResendTheEmail"));
             setResendTarget(null);
           } finally {
             setResending(false);
@@ -770,9 +754,7 @@ export function AdminStudentsPage() {
         description={
           <>
             This permanently removes{" "}
-            <strong>{deleteTarget?.name ?? "the student"}</strong> and revokes
-            their sessions. This action cannot be undone.
-          </>
+            <strong>{deleteTarget?.name ?? "the student"}</strong>{t("andRevokesTheirSessionsThisAction")}</>
         }
         confirmLabel="Delete student"
         loading={deleting}
@@ -785,10 +767,10 @@ export function AdminStudentsPage() {
           try {
             await usersApi.remove(token, deleteTarget.id);
             await refresh();
-            toast.success("Student deleted.");
+            toast.success(t("studentDeleted"));
             setDeleteTarget(null);
           } catch (deleteError: any) {
-            toast.error(deleteError?.message ?? "Failed to delete the student.");
+            toast.error(deleteError?.message ?? t("failedToDeleteTheStudent"));
           } finally {
             setDeleting(false);
           }

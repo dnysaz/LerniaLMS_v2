@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { resolveMaterialLink, type MaterialType } from "@lernialms/shared";
 import { useEffect, useRef, useState } from "react";
@@ -161,6 +162,7 @@ function attendanceLabel(status: string) {
 
 /* ---------------- My courses ---------------- */
 export function StudentCoursesPage() {
+  const t = useTranslations("student.courses");
   const { accessToken: token } = useAuth();
   const [courses, setCourses] = useState<ApiCourse[] | null>(null);
   const [submissions, setSubmissions] = useState<ApiSubmission[]>([]);
@@ -199,22 +201,22 @@ export function StudentCoursesPage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="My courses"
-      subtitle="Open your class materials and continue learning."
+      title={t("myCourses")}
+      subtitle={t("openYourClassMaterialsAndContinue")}
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
             label: "Courses active",
             value: String(courses?.length ?? 0),
-            caption: "published by your school",
+            caption: t("publishedByYourSchool"),
             icon: "book",
             tone: "brand",
           }}
         />
         <StatCard
           stat={{
-            label: "Materials",
+            label: t("materials"),
             value: String(totalLessons),
             caption: "lessons available",
             icon: "file",
@@ -242,7 +244,7 @@ export function StudentCoursesPage() {
       </div>
 
       {courses === null ? (
-        <p className="text-sm text-mute">Loading courses…</p>
+        <p className="text-sm text-mute">{t("loadingCourses")}</p>
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -250,7 +252,7 @@ export function StudentCoursesPage() {
           <SectionCard
             key={course.id}
             title={course.title}
-            description={course.teacherName ?? "Teacher not assigned"}
+            description={course.teacherName ?? t("teacherNotAssigned")}
           >
             <p className="text-sm text-mute">
               {course.description || "No description added yet."}
@@ -270,19 +272,14 @@ export function StudentCoursesPage() {
                 href={`/student/courses/${course.id}`}
                 className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs"
               >
-                <Icon name="play" className="h-3.5 w-3.5" />
-                Open course
-              </Link>
+                <Icon name="play" className="h-3.5 w-3.5" />{t("openCourse")}</Link>
             </div>
           </SectionCard>
         ))}
       </div>
 
       {courses !== null && courses.length === 0 ? (
-        <EmptyHint>
-          No published courses for your class yet. Your school will add them
-          here once they are published.
-        </EmptyHint>
+        <EmptyHint>{t("noPublishedCoursesForYourClass")}</EmptyHint>
       ) : null}
     </RoleDashboardPage>
   );
@@ -353,6 +350,7 @@ function MaterialPreview({ material }: { material: ApiMaterial }) {
 }
 
 function MaterialActions({ material }: { material: ApiMaterial }) {
+  const t = useTranslations("student.materialActions");
   const raw = material.url ?? material.embedUrl ?? "";
   const isUpload = raw.startsWith("data:");
   const blobUrl = useDataUrlObjectUrl(isUpload ? raw : null);
@@ -373,7 +371,7 @@ function MaterialActions({ material }: { material: ApiMaterial }) {
         rel="noreferrer"
         className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs"
       >
-        {isPdf ? "Open PDF" : "Open"}
+        {isPdf ? "Open PDF" : t("open")}
         <Icon name="arrow" className="h-3.5 w-3.5" />
       </a>
       {isUpload ? (
@@ -381,15 +379,14 @@ function MaterialActions({ material }: { material: ApiMaterial }) {
           href={href}
           download={fileName}
           className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
-        >
-          Download
-        </a>
+        >{t("download")}</a>
       ) : null}
     </div>
   );
 }
 
 export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
+  const t = useTranslations("student.courseDetail");
   const { accessToken: token } = useAuth();
   const [course, setCourse] = useState<ApiCourse | null>(null);
   const [quizzes, setQuizzes] = useState<ApiQuiz[]>([]);
@@ -414,7 +411,7 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
         setError(null);
       })
       .catch((caught: any) => {
-        if (!cancelled) setError(caught?.message ?? "Failed to load course.");
+        if (!cancelled) setError(caught?.message ?? t("failedToLoadCourse"));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -427,24 +424,22 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title={course?.title ?? "Course"}
-      subtitle={course?.teacherName ?? "Course materials"}
+      title={course?.title ?? t("course")}
+      subtitle={course?.teacherName ?? t("courseMaterials")}
       actions={
         <Link
           href="/student/classes"
           className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
         >
-          <Icon name="chev" className="h-4 w-4 rotate-90" />
-          Back to my classes
-        </Link>
+          <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToMyClasses")}</Link>
       }
     >
-      {loading ? <p className="text-sm text-mute">Loading course…</p> : null}
+      {loading ? <p className="text-sm text-mute">{t("loadingCourse")}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
       {course ? (
         <>
-          <SectionCard title="About this course">
+          <SectionCard title={t("aboutThisCourse")}>
             <p className="text-sm text-mute">
               {course.description || "No description added yet."}
             </p>
@@ -459,12 +454,10 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
             </div>
           </SectionCard>
 
-          <SectionCard title="Course materials" bodyClassName="p-0">
+          <SectionCard title={t("courseMaterials")} bodyClassName="p-0">
             <ul className="divide-y divide-line">
               {(course.materials ?? []).length === 0 ? (
-                <li className="px-5 py-8 text-center text-sm text-mute">
-                  No materials have been added to this course yet.
-                </li>
+                <li className="px-5 py-8 text-center text-sm text-mute">{t("noMaterialsHaveBeenAddedTo")}</li>
               ) : null}
               {(course.materials ?? []).map((material, index) => (
                 <li key={material.id} className="px-5 py-4">
@@ -496,10 +489,10 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
           </SectionCard>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <SectionCard title="Quizzes">
+            <SectionCard title={t("quizzes")}>
               <ul className="space-y-2">
                 {quizzes.length === 0 ? (
-                  <li className="text-sm text-mute">No quizzes in this course.</li>
+                  <li className="text-sm text-mute">{t("noQuizzesInThisCourse")}</li>
                 ) : null}
                 {quizzes.map((quiz) => (
                   <li
@@ -512,20 +505,16 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
                     <Link
                       href={`/student/quizzes/${quiz.id}`}
                       className="text-xs font-bold text-brand hover:underline"
-                    >
-                      Open
-                    </Link>
+                    >{t("open")}</Link>
                   </li>
                 ))}
               </ul>
             </SectionCard>
 
-            <SectionCard title="Assignments">
+            <SectionCard title={t("assignments")}>
               <ul className="space-y-2">
                 {assignments.length === 0 ? (
-                  <li className="text-sm text-mute">
-                    No assignments in this course.
-                  </li>
+                  <li className="text-sm text-mute">{t("noAssignmentsInThisCourse")}</li>
                 ) : null}
                 {assignments.map((assignment) => (
                   <li
@@ -538,9 +527,7 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
                     <Link
                       href="/student/assignments"
                       className="text-xs font-bold text-brand hover:underline"
-                    >
-                      Submit
-                    </Link>
+                    >{t("submit")}</Link>
                   </li>
                 ))}
               </ul>
@@ -554,6 +541,7 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
 
 /* ---------------- Assignments ---------------- */
 export function StudentAssignmentsPage() {
+  const t = useTranslations("student.assignments");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [assignments, setAssignments] = useState<ApiAssignment[] | null>(null);
@@ -592,7 +580,7 @@ export function StudentAssignmentsPage() {
   }, [token]);
 
   const courseTitle = (courseId: string) =>
-    courses.find((course) => course.id === courseId)?.title ?? "Course";
+    courses.find((course) => course.id === courseId)?.title ?? t("course");
 
   const submissionFor = (assignmentId: string) =>
     submissions.find((submission) => submission.assignmentId === assignmentId);
@@ -606,9 +594,9 @@ export function StudentAssignmentsPage() {
     const status = submission
       ? submission.score == null
         ? "Submitted"
-        : "Graded"
+        : t("graded")
       : overdue
-        ? "Overdue"
+        ? t("overdue")
         : "Not submitted";
     const tone =
       submission
@@ -642,7 +630,7 @@ export function StudentAssignmentsPage() {
   async function handleSubmit() {
     if (!token) return;
     if (!form.assignmentId) {
-      setError("Choose an assignment first.");
+      setError(t("chooseAnAssignmentFirst"));
       return;
     }
     setSubmitting(true);
@@ -656,9 +644,9 @@ export function StudentAssignmentsPage() {
       await refresh();
       setShowForm(false);
       setForm({ assignmentId: "", content: "", fileUrl: "" });
-      toast.success("Assignment submitted.");
+      toast.success(t("assignmentSubmitted"));
     } catch (caught: any) {
-      setError(caught?.message ?? "Failed to submit assignment.");
+      setError(caught?.message ?? t("failedToSubmitAssignment"));
     } finally {
       setSubmitting(false);
     }
@@ -671,13 +659,11 @@ export function StudentAssignmentsPage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Assignments"
-      subtitle="Submit your work and check teacher feedback."
+      title={t("assignments")}
+      subtitle={t("submitYourWorkAndCheckTeacher")}
       actions={
         unsubmitted.length ? (
-          <ActionButton icon="upload" onClick={() => openSubmit()}>
-            Submit assignment
-          </ActionButton>
+          <ActionButton icon="upload" onClick={() => openSubmit()}>{t("submitAssignment")}</ActionButton>
         ) : undefined
       }
     >
@@ -712,7 +698,7 @@ export function StudentAssignmentsPage() {
         />
         <StatCard
           stat={{
-            label: "Overdue",
+            label: t("overdue"),
             value: String(rows.filter((row) => row.status === "Overdue").length),
             caption: "past the deadline",
             icon: "clock",
@@ -732,19 +718,19 @@ export function StudentAssignmentsPage() {
 
       <FormModal
         open={showForm}
-        title="Submit assignment"
-        description="Add your answer and an optional link to your work."
+        title={t("submitAssignment")}
+        description={t("addYourAnswerAndAnOptional")}
         onClose={() => setShowForm(false)}
         size="lg"
-        submitLabel="Submit assignment"
+        submitLabel={t("submitAssignment")}
         submitting={submitting}
         onSubmit={handleSubmit}
       >
         <div className="grid gap-4">
           <FormSelect
-            label="Assignment"
+            label={t("assignment")}
             options={[
-              { label: "Choose an assignment", value: "" },
+              { label: t("chooseAnAssignment"), value: "" },
               ...unsubmitted.map((assignment) => ({
                 label: `${assignment.title} · ${courseTitle(assignment.courseId)}`,
                 value: assignment.id,
@@ -756,22 +742,22 @@ export function StudentAssignmentsPage() {
             }
           />
           <FormTextarea
-            label="Answer / notes"
+            label={t("answerNotes")}
             rows={5}
             value={form.content}
             onChange={(event: any) =>
               setForm({ ...form, content: event.target.value })
             }
-            placeholder="Write your answer or notes for the teacher"
+            placeholder={t("writeYourAnswerOrNotesFor")}
           />
           <FormField
-            label="Link to your work (optional)"
+            label={t("linkToYourWorkOptional")}
             value={form.fileUrl}
             onChange={(event: any) =>
               setForm({ ...form, fileUrl: event.target.value })
             }
-            placeholder="https://drive.google.com/..."
-            hint="Paste a link if you uploaded a document, video, or image elsewhere."
+            placeholder={t("httpsDriveGoogleCom")}
+            hint={t("pasteALinkIfYouUploaded")}
           />
           {error ? <p className="text-sm text-red-500">{error}</p> : null}
         </div>
@@ -779,28 +765,25 @@ export function StudentAssignmentsPage() {
 
       <FormModal
         open={Boolean(detail)}
-        title={detail?.title ?? "Assignment"}
+        title={detail?.title ?? t("assignment")}
         description={detail ? courseTitle(detail.courseId) : undefined}
         onClose={() => setDetail(null)}
         size="md"
-        cancelLabel="Close"
+        cancelLabel={t("close")}
       >
         {detail ? (
           <div className="grid gap-4 text-sm">
             <p className="whitespace-pre-line text-mute">
               {detail.description || "No instructions provided."}
             </p>
-            <p className="text-xs text-mute">
-              Deadline: <span className="font-semibold text-ink">{formatDate(detail.dueDate)}</span>
+            <p className="text-xs text-mute">{t("deadline")}<span className="font-semibold text-ink">{formatDate(detail.dueDate)}</span>
             </p>
             {(() => {
               const submission = submissionFor(detail.id);
               if (!submission) return null;
               return (
                 <div className="rounded-xl border border-line bg-alt p-4">
-                  <p className="text-xs font-bold uppercase tracking-wide text-mute">
-                    Your submission
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("yourSubmission")}</p>
                   <p className="mt-2 whitespace-pre-line">
                     {submission.content || "No written answer."}
                   </p>
@@ -812,9 +795,7 @@ export function StudentAssignmentsPage() {
                         target="_blank"
                         rel="noreferrer"
                         className="mt-2 inline-flex text-xs font-bold text-brand hover:underline"
-                      >
-                        Open submitted link
-                      </a>
+                      >{t("openSubmittedLink")}</a>
                     ) : null;
                   })()}
                   <p className="mt-3 text-xs text-mute">
@@ -837,32 +818,28 @@ export function StudentAssignmentsPage() {
         ) : null}
       </FormModal>
 
-      <SectionCard title="Assignment list" bodyClassName="p-0">
+      <SectionCard title={t("assignmentList")} bodyClassName="p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-5 py-3 font-bold">Assignment</th>
-                <th className="px-3 py-3 font-bold">Course</th>
-                <th className="px-3 py-3 font-bold">Deadline</th>
-                <th className="px-3 py-3 font-bold">Status</th>
-                <th className="px-3 py-3 font-bold">Score</th>
-                <th className="px-5 py-3 text-right font-bold">Action</th>
+                <th className="px-5 py-3 font-bold">{t("assignment")}</th>
+                <th className="px-3 py-3 font-bold">{t("course")}</th>
+                <th className="px-3 py-3 font-bold">{t("deadline2")}</th>
+                <th className="px-3 py-3 font-bold">{t("status")}</th>
+                <th className="px-3 py-3 font-bold">{t("score")}</th>
+                <th className="px-5 py-3 text-right font-bold">{t("action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {assignments === null ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                    Loading assignments…
-                  </td>
+                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("loadingAssignments")}</td>
                 </tr>
               ) : null}
               {assignments !== null && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                    No assignments for your class yet.
-                  </td>
+                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("noAssignmentsForYourClassYet")}</td>
                 </tr>
               ) : null}
               {rows.map((row) => (
@@ -892,17 +869,13 @@ export function StudentAssignmentsPage() {
                         type="button"
                         onClick={() => setDetail(row.assignment)}
                         className="btn btn-o px-3 py-1.5 text-xs"
-                      >
-                        View
-                      </button>
+                      >{t("view")}</button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => openSubmit(row.assignment.id)}
                         className="btn btn-p px-3 py-1.5 text-xs"
-                      >
-                        Submit
-                      </button>
+                      >{t("submit")}</button>
                     )}
                   </td>
                 </tr>
@@ -917,6 +890,7 @@ export function StudentAssignmentsPage() {
 
 /* ---------------- Quizzes ---------------- */
 export function StudentQuizzesPage() {
+  const t = useTranslations("student.quizzes");
   const { accessToken: token } = useAuth();
   const [quizzes, setQuizzes] = useState<ApiQuiz[] | null>(null);
   const [submissions, setSubmissions] = useState<ApiSubmission[]>([]);
@@ -949,7 +923,7 @@ export function StudentQuizzesPage() {
   }, [token]);
 
   const courseTitle = (courseId: string) =>
-    courses.find((course) => course.id === courseId)?.title ?? "Course";
+    courses.find((course) => course.id === courseId)?.title ?? t("course");
 
   const submissionFor = (quizId: string) =>
     submissions.find((submission) => submission.quizId === quizId);
@@ -966,7 +940,7 @@ export function StudentQuizzesPage() {
         : "Completed"
       : missed
         ? "Missed"
-        : "Not started";
+        : t("notStarted");
     return {
       quiz,
       submission,
@@ -985,26 +959,24 @@ export function StudentQuizzesPage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Quizzes"
-      subtitle="Take quizzes and review your results."
+      title={t("quizzes")}
+      subtitle={t("takeQuizzesAndReviewYourResults")}
       actions={
         nextQuiz ? (
           <Link
             href={`/student/quizzes/${nextQuiz.quiz.id}`}
             className="btn btn-p inline-flex items-center gap-2 px-4 py-2.5 text-sm"
           >
-            <Icon name="play" className="h-4 w-4" />
-            Start next quiz
-          </Link>
+            <Icon name="play" className="h-4 w-4" />{t("startNextQuiz")}</Link>
         ) : undefined
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
-            label: "Quizzes",
+            label: t("quizzes"),
             value: String(rows.length),
-            caption: "available for your class",
+            caption: t("availableForYourClass"),
             icon: "quiz",
             tone: "brand",
           }}
@@ -1029,7 +1001,7 @@ export function StudentQuizzesPage() {
         />
         <StatCard
           stat={{
-            label: "Not started",
+            label: t("notStarted"),
             value: String(rows.filter((row) => !row.submission).length),
             caption: "waiting for you",
             icon: "clock",
@@ -1038,32 +1010,28 @@ export function StudentQuizzesPage() {
         />
       </div>
 
-      <SectionCard title="Quiz list" bodyClassName="p-0">
+      <SectionCard title={t("quizList")} bodyClassName="p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-5 py-3 font-bold">Quiz</th>
-                <th className="px-3 py-3 font-bold">Course</th>
-                <th className="px-3 py-3 font-bold">Due</th>
-                <th className="px-3 py-3 font-bold">Score</th>
-                <th className="px-3 py-3 font-bold">Status</th>
-                <th className="px-5 py-3 text-right font-bold">Action</th>
+                <th className="px-5 py-3 font-bold">{t("quiz")}</th>
+                <th className="px-3 py-3 font-bold">{t("course")}</th>
+                <th className="px-3 py-3 font-bold">{t("due")}</th>
+                <th className="px-3 py-3 font-bold">{t("score")}</th>
+                <th className="px-3 py-3 font-bold">{t("status")}</th>
+                <th className="px-5 py-3 text-right font-bold">{t("action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {quizzes === null ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                    Loading quizzes…
-                  </td>
+                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("loadingQuizzes")}</td>
                 </tr>
               ) : null}
               {quizzes !== null && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                    No quizzes for your class yet.
-                  </td>
+                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("noQuizzesForYourClassYet")}</td>
                 </tr>
               ) : null}
               {rows.map((row) => (
@@ -1109,7 +1077,7 @@ export function StudentQuizzesPage() {
                           : "btn btn-p inline-flex px-3 py-1.5 text-xs"
                       }
                     >
-                      {row.submission ? "Review" : "Start quiz"}
+                      {row.submission ? t("review") : "Start quiz"}
                     </Link>
                   </td>
                 </tr>
@@ -1124,6 +1092,7 @@ export function StudentQuizzesPage() {
 
 /* ---------------- Schedule & attendance ---------------- */
 export function StudentSchedulePage() {
+  const t = useTranslations("student.schedule");
   const { accessToken: token, user } = useAuth();
   const [attendance, setAttendance] = useState<ApiAttendance[] | null>(null);
   const [courses, setCourses] = useState<ApiCourse[]>([]);
@@ -1164,8 +1133,8 @@ export function StudentSchedulePage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Schedule"
-      subtitle="Your class, courses, and attendance record."
+      title={t("schedule")}
+      subtitle={t("yourClassCoursesAndAttendanceRecord")}
       actions={
         <ActionButton
           variant="outline"
@@ -1181,14 +1150,12 @@ export function StudentSchedulePage() {
               ]),
               summaryLines: [
                 ["Student", user?.name ?? "—"],
-                ["Class", user?.className ?? "Not assigned"],
+                ["Class", user?.className ?? t("notAssigned")],
                 ["Attendance rate", percentLabel(rate)],
               ],
             })
           }
-        >
-          Download attendance
-        </ActionButton>
+        >{t("downloadAttendance")}</ActionButton>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -1230,26 +1197,22 @@ export function StudentSchedulePage() {
         />
       </div>
 
-      <SectionCard title="My class">
+      <SectionCard title={t("myClass")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-mute">
-              Class
-            </p>
+            <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("class")}</p>
             <p className="mt-1 font-semibold">
-              {user?.className ?? "Not assigned to a class yet"}
+              {user?.className ?? t("notAssignedToAClassYet")}
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-mute">
-              Student ID
-            </p>
+            <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("studentId")}</p>
             <p className="mt-1 font-semibold">{user?.studentCode ?? user?.id}</p>
           </div>
         </div>
         <div className="mt-4 grid gap-2">
           {courses.length === 0 ? (
-            <p className="text-sm text-mute">No published courses yet.</p>
+            <p className="text-sm text-mute">{t("noPublishedCoursesYet")}</p>
           ) : null}
           {courses.map((course) => (
             <div
@@ -1259,7 +1222,7 @@ export function StudentSchedulePage() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{course.title}</p>
                 <p className="text-xs text-mute">
-                  {course.teacherName ?? "Teacher not assigned"} ·{" "}
+                  {course.teacherName ?? t("teacherNotAssigned")} ·{" "}
                   {course.lessonCount} material
                   {course.lessonCount === 1 ? "" : "s"}
                 </p>
@@ -1267,36 +1230,30 @@ export function StudentSchedulePage() {
               <Link
                 href={`/student/courses/${course.id}`}
                 className="text-xs font-bold text-brand hover:underline"
-              >
-                Open
-              </Link>
+              >{t("open")}</Link>
             </div>
           ))}
         </div>
       </SectionCard>
 
-      <SectionCard title="Attendance history" bodyClassName="p-0">
+      <SectionCard title={t("attendanceHistory")} bodyClassName="p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-5 py-3 font-bold">Date</th>
-                <th className="px-5 py-3 font-bold">Status</th>
+                <th className="px-5 py-3 font-bold">{t("date")}</th>
+                <th className="px-5 py-3 font-bold">{t("status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {attendance === null ? (
                 <tr>
-                  <td colSpan={2} className="px-5 py-8 text-center text-mute">
-                    Loading attendance…
-                  </td>
+                  <td colSpan={2} className="px-5 py-8 text-center text-mute">{t("loadingAttendance")}</td>
                 </tr>
               ) : null}
               {attendance !== null && attendance.length === 0 ? (
                 <tr>
-                  <td colSpan={2} className="px-5 py-8 text-center text-mute">
-                    Your school has not recorded attendance yet.
-                  </td>
+                  <td colSpan={2} className="px-5 py-8 text-center text-mute">{t("yourSchoolHasNotRecordedAttendance")}</td>
                 </tr>
               ) : null}
               {(attendance ?? []).map((entry) => (
@@ -1316,10 +1273,7 @@ export function StudentSchedulePage() {
         </div>
       </SectionCard>
 
-      <EmptyHint>
-        A weekly timetable is not published by your school yet. Your class,
-        courses, and attendance are always shown here.
-      </EmptyHint>
+      <EmptyHint>{t("aWeeklyTimetableIsNotPublished")}</EmptyHint>
 
       <ReportDownloadModal
         open={Boolean(report)}
@@ -1332,6 +1286,7 @@ export function StudentSchedulePage() {
 
 /* ---------------- Grades ---------------- */
 export function StudentGradesPage() {
+  const t = useTranslations("student.grades");
   const { accessToken: token } = useAuth();
   const [submissions, setSubmissions] = useState<ApiSubmission[] | null>(null);
   const [quizzes, setQuizzes] = useState<ApiQuiz[]>([]);
@@ -1369,14 +1324,14 @@ export function StudentGradesPage() {
   }, [token]);
 
   const courseTitle = (courseId: string) =>
-    courses.find((course) => course.id === courseId)?.title ?? "Course";
+    courses.find((course) => course.id === courseId)?.title ?? t("course");
 
   const itemFor = (submission: ApiSubmission) => {
     if (submission.quizId) {
       const quiz = quizzes.find((entry) => entry.id === submission.quizId);
       return {
-        title: quiz?.title ?? "Quiz",
-        course: quiz ? courseTitle(quiz.courseId) : "Course",
+        title: quiz?.title ?? t("quiz"),
+        course: quiz ? courseTitle(quiz.courseId) : t("course"),
         type: "Quiz",
       };
     }
@@ -1384,8 +1339,8 @@ export function StudentGradesPage() {
       (entry) => entry.id === submission.assignmentId,
     );
     return {
-      title: assignment?.title ?? "Assignment",
-      course: assignment ? courseTitle(assignment.courseId) : "Course",
+      title: assignment?.title ?? t("assignment"),
+      course: assignment ? courseTitle(assignment.courseId) : t("course"),
       type: "Assignment",
     };
   };
@@ -1404,8 +1359,8 @@ export function StudentGradesPage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Grades"
-      subtitle="Your graded quizzes and assignments."
+      title={t("grades")}
+      subtitle={t("yourGradedQuizzesAndAssignments")}
       actions={
         <ActionButton
           variant="outline"
@@ -1438,9 +1393,7 @@ export function StudentGradesPage() {
               ],
             })
           }
-        >
-          Download report card
-        </ActionButton>
+        >{t("downloadReportCard")}</ActionButton>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -1473,7 +1426,7 @@ export function StudentGradesPage() {
         />
         <StatCard
           stat={{
-            label: "Graded",
+            label: t("graded"),
             value: String(gradedRows.length),
             caption: `of ${submissions?.length ?? 0} submitted`,
             icon: "check",
@@ -1482,33 +1435,28 @@ export function StudentGradesPage() {
         />
       </div>
 
-      <SectionCard title="Graded work" bodyClassName="p-0">
+      <SectionCard title={t("gradedWork")} bodyClassName="p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-5 py-3 font-bold">Item</th>
-                <th className="px-3 py-3 font-bold">Type</th>
-                <th className="px-3 py-3 font-bold">Course</th>
-                <th className="px-3 py-3 font-bold">Graded</th>
-                <th className="px-3 py-3 font-bold">Score</th>
-                <th className="px-5 py-3 font-bold">Feedback</th>
+                <th className="px-5 py-3 font-bold">{t("item")}</th>
+                <th className="px-3 py-3 font-bold">{t("type")}</th>
+                <th className="px-3 py-3 font-bold">{t("course")}</th>
+                <th className="px-3 py-3 font-bold">{t("graded")}</th>
+                <th className="px-3 py-3 font-bold">{t("score")}</th>
+                <th className="px-5 py-3 font-bold">{t("feedback")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {submissions === null ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                    Loading grades…
-                  </td>
+                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("loadingGrades")}</td>
                 </tr>
               ) : null}
               {submissions !== null && gradedRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                    No graded work yet. Scores appear here after your teacher
-                    grades your submissions.
-                  </td>
+                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("noGradedWorkYetScoresAppear")}</td>
                 </tr>
               ) : null}
               {gradedRows.map((row) => (
@@ -1543,6 +1491,7 @@ export function StudentGradesPage() {
 
 /* ---------------- Certificates ---------------- */
 export function StudentCertificatesPage() {
+  const t = useTranslations("student.certificates");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [certificates, setCertificates] = useState<ApiCertificate[] | null>(null);
@@ -1576,7 +1525,7 @@ export function StudentCertificatesPage() {
       link.click();
       URL.revokeObjectURL(url);
     } catch (error: any) {
-      toast.error(error?.message ?? "Could not download the certificate.");
+      toast.error(error?.message ?? t("couldNotDownloadTheCertificate"));
     } finally {
       setDownloading(null);
     }
@@ -1585,15 +1534,15 @@ export function StudentCertificatesPage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Certificates"
-      subtitle="Official certificates issued for completed courses."
+      title={t("certificates")}
+      subtitle={t("officialCertificatesIssuedForCompletedCourses")}
     >
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {certificates === null ? (
-          <p className="text-sm text-mute">Loading certificates…</p>
+          <p className="text-sm text-mute">{t("loadingCertificates")}</p>
         ) : null}
         {certificates !== null && certificates.length === 0 ? (
-          <p className="text-sm text-mute">No certificates yet.</p>
+          <p className="text-sm text-mute">{t("noCertificatesYet")}</p>
         ) : null}
         {(certificates ?? []).map((certificate) => (
           <SectionCard
@@ -1604,7 +1553,7 @@ export function StudentCertificatesPage() {
             <div className="flex items-center gap-3">
               <IconBubble icon="award" tone="sun" />
               <div>
-                <p className="text-xs text-mute">Issued</p>
+                <p className="text-xs text-mute">{t("issued")}</p>
                 <p className="text-sm font-bold">
                   {formatDate(certificate.issuedAt)}
                 </p>
@@ -1627,23 +1576,19 @@ export function StudentCertificatesPage() {
               <Link
                 href={`/student/courses/${certificate.course.id}`}
                 className="btn btn-o inline-flex px-3 py-2 text-xs"
-              >
-                View course
-              </Link>
+              >{t("viewCourse")}</Link>
             </div>
           </SectionCard>
         ))}
       </div>
-      <EmptyHint>
-        A certificate is issued automatically when every lesson in an enrolled
-        course is completed.
-      </EmptyHint>
+      <EmptyHint>{t("aCertificateIsIssuedAutomaticallyWhen")}</EmptyHint>
     </RoleDashboardPage>
   );
 }
 
 /* ---------------- Announcements ---------------- */
 export function StudentAnnouncementsPage() {
+  const t = useTranslations("student.announcements");
   const { accessToken: token } = useAuth();
   const [items, setItems] = useState<ApiAnnouncement[] | null>(null);
 
@@ -1666,20 +1611,16 @@ export function StudentAnnouncementsPage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Announcements"
-      subtitle="School and class announcements."
+      title={t("announcements")}
+      subtitle={t("schoolAndClassAnnouncements")}
     >
-      <SectionCard title="Latest announcements">
+      <SectionCard title={t("latestAnnouncements")}>
         <ul className="divide-y divide-line">
           {items === null ? (
-            <li className="py-6 text-center text-sm text-mute">
-              Loading announcements…
-            </li>
+            <li className="py-6 text-center text-sm text-mute">{t("loadingAnnouncements")}</li>
           ) : null}
           {items !== null && items.length === 0 ? (
-            <li className="py-6 text-center text-sm text-mute">
-              No announcements yet.
-            </li>
+            <li className="py-6 text-center text-sm text-mute">{t("noAnnouncementsYet")}</li>
           ) : null}
           {(items ?? []).map((announcement) => (
             <li key={announcement.id} className="py-4 first:pt-0">
@@ -1689,11 +1630,11 @@ export function StudentAnnouncementsPage() {
               </p>
               <p className="mt-2 text-[11px] text-mute">
                 {announcement.audience === "CLASS"
-                  ? "Your class"
+                  ? t("yourClass")
                   : announcement.audience === "STUDENTS"
-                    ? "Students"
+                    ? t("students")
                     : "Everyone"}{" "}
-                · {announcement.authorName ?? "School"} ·{" "}
+                · {announcement.authorName ?? t("schoolLabel")} ·{" "}
                 {formatDateTime(announcement.createdAt)}
               </p>
             </li>
@@ -1719,6 +1660,7 @@ function profileFormFromUser(user: ReturnType<typeof useAuth>["user"]) {
 }
 
 export function StudentProfilePage() {
+  const t = useTranslations("student.profile");
   const {
     user,
     accessToken: token,
@@ -1767,12 +1709,12 @@ export function StudentProfilePage() {
       setImageInfo(
         `${compressed.width}×${compressed.height} · ${formatBytes(compressed.size)}`,
       );
-      toast.success("Photo uploaded. Save to apply it.");
+      toast.success(t("photoUploadedSaveToApplyIt"));
     } catch (caught) {
       toast.error(
         caught instanceof ImageCompressionError
           ? caught.message
-          : "This image could not be uploaded.",
+          : t("thisImageCouldNotBeUploaded"),
       );
     } finally {
       setUploading(false);
@@ -1783,7 +1725,7 @@ export function StudentProfilePage() {
   async function saveProfile() {
     if (!token) return;
     if (form.name.trim().length < 2) {
-      toast.error("Full name is required.");
+      toast.error(t("fullNameIsRequired"));
       return;
     }
     const entryYear = form.entryYear.trim() ? Number(form.entryYear.trim()) : null;
@@ -1793,7 +1735,7 @@ export function StudentProfilePage() {
         (entryYear as number) < 1900 ||
         (entryYear as number) > 2100)
     ) {
-      toast.error("Entry year must be a valid year.");
+      toast.error(t("entryYearMustBeAValid"));
       return;
     }
     setSaving(true);
@@ -1812,9 +1754,9 @@ export function StudentProfilePage() {
       const next = profileFormFromUser(updated);
       setForm(next);
       setSaved(next);
-      toast.success("Profile saved.");
+      toast.success(t("profileSaved"));
     } catch (caught: any) {
-      toast.error(caught?.message ?? "Failed to save profile.");
+      toast.error(caught?.message ?? t("failedToSaveProfile"));
     } finally {
       setSaving(false);
     }
@@ -1823,11 +1765,11 @@ export function StudentProfilePage() {
   async function changePassword() {
     if (!token) return;
     if (passwords.newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters.");
+      toast.error(t("newPasswordMustBeAtLeast"));
       return;
     }
     if (passwords.newPassword !== passwords.confirmPassword) {
-      toast.error("Password confirmation does not match.");
+      toast.error(t("passwordConfirmationDoesNotMatch"));
       return;
     }
     setChanging(true);
@@ -1838,9 +1780,9 @@ export function StudentProfilePage() {
         confirmPassword: passwords.confirmPassword,
       });
       setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
-      toast.success("Password changed.");
+      toast.success(t("passwordChanged"));
     } catch (caught: any) {
-      toast.error(caught?.message ?? "Failed to change password.");
+      toast.error(caught?.message ?? t("failedToChangePassword"));
     } finally {
       setChanging(false);
     }
@@ -1849,8 +1791,8 @@ export function StudentProfilePage() {
   return (
     <RoleDashboardPage
       role={STUDENT_ROLE}
-      title="Profile"
-      subtitle="Manage your personal information and account security."
+      title={t("profile")}
+      subtitle={t("manageYourPersonalInformationAndAccount")}
       actions={
         <>
           {dirty ? (
@@ -1862,9 +1804,7 @@ export function StudentProfilePage() {
                 setForm(saved);
                 setImageInfo(null);
               }}
-            >
-              Cancel
-            </ActionButton>
+            >{t("cancel")}</ActionButton>
           ) : null}
           <ActionButton
             icon="check"
@@ -1877,7 +1817,7 @@ export function StudentProfilePage() {
       }
     >
       <div className="grid gap-4 lg:grid-cols-3">
-        <SectionCard title="Profile photo" className="lg:col-span-1">
+        <SectionCard title={t("profilePhoto")} className="lg:col-span-1">
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border border-line bg-alt text-2xl font-bold text-mute">
               {form.avatarUrl ? (
@@ -1899,16 +1839,14 @@ export function StudentProfilePage() {
                 className="btn btn-o inline-flex px-3 py-2 text-xs disabled:opacity-60"
               >
                 <Icon name="upload" className="h-3.5 w-3.5" />
-                {uploading ? "Uploading…" : "Upload photo"}
+                {uploading ? "Uploading…" : t("uploadPhoto")}
               </button>
               {form.avatarUrl ? (
                 <button
                   type="button"
                   onClick={() => set("avatarUrl", "")}
                   className="btn btn-o px-3 py-2 text-xs"
-                >
-                  Remove
-                </button>
+                >{t("remove")}</button>
               ) : null}
             </div>
             <input
@@ -1919,35 +1857,35 @@ export function StudentProfilePage() {
               onChange={(event) => void handlePhoto(event.target.files?.[0])}
             />
             <p className="text-[11px] text-mute">
-              {imageInfo ?? "PNG, JPG or WebP up to 512 KB — saved as WebP."}
+              {imageInfo ?? t("pngJpgOrWebpUpTo")}
             </p>
           </div>
         </SectionCard>
 
-        <SectionCard title="Personal data" className="lg:col-span-2">
+        <SectionCard title={t("personalData")} className="lg:col-span-2">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Full name"
+              label={t("fullName")}
               value={form.name}
               onChange={(event: any) => set("name", event.target.value)}
             />
-            <FormField label="Student ID" value={user?.studentCode ?? user?.id ?? "—"} readOnly />
-            <FormField label="Email" value={user?.email ?? "—"} readOnly />
-            <FormField label="School" value={user?.schoolName ?? "—"} readOnly />
-            <FormField label="Class" value={user?.className ?? "Not assigned"} readOnly />
+            <FormField label={t("studentId")} value={user?.studentCode ?? user?.id ?? "—"} readOnly />
+            <FormField label={t("email")} value={user?.email ?? "—"} readOnly />
+            <FormField label={t("schoolLabel")} value={user?.schoolName ?? "—"} readOnly />
+            <FormField label={t("class")} value={user?.className ?? t("notAssigned")} readOnly />
             <FormField
-              label="Phone number"
+              label={t("phoneNumber")}
               value={form.phone}
               onChange={(event: any) => set("phone", event.target.value)}
               placeholder="+62 812-3456-7890"
             />
             <FormField
-              label="Parent / guardian"
+              label={t("parentGuardian")}
               value={form.parentName}
               onChange={(event: any) => set("parentName", event.target.value)}
             />
             <FormField
-              label="Entry year"
+              label={t("entryYear")}
               type="number"
               value={form.entryYear}
               onChange={(event: any) => set("entryYear", event.target.value)}
@@ -1956,30 +1894,30 @@ export function StudentProfilePage() {
           </div>
           <div className="mt-4 grid gap-4">
             <FormField
-              label="Address"
+              label={t("address")}
               value={form.address}
               onChange={(event: any) => set("address", event.target.value)}
             />
             <FormField
-              label="Previous school"
+              label={t("previousSchool")}
               value={form.previousSchool}
               onChange={(event: any) => set("previousSchool", event.target.value)}
             />
             <FormTextarea
-              label="Bio"
+              label={t("bio")}
               rows={3}
               value={form.bio}
               onChange={(event: any) => set("bio", event.target.value)}
-              placeholder="A short introduction about yourself"
+              placeholder={t("aShortIntroductionAboutYourself")}
             />
           </div>
         </SectionCard>
       </div>
 
-      <SectionCard title="Security">
+      <SectionCard title={t("security")}>
         <div className="grid gap-4 sm:grid-cols-3">
           <PasswordField
-            label="Current password"
+            label={t("currentPassword")}
             value={passwords.currentPassword}
             onChange={(event: any) =>
               setPasswords({ ...passwords, currentPassword: event.target.value })
@@ -1987,16 +1925,16 @@ export function StudentProfilePage() {
             autoComplete="current-password"
           />
           <PasswordField
-            label="New password"
+            label={t("newPassword")}
             value={passwords.newPassword}
             onChange={(event: any) =>
               setPasswords({ ...passwords, newPassword: event.target.value })
             }
-            hint="At least 8 characters."
+            hint={t("atLeast8Characters")}
             autoComplete="new-password"
           />
           <PasswordField
-            label="Confirm new password"
+            label={t("confirmNewPassword")}
             value={passwords.confirmPassword}
             onChange={(event: any) =>
               setPasswords({ ...passwords, confirmPassword: event.target.value })
@@ -2015,7 +1953,7 @@ export function StudentProfilePage() {
             }
             onClick={() => void changePassword()}
           >
-            {changing ? "Saving…" : "Change password"}
+            {changing ? "Saving…" : t("changePassword")}
           </ActionButton>
         </div>
       </SectionCard>
@@ -2025,6 +1963,7 @@ export function StudentProfilePage() {
 
 /* ---------------- Quiz take ---------------- */
 export function StudentQuizTakePage({ quizId }: { quizId: string }) {
+  const t = useTranslations("student.quizTake");
   const { accessToken: token } = useAuth();
   const [quiz, setQuiz] = useState<any>(null);
   const [submission, setSubmission] = useState<ApiSubmission | null>(null);
@@ -2048,7 +1987,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
       );
       setSubmission(mine ?? null);
     } catch (caught: any) {
-      setError(caught?.message ?? "Failed to load quiz.");
+      setError(caught?.message ?? t("failedToLoadQuiz"));
     } finally {
       setLoading(false);
     }
@@ -2078,7 +2017,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
       await submissionsApi.create(token, { quizId, answers: answerList });
       await load();
     } catch (caught: any) {
-      setError(caught?.message ?? "Failed to submit quiz.");
+      setError(caught?.message ?? t("failedToSubmitQuiz"));
     } finally {
       setSubmitting(false);
     }
@@ -2086,22 +2025,20 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
 
   if (loading) {
     return (
-      <RoleDashboardPage role={STUDENT_ROLE} title="Quiz" subtitle="Loading…">
-        <p className="text-sm text-mute">Loading quiz…</p>
+      <RoleDashboardPage role={STUDENT_ROLE} title={t("quiz")} subtitle={t("loading")}>
+        <p className="text-sm text-mute">{t("loadingQuiz")}</p>
       </RoleDashboardPage>
     );
   }
 
   if (!quiz) {
     return (
-      <RoleDashboardPage role={STUDENT_ROLE} title="Quiz" subtitle="Not found">
-        <p className="text-sm text-red-500">{error ?? "Quiz not found."}</p>
+      <RoleDashboardPage role={STUDENT_ROLE} title={t("quiz")} subtitle={t("notFound")}>
+        <p className="text-sm text-red-500">{error ?? t("quizNotFound")}</p>
         <Link
           href="/student/quizzes"
           className="btn btn-o mt-4 inline-flex px-3 py-2 text-xs"
-        >
-          Back to quizzes
-        </Link>
+        >{t("backToQuizzes")}</Link>
       </RoleDashboardPage>
     );
   }
@@ -2120,13 +2057,11 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
           href="/student/quizzes"
           className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
         >
-          <Icon name="chev" className="h-4 w-4 rotate-90" />
-          Back to quizzes
-        </Link>
+          <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToQuizzes")}</Link>
       }
     >
       {submitted ? (
-        <SectionCard title="Your result">
+        <SectionCard title={t("yourResult")}>
           <p className="text-sm">
             You submitted this quiz on{" "}
             <span className="font-semibold">
@@ -2136,7 +2071,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Badge tone={submission?.score == null ? "sun" : "green"}>
-              {submission?.score == null ? "Awaiting grade" : "Graded"}
+              {submission?.score == null ? "Awaiting grade" : t("graded")}
             </Badge>
             {submission?.score != null ? (
               <p className="f text-2xl font-bold">
@@ -2150,10 +2085,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
           ) : null}
         </SectionCard>
       ) : pastDue ? (
-        <EmptyHint>
-          This quiz is past its due date, but you can still submit it. Your
-          teacher will see the submission time.
-        </EmptyHint>
+        <EmptyHint>{t("thisQuizIsPastItsDue")}</EmptyHint>
       ) : null}
 
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
@@ -2188,7 +2120,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
             {question.type === "SHORT_ANSWER" ||
             question.type === "CUSTOM" ? (
               <FormTextarea
-                label="Your answer"
+                label={t("yourAnswer")}
                 rows={question.type === "CUSTOM" ? 4 : 3}
                 value={answers[question.id] ?? ""}
                 onChange={(event: any) =>
@@ -2205,8 +2137,8 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
                   {(question.allowedPlatforms ?? []).join(", ") || "any"}
                 </p>
                 <FormField
-                  label="Video link"
-                  placeholder="https://..."
+                  label={t("videoLink")}
+                  placeholder={t("https")}
                   value={answers[question.id] ?? ""}
                   onChange={(event: any) =>
                     setAnswer(question.id, event.target.value)

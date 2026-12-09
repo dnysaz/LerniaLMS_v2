@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { RoleDashboardPage } from "./RoleDashboardPage";
@@ -46,6 +47,7 @@ const TEACHER_ROLE = "TEACHER" as const;
 
 /* ---------------- My courses ---------------- */
 export function TeacherCoursesPage() {
+  const t = useTranslations("teacher.page.courses");
   const { accessToken: token } = useAuth();
   const [apiCourses, setApiCourses] = useState<any[] | null>(null);
   const [showCourseForm, setShowCourseForm] = useState(false);
@@ -88,7 +90,7 @@ export function TeacherCoursesPage() {
     lessons: c.lessonCount ?? 0,
     students: c.studentCount ?? 0,
     classId: c.classId ?? null,
-    className: c.className ?? "All classes",
+    className: c.className ?? t("allClasses"),
     status: c.status ?? "DRAFT",
   }));
   const classCount = new Set(
@@ -98,8 +100,8 @@ export function TeacherCoursesPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="My courses"
-      subtitle="Manage materials, videos, and progress of the courses you teach."
+      title={t("myCourses")}
+      subtitle={t("manageMaterialsVideosAndProgressOf")}
       actions={
         <div className="flex flex-wrap gap-2">
           <ActionButton
@@ -110,7 +112,7 @@ export function TeacherCoursesPage() {
               setShowCourseForm(false);
             }}
           >
-            {showLessonForm ? "Close" : "Add material"}
+            {showLessonForm ? t("close") : t("addMaterial")}
           </ActionButton>
           <ActionButton
             icon="plus"
@@ -119,7 +121,7 @@ export function TeacherCoursesPage() {
               setShowLessonForm(false);
             }}
           >
-            {showCourseForm ? "Close" : "Add course"}
+            {showCourseForm ? t("close") : t("addCourse")}
           </ActionButton>
         </div>
       }
@@ -128,8 +130,8 @@ export function TeacherCoursesPage() {
 
       <FormModal
         open={showCourseForm}
-        title="Add course"
-        description="Create a new course for the classes you teach"
+        title={t("addCourse")}
+        description={t("createANewCourseForThe")}
         onClose={() => setShowCourseForm(false)}
         size="lg"
         submitLabel="Create course"
@@ -150,7 +152,7 @@ export function TeacherCoursesPage() {
             clearCourseDraft();
             setCourseForm({ title: "", description: "" });
             setShowCourseForm(false);
-            setNotice("Course created.");
+            setNotice(t("courseCreated"));
           } catch (e: any) {
             setError(e?.message ?? "Failed to create course");
           } finally {
@@ -160,14 +162,14 @@ export function TeacherCoursesPage() {
       >
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Title"
+              label={t("title")}
               value={courseForm.title}
               onChange={(e: any) =>
                 setCourseForm({ ...courseForm, title: e.target.value })
               }
             />
             <FormField
-              label="Description"
+              label={t("description")}
               value={courseForm.description}
               onChange={(e: any) =>
                 setCourseForm({ ...courseForm, description: e.target.value })
@@ -179,17 +181,17 @@ export function TeacherCoursesPage() {
 
       <FormModal
         open={showLessonForm}
-        title="Add material"
-        description="Attach a lesson or material to one of your courses"
+        title={t("addMaterial")}
+        description={t("attachALessonOrMaterialTo")}
         onClose={() => setShowLessonForm(false)}
         size="lg"
-        submitLabel="Add material"
+        submitLabel={t("addMaterial")}
         submitting={submitting}
         draftSavedLabel={lessonDraftSavedLabel}
         onSubmit={async () => {
           if (!token) return;
           if (!lessonForm.title || !lessonForm.courseId) {
-            setError("Title and course ID are required.");
+            setError(t("titleAndCourseIdAreRequired"));
             return;
           }
           setSubmitting(true);
@@ -211,7 +213,7 @@ export function TeacherCoursesPage() {
               url: "",
             });
             setShowLessonForm(false);
-            setNotice("Material added.");
+            setNotice(t("materialAdded"));
           } catch (e: any) {
             setError(e?.message ?? "Failed to add material");
           } finally {
@@ -221,22 +223,22 @@ export function TeacherCoursesPage() {
       >
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              label="Title"
+              label={t("title")}
               value={lessonForm.title}
               onChange={(e: any) =>
                 setLessonForm({ ...lessonForm, title: e.target.value })
               }
             />
             <FormField
-              label="Course ID"
+              label={t("courseId")}
               value={lessonForm.courseId}
               onChange={(e: any) =>
                 setLessonForm({ ...lessonForm, courseId: e.target.value })
               }
-              placeholder="Paste the course ID"
+              placeholder={t("pasteTheCourseId")}
             />
             <FormSelect
-              label="Type"
+              label={t("type")}
               options={["MATERIAL", "VIDEO", "LINK", "PDF"].map((v) => ({ label: v, value: v }))}
               value={lessonForm.type}
               onChange={(e: any) =>
@@ -244,7 +246,7 @@ export function TeacherCoursesPage() {
               }
             />
             <FormField
-              label="URL (optional)"
+              label={t("urlOptional")}
               value={lessonForm.url}
               onChange={(e: any) =>
                 setLessonForm({ ...lessonForm, url: e.target.value })
@@ -266,7 +268,7 @@ export function TeacherCoursesPage() {
         />
         <StatCard
           stat={{
-            label: "Materials",
+            label: t("materials"),
             value: String(courses.reduce((sum, c) => sum + c.lessons, 0)),
             caption: "published",
             icon: "file",
@@ -275,7 +277,7 @@ export function TeacherCoursesPage() {
         />
         <StatCard
           stat={{
-            label: "Students",
+            label: t("students"),
             value: String(courses.reduce((sum, c) => sum + c.students, 0)),
             caption: "registered",
             icon: "users",
@@ -284,7 +286,7 @@ export function TeacherCoursesPage() {
         />
         <StatCard
           stat={{
-            label: "Classes",
+            label: t("classes"),
             value: String(classCount),
             caption: "with your courses",
             icon: "school",
@@ -294,7 +296,7 @@ export function TeacherCoursesPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {courses.length === 0 ? (
-          <p className="text-sm text-mute">No courses yet.</p>
+          <p className="text-sm text-mute">{t("noCoursesYet")}</p>
         ) : null}
         {courses.map((c) => (
           <SectionCard
@@ -314,16 +316,12 @@ export function TeacherCoursesPage() {
                   setShowLessonForm(true);
                   setShowCourseForm(false);
                 }}
-              >
-                Add material
-              </ActionButton>
+              >{t("addMaterial")}</ActionButton>
               {c.classId ? (
                 <Link
                   href={`/teacher/classes/${c.classId}`}
                   className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
-                >
-                  Open class
-                </Link>
+                >{t("openClass")}</Link>
               ) : null}
             </div>
           </SectionCard>
@@ -335,6 +333,7 @@ export function TeacherCoursesPage() {
 
 /* ---------------- Grading ---------------- */
 export function TeacherGradingPage() {
+  const t = useTranslations("teacher.page.grading");
   const { accessToken: token } = useAuth();
   const [apiSubmissions, setApiSubmissions] = useState<any[] | null>(null);
   const [scores, setScores] = useState<Record<string, string>>({});
@@ -361,9 +360,9 @@ export function TeacherGradingPage() {
     const dueAt = s.dueDate ? new Date(s.dueDate) : null;
     return {
       id: s.id,
-      student: s.studentName ?? "Student",
+      student: s.studentName ?? t("student"),
       class: s.className ?? "—",
-      task: s.taskTitle ?? (s.quizId ? "Quiz" : "Assignment"),
+      task: s.taskTitle ?? (s.quizId ? t("quiz") : t("assignment")),
       type: s.taskType ?? (s.quizId ? "QUIZ" : "ASSIGNMENT"),
       submitted: submittedAt ? submittedAt.toLocaleDateString() : "—",
       score: s.score == null ? "" : String(s.score),
@@ -395,8 +394,8 @@ export function TeacherGradingPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Grading"
-      subtitle="Grading queue for student assignments and quizzes."
+      title={t("grading")}
+      subtitle={t("gradingQueueForStudentAssignmentsAnd")}
       actions={
         <ActionButton
           icon="check"
@@ -407,7 +406,7 @@ export function TeacherGradingPage() {
               (r) => scores[r.id] !== undefined && scores[r.id] !== "",
             );
             if (!entries.length) {
-              setError("Enter at least one grade before saving.");
+              setError(t("enterAtLeastOneGradeBefore"));
               return;
             }
             const invalid = entries.find((r) => {
@@ -415,7 +414,7 @@ export function TeacherGradingPage() {
               return !Number.isFinite(value) || value < 0 || value > 100;
             });
             if (invalid) {
-              setError("Grades must be between 0 and 100.");
+              setError(t("gradesMustBeBetween0And"));
               return;
             }
             setSaving(true);
@@ -432,7 +431,7 @@ export function TeacherGradingPage() {
               const res: any = await submissionsApi.list(token);
               if (Array.isArray(res?.items)) setApiSubmissions(res.items);
               setScores({});
-              setNotice("Grades saved.");
+              setNotice(t("gradesSaved"));
             } catch (e: any) {
               setError(e?.message ?? "Failed to save grades");
             } finally {
@@ -440,7 +439,7 @@ export function TeacherGradingPage() {
             }
           }}
         >
-          {saving ? "Saving..." : "Save grades"}
+          {saving ? t("saving") : "Save grades"}
         </ActionButton>
       }
     >
@@ -448,13 +447,13 @@ export function TeacherGradingPage() {
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard stat={{ label: "Pending grading", value: String(rows.filter((r) => r.score === "").length), caption: "submissions", icon: "quiz", tone: "red" }} />
-        <StatCard stat={{ label: "Graded", value: String(rows.filter((r) => r.score !== "").length), caption: "submissions", icon: "check", tone: "green" }} />
-        <StatCard stat={{ label: "Average score", value: averageScore == null ? "—" : averageScore.toFixed(1), caption: "graded work", icon: "chart", tone: "brand" }} />
-        <StatCard stat={{ label: "Late", value: String(rows.filter((r) => r.late).length), caption: "submitted late", icon: "clock", tone: "sun" }} />
+        <StatCard stat={{ label: t("graded"), value: String(rows.filter((r) => r.score !== "").length), caption: "submissions", icon: "check", tone: "green" }} />
+        <StatCard stat={{ label: t("averageScore"), value: averageScore == null ? "—" : averageScore.toFixed(1), caption: "graded work", icon: "chart", tone: "brand" }} />
+        <StatCard stat={{ label: t("late"), value: String(rows.filter((r) => r.late).length), caption: "submitted late", icon: "clock", tone: "sun" }} />
       </div>
-      <SectionCard title="Grading queue" bodyClassName="p-0">
+      <SectionCard title={t("gradingQueue")} bodyClassName="p-0">
         <Toolbar
-          placeholder="Search students, classes, or assignments…"
+          placeholder={t("searchStudentsClassesOrAssignments")}
           value={search}
           onChange={(e: any) => setSearch(e.target.value)}
         >
@@ -466,27 +465,25 @@ export function TeacherGradingPage() {
                 filter === value ? "btn-p" : "btn-o"
               }`}
             >
-              {value === "PENDING" ? "Pending" : value === "GRADED" ? "Graded" : "All"}
+              {value === "PENDING" ? t("pending") : value === "GRADED" ? t("graded") : t("all")}
             </button>
           ))}
         </Toolbar>
         <TableShell minWidth={720}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Students</th>
-              <th className="px-3 py-3 font-bold">Classes</th>
-              <th className="px-3 py-3 font-bold">Assignments</th>
-              <th className="px-3 py-3 font-bold">Submitted</th>
-              <th className="px-3 py-3 font-bold">Grades</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("students")}</th>
+              <th className="px-3 py-3 font-bold">{t("classes")}</th>
+              <th className="px-3 py-3 font-bold">{t("assignments")}</th>
+              <th className="px-3 py-3 font-bold">{t("submitted")}</th>
+              <th className="px-3 py-3 font-bold">{t("grades")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                  Nothing matches this view.
-                </td>
+                <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("nothingMatchesThisView")}</td>
               </tr>
             ) : null}
             {filteredRows.map((q) => (
@@ -504,9 +501,7 @@ export function TeacherGradingPage() {
                     {q.type}
                   </span>
                   {q.late ? (
-                    <span className="ml-1 rounded-full bg-sun/10 px-2 py-0.5 text-[10px] font-bold text-sun">
-                      Late
-                    </span>
+                    <span className="ml-1 rounded-full bg-sun/10 px-2 py-0.5 text-[10px] font-bold text-sun">{t("late")}</span>
                   ) : null}
                 </td>
                 <td className="px-3 py-3 text-mute">{q.submitted}</td>
@@ -534,6 +529,7 @@ export function TeacherGradingPage() {
 
 /* ---------------- Students ---------------- */
 export function TeacherStudentsPage() {
+  const t = useTranslations("teacher.page.students");
   const { accessToken: token } = useAuth();
   const [apiStudents, setApiStudents] = useState<any[] | null>(null);
   const [apiSubmissions, setApiSubmissions] = useState<any[]>([]);
@@ -608,7 +604,7 @@ export function TeacherStudentsPage() {
       attendance: attendance?.total
         ? Math.round((attendance.present / attendance.total) * 100)
         : null,
-      status: u.status === "ACTIVE" ? "Active" : "Needs attention",
+      status: u.status === "ACTIVE" ? t("active") : "Needs attention",
     };
   });
   const classOptions = Array.from(
@@ -631,8 +627,8 @@ export function TeacherStudentsPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Students"
-      subtitle="List of students in the classes you teach."
+      title={t("students")}
+      subtitle={t("listOfStudentsInTheClasses")}
       actions={
         <ActionButton
           variant="outline"
@@ -652,15 +648,13 @@ export function TeacherStudentsPage() {
               summaryLines: [["Total students", String(filteredStudents.length)]],
             })
           }
-        >
-          Download list
-        </ActionButton>
+        >{t("downloadList")}</ActionButton>
       }
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
-      <SectionCard title="Student list" bodyClassName="p-0">
+      <SectionCard title={t("studentList")} bodyClassName="p-0">
         <Toolbar
-          placeholder="Search students or classes…"
+          placeholder={t("searchStudentsOrClasses")}
           value={search}
           onChange={(e: any) => setSearch(e.target.value)}
         >
@@ -669,7 +663,7 @@ export function TeacherStudentsPage() {
             onChange={(e: any) => setClassFilter(e.target.value)}
             className="h-9 rounded-lg border border-line bg-surface px-3 text-xs"
           >
-            <option value="">All classes</option>
+            <option value="">{t("allClasses")}</option>
             {classOptions.map(([id, name]) => (
               <option key={id} value={id}>{name}</option>
             ))}
@@ -678,20 +672,18 @@ export function TeacherStudentsPage() {
         <TableShell minWidth={620}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Students</th>
-              <th className="px-3 py-3 font-bold">Classes</th>
-              <th className="px-3 py-3 font-bold">Average</th>
-              <th className="px-3 py-3 font-bold">Attendance</th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("students")}</th>
+              <th className="px-3 py-3 font-bold">{t("classes")}</th>
+              <th className="px-3 py-3 font-bold">{t("average")}</th>
+              <th className="px-3 py-3 font-bold">{t("attendance")}</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {filteredStudents.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                  No students match this view.
-                </td>
+                <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("noStudentsMatchThisView")}</td>
               </tr>
             ) : null}
             {filteredStudents.map((s) => (
@@ -717,7 +709,7 @@ export function TeacherStudentsPage() {
                 <td className="px-3 py-3">
                   <Badge tone={s.status === "Active" ? "green" : "sun"}>{s.status}</Badge>
                 </td>
-                <td className="px-5 py-3 text-right text-xs text-mute">View only</td>
+                <td className="px-5 py-3 text-right text-xs text-mute">{t("viewOnly")}</td>
               </tr>
             ))}
           </tbody>
@@ -729,6 +721,7 @@ export function TeacherStudentsPage() {
 
 /* ---------------- Analytics ---------------- */
 export function TeacherAnalyticsPage() {
+  const t = useTranslations("teacher.page.analytics");
   const { accessToken: token } = useAuth();
   const [bars, setBars] = useState<{ label: string; value: number }[]>([]);
   const [average, setAverage] = useState<number | null>(null);
@@ -780,7 +773,7 @@ export function TeacherAnalyticsPage() {
         const byClass = new Map<string, number[]>();
         for (const item of submissions) {
           if (item.score == null) continue;
-          const key = item.className ?? "No class";
+          const key = item.className ?? t("noClass");
           const values = byClass.get(key) ?? [];
           values.push(Number(item.score));
           byClass.set(key, values);
@@ -826,7 +819,7 @@ export function TeacherAnalyticsPage() {
         );
       })
       .catch(() => {
-        if (!cancelled) setError("Failed to load analytics.");
+        if (!cancelled) setError(t("failedToLoadAnalytics"));
       });
     return () => {
       cancelled = true;
@@ -836,8 +829,8 @@ export function TeacherAnalyticsPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Analytics"
-      subtitle="Class performance and grade trends."
+      title={t("analytics")}
+      subtitle={t("classPerformanceAndGradeTrends")}
       actions={
         <ActionButton
           variant="outline"
@@ -856,26 +849,22 @@ export function TeacherAnalyticsPage() {
               ],
             })
           }
-        >
-          Download report
-        </ActionButton>
+        >{t("downloadReport")}</ActionButton>
       }
     >
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard stat={{ label: "Average grade", value: average == null ? "—" : average.toFixed(1), caption: "graded submissions", icon: "chart", tone: "brand" }} />
-        <StatCard stat={{ label: "Attendance", value: attendanceRate == null ? "—" : `${attendanceRate}%`, caption: "your classes", icon: "ok", tone: "green" }} />
-        <StatCard stat={{ label: "Submissions", value: String(submissionCount), caption: "received", icon: "check", tone: "violet" }} />
+        <StatCard stat={{ label: t("attendance"), value: attendanceRate == null ? "—" : `${attendanceRate}%`, caption: "your classes", icon: "ok", tone: "green" }} />
+        <StatCard stat={{ label: t("submissions"), value: String(submissionCount), caption: "received", icon: "check", tone: "violet" }} />
         <StatCard stat={{ label: "At-risk students", value: String(atRisk), caption: "below 70 or 75% attendance", icon: "flag", tone: "red" }} />
       </div>
-      <SectionCard title="Average grade per class" description="Graded submissions in your courses">
+      <SectionCard title={t("averageGradePerClass")} description={t("gradedSubmissionsInYourCourses")}>
         <BarChart bars={bars} />
       </SectionCard>
       {bars.length === 0 ? (
-        <EmptyHint>
-          Grades will appear here after you grade submissions for your classes.
-        </EmptyHint>
+        <EmptyHint>{t("gradesWillAppearHereAfterYou")}</EmptyHint>
       ) : null}
     </RoleDashboardPage>
   );
@@ -884,6 +873,7 @@ export function TeacherAnalyticsPage() {
 
 /* ---------------- Recap ---------------- */
 export function TeacherRecapPage() {
+  const t = useTranslations("teacher.page.recap");
   const { accessToken: token, user } = useAuth();
   const [recap, setRecap] = useState<any>(null);
   const [courses, setCourses] = useState<any[]>([]);
@@ -1027,17 +1017,15 @@ export function TeacherRecapPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Student results recap"
-      subtitle="Summarise student answers per assignment, per week, and as a final report for your school admin."
+      title={t("studentResultsRecap")}
+      subtitle={t("summariseStudentAnswersPerAssignmentPer")}
       actions={
         <div className="flex flex-wrap gap-2">
           <ActionButton
             variant="outline"
             icon="download"
             onClick={() => setReport(buildReportData())}
-          >
-            Download
-          </ActionButton>
+          >{t("download")}</ActionButton>
           <ActionButton
             icon="check"
             onClick={() => void handleSend()}
@@ -1052,13 +1040,13 @@ export function TeacherRecapPage() {
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <FormField label="Course">
+        <FormField label={t("course")}>
           <select
             value={courseId}
             onChange={(e: any) => setCourseId(e.target.value)}
             className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-sm outline-none focus:ring-2 focus:ring-brand/30"
           >
-            <option value="">All courses</option>
+            <option value="">{t("allCourses")}</option>
             {courses.map((c: any) => (
               <option key={c.id} value={c.id}>
                 {c.title}
@@ -1066,13 +1054,13 @@ export function TeacherRecapPage() {
             ))}
           </select>
         </FormField>
-        <FormField label="Quiz">
+        <FormField label={t("quiz")}>
           <select
             value={quizId}
             onChange={(e: any) => setQuizId(e.target.value)}
             className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-sm outline-none focus:ring-2 focus:ring-brand/30"
           >
-            <option value="">All quizzes</option>
+            <option value="">{t("allQuizzes")}</option>
             {quizzes.map((q: any) => (
               <option key={q.id} value={q.id}>
                 {q.title}
@@ -1081,13 +1069,13 @@ export function TeacherRecapPage() {
           </select>
         </FormField>
         <FormField
-          label="From"
+          label={t("from")}
           type="date"
           value={from}
           onChange={(e: any) => setFrom(e.target.value)}
         />
         <FormField
-          label="To"
+          label={t("toLabel")}
           type="date"
           value={to}
           onChange={(e: any) => setTo(e.target.value)}
@@ -1095,50 +1083,52 @@ export function TeacherRecapPage() {
       </div>
       <div className="flex flex-wrap gap-2">
         <ActionButton variant="outline" icon="search" onClick={() => void load()}>
-          {loading ? "Loading…" : "Apply filters"}
+          {loading ? t("loading") : "Apply filters"}
         </ActionButton>
       </div>
 
       <div className="flex flex-wrap gap-1 rounded-xl border border-line bg-alt/40 p-1">
-        {(["assignments", "weeks", "final"] as const).map((t) => (
+        {(["assignments", "weeks", "final"] as const).map((tabKey) => (
           <button type="button"
-            key={t}
-            onClick={() => setTab(t)}
+            key={tabKey}
+            onClick={() => setTab(tabKey)}
             className={
               "rounded-lg px-3 py-1.5 text-xs font-bold capitalize transition-colors " +
-              (tab === t
+              (tab === tabKey
                 ? "bg-brand text-onb"
                 : "text-mute hover:text-ink")
             }
           >
-            {t === "assignments" ? "Per assignment" : t === "weeks" ? "Per week" : "Final"}
+            {tabKey === "assignments"
+              ? t("perAssignment")
+              : tabKey === "weeks"
+                ? t("perWeek")
+                : t("finalLabel")}
           </button>
         ))}
       </div>
 
-      {loading ? <p className="text-sm text-mute">Loading recap…</p> : null}
+      {loading ? <p className="text-sm text-mute">{t("loadingRecap")}</p> : null}
 
       {recap && tab === "assignments" ? (
-        <SectionCard title="Per assignment" bodyClassName="p-0">
+        <SectionCard title={t("perAssignment")} bodyClassName="p-0">
           <TableShell minWidth={720}>
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-5 py-3 font-bold">Assignment</th>
-                <th className="px-3 py-3 font-bold">Type</th>
-                <th className="px-3 py-3 font-bold">Course</th>
-                <th className="px-3 py-3 font-bold">Submissions</th>
-                <th className="px-3 py-3 font-bold">Graded</th>
-                <th className="px-3 py-3 font-bold">Pending</th>
-                <th className="px-3 py-3 font-bold">Average</th>
-                <th className="px-5 py-3 font-bold">Status</th>
+                <th className="px-5 py-3 font-bold">{t("assignment")}</th>
+                <th className="px-3 py-3 font-bold">{t("type")}</th>
+                <th className="px-3 py-3 font-bold">{t("course")}</th>
+                <th className="px-3 py-3 font-bold">{t("submissions")}</th>
+                <th className="px-3 py-3 font-bold">{t("graded")}</th>
+                <th className="px-3 py-3 font-bold">{t("pending")}</th>
+                <th className="px-3 py-3 font-bold">{t("average")}</th>
+                <th className="px-5 py-3 font-bold">{t("status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {recap.assignments.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-8 text-center text-mute">
-                    No assignments found.
-                  </td>
+                  <td colSpan={8} className="px-5 py-8 text-center text-mute">{t("noAssignmentsFound")}</td>
                 </tr>
               ) : null}
               {recap.assignments.map((a: any) => (
@@ -1163,22 +1153,20 @@ export function TeacherRecapPage() {
       ) : null}
 
       {recap && tab === "weeks" ? (
-        <SectionCard title="Per week" bodyClassName="p-0">
+        <SectionCard title={t("perWeek")} bodyClassName="p-0">
           <TableShell minWidth={520}>
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-5 py-3 font-bold">Week</th>
-                <th className="px-3 py-3 font-bold">Submissions</th>
-                <th className="px-3 py-3 font-bold">Graded</th>
-                <th className="px-5 py-3 font-bold">Average score</th>
+                <th className="px-5 py-3 font-bold">{t("week")}</th>
+                <th className="px-3 py-3 font-bold">{t("submissions")}</th>
+                <th className="px-3 py-3 font-bold">{t("graded")}</th>
+                <th className="px-5 py-3 font-bold">{t("averageScore")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {recap.weeks.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-5 py-8 text-center text-mute">
-                    No submissions in this period.
-                  </td>
+                  <td colSpan={4} className="px-5 py-8 text-center text-mute">{t("noSubmissionsInThisPeriod")}</td>
                 </tr>
               ) : null}
               {recap.weeks.map((w: any) => (
@@ -1195,11 +1183,11 @@ export function TeacherRecapPage() {
       ) : null}
 
       {recap && tab === "final" ? (
-        <SectionCard title="Final summary">
+        <SectionCard title={t("finalSummary")}>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               stat={{
-                label: "Assignments",
+                label: t("assignments"),
                 value: String(recap.summary.assignments),
                 caption: "in scope",
                 icon: "quiz",
@@ -1208,7 +1196,7 @@ export function TeacherRecapPage() {
             />
             <StatCard
               stat={{
-                label: "Submissions",
+                label: t("submissions"),
                 value: String(recap.summary.submissions),
                 caption: "received",
                 icon: "inbox",
@@ -1217,7 +1205,7 @@ export function TeacherRecapPage() {
             />
             <StatCard
               stat={{
-                label: "Graded",
+                label: t("graded"),
                 value: String(recap.summary.graded),
                 caption: `${recap.summary.pending} pending`,
                 icon: "check",
@@ -1226,7 +1214,7 @@ export function TeacherRecapPage() {
             />
             <StatCard
               stat={{
-                label: "Average score",
+                label: t("averageScore"),
                 value:
                   recap.summary.averageScore === null
                     ? "—"
@@ -1249,6 +1237,7 @@ export function TeacherRecapPage() {
 }
 
 export function TeacherAnnouncementsPage() {
+  const t = useTranslations("teacher.page.announcements");
   const { accessToken: token, user } = useAuth();
   const [items, setItems] = useState<any[] | null>(null);
   const [classes, setClasses] = useState<any[]>([]);
@@ -1303,11 +1292,11 @@ export function TeacherAnnouncementsPage() {
 
   async function handleCreate() {
     if (!token || form.title.trim().length < 2 || form.body.trim().length < 2) {
-      setError("Title and body are required.");
+      setError(t("titleAndBodyAreRequired"));
       return;
     }
     if (form.audience === "CLASS" && !form.classId) {
-      setError("Choose a class for this announcement.");
+      setError(t("chooseAClassForThisAnnouncement"));
       return;
     }
     setSubmitting(true);
@@ -1327,9 +1316,9 @@ export function TeacherAnnouncementsPage() {
       });
       await refresh();
       setModalOpen(false);
-      setNotice("Announcement posted.");
+      setNotice(t("announcementPosted"));
     } catch (e: any) {
-      setError(e?.message ?? "Failed to post announcement");
+      setError(e?.message ?? t("failedToPostAnnouncement"));
     } finally {
       setSubmitting(false);
     }
@@ -1340,48 +1329,39 @@ export function TeacherAnnouncementsPage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Announcements"
-      subtitle="Create announcements for the classes you teach."
+      title={t("announcements")}
+      subtitle={t("createAnnouncementsForTheClassesYou")}
       actions={
-        <ActionButton icon="plus" onClick={() => setModalOpen(true)}>
-          Post announcement
-        </ActionButton>
+        <ActionButton icon="plus" onClick={() => setModalOpen(true)}>{t("postAnnouncement")}</ActionButton>
       }
     >
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
-      <EmptyHint>
-        Class announcements are delivered to students in that class and to the
-        teachers who teach it. You can only delete announcements you created.
-      </EmptyHint>
+      <EmptyHint>{t("classAnnouncementsHint")}</EmptyHint>
       <SectionCard
-        title="Announcements"
-        description="School-wide, teacher, and class announcements visible to you."
+        title={t("announcements")}
+        description={t("schoolWideTeacherAndClassAnnouncements")}
         bodyClassName="p-0"
       >
         <TableShell minWidth={720}>
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">Title</th>
-              <th className="px-3 py-3 font-bold">Audience</th>
-              <th className="px-3 py-3 font-bold">Body</th>
-              <th className="px-3 py-3 font-bold">Posted</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-5 py-3 font-bold">{t("title")}</th>
+              <th className="px-3 py-3 font-bold">{t("audience")}</th>
+              <th className="px-3 py-3 font-bold">{t("body")}</th>
+              <th className="px-3 py-3 font-bold">{t("posted")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {items === null ? (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-mute">
-                  Loading announcements…
-                </td>
+                <td colSpan={5} className="px-5 py-8 text-center text-mute">{t("loadingAnnouncements")}</td>
               </tr>
             ) : null}
             {items !== null && items.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-mute">
-                  No announcements yet.
-                </td>
+                <td colSpan={5} className="px-5 py-8 text-center text-mute">{t("noAnnouncementsYet")}</td>
               </tr>
             ) : null}
             {(items ?? []).map((a: any) => (
@@ -1398,11 +1378,11 @@ export function TeacherAnnouncementsPage() {
                     }
                   >
                     {a.audience === "CLASS"
-                      ? (classNameById.get(a.classId) ?? "Class")
+                      ? (classNameById.get(a.classId) ?? t("class"))
                       : a.audience === "STUDENTS"
-                        ? "Students"
+                        ? t("students")
                         : a.audience === "TEACHERS"
-                          ? "Teachers"
+                          ? t("teachers")
                           : "Everyone"}
                   </Badge>
                 </td>
@@ -1419,10 +1399,10 @@ export function TeacherAnnouncementsPage() {
                       try {
                         await announcementsApi.remove(token, a.id);
                         await refresh();
-                        setNotice("Announcement deleted.");
+                        setNotice(t("announcementDeleted"));
                       } catch (e: any) {
                         setError(
-                          e?.message ?? "Failed to delete announcement",
+                          e?.message ?? t("failedToDeleteAnnouncement"),
                         );
                       }
                     }}
@@ -1436,26 +1416,26 @@ export function TeacherAnnouncementsPage() {
 
       <FormModal
         open={modalOpen}
-        title="Post announcement"
-        description="Share an update with your class or all students."
+        title={t("postAnnouncement")}
+        description={t("shareAnUpdateWithYourClass")}
         onClose={() => {
           if (!submitting) setModalOpen(false);
         }}
         onSubmit={handleCreate}
         submitting={submitting}
         submitLabel="Post"
-        cancelLabel="Cancel"
+        cancelLabel={t("cancel")}
       >
         <div className="grid gap-3">
           <FormField
-            label="Title"
+            label={t("title")}
             value={form.title}
             onChange={(e: any) =>
               setForm({ ...form, title: e.target.value })
             }
           />
           <FormSelect
-            label="Audience"
+            label={t("audience")}
             options={[
               { label: "One of my classes", value: "CLASS" },
               { label: "All students", value: "STUDENTS" },
@@ -1467,7 +1447,7 @@ export function TeacherAnnouncementsPage() {
           />
           {form.audience === "CLASS" ? (
             <FormSelect
-              label="Class"
+              label={t("class")}
               options={[
                 { label: "Select class", value: "" },
                 ...classes.map((c: any) => ({
@@ -1483,7 +1463,7 @@ export function TeacherAnnouncementsPage() {
             />
           ) : null}
           <FormTextarea
-            label="Body"
+            label={t("body")}
             value={form.body}
             onChange={(e: any) => setForm({ ...form, body: e.target.value })}
           />
@@ -1504,6 +1484,7 @@ const WEEKDAYS = [
 ];
 
 export function TeacherSchedulePage() {
+  const t = useTranslations("teacher.page.schedule");
   const { accessToken: token, user } = useAuth();
   const [classes, setClasses] = useState<any[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1521,7 +1502,7 @@ export function TeacherSchedulePage() {
       .catch(() => {
         if (!cancelled) {
           setClasses([]);
-          setError("Failed to load your schedule.");
+          setError(t("failedToLoadYourSchedule"));
         }
       });
     return () => {
@@ -1551,18 +1532,15 @@ export function TeacherSchedulePage() {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Schedule"
-      subtitle="Weekly teaching schedule."
+      title={t("schedule")}
+      subtitle={t("weeklyTeachingSchedule")}
     >
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       {classes === null ? (
-        <p className="text-sm text-mute">Loading your schedule…</p>
+        <p className="text-sm text-mute">{t("loadingYourSchedule")}</p>
       ) : null}
       {classes !== null && list.length === 0 ? (
-        <EmptyHint>
-          You are not assigned to a class yet. Ask your school admin to assign
-          you to a class or course.
-        </EmptyHint>
+        <EmptyHint>{t("youAreNotAssignedToA")}</EmptyHint>
       ) : null}
 
       {classes !== null && list.length > 0 ? (
@@ -1570,7 +1548,7 @@ export function TeacherSchedulePage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               stat={{
-                label: "My classes",
+                label: t("myClasses"),
                 value: String(list.length),
                 caption: "on your schedule",
                 icon: "school",
@@ -1579,9 +1557,9 @@ export function TeacherSchedulePage() {
             />
             <StatCard
               stat={{
-                label: "Today",
+                label: t("today"),
                 value: String(todayClasses.length),
-                caption: WEEKDAYS.find((day) => day.day === today)?.label ?? "Today",
+                caption: WEEKDAYS.find((day) => day.day === today)?.label ?? t("today"),
                 icon: "calendar",
                 tone: "violet",
               }}
@@ -1597,7 +1575,7 @@ export function TeacherSchedulePage() {
             />
             <StatCard
               stat={{
-                label: "Homeroom",
+                label: t("homeroom"),
                 value: String(homeroomCount),
                 caption: "classes you lead",
                 icon: "shield",
@@ -1607,8 +1585,8 @@ export function TeacherSchedulePage() {
           </div>
 
           <SectionCard
-            title="Weekly schedule"
-            description="Class days are set by your school admin."
+            title={t("weeklySchedule")}
+            description={t("classDaysAreSetByYour")}
           >
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {WEEKDAYS.map((weekday) => {
@@ -1625,10 +1603,10 @@ export function TeacherSchedulePage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-bold">{weekday.label}</p>
-                      {isToday ? <Badge tone="brand">Today</Badge> : null}
+                      {isToday ? <Badge tone="brand">{t("today")}</Badge> : null}
                     </div>
                     {dayClasses.length === 0 ? (
-                      <p className="mt-3 text-xs text-mute">No classes.</p>
+                      <p className="mt-3 text-xs text-mute">{t("noClasses")}</p>
                     ) : (
                       <ul className="mt-3 space-y-2">
                         {dayClasses.map((classroom) => (

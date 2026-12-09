@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/Icon";
 import { ReportDownloadModal } from "./ReportDownloadModal";
 import type { ReportData } from "@/lib/reportExport";
@@ -37,6 +38,7 @@ function rupiah(value: number): string {
 }
 
 export function AdminDashboard() {
+  const t = useTranslations("admin.dashboardHome");
   const { user, accessToken: token } = useAuth();
   const router = useRouter();
   const [report, setReport] = useState<ReportData | null>(null);
@@ -154,12 +156,12 @@ export function AdminDashboard() {
   };
 
   const profileFields: { key: string; label: string; value: string }[] = [
-    { key: "schoolName", label: "Institution name", value: settingsValue("schoolName") },
-    { key: "address", label: "Address", value: settingsValue("address") },
-    { key: "city", label: "City", value: settingsValue("city") },
-    { key: "email", label: "Email", value: settingsValue("email") },
-    { key: "phone", label: "Phone", value: settingsValue("phone") },
-    { key: "bio", label: "Bio / Description", value: settingsValue("bio") },
+    { key: "schoolName", label: t("fields.institutionName"), value: settingsValue("schoolName") },
+    { key: "address", label: t("fields.address"), value: settingsValue("address") },
+    { key: "city", label: t("fields.city"), value: settingsValue("city") },
+    { key: "email", label: t("fields.email"), value: settingsValue("email") },
+    { key: "phone", label: t("fields.phone"), value: settingsValue("phone") },
+    { key: "bio", label: t("fields.bio"), value: settingsValue("bio") },
   ];
   const completedProfileFields = profileFields.filter(
     (f) => f.value.trim().length > 0,
@@ -168,10 +170,10 @@ export function AdminDashboard() {
     (completedProfileFields / profileFields.length) * 100,
   );
   const plan = subscription?.plan ?? null;
-  const planName = plan?.name ?? "No active plan";
-  const planPrice = plan
-    ? `${rupiah(plan.pricePerStudent)} / student / month`
-    : "Rp0 / student / month";
+  const planName = plan?.name ?? t("plan.noPlan");
+  const planPrice = t("plan.perStudent", {
+    price: rupiah(plan?.pricePerStudent ?? 0),
+  });
   const studentLimit = plan?.maxStudents ?? 0;
   const teacherLimit = plan?.maxTeachers ?? 0;
   const studentPercent =
@@ -190,44 +192,54 @@ export function AdminDashboard() {
   const attendanceRecords = Number(overview?.attendanceCount ?? 0);
   const stats = [
     {
-      label: "Students active",
+      label: t("stats.studentsActive"),
       value: String(studentCount),
-      caption: studentLimit ? `limit ${studentLimit}` : "no plan limit",
+      caption: studentLimit
+        ? t("stats.limit", { count: studentLimit })
+        : t("stats.noPlanLimit"),
       icon: "users" as const,
       tone: "brand" as const,
-      trend: { value: `${studentPercent}% of quota`, direction: "flat" as const },
+      trend: {
+        value: t("stats.ofQuota", { percent: studentPercent }),
+        direction: "flat" as const,
+      },
     },
     {
-      label: "Teachers",
+      label: t("stats.teachers"),
       value: String(teacherCount),
-      caption: teacherLimit ? `limit ${teacherLimit}` : "no plan limit",
+      caption: teacherLimit
+        ? t("stats.limit", { count: teacherLimit })
+        : t("stats.noPlanLimit"),
       icon: "cap" as const,
       tone: "violet" as const,
-      trend: { value: `${teacherPercent}% of quota`, direction: "flat" as const },
+      trend: {
+        value: t("stats.ofQuota", { percent: teacherPercent }),
+        direction: "flat" as const,
+      },
     },
     {
-      label: "Classes active",
+      label: t("stats.classesActive"),
       value: String(activeClasses),
-      caption: `${classList.length} total classes`,
+      caption: t("stats.totalClasses", { count: classList.length }),
       icon: "school" as const,
       tone: "sun" as const,
-      trend: { value: "Current school data", direction: "flat" as const },
+      trend: { value: t("stats.currentSchoolData"), direction: "flat" as const },
     },
     {
-      label: "Attendance rate",
+      label: t("stats.attendanceRate"),
       value: attendanceRecords ? `${attendanceRate}%` : "—",
-      caption: `${attendanceRecords} records`,
+      caption: t("stats.records", { count: attendanceRecords }),
       icon: "ok" as const,
       tone: "green" as const,
-      trend: { value: "All recorded attendance", direction: "flat" as const },
+      trend: { value: t("stats.allAttendance"), direction: "flat" as const },
     },
   ];
   const attendanceSegments =
     attendanceRecords > 0
       ? [
-          { label: "Present", value: attendanceRate, tone: "green" as const },
+          { label: t("attendance.present"), value: attendanceRate, tone: "green" as const },
           {
-            label: "Not present",
+            label: t("attendance.notPresent"),
             value: Math.max(0, 100 - attendanceRate),
             tone: "sun" as const,
           },
@@ -237,34 +249,37 @@ export function AdminDashboard() {
   return (
     <DashboardShell
       role="ADMIN"
-      roleLabel="School admin"
+      roleLabel={t("roleLabel")}
       nav={adminNav}
-      eyebrow="Admin dashboard"
-      title="School overview"
-      subtitle={`Monitor student growth, attendance, and academic activity ${
-        user?.schoolName ?? "your institution"
-      } in one view.`}
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      subtitle={t("subtitle", {
+        school: user?.schoolName ?? t("subtitleFallback"),
+      })}
       actions={
         <>
           <OutlineAction
             icon="download"
             onClick={() =>
               setReport({
-                title: "School Report",
-                filename: "school-report",
-                columns: ["Metric", "Value"],
+                title: t("report.title"),
+                filename: t("report.filename"),
+                columns: [t("report.columns.metric"), t("report.columns.value")],
                 rows: [],
                 summaryLines: [
-                  ["Plan", planName],
-                  ["Students", `${studentCount} / ${studentLimit || "—"}`],
-                  ["Teachers", `${teacherCount} / ${teacherLimit || "—"}`],
-                  ["Classes", String(classList.length)],
-                  ["Attendance rate", attendanceRecords ? `${attendanceRate}%` : "—"],
+                  [t("report.plan"), planName],
+                  [t("report.students"), `${studentCount} / ${studentLimit || "—"}`],
+                  [t("report.teachers"), `${teacherCount} / ${teacherLimit || "—"}`],
+                  [t("report.classes"), String(classList.length)],
+                  [
+                    t("report.attendanceRate"),
+                    attendanceRecords ? `${attendanceRate}%` : "—",
+                  ],
                 ],
               })
             }
           >
-            Download report
+            {t("downloadReport")}
           </OutlineAction>
         </>
       }
@@ -274,8 +289,8 @@ export function AdminDashboard() {
 
       {schoolSlug ? (
         <SectionCard
-          title="School portal"
-          description="Your teachers and students sign in from this subdomain."
+          title={t("portal.title")}
+          description={t("portal.description")}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-alt px-4 py-2 text-sm font-semibold">
@@ -283,7 +298,7 @@ export function AdminDashboard() {
               {schoolSlug}.lernialms.com
             </span>
             <PrimaryAction icon="sliders" onClick={() => router.push("/app/school-site")}>
-              Customize portal
+              {t("portal.customize")}
             </PrimaryAction>
           </div>
         </SectionCard>
@@ -291,16 +306,19 @@ export function AdminDashboard() {
 
       {profilePercent < 100 ? (
         <SectionCard
-          title="Institution profile"
-          description="Your institution profile is not fully completed yet."
+          title={t("profile.title")}
+          description={t("profile.description")}
         >
-          <Progress value={profilePercent} label="Profile completeness" />
+          <Progress value={profilePercent} label={t("profile.progressLabel")} />
           <p className="mt-3 text-sm text-mute">
-            {completedProfileFields} of {profileFields.length} institution details completed.
+            {t("profile.completed", {
+              done: completedProfileFields,
+              total: profileFields.length,
+            })}
           </p>
           <div className="mt-4">
             <PrimaryAction icon="plus" onClick={() => router.push("/app/profile")}>
-              Complete institution profile
+              {t("profile.complete")}
             </PrimaryAction>
           </div>
         </SectionCard>
@@ -316,15 +334,19 @@ export function AdminDashboard() {
         <SectionCard
           id="registration"
           className="xl:col-span-2"
-          title="School snapshot"
-          description="Current students, teachers, and classes"
-          action={<Badge tone="green">{activeClasses} active classes</Badge>}
+          title={t("snapshot.title")}
+          description={t("snapshot.description")}
+          action={
+            <Badge tone="green">
+              {t("snapshot.activeClasses", { count: activeClasses })}
+            </Badge>
+          }
         >
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { label: "Students", value: studentCount },
-              { label: "Teachers", value: teacherCount },
-              { label: "Classes", value: classList.length },
+              { label: t("snapshot.students"), value: studentCount },
+              { label: t("snapshot.teachers"), value: teacherCount },
+              { label: t("snapshot.classes"), value: classList.length },
             ].map((item) => (
               <div key={item.label} className="rounded-xl border border-line p-4">
                 <p className="text-xs font-semibold text-mute">{item.label}</p>
@@ -332,22 +354,19 @@ export function AdminDashboard() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-mute">
-            Monthly registration history is not stored yet, so this snapshot
-            shows current totals instead of a trend chart.
-          </p>
+          <p className="mt-4 text-xs text-mute">{t("snapshot.note")}</p>
         </SectionCard>
 
         <SectionCard
           id="attendance"
-          title="Attendance today"
-          description="All classes"
+          title={t("attendance.title")}
+          description={t("attendance.description")}
         >
           <div className="flex flex-col items-center gap-5 sm:flex-row xl:flex-col">
             <Donut
               segments={attendanceSegments}
               value={attendanceRecords ? `${attendanceRate}%` : "—"}
-              label="Present"
+              label={t("attendance.present")}
             />
             <div className="w-full">
               <Legend
@@ -359,8 +378,8 @@ export function AdminDashboard() {
               />
               <p className="mt-4 rounded-lg bg-alt px-3 py-2 text-[11px] leading-relaxed text-mute">
                 {attendanceRecords
-                  ? `${attendanceRecords} attendance records across your school.`
-                  : "No attendance records yet."}
+                  ? t("attendance.recordsNote", { count: attendanceRecords })
+                  : t("attendance.noRecords")}
               </p>
             </div>
           </div>
@@ -371,14 +390,14 @@ export function AdminDashboard() {
         <SectionCard
           id="invoices"
           className="xl:col-span-2"
-          title="Pending invoices"
-          description="Invoices awaiting payment"
+          title={t("invoices.title")}
+          description={t("invoices.description")}
           action={
             <a
               href="/app/payments"
               className="text-xs font-bold text-brand hover:underline"
             >
-              View all
+              {t("invoices.viewAll")}
             </a>
           }
           bodyClassName="p-2 sm:p-3"
@@ -386,7 +405,7 @@ export function AdminDashboard() {
           <ul className="divide-y divide-line">
             {pendingInvoices.length === 0 ? (
               <li className="px-3 py-8 text-center text-sm text-mute">
-                No pending invoices.
+                {t("invoices.none")}
               </li>
             ) : null}
             {pendingInvoices.slice(0, 5).map((invoice) => (
@@ -402,7 +421,9 @@ export function AdminDashboard() {
                     {rupiah(Number(invoice.amount ?? 0))}
                   </p>
                   <p className="truncate text-xs text-mute">
-                    Invoice #{String(invoice.id).slice(0, 8)}
+                    {t("invoices.number", {
+                      id: String(invoice.id).slice(0, 8),
+                    })}
                   </p>
                 </div>
                 <div className="hidden shrink-0 text-right sm:block">
@@ -415,7 +436,7 @@ export function AdminDashboard() {
                   onClick={() => router.push("/app/payments")}
                   className="shrink-0 rounded-full border border-line px-3 py-1.5 text-[11px] font-bold text-brand hover:border-brand"
                 >
-                  Review
+                  {t("invoices.review")}
                 </button>
               </li>
             ))}
@@ -438,7 +459,7 @@ export function AdminDashboard() {
             <div className="relative flex items-start justify-between gap-3">
               <div>
                 <span className="inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide">
-                  Plan: {planName}
+                  {t("plan.label", { name: planName })}
                 </span>
                 <p className="f mt-3 text-2xl font-bold leading-none">
                   {plan ? rupiah(plan.pricePerStudent) : "Rp0"}
@@ -456,7 +477,7 @@ export function AdminDashboard() {
           <div className="space-y-4 p-5">
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
-                <span className="text-mute">Quota student</span>
+                <span className="text-mute">{t("plan.studentQuota")}</span>
                 <span className="font-bold">
                   {studentCount} / {studentLimit || "∞"}
                 </span>
@@ -466,7 +487,7 @@ export function AdminDashboard() {
 
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
-                <span className="text-mute">Quota teacher</span>
+                <span className="text-mute">{t("plan.teacherQuota")}</span>
                 <span className="font-bold">
                   {teacherCount} / {teacherLimit || "∞"}
                 </span>
@@ -475,7 +496,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-alt px-3 py-2.5 text-xs">
-              <span className="text-mute">Next renewal</span>
+              <span className="text-mute">{t("plan.nextRenewal")}</span>
               <span className="font-bold">{renews}</span>
             </div>
 
@@ -483,7 +504,7 @@ export function AdminDashboard() {
               onClick={() => (window.location.href = "/app/plans")}
               className="btn btn-o w-full py-2.5 text-sm"
             >
-              Manage plan <Icon name="arrow" className="h-4 w-4" />
+              {t("plan.manage")} <Icon name="arrow" className="h-4 w-4" />
             </button>
           </div>
         </section>
@@ -493,14 +514,14 @@ export function AdminDashboard() {
         <SectionCard
           id="classes"
           className="xl:col-span-2"
-          title="Classes and teachers"
-          description="Current class roster and homeroom teacher"
+          title={t("classes.title")}
+          description={t("classes.description")}
           action={
             <a
               href="#classes"
               className="text-xs font-bold text-brand hover:underline"
             >
-              All classes
+              {t("classes.all")}
             </a>
           }
           bodyClassName="px-5 pb-5 pt-2"
@@ -509,17 +530,17 @@ export function AdminDashboard() {
             <table className="w-full min-w-[520px] text-sm">
               <thead>
                 <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                  <th className="py-3 pr-3 font-bold">Classes</th>
-                  <th className="py-3 pr-3 font-bold">Teachers</th>
-                  <th className="py-3 pr-3 font-bold">Students</th>
-                  <th className="w-32 py-3 font-bold">Status</th>
+                  <th className="py-3 pr-3 font-bold">{t("classes.className")}</th>
+                  <th className="py-3 pr-3 font-bold">{t("classes.teachers")}</th>
+                  <th className="py-3 pr-3 font-bold">{t("classes.students")}</th>
+                  <th className="w-32 py-3 font-bold">{t("classes.status")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {classList.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-8 text-center text-mute">
-                      No classes yet.
+                      {t("classes.none")}
                     </td>
                   </tr>
                 ) : null}
@@ -536,14 +557,16 @@ export function AdminDashboard() {
                       </div>
                     </td>
                     <td className="py-3 pr-3 text-mute">
-                      {classroom.homeroomTeacherName ?? "Not assigned"}
+                      {classroom.homeroomTeacherName ?? t("classes.notAssigned")}
                     </td>
                     <td className="py-3 pr-3 text-mute">
                       {classroom.studentCount ?? 0}
                     </td>
                     <td className="py-3">
                       <Badge tone={classroom.isActive ? "green" : "neutral"}>
-                        {classroom.isActive ? "Active" : "Inactive"}
+                        {classroom.isActive
+                          ? t("classes.active")
+                          : t("classes.inactive")}
                       </Badge>
                     </td>
                   </tr>
@@ -555,13 +578,13 @@ export function AdminDashboard() {
 
         <SectionCard
           id="activity"
-          title="Recent activity"
-          description="Today in your institution"
+          title={t("activity.title")}
+          description={t("activity.description")}
           bodyClassName="p-5"
         >
           <ol className="relative space-y-5">
             {recentAnnouncements.length === 0 ? (
-              <li className="text-sm text-mute">No recent announcements.</li>
+              <li className="text-sm text-mute">{t("activity.none")}</li>
             ) : null}
             {recentAnnouncements.map((item, index) => (
               <li key={item.id} className="relative flex gap-3">
@@ -579,8 +602,10 @@ export function AdminDashboard() {
                     {item.title}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-mute">
-                    {item.authorName ?? "School"} ·{" "}
-                    {item.audience === "CLASS" ? "Class" : "School"}
+                    {item.authorName ?? t("activity.schoolFallback")} ·{" "}
+                    {item.audience === "CLASS"
+                      ? t("activity.class")
+                      : t("activity.school")}
                   </p>
                   <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute/80">
                     {new Date(item.createdAt).toLocaleDateString()}

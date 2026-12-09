@@ -1,68 +1,199 @@
 {
-  "dashboard.welcome": "Welcome to the admin panel",
-  "dashboard.overview": "Overview",
-  "dashboard.totalStudents": "Total students",
-  "dashboard.totalTeachers": "Total teachers",
-  "dashboard.totalCourses": "Total courses",
-  "dashboard.today": "Today",
-  "dashboard.thisWeek": "This week",
-  "dashboard.pendingActions": "Pending actions",
-  "users.title": "Users",
-  "users.list": "User list",
-  "users.name": "Name",
-  "users.email": "Email",
-  "users.role": "Role",
-  "users.status": "Status",
-  "users.actions": "Actions",
-  "schools.title": "Schools",
-  "schools.list": "School list",
-  "schools.name": "Name",
-  "schools.slug": "Slug",
-  "schools.actions": "Actions",
-  "courses.title": "Courses",
-  "courses.list": "Course list",
-  "courses.name": "Name",
-  "courses.code": "Code",
-  "courses.level": "Level",
-  "courses.status": "Status",
-  "courses.actions": "Actions",
-  "classes.title": "Classes",
-  "classes.list": "Class list",
-  "classes.name": "Name",
-  "classes.subject": "Subject",
-  "classes.teacher": "Teacher",
-  "classes.studentCount": "Student count",
-  "classes.actions": "Actions",
-  "quizzes.title": "Quizzes",
-  "quizzes.list": "Quiz list",
-  "quizzes.name": "Name",
-  "quizzes.course": "Course",
-  "quizzes.questions": "Questions",
-  "quizzes.actions": "Actions",
-  "assignments.title": "Assignment title",
-  "assignments.list": "Assignment list",
-  "assignments.dueDate": "Due date",
-  "assignments.actions": "Actions",
-  "announcements.title": "Announcement title",
-  "announcements.list": "Announcement list",
-  "announcements.body": "Content",
-  "announcements.posted": "Posted",
-  "announcements.actions": "Actions",
-  "analytics.title": "Analytics",
-  "analytics.students": "Students",
-  "analytics.teachers": "Teachers",
-  "analytics.courses": "Courses",
-  "analytics.activity": "Activity",
-  "settings.title": "Settings",
-  "settings.general": "General",
-  "settings.school": "School",
-  "settings.system": "System",
-  "common.create": "Create",
-  "common.edit": "Edit",
-  "common.delete": "Delete",
-  "common.save": "Save",
-  "common.cancel": "Cancel",
-  "common.search": "Search",
-  "common.noData": "No data",
-  "common.loading": "Loading"
+  "dashboard": {
+    "welcome": "Welcome to the admin panel",
+    "overview": "Overview",
+    "totalStudents": "Total students",
+    "totalTeachers": "Total teachers",
+    "totalCourses": "Total courses",
+    "today": "Today",
+    "thisWeek": "This week",
+    "pendingActions": "Pending actions"
+  },
+  "users": {
+    "title": "Users",
+    "list": "User list",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "schools": {
+    "title": "Schools",
+    "list": "School list",
+    "name": "Name",
+    "slug": "Slug",
+    "actions": "Actions"
+  },
+  "courses": {
+    "title": "Courses",
+    "list": "Course list",
+    "name": "Name",
+    "code": "Code",
+    "level": "Level",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "classes": {
+    "title": "Classes",
+    "list": "Class list",
+    "name": "Name",
+    "subject": "Subject",
+    "teacher": "Teacher",
+    "studentCount": "Student count",
+    "actions": "Actions"
+  },
+  "quizzes": {
+    "title": "Quizzes",
+    "list": "Quiz list",
+    "name": "Name",
+    "course": "Course",
+    "questions": "Questions",
+    "actions": "Actions"
+  },
+  "assignments": {
+    "title": "Assignment title",
+    "list": "Assignment list",
+    "dueDate": "Due date",
+    "actions": "Actions"
+  },
+  "announcements": {
+    "title": "Announcement title",
+    "list": "Announcement list",
+    "body": "Content",
+    "posted": "Posted",
+    "actions": "Actions"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "students": "Students",
+    "teachers": "Teachers",
+    "courses": "Courses",
+    "activity": "Activity"
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "school": "School",
+    "system": "System"
+  },
+  "common": {
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search",
+    "noData": "No data",
+    "loading": "Loading"
+  },
+  "dashboardHome": {
+    "roleLabel": "School admin",
+    "eyebrow": "Admin dashboard",
+    "title": "School overview",
+    "subtitle": "Monitor student growth, attendance, and academic activity at {school} in one view.",
+    "subtitleFallback": "your institution",
+    "downloadReport": "Download report",
+    "report": {
+      "title": "School Report",
+      "filename": "school-report",
+      "columns": {
+        "metric": "Metric",
+        "value": "Value"
+      },
+      "plan": "Plan",
+      "students": "Students",
+      "teachers": "Teachers",
+      "classes": "Classes",
+      "attendanceRate": "Attendance rate"
+    },
+    "portal": {
+      "title": "School portal",
+      "description": "Your teachers and students sign in from this subdomain.",
+      "customize": "Customize portal"
+    },
+    "profile": {
+      "title": "Institution profile",
+      "description": "Your institution profile is not fully completed yet.",
+      "progressLabel": "Profile completeness",
+      "completed": "{done} of {total} institution details completed.",
+      "complete": "Complete institution profile"
+    },
+    "fields": {
+      "institutionName": "Institution name",
+      "address": "Address",
+      "city": "City",
+      "email": "Email",
+      "phone": "Phone",
+      "bio": "Bio / Description"
+    },
+    "stats": {
+      "studentsActive": "Students active",
+      "teachers": "Teachers",
+      "classesActive": "Classes active",
+      "attendanceRate": "Attendance rate",
+      "limit": "limit {count}",
+      "noPlanLimit": "no plan limit",
+      "ofQuota": "{percent}% of quota",
+      "totalClasses": "{count} total classes",
+      "currentSchoolData": "Current school data",
+      "records": "{count} records",
+      "allAttendance": "All recorded attendance"
+    },
+    "snapshot": {
+      "title": "School snapshot",
+      "description": "Current students, teachers, and classes",
+      "activeClasses": "{count} active classes",
+      "students": "Students",
+      "teachers": "Teachers",
+      "classes": "Classes",
+      "note": "Monthly registration history is not stored yet, so this snapshot shows current totals instead of a trend chart."
+    },
+    "attendance": {
+      "title": "Attendance today",
+      "description": "All classes",
+      "present": "Present",
+      "notPresent": "Not present",
+      "recordsNote": "{count} attendance records across your school.",
+      "noRecords": "No attendance records yet."
+    },
+    "invoices": {
+      "title": "Pending invoices",
+      "description": "Invoices awaiting payment",
+      "viewAll": "View all",
+      "none": "No pending invoices.",
+      "review": "Review",
+      "number": "Invoice #{id}"
+    },
+    "plan": {
+      "label": "Plan: {name}",
+      "noPlan": "No active plan",
+      "perStudent": "{price} / student / month",
+      "studentQuota": "Student quota",
+      "teacherQuota": "Teacher quota",
+      "nextRenewal": "Next renewal",
+      "manage": "Manage plan"
+    },
+    "classes": {
+      "title": "Classes and teachers",
+      "description": "Current class roster and homeroom teacher",
+      "all": "All classes",
+      "className": "Classes",
+      "teachers": "Teachers",
+      "students": "Students",
+      "status": "Status",
+      "none": "No classes yet.",
+      "notAssigned": "Not assigned",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "description": "Today in your institution",
+      "none": "No recent announcements.",
+      "schoolFallback": "School",
+      "school": "School",
+      "class": "Class"
+    }
+  }
 }

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminCoursesPage } from "@/components/dashboard/AdminCoursesPage";
 
 export const metadata: Metadata = {
-  title: "Edit curriculum · LerniaLMS",
+  title: "Ubah kurikulum",
 };
 
 export default async function Page({

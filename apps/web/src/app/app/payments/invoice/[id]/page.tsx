@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminInvoicePage } from "@/components/dashboard/AdminInvoicePage";
 
 export const metadata: Metadata = {
-  title: "Invoice · LerniaLMS",
+  title: "Tagihan",
 };
 
 export default async function Page({

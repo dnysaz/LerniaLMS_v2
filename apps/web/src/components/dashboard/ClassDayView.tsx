@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -98,6 +99,7 @@ export function ClassDayView({
   backHref,
   backLabel,
 }: ClassDayViewProps) {
+  const t = useTranslations("dashboard.classDayView");
   const { accessToken: token, user } = useAuth();
   const [date, setDate] = useState(todayISO());
   const [data, setData] = useState<ClassDay | null>(null);
@@ -124,7 +126,7 @@ export function ClassDayView({
         setData(result);
       } catch (cause) {
         setError(
-          cause instanceof Error ? cause.message : "Failed to load this class.",
+          cause instanceof Error ? cause.message : t("failedToLoadThisClass"),
         );
       } finally {
         setLoading(false);
@@ -154,11 +156,11 @@ export function ClassDayView({
   return (
     <RoleDashboardPage
       role={role}
-      title={role === "STUDENT" ? "Class activity" : "Class daily report"}
+      title={role === "STUDENT" ? "Class activity" : t("classDailyReport")}
       subtitle={
         role === "STUDENT"
-          ? "See what your class did each day, the materials used, and your attendance."
-          : "Review daily activity, attendance, and materials for each class."
+          ? t("seeWhatYourClassDidEach")
+          : t("reviewDailyActivityAttendanceAndMaterials")
       }
       actions={
         <Link
@@ -185,16 +187,14 @@ export function ClassDayView({
         </div>
       ) : !data ? (
         <SectionCard
-          title="No class activity"
+          title={t("noClassActivity")}
           description={
             role === "STUDENT"
-              ? "You are not assigned to a class yet."
-              : "This class could not be loaded."
+              ? t("youAreNotAssignedToA")
+              : t("thisClassCouldNotBeLoaded")
           }
         >
-          <p className="text-sm text-mute">
-            Ask your school admin to assign you to a class.
-          </p>
+          <p className="text-sm text-mute">{t("askYourSchoolAdminToAssign")}</p>
         </SectionCard>
       ) : (
         <>
@@ -204,7 +204,7 @@ export function ClassDayView({
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-xl font-bold">{data.classroom.name}</h2>
                   <Badge tone={data.classroom.isActive ? "green" : "neutral"}>
-                    {data.classroom.isActive ? "Active" : "Inactive"}
+                    {data.classroom.isActive ? t("active") : "Inactive"}
                   </Badge>
                   {data.classroom.homeroomTeacherName ? (
                     <Badge tone="brand">
@@ -217,11 +217,9 @@ export function ClassDayView({
                   students
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-mute">
-                    Class days
-                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-mute">{t("classDays")}</span>
                   {scheduleDays.length === 0 ? (
-                    <Badge tone="neutral">Every day</Badge>
+                    <Badge tone="neutral">{t("everyDay")}</Badge>
                   ) : (
                     scheduleDays
                       .slice()
@@ -239,9 +237,7 @@ export function ClassDayView({
                   type="button"
                   onClick={() => shiftDate(-1)}
                   className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                >
-                  ← Previous
-                </button>
+                >{t("previous")}</button>
                 <input
                   type="date"
                   value={date}
@@ -252,9 +248,7 @@ export function ClassDayView({
                   type="button"
                   onClick={() => shiftDate(1)}
                   className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                >
-                  Next →
-                </button>
+                >{t("next")}</button>
               </div>
             </div>
             <p className="mt-3 text-xs font-semibold text-mute">
@@ -303,7 +297,7 @@ export function ClassDayView({
 
           {role === "STUDENT" ? (
             <SectionCard
-              title="Your attendance"
+              title={t("yourAttendance")}
               description={prettyDate(date)}
             >
               <div className="flex flex-wrap items-center gap-3">
@@ -311,12 +305,12 @@ export function ClassDayView({
                   {data.myAttendance
                     ? (ATTENDANCE_LABEL[data.myAttendance.status] ??
                       data.myAttendance.status)
-                    : "Not marked yet"}
+                    : t("notMarkedYet")}
                 </Badge>
                 <span className="text-xs text-mute">
                   {data.myAttendance
-                    ? "Your teacher saved this record."
-                    : "Your teacher has not recorded your attendance for this day."}
+                    ? t("yourTeacherSavedThisRecord")
+                    : t("yourTeacherHasNotRecordedYour")}
                 </span>
               </div>
             </SectionCard>
@@ -324,21 +318,17 @@ export function ClassDayView({
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <SectionCard
-              title="Daily activity"
+              title={t("dailyActivity")}
               description={
                 data.classroom.name + " · " + prettyDate(date)
               }
             >
               {!data.session ? (
-                <p className="py-6 text-center text-sm text-mute">
-                  No activity has been recorded for this day yet.
-                </p>
+                <p className="py-6 text-center text-sm text-mute">{t("noActivityHasBeenRecordedFor")}</p>
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                      Topic
-                    </p>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("topic")}</p>
                     <p className="mt-1 text-base font-bold">
                       {data.session.topic}
                     </p>
@@ -350,17 +340,13 @@ export function ClassDayView({
                   ) : null}
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-line px-3 py-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                        Course
-                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("course")}</p>
                       <p className="mt-1 text-sm font-semibold">
                         {data.session.courseTitle ?? "—"}
                       </p>
                     </div>
                     <div className="rounded-xl border border-line px-3 py-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                        Quiz / exam
-                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("quizExam")}</p>
                       {data.session.quizId ? (
                         <Link
                           href={quizHref(data.session.quizId)}
@@ -375,13 +361,9 @@ export function ClassDayView({
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                      Materials
-                    </p>
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("materials")}</p>
                     {data.session.lessons.length === 0 ? (
-                      <p className="mt-1 text-xs text-mute">
-                        No materials attached to this day.
-                      </p>
+                      <p className="mt-1 text-xs text-mute">{t("noMaterialsAttachedToThisDay")}</p>
                     ) : (
                       <ul className="mt-2 space-y-1.5">
                         {data.session.lessons.map((lesson) => (
@@ -407,9 +389,7 @@ export function ClassDayView({
                                   target="_blank"
                                   rel="noreferrer"
                                   className="shrink-0 font-bold text-brand"
-                                >
-                                  Open
-                                </a>
+                                >{t("open")}</a>
                               ) : null;
                             })()}
                           </li>
@@ -422,14 +402,12 @@ export function ClassDayView({
             </SectionCard>
 
             <SectionCard
-              title="Previous class days"
-              description="Open an earlier day to review what was covered."
+              title={t("previousClassDays")}
+              description={t("openAnEarlierDayToReview")}
               bodyClassName="p-0"
             >
               {data.recentSessions.length === 0 ? (
-                <p className="px-4 py-8 text-center text-xs text-mute">
-                  No activity recorded yet.
-                </p>
+                <p className="px-4 py-8 text-center text-xs text-mute">{t("noActivityRecordedYet")}</p>
               ) : (
                 <ul className="divide-y divide-line">
                   {data.recentSessions.map((session) => (
@@ -466,20 +444,18 @@ export function ClassDayView({
 
           {role === "ADMIN" ? (
             <SectionCard
-              title="Students & attendance"
+              title={t("studentsAttendance")}
               description={`${prettyDate(date)} · last sign-in is shown next to each student.`}
             >
               {data.students.length === 0 ? (
-                <p className="py-6 text-center text-xs text-mute">
-                  No students in this class yet.
-                </p>
+                <p className="py-6 text-center text-xs text-mute">{t("noStudentsInThisClassYet")}</p>
               ) : (
                 <TableShell minWidth={680}>
                   <thead>
                     <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                      <th className="px-3 py-2 font-bold">Student</th>
-                      <th className="px-3 py-2 font-bold">Last sign-in</th>
-                      <th className="px-3 py-2 font-bold">Attendance</th>
+                      <th className="px-3 py-2 font-bold">{t("student")}</th>
+                      <th className="px-3 py-2 font-bold">{t("lastSignIn")}</th>
+                      <th className="px-3 py-2 font-bold">{t("attendance")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">

@@ -1,6 +1,7 @@
 import admin from "./admin.json";
 import auth from "./auth.json";
 import common from "./common.json";
+import dashboard from "./dashboard.json";
 import errors from "./errors.json";
 import exportMessages from "./export.json";
 import landing from "./landing.json";
@@ -26,6 +27,7 @@ const messages = {
   student,
   sysadmin,
   status,
+  dashboard,
   errors,
   export: exportMessages,
 };

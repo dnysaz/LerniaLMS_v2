@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import { AdminAttendancePage } from "@/components/dashboard/AdminPages";
 
 export const metadata: Metadata = {
-  title: "Admin dashboard",
+  title: "Dasbor admin",
 };
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("dashboard.pageHeaders");
   return (
     <AdminAttendancePage
-      title="Attendance monitoring"
-      subtitle="Review attendance recorded by teachers, correct mistakes, and remove invalid records."
+      title={t("attendanceTitle")}
+      subtitle={t("attendanceSubtitle")}
     />
   );
 }

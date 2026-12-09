@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -97,8 +98,11 @@ function prettyDate(value: string): string {
   });
 }
 
-function lastSeen(value: string | null): string {
-  if (!value) return "Never signed in";
+function lastSeen(
+  value: string | null,
+  t: (key: string) => string,
+): string {
+  if (!value) return t("neverSignedIn");
   return new Date(value).toLocaleString("en-GB", {
     day: "numeric",
     month: "short",
@@ -107,11 +111,14 @@ function lastSeen(value: string | null): string {
   });
 }
 
-function attendanceLabel(status: string | null): string {
-  if (status === "PRESENT") return "Present";
-  if (status === "LATE") return "Late";
-  if (status === "ABSENT") return "Absent";
-  return "Not marked";
+function attendanceLabel(
+  status: string | null,
+  t: (key: string) => string,
+): string {
+  if (status === "PRESENT") return t("present");
+  if (status === "LATE") return t("late");
+  if (status === "ABSENT") return t("absent");
+  return t("notMarked");
 }
 
 function attendanceTone(
@@ -124,6 +131,7 @@ function attendanceTone(
 }
 
 export function TeacherClassWorkspace({ classId }: { classId: string }) {
+  const t = useTranslations("teacher.page.teacherClassWorkspace");
   const { accessToken: token, user } = useAuth();
   const [date, setDate] = useState(todayISO());
   const [data, setData] = useState<ClassDay | null>(null);
@@ -181,7 +189,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
         );
       } catch (cause) {
         setError(
-          cause instanceof Error ? cause.message : "Failed to load this class.",
+          cause instanceof Error ? cause.message : t("failedToLoadThisClass"),
         );
       } finally {
         setLoading(false);
@@ -223,7 +231,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
         quizId: payload.quizId || null,
         lessonIds: payload.lessonIds,
       });
-      setNotice("Daily activity saved.");
+      setNotice(t("dailyActivitySaved"));
       await load(date);
       return true;
     } catch (cause) {
@@ -244,7 +252,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
     try {
       await classSessionsApi.remove(token, data.session.id);
       setConfirmDeleteSession(false);
-      setNotice("Daily activity deleted.");
+      setNotice(t("dailyActivityDeleted"));
       await load(date);
     } catch (cause) {
       setError(
@@ -273,7 +281,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
       return status ? [{ studentId: student.id, status }] : [];
     });
     if (records.length === 0) {
-      setNotice("Mark at least one student before saving.");
+      setNotice(t("markAtLeastOneStudentBefore"));
       return;
     }
     setSavingAttendance(true);
@@ -382,15 +390,13 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
   return (
     <RoleDashboardPage
       role={TEACHER_ROLE}
-      title="Class workspace"
-      subtitle="Plan the day, take attendance, and attach materials, courses, quizzes, and exams."
+      title={t("classWorkspace")}
+      subtitle={t("planTheDayTakeAttendanceAnd")}
       actions={
         <Link
           href="/teacher/classes"
           className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
-        >
-          Back to classes
-        </Link>
+        >{t("backToClasses")}</Link>
       }
     >
       {error ? (
@@ -416,10 +422,8 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
           <div className="h-64 animate-pulse rounded-2xl bg-alt" />
         </div>
       ) : !data ? (
-        <SectionCard title="Class unavailable" description="We could not load this class.">
-          <p className="text-sm text-mute">
-            Check that you are assigned to this class, then try again.
-          </p>
+        <SectionCard title={t("classUnavailable")} description={t("weCouldNotLoadThisClass")}>
+          <p className="text-sm text-mute">{t("checkThatYouAreAssignedTo")}</p>
         </SectionCard>
       ) : (
         <>
@@ -427,7 +431,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-mute">
-                  Hello Mr/Mrs {user?.name ?? "Teacher"}
+                  Hello Mr/Mrs {user?.name ?? t("teacher")}
                 </p>
                 <h2 className="mt-1 text-2xl font-black leading-tight sm:text-3xl">
                   Welcome to your Class {data.classroom.name}
@@ -446,9 +450,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   type="button"
                   onClick={() => shiftDate(-1)}
                   className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                >
-                  ← Previous day
-                </button>
+                >{t("previousDay")}</button>
                 <input
                   type="date"
                   value={date}
@@ -459,9 +461,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   type="button"
                   onClick={() => shiftDate(1)}
                   className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                >
-                  Next day →
-                </button>
+                >{t("nextDay")}</button>
               </div>
             </div>
 
@@ -501,43 +501,37 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
               <SectionCard
                 id="daily-activity"
-                title="Daily activity"
+                title={t("dailyActivity")}
                 description={`What happened in ${data.classroom.name} on ${prettyDate(date)}.`}
               >
                 <div className="space-y-3">
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">
-                      Topic
-                    </span>
+                    <span className="mb-1.5 block text-xs font-bold">{t("topic")}</span>
                     <input
                       id="session-topic"
                       value={draft.topic}
                       onChange={(event) =>
                         setDraft({ ...draft, topic: event.target.value })
                       }
-                      placeholder="e.g. Fractions: adding and simplifying"
+                      placeholder={t("eGFractionsAddingAndSimplifying")}
                       className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">
-                      Notes / what was covered
-                    </span>
+                    <span className="mb-1.5 block text-xs font-bold">{t("notesWhatWasCovered")}</span>
                     <textarea
                       value={draft.notes}
                       onChange={(event) =>
                         setDraft({ ...draft, notes: event.target.value })
                       }
                       rows={4}
-                      placeholder="Summary, homework, reminders…"
+                      placeholder={t("summaryHomeworkReminders")}
                       className="w-full resize-y rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                     />
                   </label>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold">
-                        Course
-                      </span>
+                      <span className="mb-1.5 block text-xs font-bold">{t("course")}</span>
                       <select
                         value={draft.courseId}
                         onChange={(event) =>
@@ -545,7 +539,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                         }
                         className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                       >
-                        <option value="">No course</option>
+                        <option value="">{t("noCourse")}</option>
                         {data.courses.map((course) => (
                           <option key={course.id} value={course.id}>
                             {course.title}
@@ -555,9 +549,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                       </select>
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold">
-                        Quiz / exam
-                      </span>
+                      <span className="mb-1.5 block text-xs font-bold">{t("quizExam")}</span>
                       <select
                         value={draft.quizId}
                         onChange={(event) =>
@@ -565,7 +557,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                         }
                         className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                       >
-                        <option value="">No quiz</option>
+                        <option value="">{t("noQuiz")}</option>
                         {data.quizzes.map((quiz) => (
                           <option key={quiz.id} value={quiz.id}>
                             {quiz.kind === "EXAM" ? "Exam · " : ""}
@@ -595,21 +587,19 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
               <div className="space-y-5">
                 <SectionCard
-                  title="Materials"
-                  description="Pick materials from your courses to attach to this day."
+                  title={t("materials")}
+                  description={t("pickMaterialsFromYourCoursesTo")}
                 >
                   <input
                     value={lessonSearch}
                     onChange={(event) => setLessonSearch(event.target.value)}
-                    placeholder="Search materials…"
+                    placeholder={t("searchMaterials")}
                     className="mb-3 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                   />
                   {groupedLessons.length === 0 ? (
                     <p className="py-4 text-center text-xs text-mute">
                       No materials yet. Add lessons in{" "}
-                      <Link href="/teacher/courses" className="font-bold text-brand">
-                        My courses
-                      </Link>
+                      <Link href="/teacher/courses" className="font-bold text-brand">{t("myCourses")}</Link>
                       .
                     </p>
                   ) : (
@@ -671,14 +661,12 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 </SectionCard>
 
                 <SectionCard
-                  title="Recent activity"
-                  description="Jump to a previous class day."
+                  title={t("recentActivity")}
+                  description={t("jumpToAPreviousClassDay")}
                   bodyClassName="p-0"
                 >
                   {data.recentSessions.length === 0 ? (
-                    <p className="px-4 py-6 text-center text-xs text-mute">
-                      No activity recorded for this class yet.
-                    </p>
+                    <p className="px-4 py-6 text-center text-xs text-mute">{t("noActivityRecordedForThisClass")}</p>
                   ) : (
                     <ul className="divide-y divide-line">
                       {data.recentSessions.map((session) => (
@@ -727,7 +715,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 />
                 <StatCard
                   stat={{
-                    label: "Late",
+                    label: t("late"),
                     value: String(data.attendanceSummary.late),
                     caption: "arrived late",
                     icon: "calendar",
@@ -755,7 +743,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
               </div>
 
               <SectionCard
-                title="Attendance"
+                title={t("attendance")}
                 description={`${prettyDate(date)} · students only appear here after joining this class.`}
               >
                 <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -763,9 +751,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     type="button"
                     onClick={() => markAll("PRESENT")}
                     className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                  >
-                    Mark all present
-                  </button>
+                  >{t("markAllPresent")}</button>
                   <button
                     type="button"
                     onClick={() => void saveAttendance()}
@@ -774,23 +760,19 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   >
                     {savingAttendance ? "Saving…" : "Save attendance"}
                   </button>
-                  <span className="text-[11px] text-mute">
-                    Signed-in time comes from each student account.
-                  </span>
+                  <span className="text-[11px] text-mute">{t("signedInTimeComesFromEach")}</span>
                 </div>
 
                 {data.students.length === 0 ? (
-                  <p className="py-6 text-center text-xs text-mute">
-                    No students are assigned to this class yet.
-                  </p>
+                  <p className="py-6 text-center text-xs text-mute">{t("noStudentsAreAssignedToThis")}</p>
                 ) : (
                   <TableShell minWidth={720}>
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                        <th className="px-3 py-2 font-bold">Student</th>
-                        <th className="px-3 py-2 font-bold">Last sign-in</th>
-                        <th className="px-3 py-2 font-bold">Attendance</th>
-                        <th className="px-3 py-2 text-right font-bold">Mark</th>
+                        <th className="px-3 py-2 font-bold">{t("student")}</th>
+                        <th className="px-3 py-2 font-bold">{t("lastSignIn")}</th>
+                        <th className="px-3 py-2 font-bold">{t("attendance")}</th>
+                        <th className="px-3 py-2 text-right font-bold">{t("mark")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -803,11 +785,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                             </p>
                           </td>
                           <td className="px-3 py-2.5 text-xs text-mute">
-                            {lastSeen(student.lastLoginAt)}
+                            {lastSeen(student.lastLoginAt, t)}
                           </td>
                           <td className="px-3 py-2.5">
                             <Badge tone={attendanceTone(attendance[student.id] ?? null)}>
-                              {attendanceLabel(attendance[student.id] ?? null)}
+                              {attendanceLabel(attendance[student.id] ?? null, t)}
                             </Badge>
                           </td>
                           <td className="px-3 py-2.5">
@@ -845,7 +827,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
           {tab === "courses" ? (
             <SectionCard
-              title="Courses in this class"
+              title={t("coursesInThisClass")}
               description={`${attachedCourses.length} of ${data.courses.length} of your courses are attached to ${data.classroom.name}.`}
             >
               <ul className="divide-y divide-line">
@@ -864,7 +846,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                           <Badge tone={course.status === "PUBLISHED" ? "green" : "sun"}>
                             {course.status === "PUBLISHED" ? "Published" : "Draft"}
                           </Badge>
-                          {attached ? <Badge tone="brand">This class</Badge> : null}
+                          {attached ? <Badge tone="brand">{t("thisClass")}</Badge> : null}
                         </div>
                         <p className="mt-0.5 text-[11px] text-mute">
                           {course.lessonCount} material
@@ -897,9 +879,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
               </ul>
               <p className="mt-3 text-xs text-mute">
                 Need another course?{" "}
-                <Link href="/teacher/courses" className="font-bold text-brand">
-                  Create or edit it in My courses
-                </Link>
+                <Link href="/teacher/courses" className="font-bold text-brand">{t("createOrEditItInMy")}</Link>
                 .
               </p>
             </SectionCard>
@@ -908,23 +888,23 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
           {tab === "quizzes" ? (
             <div className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
               <SectionCard
-                title="Create an exam"
-                description="The exam is attached to this day. Add the questions in the quiz builder after creating it."
+                title={t("createAnExam")}
+                description={t("theExamIsAttachedToThis")}
               >
                 <div className="space-y-3">
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">Title</span>
+                    <span className="mb-1.5 block text-xs font-bold">{t("title")}</span>
                     <input
                       value={exam.title}
                       onChange={(event) =>
                         setExam({ ...exam, title: event.target.value })
                       }
-                      placeholder="e.g. Mid-semester exam"
+                      placeholder={t("eGMidSemesterExam")}
                       className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">Course</span>
+                    <span className="mb-1.5 block text-xs font-bold">{t("course")}</span>
                     <select
                       value={exam.courseId}
                       onChange={(event) =>
@@ -932,7 +912,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                       }
                       className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
                     >
-                      <option value="">Choose a course</option>
+                      <option value="">{t("chooseACourse")}</option>
                       {data.courses.map((course) => (
                         <option key={course.id} value={course.id}>
                           {course.title}
@@ -941,9 +921,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     </select>
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">
-                      Due date
-                    </span>
+                    <span className="mb-1.5 block text-xs font-bold">{t("dueDate")}</span>
                     <input
                       type="date"
                       value={exam.dueDate}
@@ -958,36 +936,28 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     onClick={() => void createExam()}
                     disabled={!exam.title.trim() || !exam.courseId}
                     className="btn btn-p w-full px-4 py-2.5 text-sm disabled:opacity-60"
-                  >
-                    Create exam
-                  </button>
+                  >{t("createExam")}</button>
                   {createdQuizId ? (
                     <Link
                       href={`/teacher/quizzes/${createdQuizId}`}
                       className="block rounded-xl border border-brand/30 bg-brand/5 px-3 py-2 text-xs font-bold text-brand"
-                    >
-                      Open the exam builder to add questions →
-                    </Link>
+                    >{t("openTheExamBuilderToAdd")}</Link>
                   ) : null}
                   <p className="text-[11px] text-mute">
                     Looking for a regular quiz? Use{" "}
-                    <Link href="/teacher/quizzes" className="font-bold text-brand">
-                      Quizzes & assignments
-                    </Link>
+                    <Link href="/teacher/quizzes" className="font-bold text-brand">{t("quizzesAssignments")}</Link>
                     .
                   </p>
                 </div>
               </SectionCard>
 
               <SectionCard
-                title="Your quizzes & exams"
+                title={t("yourQuizzesExams")}
                 description={`Attach one to ${prettyDate(date)}.`}
                 bodyClassName="p-0"
               >
                 {data.quizzes.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-xs text-mute">
-                    No quizzes or exams yet.
-                  </p>
+                  <p className="px-4 py-8 text-center text-xs text-mute">{t("noQuizzesOrExamsYet")}</p>
                 ) : (
                   <ul className="divide-y divide-line">
                     {data.quizzes.map((quiz: ClassDayQuiz) => (
@@ -1004,7 +974,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                               {quiz.title}
                             </Link>
                             <Badge tone={quiz.kind === "EXAM" ? "red" : "violet"}>
-                              {quiz.kind === "EXAM" ? "Exam" : "Quiz"}
+                              {quiz.kind === "EXAM" ? "Exam" : t("quiz")}
                             </Badge>
                             <Badge tone={quiz.status === "PUBLISHED" ? "green" : "sun"}>
                               {quiz.status === "PUBLISHED" ? "Published" : "Draft"}
@@ -1034,7 +1004,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
           {tab === "activity" && data.session ? (
             <SectionCard
-              title="Saved for this day"
+              title={t("savedForThisDay")}
               description={`${data.session.topic} · ${prettyDate(date)}`}
               action={
                 <div className="flex items-center gap-2">
@@ -1042,32 +1012,24 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     type="button"
                     onClick={focusActivityForm}
                     className="btn btn-o px-3 py-1.5 text-xs"
-                  >
-                    Edit
-                  </button>
+                  >{t("edit")}</button>
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteSession(true)}
                     className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-alt dark:text-red-400"
-                  >
-                    Delete
-                  </button>
+                  >{t("delete")}</button>
                 </div>
               }
             >
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                    Course
-                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("course")}</p>
                   <p className="mt-1 text-sm font-semibold">
                     {data.session.courseTitle ?? "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                    Quiz / exam
-                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("quizExam")}</p>
                   {data.session.quizId ? (
                     <Link
                       href={`/teacher/quizzes/${data.session.quizId}`}
@@ -1081,9 +1043,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   )}
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
-                    Materials
-                  </p>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("materials")}</p>
                   <p className="mt-1 text-sm font-semibold">
                     {data.session.lessons.length} attached
                   </p>
@@ -1112,9 +1072,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                             target="_blank"
                             rel="noreferrer"
                             className="font-bold text-brand"
-                          >
-                            Open
-                          </a>
+                          >{t("open")}</a>
                         ) : (
                           <span className="text-mute">{lesson.type}</span>
                         );
@@ -1130,7 +1088,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
       <ConfirmModal
         open={confirmDeleteSession}
         variant="danger"
-        title="Delete saved activity?"
+        title={t("deleteSavedActivity")}
         description={`The activity saved for ${prettyDate(date)} will be removed. Attendance and course materials will not be deleted.`}
         confirmLabel="Delete activity"
         loading={deletingSession}

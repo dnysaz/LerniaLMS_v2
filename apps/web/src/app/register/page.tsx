@@ -4,14 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("auth.page");
-
-  return {
-    title: t("registerTitle"),
-    description: t("registerDescription"),
-  };
-}
+export const metadata: Metadata = {
+  title: "Daftarkan sekolah",
+  description:
+    "Buat akun sekolah di LerniaLMS dan mulai gratis untuk 10 siswa pertama.",
+};
 
 export default async function RegisterPage() {
   const t = await getTranslations("auth.page");

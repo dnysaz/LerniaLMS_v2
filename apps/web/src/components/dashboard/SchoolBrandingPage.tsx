@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
@@ -34,6 +35,7 @@ const BRANDING_KEYS = [
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 export function SchoolBrandingPage() {
+  const t = useTranslations("dashboard.schoolBrandingPage");
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [name, setName] = useState("");
@@ -152,12 +154,12 @@ export function SchoolBrandingPage() {
       const uploaded = await uploadsApi.uploadImage(token, compressed.dataUrl, "logo");
       setLogoPreview(compressed.dataUrl);
       setLogoUrl(uploaded.url);
-      toast.success("Logo uploaded.");
+      toast.success(t("logoUploaded"));
     } catch (caught) {
       toast.error(
         caught instanceof ImageCompressionError
           ? caught.message
-          : "This image could not be processed. Please choose another file.",
+          : t("thisImageCouldNotBeProcessed"),
       );
     } finally {
       setUploading(false);
@@ -172,12 +174,12 @@ export function SchoolBrandingPage() {
       const compressed = await compressImageToWebp(file, { maxDimension: 1920 });
       const uploaded = await uploadsApi.uploadImage(token, compressed.dataUrl, "cover");
       setHeroBgUrl(uploaded.url);
-      toast.success("Hero background uploaded.");
+      toast.success(t("heroBackgroundUploaded"));
     } catch (caught) {
       toast.error(
         caught instanceof ImageCompressionError
           ? caught.message
-          : "This image could not be processed. Please choose another file.",
+          : t("thisImageCouldNotBeProcessed"),
       );
     } finally {
       setUploadingBg(false);
@@ -223,7 +225,7 @@ export function SchoolBrandingPage() {
   async function saveBranding() {
     if (!token) return;
     if (name.trim().length < 2) {
-      toast.error("School name must be at least 2 characters.");
+      toast.error(t("schoolNameMustBeAtLeast"));
       return;
     }
     const cleanSlug = slug.trim().toLowerCase();
@@ -234,7 +236,7 @@ export function SchoolBrandingPage() {
       return;
     }
     if (!HEX_COLOR.test(themeColor)) {
-      toast.error("Theme color must be a hex value like #2548f5.");
+      toast.error(t("themeColorMustBeAHex"));
       return;
     }
     setSaving(true);
@@ -272,9 +274,9 @@ export function SchoolBrandingPage() {
         address,
       };
       setSlug(cleanSlug);
-      toast.success("School portal updated.");
+      toast.success(t("schoolPortalUpdated"));
     } catch (e: any) {
-      toast.error(e?.message ?? "Failed to save branding.");
+      toast.error(e?.message ?? t("failedToSaveBranding"));
     } finally {
       setSaving(false);
     }
@@ -283,11 +285,11 @@ export function SchoolBrandingPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title="School portal"
+      title={t("schoolPortal")}
       subtitle={
         slug
           ? `School portal for ${slug}.${BASE_DOMAIN}`
-          : "Customize the login page your teachers and students see on your school subdomain."
+          : t("customizeTheLoginPageYourTeachers")
       }
       actions={
         <div className="flex flex-wrap gap-2">
@@ -297,7 +299,7 @@ export function SchoolBrandingPage() {
             rel="noopener noreferrer"
             className="btn btn-o"
           >
-            Admin dashboard
+            {t("adminDashboard")}
           </a>
           {slug ? (
             <a
@@ -305,15 +307,13 @@ export function SchoolBrandingPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-o"
-            >
-              School portal
-            </a>
+            >{t("schoolPortal")}</a>
           ) : null}
         </div>
       }
     >
       {loading ? (
-        <p className="text-sm text-mute">Loading school portal settings…</p>
+        <p className="text-sm text-mute">{t("loadingSchoolPortalSettings")}</p>
       ) : (
         <div className="grid gap-6">
           <section className="panel overflow-hidden rounded-2xl">
@@ -382,9 +382,7 @@ export function SchoolBrandingPage() {
                       onClick={() => setHeroBgUrl(null)}
                       disabled={uploadingBg}
                     >
-                      <Icon name="trash" className="h-3.5 w-3.5" />
-                      Remove
-                    </button>
+                      <Icon name="trash" className="h-3.5 w-3.5" />{t("remove")}</button>
                   ) : null}
                 </div>
               </div>
@@ -398,7 +396,7 @@ export function SchoolBrandingPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={logoPreview}
-                        alt="School logo"
+                        alt={t("schoolLogo")}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -455,21 +453,18 @@ export function SchoolBrandingPage() {
                       }}
                       disabled={uploading}
                     >
-                      <Icon name="trash" className="h-3.5 w-3.5" />
-                      Remove
-                    </button>
+                      <Icon name="trash" className="h-3.5 w-3.5" />{t("remove")}</button>
                   ) : null}
                 </div>
               </div>
 
               <p className="mt-4 text-xs text-mute">
-                PNG, JPG, WebP or GIF, up to 5 MB. Logo works best as a square image;
-                the hero background is dimmed so the text stays readable.
+                {t("logoAndHeroUploadHint")}
               </p>
 
               <div className="mt-5 grid gap-5 border-t border-line pt-5 md:grid-cols-2">
                 <FormField
-                  label="School name"
+                  label={t("schoolName")}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   placeholder="Springfield Academy"
@@ -477,8 +472,7 @@ export function SchoolBrandingPage() {
                 />
 
                 <label className="block">
-                  <span className="mb-2.5 block text-sm font-medium">
-                    Subdomain <span className="text-red-500">*</span>
+                  <span className="mb-2.5 block text-sm font-medium">{t("subdomain")}<span className="text-red-500">*</span>
                   </span>
                   <div className="flex items-stretch overflow-hidden rounded-xl border border-line bg-surface focus-within:ring-2 focus-within:ring-brand/30">
                     <input
@@ -492,7 +486,7 @@ export function SchoolBrandingPage() {
                             .replace(/[^a-z0-9-]/g, ""),
                         )
                       }
-                      placeholder="school"
+                      placeholder={"school"}
                       className="h-12 w-full bg-transparent px-4 text-sm outline-none"
                     />
                     <span className="flex shrink-0 items-center border-l border-line bg-alt px-4 text-sm font-semibold text-mute">
@@ -503,9 +497,7 @@ export function SchoolBrandingPage() {
                     Portal address:{" "}
                     <span className="font-semibold text-ink">
                       {portalSlug}.{BASE_DOMAIN}
-                    </span>
-                    . Lowercase letters, digits and hyphens only. Must be unique.
-                  </span>
+                    </span>{t("lowercaseLettersDigitsAndHyphensOnly")}</span>
                 </label>
               </div>
             </div>
@@ -513,46 +505,46 @@ export function SchoolBrandingPage() {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
-              title="Landing content"
-              description="The headline and introduction shown in your portal hero."
+              title={t("landingContent")}
+              description={t("theHeadlineAndIntroductionShownIn")}
             >
               <div className="grid gap-5">
                 <FormField
-                  label="Title"
+                  label={t("title")}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   placeholder="Springfield Academy"
-                  hint="Main heading on your landing page. Defaults to the school name."
+                  hint={t("mainHeadingOnYourLandingPage")}
                 />
 
                 <FormTextarea
-                  label="Description"
+                  label={t("description")}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Welcome to Springfield Academy's learning portal."
+                  placeholder={t("welcomeToSpringfieldAcademySLearning")}
                   rows={5}
-                  hint="Short introduction shown under the title."
+                  hint={t("shortIntroductionShownUnderTheTitle")}
                 />
               </div>
             </SectionCard>
 
             <SectionCard
-              title="Hero and accent"
-              description="The hero message and the color that accents buttons and links."
+              title={t("heroAndAccent")}
+              description={t("theHeroMessageAndTheColor")}
             >
               <div className="grid gap-5">
                 <FormTextarea
-                  label="Hero text"
+                  label={t("heroText")}
                   value={heroText}
                   onChange={(event) => setHeroText(event.target.value)}
-                  placeholder="Welcome to the learning portal."
+                  placeholder={t("welcomeToTheLearningPortal")}
                   rows={5}
-                  hint="Alternate message shown under the school name when no description is set."
+                  hint={t("alternateMessageShownUnderTheSchool")}
                 />
 
                 <FormField
-                  label="Theme color"
-                  hint="Hex color used for accents across your portal."
+                  label={t("themeColor")}
+                  hint={t("hexColorUsedForAccentsAcross")}
                 >
                   <div className="flex items-stretch gap-2">
                     <span
@@ -571,7 +563,7 @@ export function SchoolBrandingPage() {
                       type="color"
                       value={safeThemeColor}
                       onChange={(event) => setThemeColor(event.target.value)}
-                      aria-label="Pick theme color"
+                      aria-label={t("pickThemeColor")}
                       className="h-12 w-12 shrink-0 cursor-pointer rounded-xl border border-line bg-surface p-1"
                     />
                   </div>
@@ -581,21 +573,21 @@ export function SchoolBrandingPage() {
           </div>
 
           <SectionCard
-            title="Footer"
-            description="Contact details and footer text shown at the bottom of your portal."
+            title={t("footer")}
+            description={t("contactDetailsAndFooterTextShown")}
           >
             <div className="grid gap-5 md:grid-cols-2">
               <FormTextarea
-                label="Footer text"
+                label={t("footerText")}
                 value={footerText}
                 onChange={(event) => setFooterText(event.target.value)}
-                placeholder="A learning management system powered by LerniaLMS."
+                placeholder={t("aLearningManagementSystemPoweredBy")}
                 rows={3}
                 className="md:col-span-2"
               />
 
               <FormField
-                label="Contact email"
+                label={t("contactEmail")}
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -603,17 +595,17 @@ export function SchoolBrandingPage() {
               />
 
               <FormField
-                label="Contact phone"
+                label={t("contactPhone")}
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="+62 812-3456-7890"
               />
 
               <FormTextarea
-                label="Address"
+                label={t("address")}
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
-                placeholder="School address"
+                placeholder={t("schoolAddress")}
                 rows={2}
                 className="md:col-span-2"
               />
@@ -623,26 +615,20 @@ export function SchoolBrandingPage() {
           <div className="panel flex flex-col gap-3 rounded-2xl px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-mute">
               These details appear on{" "}
-              <span className="font-semibold text-ink">{portalSlug}.{BASE_DOMAIN}</span>.
-              Contact information is shown in the footer.
-            </p>
+              <span className="font-semibold text-ink">{portalSlug}.{BASE_DOMAIN}</span>{t("contactInformationIsShownInThe")}</p>
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 className="btn btn-o px-4 py-2.5 text-sm"
                 onClick={openPreview}
               >
-                <Icon name="play" className="h-4 w-4" />
-                Preview
-              </button>
+                <Icon name="play" className="h-4 w-4" />{t("preview")}</button>
               <button
                 type="button"
                 className="btn btn-o px-4 py-2.5 text-sm"
                 onClick={resetBranding}
                 disabled={saving}
-              >
-                Cancel
-              </button>
+              >{t("cancel")}</button>
               <button
                 type="button"
                 className="btn btn-p px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"

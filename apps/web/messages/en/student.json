@@ -1,115 +1,330 @@
 {
-  "roles": {
-    "STUDENT": "Student"
+  "all": "All",
+  "announcements": {
+    "announcements": "Announcements",
+    "audience": {
+      "class": "Your class"
+    },
+    "latestAnnouncements": "Latest announcements",
+    "loadingAnnouncements": "Loading announcements…",
+    "noAnnouncementsYet": "No announcements yet.",
+    "none": "No announcements yet.",
+    "school": "School",
+    "schoolAndClassAnnouncements": "School and class announcements.",
+    "schoolLabel": "School",
+    "students": "Students",
+    "yourClass": "Your class"
+  },
+  "assignments": {
+    "action": "Action",
+    "addYourAnswerAndAnOptional": "Add your answer and an optional link to your work.",
+    "answerNotes": "Answer / notes",
+    "answerPlaceholder": "Write your answer or note for your teacher",
+    "assignment": "Assignment",
+    "assignmentLabel": "Assignment",
+    "assignmentList": "Assignment list",
+    "assignmentSubmitted": "Assignment submitted.",
+    "assignments": "Assignments",
+    "chooseAnAssignment": "Choose an assignment",
+    "chooseAnAssignmentFirst": "Choose an assignment first.",
+    "close": "Close",
+    "course": "Course",
+    "deadline": "Deadline:",
+    "deadline2": "Deadline",
+    "failedToSubmitAssignment": "Failed to submit assignment.",
+    "formDescription": "Add your answer and an optional link to your work.",
+    "graded": "Graded",
+    "headers": {
+      "assignment": "Assignment",
+      "score": "Score"
+    },
+    "httpsDriveGoogleCom": "https://drive.google.com/...",
+    "linkHint": "Paste link if you upload a document, video, or image elsewhere.",
+    "linkLabel": "Link to your work (optional)",
+    "linkToYourWorkOptional": "Link to your work (optional)",
+    "loadingAssignments": "Loading assignments…",
+    "noAssignmentsForYourClassYet": "No assignments for your class yet.",
+    "none": "No assignments for your class yet.",
+    "openSubmittedLink": "Open submitted link",
+    "overdue": "Overdue",
+    "pasteALinkIfYouUploaded": "Paste a link if you uploaded a document, video, or image elsewhere.",
+    "score": "Score",
+    "stats": {
+      "toDo": "To do"
+    },
+    "status": "Status",
+    "submit": "Submit",
+    "submitAssignment": "Submit assignment",
+    "submitYourWorkAndCheckTeacher": "Submit your work and check teacher feedback.",
+    "subtitle": "Submit your work and check teacher feedback.",
+    "title": "Assignments",
+    "view": "View",
+    "writeYourAnswerOrNotesFor": "Write your answer or notes for the teacher",
+    "yourSubmission": "Your submission"
+  },
+  "certificates": {
+    "aCertificateIsIssuedAutomaticallyWhen": "A certificate is issued automatically when every lesson in an enrolled course is completed.",
+    "certificates": "Certificates",
+    "couldNotDownloadTheCertificate": "Could not download the certificate.",
+    "issued": "Issued",
+    "loadingCertificates": "Loading certificates…",
+    "noCertificatesYet": "No certificates yet.",
+    "none": "No certificate yet.",
+    "officialCertificatesIssuedForCompletedCourses": "Official certificates issued for completed courses.",
+    "viewCourse": "View course"
+  },
+  "classes": {
+    "attendanceNotMarked": "Attendance not marked today",
+    "fallbackClass": "My class",
+    "material": "Material: ",
+    "noActivity": "No activity has been saved.",
+    "noClass": "No class yet",
+    "noClassYetHint": "Ask your school admin to assign you to a class.",
+    "noClassmates": "No classmates yet.",
+    "studentsCount": "{count} student",
+    "title": "My class",
+    "todaysClass": "Today's class",
+    "you": "You",
+    "yourClass": "Your class"
+  },
+  "courseDetail": {
+    "aboutThisCourse": "About this course",
+    "assignments": "Assignments",
+    "backToMyClasses": "Back to my classes",
+    "course": "Course",
+    "courseMaterials": "Course materials",
+    "failedToLoadCourse": "Failed to load course.",
+    "loadingCourse": "Loading course…",
+    "noAssignmentsInThisCourse": "No assignments in this course.",
+    "noMaterialsHaveBeenAddedTo": "No materials have been added to this course yet.",
+    "noQuizzesInThisCourse": "No quizzes in this course.",
+    "open": "Open",
+    "quizzes": "Quizzes",
+    "submit": "Submit"
+  },
+  "courses": {
+    "loadingCourses": "Loading courses…",
+    "materials": "Materials",
+    "materialsFallback": "Course materials",
+    "myCourses": "My courses",
+    "noDescription": "No description added yet.",
+    "noPublishedCoursesForYourClass": "No published courses for your class yet. Your school will add them here once they are published.",
+    "openCourse": "Open course",
+    "openYourClassMaterialsAndContinue": "Open your class materials and continue learning.",
+    "publishedBySchool": "Published by your school",
+    "publishedByYourSchool": "published by your school",
+    "subtitle": "Open your class materials and continue learning.",
+    "teacherNotAssigned": "Teacher not assigned"
   },
   "dashboard": {
-    "greeting": "Hello, {name}!",
-    "subtitle": "Welcome to {school} — your classes, deadlines, and school updates in one place.",
-    "noDueDate": "No due date",
-    "sidebar": {
-      "myClass": "My class",
-      "noClass": "No class",
-      "publishedCount": "{count, plural, one {# course was published for your class} other {# courses were published for your class}}",
-      "open": "Open my class →"
-    },
-    "hero": {
-      "currentCourse": "Current course",
-      "getStarted": "Get started",
-      "yourClass": "Your class",
-      "teacherNotAssigned": "Teacher not assigned",
-      "noPublishedCourse": "No published course yet",
-      "yourCoursesAppearHere": "Your courses will appear here",
-      "oncePublished": "Once your school publishes a course for your class, you can open its materials here.",
-      "materialsAvailable": "{count, plural, one {# material} other {# materials}}"
-    },
     "announcements": {
-      "title": "Announcements",
-      "latestFrom": "Latest from {school}",
       "all": "View all",
-      "none": "No announcements yet."
+      "latestFrom": "Latest from {school}",
+      "none": "No announcements yet.",
+      "title": "Announcements"
     },
-    "stats": {
-      "coursesActive": "Courses active",
-      "publishedForYourClass": "published for your class",
-      "dueThisWeek": "Due this week",
-      "upcomingDeadlines": "upcoming deadlines",
-      "nothingDue": "Nothing due",
-      "workSubmitted": "Work submitted",
-      "quizzesAndAssignments": "quizzes & assignments",
-      "averageGrade": "Average grade",
-      "gradedItems": "{count, plural, one {# item graded} other {# items graded}}"
+    "averagePercent": "Average {percent}%",
+    "browseCourses": "Browse courses",
+    "classes": {
+      "attendanceNotMarked": "Attendance not marked today",
+      "fallbackClass": "My class",
+      "material": "Material: ",
+      "noActivity": "No activity has been saved.",
+      "noClass": "No class",
+      "noClassYet": "No class yet",
+      "noClassYetHint": "Ask your school admin to assign you to a class.",
+      "noClassmates": "No classmates yet.",
+      "openPrompt": "Open your class to see classmates, courses, assignments, and quizzes.",
+      "studentsCount": "{count, plural, one {# student} other {# students}}",
+      "title": "My class",
+      "todaysClass": "Today's class",
+      "you": "You",
+      "yourClass": "Your class"
     },
-    "myCourses": {
-      "title": "My courses",
-      "subtitle": "Open your class materials and continue learning.",
-      "activeCourses": "{count, plural, one {# course is active} other {# courses are active}}",
-      "viewAll": "View all",
-      "loading": "Loading courses…",
-      "none": "You are not enrolled in any published course yet.",
-      "openCourse": "Open course",
-      "teacherNotAssigned": "Teacher not assigned",
-      "noDescription": "No description added yet.",
-      "materials": "{count} material"
-    },
+    "courseFallback": "Course",
+    "courseWork": "Course work",
     "deadlines": {
-      "title": "Nearest deadlines",
-      "upcoming": "{count, plural, one {# upcoming deadline} other {# upcoming deadlines}}",
       "all": "All",
-      "none": "No deadlines"
+      "none": "No deadlines",
+      "title": "Nearest deadlines",
+      "upcoming": "{count, plural, one {# upcoming deadline} other {# upcoming deadlines}}"
     },
+    "dueInDays": "Due in {days} days",
+    "dueToday": "Due today",
+    "dueTomorrow": "Due tomorrow",
     "grades": {
-      "title": "Grades",
-      "subtitle": "Quizzes and assignments that have been graded.",
+      "columns": {
+        "score": "Score"
+      },
+      "none": "No graded work yet. Grades will appear here after your teacher evaluates your submission.",
       "reportTitle": "Grade Report",
       "stats": {
         "bestScore": "Best score"
       },
-      "columns": {
-        "score": "Score"
-      },
-      "none": "No graded work yet. Grades will appear here after your teacher evaluates your submission."
+      "subtitle": "Quizzes and assignments that have been graded.",
+      "title": "Grades"
     },
-    "classes": {
-      "title": "My class",
-      "noClass": "No class",
-      "openPrompt": "Open your class to see classmates, courses, assignments, and quizzes.",
-      "noClassYet": "No class yet",
-      "noClassYetHint": "Ask your school admin to assign you to a class.",
+    "greeting": "Hello, {name}!",
+    "hero": {
+      "currentCourse": "Current course",
+      "getStarted": "Get started",
+      "materialsAvailable": "{count, plural, one {# material} other {# materials}}",
+      "noPublishedCourse": "No published course yet",
+      "oncePublished": "Once your school publishes a course for your class, you can open its materials here.",
+      "teacherNotAssigned": "Teacher not assigned",
       "yourClass": "Your class",
-      "fallbackClass": "My class",
-      "studentsCount": "{count} student",
-      "noClassmates": "No classmates yet.",
-      "you": "You",
-      "todaysClass": "Today's class",
-      "noActivity": "No activity has been saved.",
-      "material": "Material: ",
-      "attendanceNotMarked": "Attendance not marked today"
+      "yourCoursesAppearHere": "Your courses will appear here"
+    },
+    "heroNoClassAssigned": "No class assigned",
+    "myCourses": {
+      "activeCourses": "{count, plural, one {# course is active} other {# courses are active}}",
+      "browseCourses": "Browse courses",
+      "loading": "Loading courses…",
+      "materials": "{count, plural, one {# material} other {# materials}}",
+      "noDescription": "No description added yet.",
+      "none": "You are not enrolled in any published course yet.",
+      "openCourse": "Open course",
+      "subtitle": "Open your class materials and continue learning.",
+      "teacherNotAssigned": "Teacher not assigned",
+      "title": "My courses",
+      "viewAll": "View all"
+    },
+    "noDueDate": "No due date",
+    "overdueDays": "{days} days overdue",
+    "schoolFallback": "your school",
+    "sidebar": {
+      "myClass": "My class",
+      "noClass": "No class",
+      "open": "Open my class →",
+      "publishedCount": "{count, plural, one {# course was published for your class} other {# courses were published for your class}}"
+    },
+    "stats": {
+      "averageGrade": "Average grade",
+      "coursesActive": "Courses active",
+      "dueThisWeek": "Due this week",
+      "gradedItems": "{count, plural, one {# item graded} other {# items graded}}",
+      "nothingDue": "Nothing due",
+      "publishedForYourClass": "published for your class",
+      "quizzesAndAssignments": "quizzes & assignments",
+      "upcomingDeadlines": "upcoming deadlines",
+      "workSubmitted": "Work submitted"
     },
     "statuses": {
-      "present": "Present",
-      "late": "Late",
       "absent": "Absent",
-      "submitted": "Submitted",
       "completed": "Completed",
+      "graded": "Graded",
+      "late": "Late",
       "missed": "Missed",
       "notStarted": "Not started",
-      "graded": "Graded",
-      "overdue": "Overdue"
-    }
+      "overdue": "Overdue",
+      "present": "Present",
+      "submitted": "Submitted"
+    },
+    "subtitle": "Welcome to {school} — your classes, deadlines, and school updates in one place.",
+    "typeAssignment": "Assignment",
+    "typeQuiz": "Quiz"
   },
-  "courses": {
-    "subtitle": "Open your class materials and continue learning.",
-    "teacherNotAssigned": "Teacher not assigned",
-    "noDescription": "No description added yet.",
-    "materialsFallback": "Course materials",
-    "publishedBySchool": "Published by your school"
+  "eyebrow": "Student dashboard",
+  "grades": {
+    "assignment": "Assignment",
+    "columns": {
+      "score": "Grade"
+    },
+    "course": "Course",
+    "downloadReportCard": "Download report card",
+    "feedback": "Feedback",
+    "graded": "Graded",
+    "gradedWork": "Graded work",
+    "grades": "Grades",
+    "item": "Item",
+    "loadingGrades": "Loading grades…",
+    "noGradedWorkYetScoresAppear": "No graded work yet. Scores appear here after your teacher grades your submissions.",
+    "none": "No graded work yet. Grades will appear here after your teacher evaluates your submission.",
+    "quiz": "Quiz",
+    "reportTitle": "Grade Report",
+    "score": "Score",
+    "stats": {
+      "bestScore": "Best grade"
+    },
+    "subtitle": "Quizzes and assignments that have been graded.",
+    "title": "Grades",
+    "type": "Type",
+    "yourGradedQuizzesAndAssignments": "Your graded quizzes and assignments."
+  },
+  "materialActions": {
+    "download": "Download",
+    "open": "Open"
+  },
+  "nameFallback": "Student",
+  "open": "Open",
+  "profile": {
+    "aShortIntroductionAboutYourself": "A short introduction about yourself",
+    "address": "Address",
+    "atLeast8Characters": "At least 8 characters.",
+    "bio": "Bio",
+    "bioPlaceholder": "Short introduction about yourself",
+    "cancel": "Cancel",
+    "changePassword": "Change password",
+    "class": "Class",
+    "confirmNewPassword": "Confirm new password",
+    "currentPassword": "Current password",
+    "email": "Email",
+    "entryYear": "Entry year",
+    "entryYearMustBeAValid": "Entry year must be a valid year.",
+    "failedToChangePassword": "Failed to change password.",
+    "failedToSaveProfile": "Failed to save profile.",
+    "fullName": "Full name",
+    "fullNameIsRequired": "Full name is required.",
+    "manageYourPersonalInformationAndAccount": "Manage your personal information and account security.",
+    "newPassword": "New password",
+    "newPasswordMustBeAtLeast": "New password must be at least 8 characters.",
+    "notAssigned": "Not assigned",
+    "parentGuardian": "Parent / guardian",
+    "passwordChanged": "Password changed.",
+    "passwordConfirmationDoesNotMatch": "Password confirmation does not match.",
+    "personalData": "Personal data",
+    "phoneNumber": "Phone number",
+    "photoUploadedSaveToApplyIt": "Photo uploaded. Save to apply it.",
+    "pngJpgOrWebpUpTo": "PNG, JPG or WebP up to 512 KB — saved as WebP.",
+    "previousSchool": "Previous school",
+    "profile": "Profile",
+    "profilePhoto": "Profile photo",
+    "profileSaved": "Profile saved.",
+    "remove": "Remove",
+    "school": "School",
+    "schoolLabel": "School",
+    "security": "Security",
+    "studentId": "Student ID",
+    "subtitle": "Manage your personal information and account security.",
+    "thisImageCouldNotBeUploaded": "This image could not be uploaded.",
+    "uploadPhoto": "Upload photo"
+  },
+  "quizTake": {
+    "backToQuizzes": "Back to quizzes",
+    "failedToLoadQuiz": "Failed to load quiz.",
+    "failedToSubmitQuiz": "Failed to submit quiz.",
+    "graded": "Graded",
+    "https": "https://...",
+    "loading": "Loading…",
+    "loadingQuiz": "Loading quiz…",
+    "notFound": "Not found",
+    "quiz": "Quiz",
+    "quizNotFound": "Quiz not found.",
+    "thisQuizIsPastItsDue": "This quiz is past its due date, but you can still submit it. Your teacher will see the submission time.",
+    "videoLink": "Video link",
+    "yourAnswer": "Your answer",
+    "yourResult": "Your result"
   },
   "quizzes": {
-    "subtitle": "Follow quizzes and review your results.",
+    "action": "Action",
     "available": "Available for your class",
-    "notStarted": "Not started",
+    "availableForYourClass": "available for your class",
+    "course": "Course",
+    "due": "Due",
+    "loadingQuizzes": "Loading quizzes…",
+    "noQuizzesForYourClassYet": "No quizzes for your class yet.",
     "none": "No quiz for your class.",
-    "yourAnswer": "Your answer",
+    "notStarted": "Not started",
     "pastDue": "This quiz has passed its deadline, but you can still submit it. Your teacher will see the submission time.",
     "questionTypes": {
       "custom": "Assignment",
@@ -117,92 +332,78 @@
     },
     "questionTypesCustom": "Assignment",
     "questionTypesVideoAssignment": "Video assignment",
+    "quiz": "Quiz",
+    "quizList": "Quiz list",
+    "quizzes": "Quizzes",
+    "review": "Review",
+    "score": "Score",
+    "startNextQuiz": "Start next quiz",
+    "status": "Status",
     "submittedOn": "You submitted this quiz on {date}.",
+    "subtitle": "Follow quizzes and review your results.",
+    "takeQuizzesAndReviewYourResults": "Take quizzes and review your results.",
+    "yourAnswer": "Your answer",
     "yourResult": "Your result"
   },
-  "assignments": {
-    "title": "Assignments",
-    "subtitle": "Submit your work and check teacher feedback.",
-    "formDescription": "Add your answer and an optional link to your work.",
-    "assignmentLabel": "Assignment",
-    "answerPlaceholder": "Write your answer or note for your teacher",
-    "linkLabel": "Link to your work (optional)",
-    "linkHint": "Paste link if you upload a document, video, or image elsewhere.",
-    "yourSubmission": "Your answer",
-    "score": "Score: {score}",
-    "status": {
-      "notSubmitted": "Not submitted"
-    },
-    "headers": {
-      "assignment": "Assignment",
-      "score": "Score"
-    },
-    "none": "No assignments for your class yet.",
-    "stats": {
-      "toDo": "To do"
-    }
+  "roleLabel": "Students",
+  "roles": {
+    "STUDENT": "Student"
   },
   "schedule": {
-    "subtitle": "Your classes, courses, and attendance notes.",
-    "download": "Download attendance",
-    "reportTitle": "Attendance Record",
-    "reportColumns": {
-      "date": "Date",
-      "class": "Class",
-      "attendanceRate": "Attendance rate"
-    },
+    "aWeeklyTimetableIsNotPublished": "A weekly timetable is not published by your school yet. Your class, courses, and attendance are always shown here.",
+    "attendanceHistory": "Attendance history",
     "attendanceRate": "Attendance rate",
+    "class": "Class",
+    "date": "Date",
+    "download": "Download attendance",
+    "downloadAttendance": "Download attendance",
+    "loading": "Loading attendance…",
+    "loadingAttendance": "Loading attendance…",
     "myClass": "My class",
     "noClassAssigned": "No class assigned",
-    "class": "Class",
-    "loading": "Loading attendance…",
-    "none": "Your school has not recorded attendance yet."
-  },
-  "grades": {
-    "title": "Grades",
-    "subtitle": "Quizzes and assignments that have been graded.",
-    "reportTitle": "Grade Report",
-    "stats": {
-      "bestScore": "Best grade"
+    "noPublishedCoursesYet": "No published courses yet.",
+    "none": "Your school has not recorded attendance yet.",
+    "notAssigned": "Not assigned",
+    "notAssignedToAClassYet": "Not assigned to a class yet",
+    "open": "Open",
+    "reportColumns": {
+      "attendanceRate": "Attendance rate",
+      "class": "Class",
+      "date": "Date"
     },
-    "columns": {
-      "score": "Grade"
-    },
-    "none": "No graded work yet. Grades will appear here after your teacher evaluates your submission."
-  },
-  "certificates": {
-    "none": "No certificate yet."
-  },
-  "announcements": {
-    "none": "No announcements yet.",
-    "audience": {
-      "class": "Your class"
-    }
-  },
-  "profile": {
-    "subtitle": "Manage your personal information and account security.",
-    "class": "Class",
-    "bioPlaceholder": "Short introduction about yourself",
-    "notAssigned": "No class assigned yet"
-  },
-  "classes": {
-    "title": "My class",
-    "noClass": "No class yet",
-    "noClassYetHint": "Ask your school admin to assign you to a class.",
-    "yourClass": "Your class",
-    "fallbackClass": "My class",
-    "studentsCount": "{count} student",
-    "noClassmates": "No classmates yet.",
-    "you": "You",
-    "todaysClass": "Today's class",
-    "noActivity": "No activity has been saved.",
-    "material": "Material: ",
-    "attendanceNotMarked": "Attendance not marked today"
+    "reportTitle": "Attendance Record",
+    "schedule": "Schedule",
+    "status": "Status",
+    "studentId": "Student ID",
+    "subtitle": "Your classes, courses, and attendance notes.",
+    "teacherNotAssigned": "Teacher not assigned",
+    "yourClassCoursesAndAttendanceRecord": "Your class, courses, and attendance record.",
+    "yourSchoolHasNotRecordedAttendance": "Your school has not recorded attendance yet."
   },
   "statuses": {
     "notStarted": "Not started"
   },
-  "eyebrow": "Student dashboard",
-  "nameFallback": "Student",
-  "roleLabel": "Students"
+  "studentDashboard": {
+    "allAnnouncements": "All announcements",
+    "announcements": "Announcements",
+    "continueLearning": "Continue learning",
+    "courseFallback": "Course",
+    "courseWork": "Course work",
+    "fullReportCard": "Full report card",
+    "latestGrades": "Latest grades",
+    "loadingCourses": "Loading courses…",
+    "myClass": "My class",
+    "myClasses": "My classes",
+    "myCourses": "My courses",
+    "nearestDeadlines": "Nearest deadlines",
+    "noAnnouncementsYet": "No announcements yet.",
+    "noGradesRecorded": "No grades recorded",
+    "noGradesYet": "No grades yet.",
+    "noUpcomingDeadlines": "No upcoming deadlines.",
+    "openMyClass": "Open my class →",
+    "openYourClassToSeeYour": "Open your class to see your classmates, courses, assignments, and quizzes.",
+    "school": "school",
+    "viewAll": "View all",
+    "youAreNotEnrolledInAny": "You are not enrolled in any published course yet."
+  }
 }

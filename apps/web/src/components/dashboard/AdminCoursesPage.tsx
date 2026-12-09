@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   MATERIAL_TYPES,
   MATERIAL_TYPE_LABEL,
@@ -111,6 +112,7 @@ export function AdminCoursesPage({
   mode = "list",
   courseId,
 }: AdminCoursesPageProps = {}) {
+  const t = useTranslations("dashboard.adminCoursesPage");
   const { accessToken: token, user } = useAuth();
   const router = useRouter();
   const isAdmin = role === "ADMIN";
@@ -119,8 +121,8 @@ export function AdminCoursesPage({
   const pageTitle =
     mode === "create"
       ? isAdmin
-        ? "Add curriculum"
-        : "Add course"
+        ? t("addCurriculum")
+        : t("addCourse")
       : mode === "edit"
         ? isAdmin
           ? "Edit curriculum"
@@ -129,12 +131,12 @@ export function AdminCoursesPage({
   const pageSubtitle =
     mode === "create"
       ? isAdmin
-        ? "Set the curriculum outline, upload the official PDF, and attach reference materials for teachers."
-        : "Set up the course shell, then attach the materials learners will open."
+        ? t("setTheCurriculumOutlineUploadThe")
+        : t("setUpTheCourseShellThen")
       : mode === "edit"
         ? isAdmin
-          ? "Update the curriculum outline, PDF, and reference materials shared with teachers."
-          : "Update the course shell and the materials learners will open."
+          ? t("updateTheCurriculumOutlinePdfAnd")
+          : t("updateTheCourseShellAndThe")
         : subtitle;
   const [courses, setCourses] = useState<AdminCourse[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -286,7 +288,7 @@ export function AdminCoursesPage({
           : [],
       );
     } catch (loadError: any) {
-      setError(loadError?.message ?? "Failed to load the course.");
+      setError(loadError?.message ?? t("failedToLoadTheCourse"));
     }
   }
 
@@ -302,7 +304,7 @@ export function AdminCoursesPage({
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : "Failed to process the course image.",
+          : t("failedToProcessTheCourseImage"),
       );
     } finally {
       setCompressing(false);
@@ -315,11 +317,11 @@ export function AdminCoursesPage({
     const isPdf =
       file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
-      setError("Curriculum document must be a PDF file.");
+      setError(t("curriculumDocumentMustBeAPdf"));
       return;
     }
     if (file.size > MAX_CURRICULUM_BYTES) {
-      setError("Curriculum PDF must be 5 MB or smaller.");
+      setError(t("curriculumPdfMustBe5Mb"));
       return;
     }
 
@@ -331,7 +333,7 @@ export function AdminCoursesPage({
       setCurriculumName(file.name);
       setCurriculumInfo(`${file.name} · ${formatBytes(file.size)}`);
     } catch (uploadError: any) {
-      setError(uploadError?.message ?? "Failed to upload the curriculum PDF.");
+      setError(uploadError?.message ?? t("failedToUploadTheCurriculumPdf"));
     } finally {
       setUploadingCurriculum(false);
       if (curriculumInputRef.current) curriculumInputRef.current.value = "";
@@ -378,7 +380,7 @@ export function AdminCoursesPage({
       resetMaterialEditor();
     } catch (uploadError: any) {
       setMaterialError(
-        uploadError?.message ?? "This PDF could not be uploaded. Please try again.",
+        uploadError?.message ?? t("thisPdfCouldNotBeUploaded"),
       );
     } finally {
       if (pdfInputRef.current) pdfInputRef.current.value = "";
@@ -420,8 +422,8 @@ export function AdminCoursesPage({
     if (form.title.trim().length < 2) {
       setError(
         isAdmin
-          ? "Curriculum title is required."
-          : "Course title is required.",
+          ? t("curriculumTitleIsRequired")
+          : t("courseTitleIsRequired"),
       );
       return;
     }
@@ -449,13 +451,13 @@ export function AdminCoursesPage({
 
       if (editingCourseId) {
         await coursesApi.update(token, editingCourseId, payload);
-        setNotice(isAdmin ? "Curriculum updated." : "Course updated.");
+        setNotice(isAdmin ? t("curriculumUpdated") : t("courseUpdated"));
       } else {
         await coursesApi.create(token, payload);
         setNotice(
           isAdmin
-            ? "Curriculum created with its reference materials."
-            : "Course created with its materials.",
+            ? t("curriculumCreatedWithItsReferenceMaterials")
+            : t("courseCreatedWithItsMaterials"),
         );
       }
       await refreshCourses();
@@ -465,7 +467,7 @@ export function AdminCoursesPage({
         router.push(coursesHref);
       }
     } catch (saveError: any) {
-      setError(saveError?.message ?? "Failed to save the course.");
+      setError(saveError?.message ?? t("failedToSaveTheCourse"));
     } finally {
       setSubmitting(false);
     }
@@ -480,24 +482,20 @@ export function AdminCoursesPage({
         isFormPage ? (
           <Link href={coursesHref} className="btn btn-o px-4 py-2.5 text-sm">
             <Icon name="chev" className="h-4 w-4 me-2 rotate-90" />
-            {isAdmin ? "Back to curriculum" : "Back to my courses"}
+            {isAdmin ? t("backToCurriculum") : t("backToMyCourses")}
           </Link>
         ) : isAdmin ? (
           <Link
             href="/app/curriculum/create"
             className="btn btn-p px-4 py-2.5 text-sm"
           >
-            <Icon name="plus" className="h-4 w-4 me-2" />
-            Add curriculum
-          </Link>
+            <Icon name="plus" className="h-4 w-4 me-2" />{t("addCurriculum")}</Link>
         ) : (
           <Link
             href="/teacher/courses/create"
             className="btn btn-p px-4 py-2.5 text-sm"
           >
-            <Icon name="plus" className="h-4 w-4 me-2" />
-            Add course
-          </Link>
+            <Icon name="plus" className="h-4 w-4 me-2" />{t("addCourse")}</Link>
         )
       }
     >
@@ -508,24 +506,24 @@ export function AdminCoursesPage({
 
       <EmptyHint>
         {isAdmin
-          ? "Curriculum is the reference for teachers: course outline, reference material titles, and links. Teachers create their own teaching materials, quizzes, and assignments from it. Materials can be an uploaded PDF (max 2 MB), Canva, Google Drive, YouTube, or any web link."
-          : "Your admin sets the curriculum. Open a course to add your own materials, videos, and links for the classes you teach. Materials can be a PDF (max 2 MB), Canva, Google Drive, YouTube, or any web link."}
+          ? t("curriculumIsTheReferenceForTeachers")
+          : t("yourAdminSetsTheCurriculumOpen")}
       </EmptyHint>
 
       <SectionCard
         title={isAdmin ? "Curriculum outlines" : "All courses"}
         description={
           isAdmin
-            ? "Curriculum cover, status, assigned class and teacher, and reference materials."
-            : "Course cover, status, assigned class, and teaching materials."
+            ? t("curriculumCoverStatusAssignedClassAnd")
+            : t("courseCoverStatusAssignedClassAnd")
         }
         bodyClassName="p-0"
       >
         <Toolbar
           placeholder={
             isAdmin
-              ? "Search curriculum, class, or teacher…"
-              : "Search course, class, or teacher…"
+              ? t("searchCurriculumClassOrTeacher")
+              : t("searchCourseClassOrTeacher")
           }
           value={search}
           onChange={(event: any) => setSearch(event.target.value)}
@@ -534,15 +532,15 @@ export function AdminCoursesPage({
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
               <th className="px-5 py-3 font-bold">
-                {isAdmin ? "Curriculum" : "Course"}
+                {isAdmin ? "Curriculum" : t("course")}
               </th>
-              <th className="px-3 py-3 font-bold">Class</th>
-              <th className="px-3 py-3 font-bold">Teacher</th>
+              <th className="px-3 py-3 font-bold">{t("class")}</th>
+              <th className="px-3 py-3 font-bold">{t("teacher")}</th>
               <th className="px-3 py-3 font-bold">
-                {isAdmin ? "Reference materials" : "Materials"}
+                {isAdmin ? "Reference materials" : t("materials")}
               </th>
-              <th className="px-3 py-3 font-bold">Status</th>
-              <th className="px-5 py-3 text-right font-bold">Actions</th>
+              <th className="px-3 py-3 font-bold">{t("status")}</th>
+              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -551,9 +549,9 @@ export function AdminCoursesPage({
                 <td colSpan={6} className="px-5 py-8 text-center text-mute">
                   {list.length === 0
                     ? isAdmin
-                      ? "No curriculum yet. Create the first course outline and reference materials."
-                      : "No curriculum assigned yet. Your admin needs to create a course and assign you to it."
-                    : "No courses match your search."}
+                      ? t("noCurriculumYetCreateTheFirst")
+                      : t("noCurriculumAssignedYetYourAdmin")
+                    : t("noCoursesMatchYourSearch")}
                 </td>
               </tr>
             ) : null}
@@ -581,10 +579,10 @@ export function AdminCoursesPage({
                   </div>
                 </td>
                 <td className="px-3 py-3 text-mute">
-                  {course.className ?? "All classes"}
+                  {course.className ?? t("allClasses")}
                 </td>
                 <td className="px-3 py-3 text-mute">
-                  {course.teacherName ?? "Not assigned"}
+                  {course.teacherName ?? t("notAssigned")}
                 </td>
                 <td className="px-3 py-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -599,12 +597,10 @@ export function AdminCoursesPage({
                           href={href}
                           target="_blank"
                           rel="noreferrer"
-                          title={course.curriculumName ?? "Curriculum PDF"}
+                          title={course.curriculumName ?? t("curriculumPdf")}
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"
                         >
-                          <Icon name="file" className="h-3.5 w-3.5" />
-                          Curriculum PDF
-                        </a>
+                          <Icon name="file" className="h-3.5 w-3.5" />{t("curriculumPdf")}</a>
                       ) : null;
                     })()}
                   </div>
@@ -651,23 +647,23 @@ export function AdminCoursesPage({
             : editingCourseId
               ? isAdmin
                 ? "Edit curriculum"
-                : "Edit course & materials"
+                : t("editCourseMaterials")
               : isAdmin
-                ? "Add curriculum"
-                : "Add course"
+                ? t("addCurriculum")
+                : t("addCourse")
         }
         description={
           isFormPage
             ? isAdmin
-              ? "Complete the outline, attach the official PDF, and add reference materials for teachers."
-              : "Set up the course shell, then attach the materials learners will open."
+              ? t("completeTheOutlineAttachTheOfficial")
+              : t("setUpTheCourseShellThen")
             : editingCourseId
               ? isAdmin
-                ? "Update the curriculum outline and reference materials shared with teachers."
-                : "Update the course and your teaching materials."
+                ? t("updateTheCurriculumOutlineAndReference")
+                : t("updateTheCourseAndYourTeaching")
               : isAdmin
-                ? "Set the curriculum outline, then attach reference material titles and links for teachers."
-                : "Set up the course shell, then attach the materials learners will open."
+                ? t("setTheCurriculumOutlineThenAttach")
+                : t("setUpTheCourseShellThen")
         }
         onClose={() => {
           if (isFormPage) {
@@ -680,9 +676,9 @@ export function AdminCoursesPage({
         cancelLabel={
           isFormPage
             ? isAdmin
-              ? "Back to curriculum"
-              : "Back to my courses"
-            : "Cancel"
+              ? t("backToCurriculum")
+              : t("backToMyCourses")
+            : t("cancel")
         }
         size="xl"
         submitLabel={
@@ -702,7 +698,7 @@ export function AdminCoursesPage({
             {coverImage ? (
               <img
                 src={coverImage}
-                alt={isAdmin ? "Curriculum cover preview" : "Course cover preview"}
+                alt={isAdmin ? t("curriculumCoverPreview") : t("courseCoverPreview")}
                 className="h-16 w-24 rounded-xl object-cover"
               />
             ) : (
@@ -720,7 +716,7 @@ export function AdminCoursesPage({
                 {compressing
                   ? "Compressing…"
                   : isAdmin
-                    ? "Upload curriculum cover"
+                    ? t("uploadCurriculumCover")
                     : "Upload cover"}
               </button>
               {coverImage ? (
@@ -730,9 +726,7 @@ export function AdminCoursesPage({
                     setCoverInfo("");
                   }}
                   className="btn btn-o px-3 py-2 text-xs"
-                >
-                  Remove
-                </button>
+                >{t("remove")}</button>
               ) : null}
             </div>
             <input
@@ -751,12 +745,9 @@ export function AdminCoursesPage({
           <section className="rounded-2xl border border-line bg-alt/30 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold">
-                  Curriculum document (PDF)
-                </h3>
+                <h3 className="text-sm font-bold">{t("curriculumDocumentPdf")}</h3>
                 <p className="mt-0.5 text-xs text-mute">
-                  Upload the school curriculum, KOSP, CP/ATP, or the complete
-                  curriculum document teachers should follow. Max 5 MB.
+                  {t("uploadCurriculumDocument")}
                 </p>
               </div>
               <Badge tone={curriculumUrl ? "green" : "neutral"}>
@@ -799,16 +790,14 @@ export function AdminCoursesPage({
                       setCurriculumInfo("");
                     }}
                     className="btn btn-o px-3 py-2 text-xs"
-                  >
-                    Remove
-                  </button>
+                  >{t("remove")}</button>
                 ) : null}
               </div>
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
                 {isAdmin
-                  ? "No curriculum document attached yet. Upload a PDF to give teachers the official reference."
-                  : "No curriculum document has been attached by the admin yet."}
+                  ? t("noCurriculumDocumentAttachedYetUpload")
+                  : t("noCurriculumDocumentHasBeenAttached")}
               </p>
             )}
 
@@ -824,11 +813,9 @@ export function AdminCoursesPage({
                     ? "Uploading…"
                     : curriculumUrl
                       ? "Replace PDF"
-                      : "Upload curriculum PDF"}
+                      : t("uploadCurriculumPdf")}
                 </button>
-                <span className="text-[11px] text-mute">
-                  PDF only, up to 5 MB.
-                </span>
+                <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
               </div>
             ) : null}
             <input
@@ -847,8 +834,8 @@ export function AdminCoursesPage({
               label={isAdmin ? "Curriculum title" : "Course title"}
               placeholder={
                 isAdmin
-                  ? "Grade 10 Mathematics — 2026/2027"
-                  : "Introduction to Data Science"
+                  ? t("grade10Mathematics20262027")
+                  : t("introductionToDataScience")
               }
               value={form.title}
               onChange={(event: any) =>
@@ -856,11 +843,11 @@ export function AdminCoursesPage({
               }
             />
             <FormSelect
-              label="Status"
+              label={t("status")}
               hint={
                 isAdmin
-                  ? "Published curriculum is visible to assigned teachers."
-                  : "Published courses are visible to learners right away."
+                  ? t("publishedCurriculumIsVisibleToAssigned")
+                  : t("publishedCoursesAreVisibleToLearners")
               }
               options={[
                 { label: "Draft", value: "DRAFT" },
@@ -874,11 +861,11 @@ export function AdminCoursesPage({
           </div>
 
           <FormTextarea
-            label={isAdmin ? "Curriculum description" : "Description"}
+            label={isAdmin ? "Curriculum description" : t("description")}
             hint={
               isAdmin
-                ? "Explain the scope and sequence teachers should follow."
-                : "A short summary shown on the course card."
+                ? t("explainTheScopeAndSequenceTeachers")
+                : t("aShortSummaryShownOnThe")
             }
             value={form.description}
             rows={3}
@@ -889,14 +876,14 @@ export function AdminCoursesPage({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormSelect
-              label="Class"
+              label={t("class")}
               hint={
                 isAdmin
-                  ? "Leave empty when the curriculum applies to every class."
-                  : "Leave empty when the course is open to every class."
+                  ? t("leaveEmptyWhenTheCurriculumApplies")
+                  : t("leaveEmptyWhenTheCourseIs")
               }
               options={[
-                { label: "All classes", value: "" },
+                { label: t("allClasses"), value: "" },
                 ...classes.map((classroom) => ({
                   label: `${classroom.name} · ${classroom.code}`,
                   value: classroom.id,
@@ -909,8 +896,8 @@ export function AdminCoursesPage({
             />
             {isAdmin ? (
               <FormSelect
-                label="Teacher"
-                hint="The teacher uses this curriculum as the basis for materials and assessments."
+                label={t("teacher")}
+                hint={t("theTeacherUsesThisCurriculumAs")}
                 options={[
                   { label: "Assign later", value: "" },
                   ...teachers.map((teacher) => ({
@@ -925,11 +912,8 @@ export function AdminCoursesPage({
               />
             ) : (
               <div className="rounded-xl border border-line bg-alt/40 px-4 py-3 text-sm text-mute">
-                <span className="font-bold text-ink">Curriculum owner: admin</span>
-                <p className="mt-1 text-xs">
-                  Use this outline as your reference, then add your own teaching
-                  materials below.
-                </p>
+                <span className="font-bold text-ink">{t("curriculumOwnerAdmin")}</span>
+                <p className="mt-1 text-xs">{t("useThisOutlineAsYourReference")}</p>
               </div>
             )}
           </div>
@@ -942,8 +926,8 @@ export function AdminCoursesPage({
                 </h3>
                 <p className="mt-0.5 text-xs text-mute">
                   {isAdmin
-                    ? "Titles and links teachers can use as a reference. PDF, Google Drive, YouTube, Canva, or any web link."
-                    : "PDF upload, Google Drive, YouTube, Canva, or any web link."}
+                    ? t("titlesAndLinksTeachersCanUse")
+                    : t("pdfUploadGoogleDriveYoutubeCanva")}
                 </p>
               </div>
               <Badge tone={materials.length > 0 ? "brand" : "neutral"}>
@@ -954,8 +938,8 @@ export function AdminCoursesPage({
             {materials.length === 0 ? (
               <p className="mt-3 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
                 {isAdmin
-                  ? "No reference materials yet. Add titles or links so teachers have a starting point."
-                  : "No materials yet. Add at least one so learners have something to open when the course is published."}
+                  ? t("noReferenceMaterialsYetAddTitles")
+                  : t("noMaterialsYetAddAtLeast")}
               </p>
             ) : (
               <ul className="mt-3 grid gap-2">
@@ -1030,17 +1014,15 @@ export function AdminCoursesPage({
                   label={isAdmin ? "Reference title" : "Material title"}
                   placeholder={
                     isAdmin
-                      ? "Week 1 — Suggested reading"
-                      : "Week 1 — Intro slides"
+                      ? t("week1SuggestedReading")
+                      : t("week1IntroSlides")
                   }
                   value={materialTitle}
                   onChange={(event: any) => setMaterialTitle(event.target.value)}
                 />
                 {materialType === "PDF" ? (
                   <div>
-                    <span className="mb-1.5 block text-sm font-bold">
-                      PDF file
-                    </span>
+                    <span className="mb-1.5 block text-sm font-bold">{t("pdfFile")}</span>
                     <div className="flex flex-wrap items-center gap-2">
                       <button type="button"
                         onClick={() => pdfInputRef.current?.click()}
@@ -1067,7 +1049,7 @@ export function AdminCoursesPage({
                   <FormField
                     label={
                       materialType === "CANVA"
-                        ? "Canva design link"
+                        ? t("canvaDesignLink")
                         : materialType === "GOOGLE_DRIVE"
                           ? "Drive link"
                           : materialType === "YOUTUBE"
@@ -1097,9 +1079,9 @@ export function AdminCoursesPage({
                     }}
                     hint={
                       materialType === "CANVA"
-                        ? "Share → See all → Embed. Editor links are converted automatically."
+                        ? t("shareSeeAllEmbedEditorLinks")
                         : materialType === "GOOGLE_DRIVE"
-                          ? "Files, folders, Docs, Slides, Sheets and Forms are supported."
+                          ? t("filesFoldersDocsSlidesSheetsAnd")
                           : undefined
                     }
                   />
@@ -1108,8 +1090,8 @@ export function AdminCoursesPage({
 
               {materialType === "PDF" && !isDataUrl(materialUrl) ? (
                 <FormField
-                  label="…or link to a PDF"
-                  placeholder="https://…/handout.pdf"
+                  label={t("orLinkToAPdf")}
+                  placeholder={t("httpsHandoutPdf")}
                   value={materialUrl}
                   onChange={(event: any) => {
                     setMaterialUrl(event.target.value);
@@ -1124,15 +1106,15 @@ export function AdminCoursesPage({
                     <Badge tone="brand">{PROVIDER_LABEL[materialPreview.provider]}</Badge>
                     <span className="text-[11px] text-mute">
                       {materialPreview.embedUrl
-                        ? "Preview below — this is how learners will see it."
-                        : "Opens in a new tab, so no inline preview."}
+                        ? t("previewBelowThisIsHowLearners")
+                        : t("opensInANewTabSo")}
                     </span>
                   </div>
                   {materialPreview.embedUrl ? (
                     previewSrc ? (
                       <iframe
                         src={previewSrc}
-                        title="Material preview"
+                        title={t("materialPreview")}
                         loading="lazy"
                         allowFullScreen
                         className={
@@ -1143,9 +1125,7 @@ export function AdminCoursesPage({
                         }
                       />
                     ) : (
-                      <p className="px-1 py-6 text-center text-xs text-mute">
-                        Preparing the PDF preview…
-                      </p>
+                      <p className="px-1 py-6 text-center text-xs text-mute">{t("preparingThePdfPreview")}</p>
                     )
                   ) : null}
                   {materialPreview.warnings.length > 0 ? (
@@ -1168,14 +1148,14 @@ export function AdminCoursesPage({
                 <p className="text-[11px] text-mute">
                   {materialPreview?.provider && materialUrl.trim()
                     ? `Detected as ${PROVIDER_LABEL[materialPreview.provider]}.`
-                    : "Paste a link to see which platform it is and how it will embed."}
+                    : t("pasteALinkToSeeWhich")}
                 </p>
                 <button type="button"
                   onClick={addMaterial}
                   className="btn btn-o px-3 py-2 text-xs"
                 >
                   <Icon name="plus" className="h-3.5 w-3.5" />
-                  {isAdmin ? "Add reference material" : "Add material"}
+                  {isAdmin ? t("addReferenceMaterial") : "Add material"}
                 </button>
               </div>
             </div>
@@ -1211,14 +1191,14 @@ export function AdminCoursesPage({
           try {
             await coursesApi.remove(token, deleteTarget.id);
             await refreshCourses();
-            setNotice(isAdmin ? "Curriculum deleted." : "Course deleted.");
+            setNotice(isAdmin ? t("curriculumDeleted") : t("courseDeleted"));
             setDeleteTarget(null);
           } catch (deleteError: any) {
             setError(
               deleteError?.message ??
                 (isAdmin
-                  ? "Failed to delete the curriculum."
-                  : "Failed to delete the course."),
+                  ? t("failedToDeleteTheCurriculum")
+                  : t("failedToDeleteTheCourse")),
             );
           } finally {
             setDeleting(false);
