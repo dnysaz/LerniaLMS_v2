@@ -76,7 +76,7 @@ export function Header() {
                 <Icon name="chev" className="h-4 w-4" />
               </Link>
               {openIndex === index ? (
-                <div className="dd absolute left-0 right-0 top-full pt-0">
+                <div className="dd absolute left-0 right-0 top-[calc(100%-14px)] pt-3">
                   <div
                     className="panel grid gap-1 rounded-3xl p-3  shadow"
                     style={{
