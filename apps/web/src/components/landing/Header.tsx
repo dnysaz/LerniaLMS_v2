@@ -40,7 +40,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className="mx-auto mt-2 mb-4 flex h-16 w-[min(96%,1600px)] items-stretch justify-between rounded-full border border-line bg-bg pl-6 pr-3 shadow">
+      <div className="relative mx-auto mt-2 mb-4 flex h-16 w-[min(96%,1600px)] items-stretch justify-between rounded-full border border-line bg-bg pl-6 pr-3 shadow">
         <Link
           href="/"
           className="flex shrink-0 items-center"
@@ -76,7 +76,7 @@ export function Header() {
                 <Icon name="chev" className="h-4 w-4" />
               </Link>
               {openIndex === index ? (
-                <div className="dd absolute left-0 right-0 top-[calc(100%-14px)] pt-3">
+                <div className="dd absolute left-0 right-0 top-[calc(100%-24px)] pt-4">
                   <div
                     className="panel grid gap-1 rounded-3xl p-3  shadow"
                     style={{
