@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { PasswordField, TextField } from "@/components/auth/Fields";
 import { Icon } from "@/components/ui/Icon";
-import { ApiError } from "@/lib/api";
+import { ApiError, authApi, ensureCsrfToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { redirectAfterAuth } from "@/lib/redirect";
 
@@ -27,6 +27,10 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [unverified, setUnverified] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendSent, setResendSent] = useState(false);
+  const [resendFailed, setResendFailed] = useState(false);
 
   const next = searchParams.get("next");
   const justReset = searchParams.get("reset") === "1";
@@ -40,19 +44,48 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setUnverified(false);
+    setResendSent(false);
+    setResendFailed(false);
     setSubmitting(true);
 
     try {
       const signedIn = await login(email.trim(), password);
       redirectAfterAuth(signedIn.role, next, router);
     } catch (caught) {
-      setError(
-        caught instanceof ApiError
-          ? caught.message
-          : tc("loginFailed"),
-      );
+      if (
+        caught instanceof ApiError &&
+        caught.status === 403 &&
+        /verify your email/i.test(caught.message)
+      ) {
+        // Correct password, but the account has not confirmed its email yet.
+        // Show the localized message and offer to resend the confirmation.
+        setUnverified(true);
+        setError(t("verifyEmailBeforeSignIn"));
+      } else {
+        setError(
+          caught instanceof ApiError
+            ? caught.message
+            : tc("loginFailed"),
+        );
+      }
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleResendConfirmation() {
+    setResending(true);
+    setResendFailed(false);
+
+    try {
+      const csrf = await ensureCsrfToken();
+      await authApi.resendVerificationByEmail(email.trim(), csrf);
+      setResendSent(true);
+    } catch {
+      setResendFailed(true);
+    } finally {
+      setResending(false);
     }
   }
 
@@ -61,7 +94,17 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   return (
     <>
       <form onSubmit={handleSubmit} className="space-y-4">
-        {message ? (
+        {resendSent ? (
+          <div
+            role="status"
+            className="flex gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-400"
+          >
+            <span className="mt-0.5 h-4 w-4 shrink-0">
+              <Icon name="check" className="h-4 w-4" />
+            </span>
+            {t("resendConfirmationSent")}
+          </div>
+        ) : message ? (
           <div
             role="alert"
             className="flex gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-400"
@@ -69,7 +112,27 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
             <span className="mt-0.5 h-4 w-4 shrink-0">
               <Icon name="shield" className="h-4 w-4" />
             </span>
-            {message}
+            <div className="min-w-0">
+              <p>{message}</p>
+              {unverified ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleResendConfirmation}
+                    disabled={resending}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-white/60 px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/10 dark:text-red-300 dark:hover:bg-white/15"
+                  >
+                    <Icon name="mail" className="h-4 w-4" />
+                    {resending ? tc("sending") : t("resendConfirmation")}
+                  </button>
+                  {resendFailed ? (
+                    <p className="mt-2 text-xs font-semibold">
+                      {t("resendConfirmationFailed")}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
           </div>
         ) : justReset ? (
           <div

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
+import { EmailVerificationGate } from "@/components/auth/EmailVerificationGate";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { DashboardNavSection } from "@/data/dashboard";
@@ -117,6 +118,12 @@ function ShellContent({
     } finally {
       setLoggingOut(false);
     }
+  }
+
+  // Signed-in but email not confirmed yet (e.g. straight after registering):
+  // block the whole dashboard behind the blank confirmation page.
+  if (user?.emailVerifiedAt === null) {
+    return <EmailVerificationGate />;
   }
 
   return (

@@ -252,6 +252,15 @@ export const authApi = {
     );
   },
 
+  /** Unauthenticated variant used from the login page before sign-in. */
+  resendVerificationByEmail(email: string, csrfToken?: string) {
+    return request<{ message: string }>("/auth/verify-email/resend-by-email", {
+      method: "POST",
+      body: { email },
+      csrfToken,
+    });
+  },
+
   logout(token: string | null) {
     return request<void>("/auth/logout", {
       method: "POST",

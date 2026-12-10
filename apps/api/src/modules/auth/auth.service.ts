@@ -393,6 +393,28 @@ export class AuthService {
     };
   }
 
+  async resendVerificationByEmail(
+    rawEmail: string,
+  ): Promise<{ message: string }> {
+    const email = rawEmail.trim().toLowerCase();
+    // Same generic answer as the password-reset request so this endpoint
+    // cannot be used to check which addresses are registered or verified.
+    const response = {
+      message:
+        "If an account exists for that email and still needs confirmation, a confirmation link is on its way.",
+    };
+
+    const user = await this.prisma.user.findUnique({ where: { email } });
+
+    if (!user || user.status === "SUSPENDED" || user.emailVerifiedAt) {
+      return response;
+    }
+
+    await this.sendVerificationEmail(user);
+
+    return response;
+  }
+
   async requestPasswordReset(rawEmail: string): Promise<{ message: string }> {
     const email = rawEmail.trim().toLowerCase();
     // The same answer is returned for unknown addresses so the endpoint cannot

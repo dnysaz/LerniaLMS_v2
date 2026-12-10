@@ -40,6 +40,7 @@ import { ChangePasswordDto } from "./dto/change-password.dto.js";
 import { DeleteAccountDto } from "./dto/delete-account.dto.js";
 import { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
 import { LoginDto } from "./dto/login.dto.js";
+import { ResendVerificationByEmailDto } from "./dto/resend-verification-by-email.dto.js";
 import { ResetPasswordDto } from "./dto/reset-password.dto.js";
 import { VerifyEmailDto } from "./dto/verify-email.dto.js";
 import { RegisterDto } from "./dto/register.dto.js";
@@ -131,6 +132,19 @@ export class AuthController {
   @ApiOperation({ summary: "Resend the email confirmation link" })
   resendVerification(@CurrentUser() user: AuthenticatedUser) {
     return this.auth.resendVerification(user.id);
+  }
+
+  @Public()
+  @Post("verify-email/resend-by-email")
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  @ApiOperation({
+    summary:
+      "Resend the email confirmation link for an unverified account (used from the login page, before sign-in)",
+  })
+  resendVerificationByEmail(@Body() dto: ResendVerificationByEmailDto) {
+    return this.auth.resendVerificationByEmail(dto.email);
   }
 
   @Public()
