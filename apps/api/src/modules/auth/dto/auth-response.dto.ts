@@ -24,6 +24,9 @@ export class UserProfileDto implements UserProfile {
   @ApiProperty({ nullable: true, type: String })
   schoolName!: string | null;
 
+  @ApiPropertyOptional({ nullable: true, type: String })
+  schoolSlug?: string | null;
+
   @ApiProperty({ nullable: true, type: String })
   avatarUrl!: string | null;
 

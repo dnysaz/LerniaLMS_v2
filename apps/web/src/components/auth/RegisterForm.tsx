@@ -12,6 +12,10 @@ import { ApiError, authApi, ensureCsrfToken } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { redirectAfterAuth } from "@/lib/redirect";
 
+const PORTAL_DOMAIN = (
+  process.env.NEXT_PUBLIC_BASE_DOMAIN ?? "lernialms.com"
+).replace(/^www\./, "");
+
 export function RegisterForm() {
   const router = useRouter();
   const { user, ready, accessToken, register } = useAuth();
@@ -30,12 +34,54 @@ export function RegisterForm() {
   const [verificationPending, setVerificationPending] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendNote, setResendNote] = useState<string | null>(null);
+  const [subdomainInfo, setSubdomainInfo] = useState<{
+    slug: string;
+    baseSlug: string;
+    available: boolean;
+  } | null>(null);
+  const [checkingSubdomain, setCheckingSubdomain] = useState(false);
 
   useEffect(() => {
     if (ready && user && !createdEmail) {
       redirectAfterAuth(user.role, null, router);
     }
   }, [ready, user, createdEmail, router]);
+
+  // Live subdomain preview: the school name becomes the portal subdomain,
+  // so show whether that exact address is still available while typing.
+  useEffect(() => {
+    const name = schoolName.trim();
+
+    if (name.length < 2) {
+      setSubdomainInfo(null);
+      setCheckingSubdomain(false);
+      return;
+    }
+
+    setCheckingSubdomain(true);
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const info = await authApi.checkSubdomain(name);
+        if (!cancelled) {
+          setSubdomainInfo(info);
+        }
+      } catch {
+        if (!cancelled) {
+          setSubdomainInfo(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setCheckingSubdomain(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [schoolName]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,6 +158,13 @@ export function RegisterForm() {
               ? t("createdPending", { email: createdEmail })
               : t("createdSent", { email: createdEmail })}
           </p>
+          {user?.schoolSlug ? (
+            <p className="mt-2 break-all font-bold text-brand">
+              {t("portalReady", {
+                url: `${user.schoolSlug}.${PORTAL_DOMAIN}`,
+              })}
+            </p>
+          ) : null}
         </div>
 
         {resendNote ? (
@@ -153,17 +206,45 @@ export function RegisterForm() {
           </div>
         ) : null}
 
-        <TextField
-          id="schoolName"
-          label={t("schoolName")}
-          value={schoolName}
-          onChange={(event) => setSchoolName(event.target.value)}
-          placeholder={t("schoolNamePlaceholder")}
-          autoComplete="organization"
-          required
-          minLength={2}
-          maxLength={120}
-        />
+        <div>
+          <TextField
+            id="schoolName"
+            label={t("schoolName")}
+            value={schoolName}
+            onChange={(event) => setSchoolName(event.target.value)}
+            placeholder={t("schoolNamePlaceholder")}
+            autoComplete="organization"
+            required
+            minLength={2}
+            maxLength={120}
+          />
+          {subdomainInfo ? (
+            <p
+              className={`mt-1.5 flex items-center gap-1.5 break-all text-xs font-semibold ${
+                subdomainInfo.available
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-amber-600 dark:text-amber-400"
+              }`}
+            >
+              <Icon
+                name={subdomainInfo.available ? "check" : "shield"}
+                className="h-3.5 w-3.5 shrink-0"
+              />
+              {subdomainInfo.available
+                ? t("subdomainAvailable", {
+                    url: `${subdomainInfo.slug}.${PORTAL_DOMAIN}`,
+                  })
+                : t("subdomainTaken", {
+                    url: `${subdomainInfo.baseSlug}.${PORTAL_DOMAIN}`,
+                    suggested: `${subdomainInfo.slug}.${PORTAL_DOMAIN}`,
+                  })}
+            </p>
+          ) : checkingSubdomain ? (
+            <p className="mt-1.5 text-xs text-mute">
+              {t("checkingSubdomain")}
+            </p>
+          ) : null}
+        </div>
 
         <TextField
           id="name"

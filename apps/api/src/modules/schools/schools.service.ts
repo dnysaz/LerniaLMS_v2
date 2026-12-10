@@ -8,6 +8,11 @@ import type { Paginated } from "@lernialms/shared";
 import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import {
+  RESERVED_SCHOOL_SLUGS,
+  slugCandidates,
+  slugifySchoolName,
+} from "../../common/utils/slug.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { QuerySchoolsDto } from "./dto/query-schools.dto.js";
@@ -126,6 +131,39 @@ export class SchoolsService {
       contactPhone: value("phone"),
       address: value("address"),
     };
+  }
+
+  /**
+   * Preview for the registration form: which subdomain would a school with
+   * this name receive right now? `available` means the exact name-derived
+   * slug is free; otherwise `slug` is the next free candidate. School names
+   * themselves may repeat — only subdomains must be unique.
+   */
+  async slugAvailability(name: string): Promise<{
+    slug: string;
+    baseSlug: string;
+    available: boolean;
+  }> {
+    const baseSlug = slugifySchoolName(name ?? "");
+    const slug = await this.findAvailableSlug(baseSlug);
+
+    return { slug, baseSlug, available: slug === baseSlug };
+  }
+
+  private async findAvailableSlug(base: string): Promise<string> {
+    for (const candidate of slugCandidates(base)) {
+      if (RESERVED_SCHOOL_SLUGS.has(candidate)) {
+        continue;
+      }
+      const existing = await this.prisma.school.findUnique({
+        where: { slug: candidate },
+        select: { id: true },
+      });
+      if (!existing) {
+        return candidate;
+      }
+    }
+    return base;
   }
 
   /**

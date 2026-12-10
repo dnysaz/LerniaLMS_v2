@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from "@nestjs/common";
-import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, Query } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 
 import { Public } from "../../common/decorators/public.decorator.js";
 import { SchoolsService } from "./schools.service.js";
@@ -8,6 +9,20 @@ import { SchoolsService } from "./schools.service.js";
 @Controller("public/schools")
 export class PublicSchoolsController {
   constructor(private readonly schools: SchoolsService) {}
+
+  @Public()
+  @Get("slug-availability")
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({
+    summary: "Preview the unique school subdomain for a school name",
+  })
+  @ApiQuery({ name: "name", required: true, example: "SMA Nusantara" })
+  @ApiOkResponse({
+    description: "Base slug, currently assignable slug, and exact-match availability",
+  })
+  slugAvailability(@Query("name") name: string) {
+    return this.schools.slugAvailability(name);
+  }
 
   @Public()
   @Get("by-id/:id")

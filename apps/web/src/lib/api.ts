@@ -252,6 +252,17 @@ export const authApi = {
     );
   },
 
+  /**
+   * Preview which school subdomain a school name would receive at
+   * registration. `available` means the exact name-derived slug is free;
+   * otherwise `slug` is the next free candidate.
+   */
+  checkSubdomain(name: string) {
+    return request<{ slug: string; baseSlug: string; available: boolean }>(
+      `/public/schools/slug-availability?name=${encodeURIComponent(name)}`,
+    );
+  },
+
   /** Unauthenticated variant used from the login page before sign-in. */
   resendVerificationByEmail(email: string, csrfToken?: string) {
     return request<{ message: string }>("/auth/verify-email/resend-by-email", {

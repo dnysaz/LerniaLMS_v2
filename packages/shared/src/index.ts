@@ -29,6 +29,8 @@ export type UserProfile = {
   preferredLocale?: UiLocale;
   schoolId: string | null;
   schoolName: string | null;
+  /** School subdomain slug (`{schoolSlug}.lernialms.com`), null for platform accounts. */
+  schoolSlug?: string | null;
   avatarUrl: string | null;
   classId?: string | null;
   className?: string | null;

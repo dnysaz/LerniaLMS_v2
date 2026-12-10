@@ -20,6 +20,11 @@ import type {
   SessionMeta,
 } from "../../common/types/authenticated-user.js";
 import { normalizeAvatarUrl } from "../../common/safe-url.js";
+import {
+  RESERVED_SCHOOL_SLUGS,
+  slugCandidates,
+  slugifySchoolName,
+} from "../../common/utils/slug.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import { MailService } from "../mail/mail.service.js";
@@ -72,8 +77,10 @@ export class AuthService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, PASSWORD_ROUNDS);
-    const slug = await this.uniqueSchoolSlug(dto.schoolName);
-
+    // Retry with a fresh slug if a concurrent registration took the
+    // candidate between the availability check and the insert.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const slug = await this.uniqueSchoolSlug(dto.schoolName);
     try {
       const user = await this.prisma.$transaction(async (tx) => {
         const school = await tx.school.create({
@@ -133,15 +140,35 @@ export class AuthService {
         verificationEmailPending: !verificationSent,
       };
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
-        throw new ConflictException("Email or school already registered");
-      }
+        const target = (
+          error as { meta?: { target?: unknown } } | null
+        )?.meta?.target;
+        const targetFields = Array.isArray(target) ? target.map(String) : [];
+        const isUniqueViolation =
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2002";
 
-      throw error;
+        if (
+          isUniqueViolation &&
+          targetFields.some((field) => field.includes("slug")) &&
+          attempt < 2
+        ) {
+          continue;
+        }
+
+        if (isUniqueViolation) {
+          throw new ConflictException(
+            targetFields.some((field) => field.includes("email"))
+              ? "Email is already registered"
+              : "Email or school already registered",
+          );
+        }
+
+        throw error;
+      }
     }
+
+    throw new ConflictException("Email or school already registered");
   }
 
   async login(dto: LoginDto, meta: SessionMeta): Promise<IssuedSession> {
@@ -808,27 +835,21 @@ export class AuthService {
   }
 
   private async uniqueSchoolSlug(name: string): Promise<string> {
-    const base =
-      name
-        .toLowerCase()
-        .normalize("NFKD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 48) || "school";
+    const base = slugifySchoolName(name);
 
-    let slug = base;
-
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const existing = await this.prisma.school.findUnique({
-        where: { slug },
-      });
-
-      if (!existing) {
-        return slug;
+    // School names may repeat; subdomains may not. Prefer the exact
+    // name-derived slug, then readable numeric suffixes, then random.
+    for (const candidate of slugCandidates(base)) {
+      if (RESERVED_SCHOOL_SLUGS.has(candidate)) {
+        continue;
       }
-
-      slug = `${base}-${randomBytes(2).toString("hex")}`;
+      const existing = await this.prisma.school.findUnique({
+        where: { slug: candidate },
+        select: { id: true },
+      });
+      if (!existing) {
+        return candidate;
+      }
     }
 
     return `${base}-${randomBytes(4).toString("hex")}`;
