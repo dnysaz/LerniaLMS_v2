@@ -518,18 +518,18 @@ export function AdminCustomPricingPage() {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title={t("title")}
+      title={tPlan("requestCustomPricing")}
       subtitle={t("subtitle")}
       actions={
-        <Link href="/app/plans" className="btn btn-o">
+        <Link href="/app/plans" className="btn btn-o whitespace-nowrap px-4 py-2.5 text-sm">
           {tPlan("plansBilling")}
         </Link>
       }
     >
       <div className="grid gap-6">
         <SectionCard
-          title={t("title")}
-          description={t("subtitle")}
+          title={tPlan("requestDetails")}
+          description={tPlan("requestDetailsDesc")}
         >
           <CustomPricingRequestForm variant="dashboard" />
         </SectionCard>

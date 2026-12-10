@@ -977,6 +977,8 @@
     "applyCustomPricingCode": "Apply custom pricing code",
     "noCodeYet": "Don't have a code yet?",
     "requestCustomPricing": "Request custom pricing",
+    "requestDetailsDesc": "Fill in your institution's needs. After approval, you'll receive a 6-digit code to activate the custom plan in Plans & billing.",
+    "requestDetails": "Request details",
     "approvedCustomPlan": "Approved custom plan",
     "availablePlans": "Available plans",
     "billingCycle": "billing cycle",

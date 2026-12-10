@@ -977,6 +977,8 @@
     "applyCustomPricingCode": "Terapkan kode harga khusus",
     "noCodeYet": "Belum punya kode?",
     "requestCustomPricing": "Ajukan harga khusus",
+    "requestDetailsDesc": "Isi kebutuhan institusi Anda. Setelah disetujui, Anda akan menerima kode 6 digit untuk mengaktifkan paket khusus di Paket & tagihan.",
+    "requestDetails": "Detail permintaan",
     "approvedCustomPlan": "Paket khusus yang disetujui",
     "availablePlans": "Paket yang tersedia",
     "billingCycle": "siklus penagihan",
