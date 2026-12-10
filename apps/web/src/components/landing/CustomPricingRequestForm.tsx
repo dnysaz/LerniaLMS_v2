@@ -85,8 +85,12 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
   }
 
   if (result) {
+    const successClassName =
+      variant === "dashboard"
+        ? "rounded-2xl border border-line bg-surface p-7 text-center"
+        : "panel mt-10 rounded-3xl p-7 text-center";
     return (
-      <section className="panel mt-10 rounded-3xl p-7 text-center">
+      <section className={successClassName}>
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
           <Icon name="ok" className="h-6 w-6" />
         </span>
@@ -130,8 +134,13 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
     );
   }
 
+  const formClassName =
+    variant === "dashboard"
+      ? "space-y-5"
+      : "panel mt-10 space-y-5 rounded-3xl p-7";
+
   return (
-    <form onSubmit={handleSubmit} className="panel mt-10 space-y-5 rounded-3xl p-7">
+    <form onSubmit={handleSubmit} className={formClassName}>
       {error ? (
         <div
           role="alert"
@@ -144,21 +153,23 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
         </div>
       ) : null}
 
-      <div className="flex items-start gap-3 rounded-2xl border border-line bg-alt/50 p-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-          <Icon name="user" className="h-5 w-5" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
-            {t("account.label")}
-          </p>
-          <p className="mt-0.5 truncate text-sm font-bold">
-            {user?.name ?? t("account.fallbackName")}
-          </p>
-          <p className="truncate text-xs text-mute">{user?.email ?? ""}</p>
-          <p className="mt-1 text-[11px] text-mute">{t("account.locked")}</p>
+      {variant === "public" ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-line bg-alt/50 p-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+            <Icon name="user" className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
+              {t("account.label")}
+            </p>
+            <p className="mt-0.5 truncate text-sm font-bold">
+              {user?.name ?? t("account.fallbackName")}
+            </p>
+            <p className="truncate text-xs text-mute">{user?.email ?? ""}</p>
+            <p className="mt-1 text-[11px] text-mute">{t("account.locked")}</p>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
@@ -258,7 +269,11 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
       <button
         type="submit"
         disabled={submitting}
-        className="btn btn-p w-full disabled:cursor-not-allowed disabled:opacity-60"
+        className={
+          variant === "dashboard"
+            ? "btn btn-p w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60"
+            : "btn btn-p w-full disabled:cursor-not-allowed disabled:opacity-60"
+        }
       >
         {submitting ? (
           <>

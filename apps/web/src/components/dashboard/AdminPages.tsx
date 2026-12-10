@@ -520,22 +520,19 @@ export function AdminCustomPricingPage() {
       role={ADMIN_ROLE}
       title={t("title")}
       subtitle={t("subtitle")}
+      actions={
+        <Link href="/app/plans" className="btn btn-o">
+          {tPlan("plansBilling")}
+        </Link>
+      }
     >
-      <div className="mx-auto w-full max-w-3xl">
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <Link
-            href="/app/plans"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-mute transition-colors hover:text-ink"
-          >
-            <span aria-hidden="true">←</span>
-            {tPlan("plansBilling")}
-          </Link>
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-mute">
-          <i className="h-2 w-2 rounded-full bg-sun" />
-          {t("badge")}
-        </span>
-        <CustomPricingRequestForm variant="dashboard" />
+      <div className="grid gap-6">
+        <SectionCard
+          title={t("title")}
+          description={t("subtitle")}
+        >
+          <CustomPricingRequestForm variant="dashboard" />
+        </SectionCard>
       </div>
     </RoleDashboardPage>
   );
