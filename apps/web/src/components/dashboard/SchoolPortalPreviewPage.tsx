@@ -10,6 +10,7 @@ import {
 } from "@/components/landing/SchoolLanding";
 import { Icon } from "@/components/ui/Icon";
 import { readSchoolPortalPreview } from "@/lib/schoolPortalPreview";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 type PreviewStatus = "loading" | "ready" | "empty";
 
@@ -44,8 +45,13 @@ export function SchoolPortalPreviewPage() {
 
   if (status === "loading") {
     return (
-      <main className="grid min-h-dvh place-items-center bg-bg px-6 text-center">
-        <p className="text-sm text-mute">{t("loadingPortalPreview")}</p>
+      <main className="grid min-h-dvh place-items-center bg-bg px-6" aria-busy="true">
+        <div className="w-full max-w-md space-y-3">
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        </div>
       </main>
     );
   }

@@ -228,7 +228,7 @@ export function ClassBoard({ classId, canEdit }: ClassBoardProps) {
       {notes === null ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((index) => (
-            <div key={index} className="h-32 animate-pulse rounded-2xl bg-alt" />
+            <div key={index} className="h-32 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />
           ))}
         </div>
       ) : notes.length === 0 ? (

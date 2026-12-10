@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/Toast";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { FormField, FormSelect, FormTextarea } from "./PageKit";
 import { Badge, SectionCard, StatCard } from "./Primitives";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 type QuizPageRole = "ADMIN" | "TEACHER";
 
@@ -583,7 +584,7 @@ export function AdminQuizDetailPage({
         </div>
       }
     >
-      {loading ? <p className="text-sm text-mute">{t("loadingQuiz")}</p> : null}
+      {loading ? <PageLoadingSkeleton cards={1} /> : null}
       {error && !loading ? <p className="text-sm text-red-500">{error}</p> : null}
 
       {!loading && quiz ? (

@@ -9,6 +9,7 @@ import { FormModal } from "@/components/ui/FormModal";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth";
+import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import {
   announcementsApi,
   assignmentsApi,
@@ -244,7 +245,7 @@ export function StudentCoursesPage() {
       </div>
 
       {courses === null ? (
-        <p className="text-sm text-mute">{t("loadingCourses")}</p>
+        <div className="text-sm text-mute" aria-busy="true"><div className="space-y-2"><div className="h-4 w-48 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-3 w-72 max-w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></div>
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -434,7 +435,7 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
           <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToMyClasses")}</Link>
       }
     >
-      {loading ? <p className="text-sm text-mute">{t("loadingCourse")}</p> : null}
+      {loading ? <div className="text-sm text-mute" aria-busy="true"><div className="space-y-2"><div className="h-4 w-48 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-3 w-72 max-w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></div> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
       {course ? (
@@ -836,7 +837,7 @@ export function StudentAssignmentsPage() {
             <tbody className="divide-y divide-line">
               {assignments === null ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("loadingAssignments")}</td>
+                  <td colSpan={6} className="px-5 py-8"><div className="space-y-2" aria-busy="true"><div className="h-4 w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-4 w-4/5 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></td>
                 </tr>
               ) : null}
               {assignments !== null && rows.length === 0 ? (
@@ -1031,7 +1032,7 @@ export function StudentQuizzesPage() {
             <tbody className="divide-y divide-line">
               {quizzes === null ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("loadingQuizzes")}</td>
+                  <td colSpan={6} className="px-5 py-8"><div className="space-y-2" aria-busy="true"><div className="h-4 w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-4 w-4/5 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></td>
                 </tr>
               ) : null}
               {quizzes !== null && rows.length === 0 ? (
@@ -1253,7 +1254,7 @@ export function StudentSchedulePage() {
             <tbody className="divide-y divide-line">
               {attendance === null ? (
                 <tr>
-                  <td colSpan={2} className="px-5 py-8 text-center text-mute">{t("loadingAttendance")}</td>
+                  <td colSpan={2} className="px-5 py-8"><div className="space-y-2" aria-busy="true"><div className="h-4 w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-4 w-4/5 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></td>
                 </tr>
               ) : null}
               {attendance !== null && attendance.length === 0 ? (
@@ -1456,7 +1457,7 @@ export function StudentGradesPage() {
             <tbody className="divide-y divide-line">
               {submissions === null ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-mute">{t("loadingGrades")}</td>
+                  <td colSpan={6} className="px-5 py-8"><div className="space-y-2" aria-busy="true"><div className="h-4 w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-4 w-4/5 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></td>
                 </tr>
               ) : null}
               {submissions !== null && gradedRows.length === 0 ? (
@@ -1544,7 +1545,7 @@ export function StudentCertificatesPage() {
     >
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {certificates === null ? (
-          <p className="text-sm text-mute">{t("loadingCertificates")}</p>
+          <div className="text-sm text-mute" aria-busy="true"><div className="space-y-2"><div className="h-4 w-48 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-3 w-72 max-w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></div>
         ) : null}
         {certificates !== null && certificates.length === 0 ? (
           <p className="text-sm text-mute">{t("noCertificatesYet")}</p>
@@ -1622,7 +1623,7 @@ export function StudentAnnouncementsPage() {
       <SectionCard title={t("latestAnnouncements")}>
         <ul className="divide-y divide-line">
           {items === null ? (
-            <li className="py-6 text-center text-sm text-mute">{t("loadingAnnouncements")}</li>
+            <li className="py-6 space-y-2" aria-busy="true"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></li>
           ) : null}
           {items !== null && items.length === 0 ? (
             <li className="py-6 text-center text-sm text-mute">{t("noAnnouncementsYet")}</li>
@@ -2031,7 +2032,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
   if (loading) {
     return (
       <RoleDashboardPage role={STUDENT_ROLE} title={t("quiz")} subtitle={t("loading")}>
-        <p className="text-sm text-mute">{t("loadingQuiz")}</p>
+        <PageLoadingSkeleton cards={1} />
       </RoleDashboardPage>
     );
   }

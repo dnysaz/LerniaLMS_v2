@@ -46,6 +46,7 @@ import { Icon } from "@/components/ui/Icon";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
 import { useToast } from "@/components/ui/Toast";
+import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
@@ -691,7 +692,7 @@ export function AdminProfilePage() {
       subtitle={t("manageHowYourSchoolAppearsAcross")}
     >
       {loading ? (
-        <p className="text-sm text-mute">{t("loadingInstitutionProfile")}</p>
+        <PageLoadingSkeleton cards={2} />
       ) : (
         <div className="grid gap-6">
           <section className="panel overflow-hidden rounded-2xl shadow">
@@ -1810,7 +1811,7 @@ export function AdminPlanPage() {
           }
         >
           {loading ? (
-            <p className="text-sm text-mute">{t("loadingPlans")}</p>
+            <div className="space-y-3" aria-busy="true"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-3/4" /></div>
           ) : (
             <>
               {plansError ? (
@@ -2218,7 +2219,7 @@ export function AdminPaymentsPage() {
           </div>
 
           {loading ? (
-            <p className="px-5 py-8 text-center text-sm text-mute">{t("loadingPaymentHistory")}</p>
+            <div className="space-y-3 px-5 py-6" aria-busy="true"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>
           ) : failedToLoad ? (
             <p className="px-5 py-8 text-center text-sm text-red-500">{t("couldNotLoadPaymentHistoryPlease")}</p>
           ) : (

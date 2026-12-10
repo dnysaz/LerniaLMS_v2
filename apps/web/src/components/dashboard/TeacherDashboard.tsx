@@ -17,6 +17,7 @@ import {
 import { teacherNav, type Tone } from "@/data/dashboard";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 import {
   announcementsApi,
   attendanceApi,
@@ -199,9 +200,7 @@ export function TeacherDashboard() {
           {error}
         </p>
       ) : null}
-      {loading ? (
-        <p className="text-sm text-mute">{t("dashboardHome.loading")}</p>
-      ) : null}
+      {loading ? <PageLoadingSkeleton /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

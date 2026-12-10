@@ -13,6 +13,7 @@ import { isValidEmail, statusLabel, statusTone, type SchoolClass, type SchoolUse
 import { FormField, FormSelect, FormTextarea } from "./PageKit";
 import { Badge, SectionCard } from "./Primitives";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
@@ -163,7 +164,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
           <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToStudents")}</Link>
       }
     >
-      {loading ? <p className="text-sm text-mute">{t("loadingStudentProfile")}</p> : null}
+      {loading ? <PageLoadingSkeleton cards={1} /> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
       {student ? (

@@ -20,6 +20,7 @@ import {
   cx,
 } from "./Primitives";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
 
 const SYSADMIN_ROLE = "SUPERADMIN" as const;
 
@@ -351,10 +352,10 @@ export function SysAdminCustomPricingPage() {
           <div className="grid gap-0 divide-y divide-line">
             {[0, 1, 2].map((index) => (
               <div key={index} className="flex items-center gap-4 px-5 py-5">
-                <span className="h-11 w-11 animate-pulse rounded-xl bg-alt" />
+                <Skeleton className="h-11 w-11 rounded-xl" />
                 <div className="flex-1 space-y-2">
-                  <span className="block h-3 w-40 animate-pulse rounded bg-alt" />
-                  <span className="block h-3 w-64 animate-pulse rounded bg-alt" />
+                  <Skeleton className="block h-3 w-40" />
+                  <Skeleton className="block h-3 w-64" />
                 </div>
               </div>
             ))}
@@ -662,10 +663,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
           >{t("allRequests")}</Link>
         }
       >
-        <div className="panel rounded-2xl p-8">
-          <div className="h-4 w-40 animate-pulse rounded bg-alt" />
-          <div className="mt-3 h-3 w-72 animate-pulse rounded bg-alt" />
-        </div>
+        <PageLoadingSkeleton cards={1} />
       </RoleDashboardPage>
     );
   }

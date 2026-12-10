@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/auth";
 import { ClassBoard } from "./ClassBoard";
 import { Badge, InitialsAvatar, SectionCard, cx } from "./Primitives";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 type ApiAssignment = {
   id: string;
@@ -94,7 +95,7 @@ export function StudentClassesPage() {
           <p className="text-sm text-mute">{t("askYourSchoolAdminToAssign")}</p>
         </SectionCard>
       ) : loading && !day ? (
-        <div className="h-40 animate-pulse rounded-2xl bg-alt" />
+        <div className="h-40 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />
       ) : (
         <Link
           href={`/student/classes/${classId}`}
@@ -259,7 +260,7 @@ export function StudentClassWorkspace({
       ) : null}
 
       {!day ? (
-        error ? null : <div className="h-40 animate-pulse rounded-2xl bg-alt" />
+        error ? null : <div className="h-40 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />
       ) : (
         <>
           <article className="panel rounded-2xl p-6">

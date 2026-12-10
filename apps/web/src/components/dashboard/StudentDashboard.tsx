@@ -15,6 +15,7 @@ import {
 import type { Tone } from "@/data/dashboard";
 import { studentNav } from "@/data/dashboard";
 import { useAuth } from "@/lib/auth";
+import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import {
   announcementsApi,
   assignmentsApi,
@@ -400,7 +401,7 @@ export function StudentDashboard() {
         >
           <ul className="space-y-3">
             {loading ? (
-              <li className="py-6 text-center text-sm text-mute">{t("studentDashboard.loadingCourses")}</li>
+              <li className="py-4 space-y-2" aria-busy="true"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></li>
             ) : null}
             {!loading && courses.length === 0 ? (
               <li className="py-6 text-center text-sm text-mute">{t("studentDashboard.youAreNotEnrolledInAny")}</li>

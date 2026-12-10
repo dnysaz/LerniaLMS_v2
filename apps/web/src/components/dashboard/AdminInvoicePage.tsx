@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/auth";
 import { downloadInvoicePdf, invoiceNumber, rupiah } from "@/lib/invoicePdf";
 
 import { Badge } from "./Primitives";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
@@ -133,7 +134,7 @@ export function AdminInvoicePage({ invoiceId }: { invoiceId: string }) {
           </div>
 
           {loading ? (
-            <p className="panel rounded-2xl p-8 text-center text-sm text-mute">{t("loadingInvoice")}</p>
+            <PageLoadingSkeleton cards={1} />
           ) : error || !invoice ? (
             <div className="panel rounded-2xl p-8 text-center">
               <p className="text-sm text-red-500">

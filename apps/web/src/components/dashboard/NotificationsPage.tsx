@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
   ApiError,
   notificationsApi,
@@ -109,7 +110,11 @@ export function NotificationsPage() {
   if (!ready || !user) {
     return (
       <div className="grid min-h-dvh place-items-center bg-alt p-6">
-        <p className="text-sm text-mute">{t("loading")}</p>
+        <div className="w-full max-w-sm space-y-3" aria-busy="true">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-3 w-64" />
+          <Skeleton className="h-3 w-52" />
+        </div>
       </div>
     );
   }
@@ -144,9 +149,9 @@ export function NotificationsPage() {
           <div className="space-y-4">
             {[0, 1, 2].map((index) => (
               <div key={index} className="space-y-2">
-                <div className="h-3 w-48 animate-pulse rounded bg-alt" />
-                <div className="h-3 w-full max-w-2xl animate-pulse rounded bg-alt" />
-                <div className="h-3 w-32 animate-pulse rounded bg-alt" />
+                <Skeleton className="h-3 w-48" />
+                <Skeleton className="h-3 w-full max-w-2xl" />
+                <Skeleton className="h-3 w-32" />
               </div>
             ))}
           </div>

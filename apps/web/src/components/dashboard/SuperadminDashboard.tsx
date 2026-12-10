@@ -21,6 +21,7 @@ import type { BarDatum, DashboardStat, Tone } from "@/data/dashboard";
 import { superadminNav } from "@/data/dashboard";
 import { analyticsApi, type PlatformAnalytics } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 type SchoolStatus = "Active" | "Trial" | "Pending" | "Expired";
 
@@ -309,7 +310,7 @@ export function SuperadminDashboard() {
         </p>
       ) : null}
       {!data && !error ? (
-        <p className="text-sm text-mute">{t("loadingPlatformData")}</p>
+        <div className="text-sm text-mute" aria-busy="true"><div className="space-y-2"><div className="h-4 w-48 animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /><div className="h-3 w-72 max-w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-white/10" /></div></div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

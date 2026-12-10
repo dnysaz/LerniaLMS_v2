@@ -12,6 +12,7 @@ import { writeSchoolPortalPreview } from "@/lib/schoolPortalPreview";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { FormField, FormTextarea } from "./PageKit";
 import { SectionCard } from "./Primitives";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
@@ -313,7 +314,7 @@ export function SchoolBrandingPage() {
       }
     >
       {loading ? (
-        <p className="text-sm text-mute">{t("loadingSchoolPortalSettings")}</p>
+        <PageLoadingSkeleton cards={1} />
       ) : (
         <div className="grid gap-6">
           <section className="panel overflow-hidden rounded-2xl">

@@ -9,6 +9,7 @@ import { classesApi, coursesApi, usersApi } from "@/lib/api";
 
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { TableShell } from "./PageKit";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
   Badge,
   InitialsAvatar,
@@ -224,8 +225,8 @@ export function TeacherClassesPage() {
             <div className="space-y-3 p-4">
               {[0, 1, 2].map((index) => (
                 <div key={index} className="space-y-2">
-                  <div className="h-3 w-40 animate-pulse rounded bg-alt" />
-                  <div className="h-3 w-24 animate-pulse rounded bg-alt" />
+                  <Skeleton className="h-3 w-40" />
+                  <Skeleton className="h-3 w-24" />
                 </div>
               ))}
             </div>
@@ -325,7 +326,7 @@ export function TeacherClassesPage() {
                 </span>
               </div>
               {loadingDetail ? (
-                <p className="mt-2 text-xs text-mute">{t("loading")}</p>
+                <div className="mt-2 space-y-2" aria-busy="true"><Skeleton className="h-3 w-32" /><Skeleton className="h-3 w-24" /></div>
               ) : courses && courses.length > 0 ? (
                 <ul className="mt-2 space-y-2">
                   {courses.map((course) => (
@@ -366,7 +367,7 @@ export function TeacherClassesPage() {
                 </span>
               </div>
               {loadingDetail ? (
-                <p className="mt-2 text-xs text-mute">{t("loadingRoster")}</p>
+                <div className="mt-2 space-y-2" aria-busy="true"><Skeleton className="h-3 w-32" /><Skeleton className="h-3 w-24" /></div>
               ) : roster && roster.length > 0 ? (
                 <div className="mt-2">
                   <TableShell minWidth={480}>

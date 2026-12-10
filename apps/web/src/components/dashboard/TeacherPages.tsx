@@ -34,6 +34,7 @@ import {
   ToggleRow,
   Toolbar,
 } from "./PageKit";
+import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import {
   Badge,
   InitialsAvatar,
@@ -1136,7 +1137,7 @@ export function TeacherRecapPage() {
         ))}
       </div>
 
-      {loading ? <p className="text-sm text-mute">{t("loadingRecap")}</p> : null}
+      {loading ? <PageLoadingSkeleton cards={1} /> : null}
 
       {recap && tab === "assignments" ? (
         <SectionCard title={t("perAssignment")} bodyClassName="p-0">
@@ -1384,7 +1385,7 @@ export function TeacherAnnouncementsPage() {
           <tbody className="divide-y divide-line">
             {items === null ? (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-mute">{t("loadingAnnouncements")}</td>
+                <td colSpan={5} className="px-5 py-8"><div className="space-y-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></div></td>
               </tr>
             ) : null}
             {items !== null && items.length === 0 ? (
@@ -1565,7 +1566,7 @@ export function TeacherSchedulePage() {
     >
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
       {classes === null ? (
-        <p className="text-sm text-mute">{t("loadingYourSchedule")}</p>
+        <div className="space-y-3" aria-busy="true"><Skeleton className="h-4 w-48" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-5/6" /></div>
       ) : null}
       {classes !== null && list.length === 0 ? (
         <EmptyHint>{t("youAreNotAssignedToA")}</EmptyHint>

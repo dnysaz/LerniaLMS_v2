@@ -12,6 +12,7 @@ import { TableShell } from "./PageKit";
 import { Badge, SectionCard, StatCard, cx } from "./Primitives";
 import { ClassBoard } from "./ClassBoard";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const WEEKDAYS = [
   "",
@@ -191,8 +192,8 @@ export function ClassDayView({
 
       {loading && !data ? (
         <div className="space-y-4">
-          <div className="h-32 animate-pulse rounded-2xl bg-alt" />
-          <div className="h-64 animate-pulse rounded-2xl bg-alt" />
+          <div className="h-32 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />
+          <div className="h-64 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />
         </div>
       ) : !data ? (
         <SectionCard

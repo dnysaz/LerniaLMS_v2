@@ -33,7 +33,7 @@ export default async function ResetPasswordPage() {
       }
     >
       <Suspense
-        fallback={<div className="h-64 animate-pulse rounded-2xl bg-alt" />}
+        fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />}
       >
         <ResetPasswordForm />
       </Suspense>

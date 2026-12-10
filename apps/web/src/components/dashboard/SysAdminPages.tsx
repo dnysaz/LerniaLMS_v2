@@ -46,6 +46,7 @@ import { ReportDownloadModal } from "./ReportDownloadModal";
 import type { ReportData } from "@/lib/reportExport";
 import { useFormDraft } from "@/hooks/useFormDraft";
 import type { Tone } from "@/data/dashboard";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const SYSADMIN_ROLE = "SUPERADMIN" as const;
 
@@ -186,7 +187,7 @@ export function SysAdminSchoolsPage() {
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="h-48 animate-pulse rounded-2xl border border-line bg-alt/50"
+                className="h-48 animate-pulse rounded-2xl border border-line bg-slate-200/80 dark:bg-white/10"
               />
             ))}
           </div>
@@ -313,7 +314,7 @@ export function SysAdminSchoolsPage() {
         cancelLabel={t("close")}
       >
         {detailLoading ? (
-          <p className="text-sm text-mute">{t("loadingSchoolDetails")}</p>
+          <PageLoadingSkeleton cards={1} />
         ) : null}
         {detailError ? (
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
@@ -879,7 +880,7 @@ export function SysAdminUsersPage() {
         cancelLabel={t("close")}
       >
         {userDetailLoading ? (
-          <p className="text-sm text-mute">{t("loadingUserDetails")}</p>
+          <PageLoadingSkeleton cards={1} />
         ) : null}
         {userDetailError ? (
           <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">

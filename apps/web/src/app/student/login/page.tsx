@@ -33,7 +33,7 @@ export default async function StudentLoginPage() {
       }
     >
       <Suspense
-        fallback={<div className="h-80 animate-pulse rounded-2xl bg-alt" />}
+        fallback={<div className="h-80 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />}
       >
         <LoginForm mode="tenant" roleHint="STUDENT" />
       </Suspense>

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/lib/auth";
 import { searchApi, type SearchResultItem, type SearchResults } from "@/lib/api";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 type SearchModalProps = {
   open: boolean;
