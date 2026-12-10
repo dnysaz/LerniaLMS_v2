@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Icon } from "@/components/ui/Icon";
 import { ReportDownloadModal } from "./ReportDownloadModal";
 import type { ReportData } from "@/lib/reportExport";
@@ -39,6 +39,7 @@ function rupiah(value: number): string {
 
 export function AdminDashboard() {
   const t = useTranslations("admin.dashboardHome");
+  const locale = useLocale();
   const { user, accessToken: token } = useAuth();
   const router = useRouter();
   const [report, setReport] = useState<ReportData | null>(null);
@@ -184,9 +185,12 @@ export function AdminDashboard() {
     teacherLimit > 0
       ? Math.min(100, Math.round((teacherCount / teacherLimit) * 100))
       : 0;
-  const renews = subscription?.renewsAt
-    ? new Date(subscription.renewsAt).toLocaleDateString()
-    : "—";
+  const isFreePlan = (plan?.pricePerStudent ?? 0) === 0 && !!plan;
+  const renews = isFreePlan
+    ? t("plan.noExpiry")
+    : subscription?.renewsAt
+      ? new Date(subscription.renewsAt).toLocaleDateString(locale === "en" ? "en-US" : "id-ID")
+      : "—";
   const activeClasses = classList.filter((classroom) => classroom.isActive).length;
   const attendanceRate = Number(overview?.attendanceRate ?? 0);
   const attendanceRecords = Number(overview?.attendanceCount ?? 0);
@@ -496,7 +500,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-alt px-3 py-2.5 text-xs">
-              <span className="text-mute">{t("plan.nextRenewal")}</span>
+              <span className="text-mute">{isFreePlan ? t("plan.activeUntil") : t("plan.nextRenewal")}</span>
               <span className="font-bold">{renews}</span>
             </div>
 

@@ -1668,10 +1668,12 @@ export function AdminPlanPage() {
                         { day: "2-digit", month: "long", year: "numeric" },
                       )}
                     </span>
-                    {subscription?.renewsAt || (currentPlan.pricePerStudent ?? 0) === 0 ? " " : ". "}
+                    {(currentPlan.pricePerStudent ?? 0) === 0 || subscription?.renewsAt ? " " : ". "}
                   </>
                 ) : null}
-                {subscription?.renewsAt ? (
+                {(currentPlan.pricePerStudent ?? 0) === 0 ? (
+                  <>{t("freePlanNoExpiry")} </>
+                ) : subscription?.renewsAt ? (
                   <>
                     {t("validUntil")} {" "}
                     <span className="font-semibold text-ink">
@@ -1682,8 +1684,6 @@ export function AdminPlanPage() {
                     </span>
                     .{" "}
                   </>
-                ) : (currentPlan.pricePerStudent ?? 0) === 0 ? (
-                  <>{t("freePlanNoExpiry")} </>
                 ) : null}
                 {t("planChangeImmediate")}
               </p>

@@ -172,6 +172,8 @@
       "studentQuota": "Kuota siswa",
       "teacherQuota": "Kuota guru",
       "nextRenewal": "Perpanjangan berikutnya",
+      "noExpiry": "Tanpa kedaluwarsa",
+      "activeUntil": "Aktif hingga",
       "manage": "Kelola paket"
     },
     "classes": {

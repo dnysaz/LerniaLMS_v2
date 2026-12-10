@@ -172,6 +172,8 @@
       "studentQuota": "Student quota",
       "teacherQuota": "Teacher quota",
       "nextRenewal": "Next renewal",
+      "noExpiry": "No expiry",
+      "activeUntil": "Active until",
       "manage": "Manage plan"
     },
     "classes": {
