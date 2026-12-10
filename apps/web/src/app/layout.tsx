@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
+import Script from "next/script";
 import { getLocale, getMessages } from "next-intl/server";
 
 import "./globals.css";
@@ -104,6 +105,28 @@ export default async function RootLayout({
         className={`${manrope.variable} ${sora.variable} bg-bg font-sans text-ink antialiased`}
         suppressHydrationWarning
       >
+        {/* Google Tag Manager (head scripts via beforeInteractive) */}
+        <Script id="gtm-init" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
+        <Script
+          id="gtm"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-WSBDKJJC"
+          strategy="beforeInteractive"
+        />
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-WSBDKJJC"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         <AuthProvider>
           <I18nProvider initialLocale={locale} initialMessages={messages}>
             <ToastProvider>
