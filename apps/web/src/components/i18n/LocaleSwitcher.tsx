@@ -131,11 +131,11 @@ export function LocaleSwitcher({ className = "" }: { className?: string }) {
         aria-label={t("label")}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-bold transition-colors hover:border-brand/40"
+        className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-sm font-bold transition-colors hover:border-brand/40 sm:px-3"
       >
         <Icon name="globe" className="h-4 w-4 text-mute" />
         <span>{localeLabels[locale].short}</span>
-        <Icon name="chev" className="h-3.5 w-3.5 text-mute" />
+        <Icon name="chev" className="hidden h-3.5 w-3.5 text-mute sm:block" />
       </button>
 
       {open ? (

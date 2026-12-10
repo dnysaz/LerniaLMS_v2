@@ -99,6 +99,7 @@
     "from": "from {name}",
     "showingLatest": "Showing {count} latest",
     "showAll": "Show all notifications",
+    "close": "Close",
     "pageTitle": "Notifications",
     "pageSubtitle": "Every notification for your account, newest first. Notifications are kept permanently and cannot be deleted.",
     "loadFailed": "Failed to load notifications.",

@@ -99,6 +99,7 @@
     "from": "dari {name}",
     "showingLatest": "Menampilkan {count} terbaru",
     "showAll": "Lihat semua notifikasi",
+    "close": "Tutup",
     "pageTitle": "Notifikasi",
     "pageSubtitle": "Semua notifikasi untuk akun Anda, terbaru lebih dulu. Notifikasi disimpan permanen dan tidak dapat dihapus.",
     "loadFailed": "Gagal memuat notifikasi.",
