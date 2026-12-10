@@ -202,6 +202,11 @@ export function AdminDashboard() {
       ? new Date(subscription.renewsAt).toLocaleDateString(locale === "en" ? "en-US" : "id-ID")
       : "—";
   const activeClasses = classList.filter((classroom) => classroom.isActive).length;
+  const inactiveClasses = classList.length - activeClasses;
+  const adminPercent =
+    adminLimit > 0
+      ? Math.min(100, Math.round((adminCount / adminLimit) * 100))
+      : 0;
   const attendanceRate = Number(overview?.attendanceRate ?? 0);
   const attendanceRecords = Number(overview?.attendanceCount ?? 0);
   const stats = [
@@ -237,7 +242,14 @@ export function AdminDashboard() {
       caption: t("stats.totalClasses", { count: classList.length }),
       icon: "school" as const,
       tone: "sun" as const,
-      trend: { value: t("stats.currentSchoolData"), direction: "flat" as const },
+      ...(inactiveClasses > 0
+        ? {
+            trend: {
+              value: t("stats.inactiveClasses", { count: inactiveClasses }),
+              direction: "flat" as const,
+            },
+          }
+        : {}),
     },
     {
       label: t("stats.attendanceRate"),
@@ -245,15 +257,29 @@ export function AdminDashboard() {
       caption: t("stats.records", { count: attendanceRecords }),
       icon: "ok" as const,
       tone: "green" as const,
-      trend: { value: t("stats.allAttendance"), direction: "flat" as const },
+      ...(attendanceRecords > 0
+        ? {
+            trend: {
+              value: t("stats.absentPercent", {
+                percent: Math.max(0, 100 - attendanceRate),
+              }),
+              direction: "flat" as const,
+            },
+          }
+        : {}),
     },
     {
       label: t("stats.adminAccounts"),
-      value: adminLimit > 0 ? `${adminCount} / ${adminLimit}` : String(adminCount),
-      caption: adminLimit > 0 ? t("stats.adminAccountsHint") : t("stats.noPlanLimit"),
+      value: String(adminCount),
+      caption: adminLimit
+        ? t("stats.limit", { count: adminLimit })
+        : t("stats.noPlanLimit"),
       icon: "shield" as const,
       tone: "violet" as const,
-      trend: { value: t("stats.currentSchoolData"), direction: "flat" as const },
+      trend: {
+        value: t("stats.ofQuota", { percent: adminPercent }),
+        direction: "flat" as const,
+      },
     },
   ];
   const attendanceSegments =

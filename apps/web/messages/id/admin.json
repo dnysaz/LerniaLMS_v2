@@ -132,13 +132,14 @@
       "teachers": "Guru",
       "classesActive": "Kelas aktif",
       "attendanceRate": "Tingkat kehadiran",
+      "adminAccounts": "Akun admin",
       "limit": "batas {count}",
       "noPlanLimit": "tanpa batas paket",
       "ofQuota": "{percent}% dari kuota",
       "totalClasses": "{count} kelas total",
-      "currentSchoolData": "Data sekolah saat ini",
+      "inactiveClasses": "{count} kelas tidak aktif",
       "records": "{count} catatan",
-      "allAttendance": "Seluruh kehadiran tercatat"
+      "absentPercent": "{percent}% tidak hadir"
     },
     "snapshot": {
       "title": "Ringkasan sekolah",
@@ -172,8 +173,6 @@
       "studentQuota": "Kuota siswa",
       "teacherQuota": "Kuota guru",
       "adminQuota": "Kuota admin",
-      "adminAccounts": "Akun admin",
-      "adminAccountsHint": "Akun admin yang terpakai pada paket ini",
       "nextRenewal": "Perpanjangan berikutnya",
       "noExpiry": "Tanpa kedaluwarsa",
       "activeUntil": "Aktif hingga",

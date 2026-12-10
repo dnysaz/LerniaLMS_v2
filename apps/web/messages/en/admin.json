@@ -132,13 +132,14 @@
       "teachers": "Teachers",
       "classesActive": "Classes active",
       "attendanceRate": "Attendance rate",
+      "adminAccounts": "Admin accounts",
       "limit": "limit {count}",
       "noPlanLimit": "no plan limit",
       "ofQuota": "{percent}% of quota",
       "totalClasses": "{count} total classes",
-      "currentSchoolData": "Current school data",
+      "inactiveClasses": "{count} inactive classes",
       "records": "{count} records",
-      "allAttendance": "All recorded attendance"
+      "absentPercent": "{percent}% absent"
     },
     "snapshot": {
       "title": "School snapshot",
@@ -172,8 +173,6 @@
       "studentQuota": "Student quota",
       "teacherQuota": "Teacher quota",
       "adminQuota": "Admin quota",
-      "adminAccounts": "Admin accounts",
-      "adminAccountsHint": "Admin accounts used on this plan",
       "nextRenewal": "Next renewal",
       "noExpiry": "No expiry",
       "activeUntil": "Active until",
