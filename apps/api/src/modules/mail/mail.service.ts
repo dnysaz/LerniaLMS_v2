@@ -22,6 +22,14 @@ type CredentialsEmail = {
   name: string;
   role: AccountRole;
   password: string;
+  /**
+   * Sign-in link for the button. For teacher/student accounts this is a
+   * stable main-domain redirect (`/go/{schoolId}/{role}`) that resolves to
+   * the school's current portal subdomain when clicked.
+   */
+  loginUrl?: string;
+  /** Human-readable current portal address shown in the email body copy. */
+  portalUrl?: string;
 };
 
 type ActionLinkEmail = {
@@ -152,6 +160,8 @@ export class MailService {
     input: CredentialsEmail,
   ): Promise<MailDeliveryResult> {
     const roleLabel = ROLE_LABEL[input.role];
+    const loginUrl = input.loginUrl ?? `${this.webUrl}/login`;
+    const portalUrl = input.portalUrl ?? loginUrl;
 
     return this.send({
       to: input.to,
@@ -161,7 +171,8 @@ export class MailService {
         roleLabel,
         email: input.to,
         password: input.password,
-        loginUrl: `${this.webUrl}/login`,
+        loginUrl,
+        portalUrl,
       }),
       textContent: [
         `Hi ${input.name},`,
@@ -170,7 +181,8 @@ export class MailService {
         `Email: ${input.to}`,
         `Temporary password: ${input.password}`,
         "",
-        `Sign in at ${this.webUrl}/login and change your password after the first login.`,
+        `Sign in at ${loginUrl} and change your password after the first login.`,
+        ...(portalUrl !== loginUrl ? [`Your school portal: ${portalUrl}`] : []),
         "",
         "If you were not expecting this email, contact your institution admin.",
       ].join("\n"),
@@ -454,6 +466,7 @@ function credentialsTemplate(input: {
   email: string;
   password: string;
   loginUrl: string;
+  portalUrl: string;
 }): string {
   const content = `
     <h1 style="margin:0 0 16px;font-size:26px;line-height:1.3;font-weight:bold;">Your account is ready</h1>
@@ -468,7 +481,7 @@ function credentialsTemplate(input: {
     ])}
     ${actionButton(input.loginUrl, "Sign in to LerniaLMS")}
     ${noteBox(
-      `<strong style="color:${INK};">Security tip:</strong> passwords are never shown to your institution admin. Keep this email private and sign in only at <a href="${escapeHtml(input.loginUrl)}" style="color:${BRAND};font-weight:600;text-decoration:none;">${escapeHtml(input.loginUrl)}</a>.`,
+      `<strong style="color:${INK};">Security tip:</strong> passwords are never shown to your institution admin. Keep this email private and sign in only at <a href="${escapeHtml(input.loginUrl)}" style="color:${BRAND};font-weight:600;text-decoration:none;">${escapeHtml(input.portalUrl)}</a>.`,
     )}
     ${signOff()}`;
 

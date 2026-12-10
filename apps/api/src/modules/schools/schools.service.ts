@@ -128,6 +128,24 @@ export class SchoolsService {
     };
   }
 
+  /**
+   * Minimal public lookup by stable school id. Used by the /go redirect
+   * links in account emails so they keep working when the school slug
+   * (subdomain) changes after the email was sent.
+   */
+  async publicById(id: string): Promise<{ id: string; slug: string; name: string }> {
+    const school = await this.prisma.school.findUnique({
+      where: { id },
+      select: { id: true, slug: true, name: true },
+    });
+
+    if (!school) {
+      throw new NotFoundException("School not found");
+    }
+
+    return school;
+  }
+
   async update(
     actor: AuthenticatedUser,
     dto: UpdateSchoolDto,

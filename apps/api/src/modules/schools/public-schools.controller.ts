@@ -10,6 +10,14 @@ export class PublicSchoolsController {
   constructor(private readonly schools: SchoolsService) {}
 
   @Public()
+  @Get("by-id/:id")
+  @ApiOperation({ summary: "Public school slug lookup by stable school id" })
+  @ApiOkResponse({ description: "School id, current slug, and name" })
+  byId(@Param("id") id: string) {
+    return this.schools.publicById(id);
+  }
+
+  @Public()
   @Get(":slug")
   @ApiOperation({ summary: "Public school profile for the tenant landing page" })
   @ApiOkResponse({ description: "School branding and contact information" })

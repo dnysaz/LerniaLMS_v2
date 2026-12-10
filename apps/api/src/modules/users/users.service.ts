@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type { Paginated, UserProfile } from "@lernialms/shared";
 import { Prisma, type User } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -47,6 +48,7 @@ export class UsersService {
     private readonly mail: MailService,
     private readonly auth: AuthService,
     private readonly audit: AuditService,
+    private readonly config: ConfigService,
   ) {}
 
   async list(
@@ -698,11 +700,37 @@ export class UsersService {
       link: "/sys-admin/users",
     });
 
+    // Teachers/students must sign in on their school portal subdomain, not
+    // the main site. The email links to a stable /go redirect built from the
+    // school id, which resolves to the school's current subdomain at click
+    // time — so already-delivered emails keep working even if a superadmin
+    // later changes the school slug. `portalUrl` is the readable current
+    // address shown in the email body.
+    const portalDomain =
+      this.config.get<string>("SCHOOL_PORTAL_DOMAIN") ?? "lernialms.com";
+    const webUrl = (
+      this.config.get<string>("WEB_URL") ?? "https://lernialms.com"
+    ).replace(/\/$/, "");
+    const rolePath =
+      input.role === "TEACHER"
+        ? "teacher"
+        : input.role === "STUDENT"
+          ? "student"
+          : null;
+    const portalLoginUrl =
+      rolePath && school.slug
+        ? {
+            loginUrl: `${webUrl}/go/${school.id}/${rolePath}`,
+            portalUrl: `https://${school.slug}.${portalDomain}/${rolePath}/login`,
+          }
+        : {};
+
     const delivery = await this.mail.sendAccountCredentials({
       to: email,
       name: user.name,
       role: input.role,
       password,
+      ...portalLoginUrl,
     });
 
     if (actor.role === "ADMIN") {
