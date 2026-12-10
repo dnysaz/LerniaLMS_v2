@@ -251,7 +251,7 @@ export class AttendanceService {
     });
 
     if (actor.role === "ADMIN") {
-      await this.audit.record({ actorId: actor.id, schoolId, action: "UPDATE", entity: "attendance_bulk", entityId: classroom.id, after: { classId: classroom.id, date: dto.date, count: saved.length }, metadata: { source: "attendance.bulk" } });
+      await this.audit.record({ actorId: actor.id, schoolId, action: "UPDATE", entity: "attendance_bulk", entityId: classroom.id, after: { classId: classroom.id, className: classroom.name, date: dto.date, count: saved.length }, metadata: { source: "attendance.bulk" } });
     }
     return {
       items: saved.map((record) => ({

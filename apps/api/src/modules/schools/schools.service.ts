@@ -214,6 +214,11 @@ export class SchoolsService {
 
     const name = dto.name.trim();
 
+    const beforeSchool = await this.prisma.school.findUnique({
+      where: { id },
+      select: { name: true },
+    });
+
     const [school] = await this.prisma.$transaction([
       this.prisma.school.update({
         where: { id },
@@ -233,6 +238,7 @@ export class SchoolsService {
       action: "UPDATE",
       entity: "school",
       entityId: school.id,
+      before: { name: beforeSchool?.name ?? null },
       after: { name: school.name, slug: school.slug },
       metadata: { source: "schools.rename" },
     });

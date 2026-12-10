@@ -54,6 +54,11 @@ export class SettingsService {
         );
       }
 
+      const beforeSchool = await this.prisma.school.findUnique({
+        where: { id: actor.schoolId },
+        select: { name: true },
+      });
+
       const [setting] = await this.prisma.$transaction([
         this.prisma.schoolSetting.upsert({
           where: { schoolId_key: { schoolId: actor.schoolId, key: dto.key } },
@@ -77,6 +82,7 @@ export class SettingsService {
           action: "UPDATE",
           entity: "setting",
           entityId: setting.id,
+          before: { key: dto.key, value: beforeSchool?.name ?? null },
           after: { key: dto.key, value: name },
           metadata: { source: "settings.upsert" },
         });
@@ -84,6 +90,11 @@ export class SettingsService {
 
       return setting;
     }
+
+    const existingSetting = await this.prisma.schoolSetting.findUnique({
+      where: { schoolId_key: { schoolId: actor.schoolId, key: dto.key } },
+      select: { value: true },
+    });
 
     const setting = await this.prisma.schoolSetting.upsert({
       where: { schoolId_key: { schoolId: actor.schoolId, key: dto.key } },
@@ -97,7 +108,8 @@ export class SettingsService {
         action: "UPDATE",
         entity: "setting",
         entityId: setting.id,
-        after: { key: setting.key },
+        before: { key: setting.key, value: existingSetting?.value ?? null },
+        after: { key: setting.key, value: setting.value },
         metadata: { source: "settings.upsert" },
       });
     }

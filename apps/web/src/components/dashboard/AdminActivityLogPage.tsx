@@ -36,11 +36,61 @@ function str(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value : null;
 }
 
-function describe(item: AuditLogItem) {
+function prettify(term: string): string {
+  return term
+    .replace(/_/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
+function fmtValue(value: unknown, locale: string): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (typeof value === "string") {
+    if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
+      const date = new Date(value);
+      if (!Number.isNaN(date.getTime())) {
+        return date.toLocaleDateString(locale === "en" ? "en-US" : "id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+    }
+    return value.length > 48 ? `${value.slice(0, 47)}…` : value;
+  }
+  return "—";
+}
+
+type Change = { field: string; from: string; to: string };
+
+function diffChanges(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  locale: string,
+): Change[] {
+  // Diffs only make sense for updates; creates/deletes are clear from the label.
+  if (Object.keys(before).length === 0 || Object.keys(after).length === 0) return [];
+  const changes: Change[] = [];
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (key === "id" || key.endsWith("Id")) continue;
+    const from = before[key] ?? null;
+    const to = after[key] ?? null;
+    if (JSON.stringify(from) === JSON.stringify(to)) continue;
+    changes.push({
+      field: prettify(key),
+      from: fmtValue(from, locale),
+      to: fmtValue(to, locale),
+    });
+  }
+  return changes;
+}
+
+function describe(item: AuditLogItem, locale: string) {
   const meta = (item.metadata ?? {}) as Record<string, unknown>;
-  const source = str(meta.source) ?? item.entity;
   const after = (item.after ?? {}) as Record<string, unknown>;
   const before = (item.before ?? {}) as Record<string, unknown>;
+  const keyLabel = str(after.key) ?? str(before.key);
   const label =
     str(after.title) ??
     str(before.title) ??
@@ -48,24 +98,36 @@ function describe(item: AuditLogItem) {
     str(before.name) ??
     str(after.topic) ??
     str(before.topic) ??
+    str(after.planName) ??
+    str(after.className) ??
+    str(after.courseTitle) ??
     str(after.code) ??
     str(before.code) ??
-    str(after.key) ??
-    str(before.key) ??
     str(after.institution) ??
     str(after.email) ??
     str(after.targetEmail) ??
     str(before.targetEmail) ??
+    (keyLabel ? prettify(keyLabel) : null) ??
     str(meta.title) ??
     str(meta.courseTitle) ??
     (item.entityId ? item.entityId.slice(0, 8) : null) ??
     "—";
   const actorName = item.actor?.name ?? str(meta.actorName) ?? "—";
   const actorEmail = item.actor?.email ?? str(meta.actorEmail) ?? "";
-  const entityLabel = item.entity
-    .replace(/_/g, " ")
-    .replace(/^./, (c) => c.toUpperCase());
-  return { source, label, actorName, actorEmail, entityLabel };
+  const changes = diffChanges(before, after, locale);
+  return { label, changes, actorName, actorEmail };
+}
+
+function initials(name: string): string {
+  const parts = name.split(/\s+/).filter(Boolean).slice(0, 2);
+  const value = parts.map((part) => part[0]?.toUpperCase()).join("");
+  return value || "—";
+}
+
+function hueFor(name: string): number {
+  let hue = 0;
+  for (const ch of name) hue = (hue * 31 + ch.charCodeAt(0)) % 360;
+  return hue;
 }
 
 export function AdminActivityLogPage() {
@@ -94,6 +156,14 @@ export function AdminActivityLogPage() {
     };
   }, [accessToken]);
 
+  const tt = t as unknown as ((key: string) => string) & {
+    has?: (key: string) => boolean;
+  };
+  const entityLabel = (entity: string) => {
+    const key = `entity_${entity}`;
+    return tt.has?.(key) ? tt(key) : prettify(entity);
+  };
+
   return (
     <RoleDashboardPage role={ADMIN_ROLE} title={t("activityLog")} subtitle={t("activityLogDesc")}>
       <SectionCard title={t("activityLog")} description={t("activityLogDesc")}>
@@ -114,19 +184,47 @@ export function AdminActivityLogPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {items.map((item) => {
-                const info = describe(item);
+                const info = describe(item, locale);
                 return (
                   <tr key={item.id} className="align-top">
                     <td className="whitespace-nowrap px-5 py-3 text-sm text-mute">{formatWhen(item.createdAt, locale)}</td>
                     <td className="px-3 py-3 text-sm">
-                      <p className="font-semibold text-ink">{info.actorName}</p>
-                      <p className="text-xs text-mute">{info.actorEmail}</p>
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                          style={{
+                            backgroundColor: `hsl(${hueFor(info.actorName)} 65% 88%)`,
+                            color: `hsl(${hueFor(info.actorName)} 55% 32%)`,
+                          }}
+                        >
+                          {initials(info.actorName)}
+                        </span>
+                        <span>
+                          <span className="block font-semibold text-ink">{info.actorName}</span>
+                          <span className="block text-xs text-mute">{info.actorEmail}</span>
+                        </span>
+                      </div>
                     </td>
                     <td className="px-3 py-3 text-sm font-semibold">{actionLabel(item.action, t)}</td>
-                    <td className="px-3 py-3 text-sm text-mute">{info.entityLabel}</td>
-                    <td className="px-5 py-3 text-sm text-mute">
+                    <td className="px-3 py-3 text-sm text-mute">{entityLabel(item.entity)}</td>
+                    <td className="px-5 py-3 text-sm">
                       <span className="font-medium text-ink">{info.label}</span>
-                      <span className="ml-2 text-xs text-mute">({info.source})</span>
+                      {info.changes.length > 0 && (
+                        <ul className="mt-1 space-y-0.5">
+                          {info.changes.slice(0, 4).map((change) => (
+                            <li key={change.field} className="text-xs text-mute">
+                              <span className="font-semibold text-ink/70">{change.field}:</span>{" "}
+                              {change.from} → {change.to}
+                            </li>
+                          ))}
+                          {info.changes.length > 4 && (
+                            <li className="text-xs text-mute">
+                              {t("activityLogMore", { count: info.changes.length - 4 })}
+                            </li>
+                          )}
+                        </ul>
+                      )}
                     </td>
                   </tr>
                 );

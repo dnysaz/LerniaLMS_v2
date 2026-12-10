@@ -584,6 +584,21 @@ export class AuthService {
       data.preferredLocale = dto.preferredLocale;
     }
 
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        name: true,
+        phone: true,
+        bio: true,
+        address: true,
+        parentName: true,
+        previousSchool: true,
+        entryYear: true,
+        preferredLocale: true,
+        avatarUrl: true,
+      },
+    });
+
     const user = await this.prisma.user.update({
       where: { id: userId },
       data,
@@ -591,14 +606,27 @@ export class AuthService {
     });
 
     if (user.role === "ADMIN") {
+      const before: Record<string, unknown> = {};
+      const after: Record<string, unknown> = { name: user.name };
+      const existingRecord = existing as unknown as Record<string, unknown> | null;
+      const userRecord = user as unknown as Record<string, unknown>;
+      for (const key of Object.keys(data)) {
+        const beforeValue = existingRecord?.[key] ?? null;
+        const afterValue = userRecord[key] ?? null;
+        if (JSON.stringify(beforeValue) !== JSON.stringify(afterValue)) {
+          before[key] = beforeValue;
+          after[key] = afterValue;
+        }
+      }
       await this.audit?.record({
         actorId: user.id,
         schoolId: user.schoolId ?? null,
         action: "UPDATE",
         entity: "user_profile",
         entityId: user.id,
-        after: { name: user.name },
-        metadata: { source: "auth.updateProfile", actorName: user.name, fields: Object.keys(data) },
+        before: Object.keys(before).length ? before : undefined,
+        after,
+        metadata: { source: "auth.updateProfile", actorName: user.name },
       });
     }
 

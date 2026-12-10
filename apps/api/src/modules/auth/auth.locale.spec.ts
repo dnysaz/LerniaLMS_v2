@@ -26,7 +26,7 @@ describe("AuthService locale preference", () => {
       ...baseUser,
       ...data,
     }));
-    const prisma = { user: { update } };
+    const prisma = { user: { update, findUnique: async () => baseUser } };
 
     const service = new AuthService(
       prisma as never,
