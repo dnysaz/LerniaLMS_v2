@@ -3,7 +3,7 @@
 import type { Role } from "@lernialms/shared";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { RequireAuth } from "@/components/auth/RequireAuth";
@@ -15,6 +15,7 @@ import { cx } from "./Primitives";
 import { NotificationsBell } from "./NotificationsBell";
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { SearchModal } from "./SearchModal";
+import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 function readCollapsedPreference(): boolean {
   if (typeof window === "undefined") return false;
@@ -393,7 +394,9 @@ function ShellContent({
           </div>
 
           <div id="ringkasan" className="mt-6 space-y-5">
-            {children}
+            <Suspense fallback={<PageLoadingSkeleton />}>
+              {children}
+            </Suspense>
           </div>
         </main>
       </div>
