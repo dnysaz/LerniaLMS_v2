@@ -145,21 +145,27 @@ function ShellContent({
       >
         <div
           className={cx(
-            "flex h-16 shrink-0 items-center border-b border-line px-5",
+            "flex h-16 shrink-0 items-center border-b border-line",
             collapsed
-              ? "justify-between gap-1 lg:justify-center lg:px-2"
-              : "justify-between gap-2",
+              ? "justify-between gap-1 px-4 lg:justify-center lg:px-2"
+              : "justify-between gap-2 px-5",
           )}
         >
           <Link
             href="/"
-            className="f flex items-center gap-2 text-lg font-extrabold"
+            className={cx(
+              "flex min-w-0 items-center",
+              collapsed && "lg:hidden",
+            )}
             title="LerniaLMS"
+            aria-label="LerniaLMS"
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand text-onb">
-              <Icon name="cap" className="h-4 w-4" />
-            </span>
-            <span className={cx(collapsed && "lg:hidden")}>LerniaLMS</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://cdn.lernialms.com/lernia-logo/1.png"
+              alt="LerniaLMS"
+              className="h-8 w-auto max-w-[160px] object-contain"
+            />
           </Link>
           <button
             type="button"
