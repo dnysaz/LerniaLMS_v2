@@ -3,7 +3,7 @@
 import type { Role } from "@lernialms/shared";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { RequireAuth } from "@/components/auth/RequireAuth";
@@ -61,6 +61,25 @@ function ShellContent({
   const [collapsedReady, setCollapsedReady] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  const navScrollKey = `lernia:sidebar-scroll:${role}`;
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const saved = window.sessionStorage.getItem(navScrollKey);
+    if (saved) {
+      const top = Number(saved);
+      if (Number.isFinite(top)) navEl.scrollTop = top;
+    }
+  }, [navScrollKey, pathname]);
+
+  function handleNavScroll() {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    window.sessionStorage.setItem(navScrollKey, String(navEl.scrollTop));
+  }
 
   useEffect(() => {
     setCollapsedReady(true);
@@ -188,7 +207,7 @@ function ShellContent({
           </div>
         </div>
 
-        <nav className={cx("flex-1 overflow-y-auto pb-5", collapsed ? "lg:px-2" : "px-3")}>
+        <nav ref={navRef} onScroll={handleNavScroll} className={cx("flex-1 overflow-y-auto pb-5", collapsed ? "lg:px-2" : "px-3")}>
           {nav.map((section) => (
             <div key={section.label} className="mb-5 last:mb-0">
               <p
