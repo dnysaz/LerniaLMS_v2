@@ -167,6 +167,11 @@ export class PaymentsService {
       throw new ForbiddenException("Paid payments cannot be deleted");
     }
 
+    const plan = await this.prisma.plan.findUnique({
+      where: { id: order.planId },
+      select: { name: true },
+    });
+
     await this.prisma.paymentOrder.delete({ where: { id: order.id } });
     if (actor.role === "ADMIN") {
       await this.audit?.record({
@@ -175,7 +180,12 @@ export class PaymentsService {
         action: "DELETE",
         entity: "payment_order",
         entityId: order.id,
-        before: { orderId: order.orderId, planId: order.planId, status: order.status, amount: order.amount },
+        before: {
+          ...(plan?.name ? { planName: plan.name } : {}),
+          orderId: order.orderId,
+          status: order.status,
+          amount: order.amount,
+        },
         metadata: { source: "payments.removePendingOrder" },
       });
     }

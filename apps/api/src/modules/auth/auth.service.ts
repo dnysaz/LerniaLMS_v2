@@ -606,10 +606,10 @@ export class AuthService {
     });
 
     if (user.role === "ADMIN") {
-      const before: Record<string, unknown> = {};
-      const after: Record<string, unknown> = { name: user.name };
       const existingRecord = existing as unknown as Record<string, unknown> | null;
       const userRecord = user as unknown as Record<string, unknown>;
+      const before: Record<string, unknown> = { name: existingRecord?.name ?? null };
+      const after: Record<string, unknown> = { name: user.name };
       for (const key of Object.keys(data)) {
         const beforeValue = existingRecord?.[key] ?? null;
         const afterValue = userRecord[key] ?? null;
@@ -624,7 +624,7 @@ export class AuthService {
         action: "UPDATE",
         entity: "user_profile",
         entityId: user.id,
-        before: Object.keys(before).length ? before : undefined,
+        before,
         after,
         metadata: { source: "auth.updateProfile", actorName: user.name },
       });

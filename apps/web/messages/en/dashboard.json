@@ -1604,6 +1604,7 @@
     "actionDelete": "Deleted",
     "actionRestore": "Restored",
     "activityLogMore": "+{count} more changes",
+    "activityLogEmptyValue": "(empty)",
     "entity_announcement": "Announcement",
     "entity_assignment": "Assignment",
     "entity_attendance": "Attendance",

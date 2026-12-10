@@ -43,10 +43,22 @@ function prettify(term: string): string {
     .replace(/^./, (c) => c.toUpperCase());
 }
 
-function fmtValue(value: unknown, locale: string): string {
-  if (value === null || value === undefined || value === "") return "—";
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
+function isScalar(value: unknown): boolean {
+  return value === null || ["string", "number", "boolean"].includes(typeof value);
+}
+
+function isSkippedKey(key: string): boolean {
+  return key === "id" || key.endsWith("Id") || /url/i.test(key);
+}
+
+function fmtValue(value: unknown, locale: string, emptyLabel: string): string {
+  if (value === null || value === undefined) return emptyLabel;
+  if (typeof value === "number") {
+    return value.toLocaleString(locale === "en" ? "en-US" : "id-ID");
+  }
+  if (typeof value === "boolean") return String(value);
   if (typeof value === "string") {
+    if (value.trim().length === 0) return emptyLabel;
     if (/^\d{4}-\d{2}-\d{2}T/.test(value)) {
       const date = new Date(value);
       if (!Number.isNaN(date.getTime())) {
@@ -59,34 +71,52 @@ function fmtValue(value: unknown, locale: string): string {
     }
     return value.length > 48 ? `${value.slice(0, 47)}…` : value;
   }
-  return "—";
+  return emptyLabel;
 }
 
 type Change = { field: string; from: string; to: string };
+type DetailLine = { field: string; value: string };
 
 function diffChanges(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
   locale: string,
+  emptyLabel: string,
 ): Change[] {
-  // Diffs only make sense for updates; creates/deletes are clear from the label.
+  // Diffs only make sense for updates; creates/deletes use detail lines instead.
   if (Object.keys(before).length === 0 || Object.keys(after).length === 0) return [];
   const changes: Change[] = [];
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (key === "id" || key.endsWith("Id")) continue;
+    if (isSkippedKey(key)) continue;
     const from = before[key] ?? null;
     const to = after[key] ?? null;
-    if (JSON.stringify(from) === JSON.stringify(to)) continue;
-    changes.push({
-      field: prettify(key),
-      from: fmtValue(from, locale),
-      to: fmtValue(to, locale),
-    });
+    if (!isScalar(from) || !isScalar(to)) continue;
+    const fromText = fmtValue(from, locale, emptyLabel);
+    const toText = fmtValue(to, locale, emptyLabel);
+    if (fromText === toText) continue;
+    changes.push({ field: prettify(key), from: fromText, to: toText });
   }
   return changes;
 }
 
-function describe(item: AuditLogItem, locale: string) {
+function detailLines(
+  source: Record<string, unknown>,
+  label: string,
+  locale: string,
+  emptyLabel: string,
+): DetailLine[] {
+  const lines: DetailLine[] = [];
+  for (const [key, value] of Object.entries(source)) {
+    if (isSkippedKey(key) || !isScalar(value)) continue;
+    const text = fmtValue(value, locale, emptyLabel);
+    if (text === emptyLabel || text === label) continue;
+    lines.push({ field: prettify(key), value: text });
+    if (lines.length >= 3) break;
+  }
+  return lines;
+}
+
+function describe(item: AuditLogItem, locale: string, emptyLabel: string) {
   const meta = (item.metadata ?? {}) as Record<string, unknown>;
   const after = (item.after ?? {}) as Record<string, unknown>;
   const before = (item.before ?? {}) as Record<string, unknown>;
@@ -99,6 +129,7 @@ function describe(item: AuditLogItem, locale: string) {
     str(after.topic) ??
     str(before.topic) ??
     str(after.planName) ??
+    str(before.planName) ??
     str(after.className) ??
     str(after.courseTitle) ??
     str(after.code) ??
@@ -108,14 +139,25 @@ function describe(item: AuditLogItem, locale: string) {
     str(after.targetEmail) ??
     str(before.targetEmail) ??
     (keyLabel ? prettify(keyLabel) : null) ??
+    str(after.orderId) ??
+    str(before.orderId) ??
     str(meta.title) ??
     str(meta.courseTitle) ??
     (item.entityId ? item.entityId.slice(0, 8) : null) ??
     "—";
   const actorName = item.actor?.name ?? str(meta.actorName) ?? "—";
   const actorEmail = item.actor?.email ?? str(meta.actorEmail) ?? "";
-  const changes = diffChanges(before, after, locale);
-  return { label, changes, actorName, actorEmail };
+  const changes = diffChanges(before, after, locale, emptyLabel);
+  const details =
+    changes.length > 0
+      ? []
+      : detailLines(
+          Object.keys(after).length > 0 ? after : before,
+          label,
+          locale,
+          emptyLabel,
+        );
+  return { label, changes, details, actorName, actorEmail };
 }
 
 function initials(name: string): string {
@@ -184,7 +226,7 @@ export function AdminActivityLogPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {items.map((item) => {
-                const info = describe(item, locale);
+                const info = describe(item, locale, t("activityLogEmptyValue"));
                 return (
                   <tr key={item.id} className="align-top">
                     <td className="whitespace-nowrap px-5 py-3 text-sm text-mute">{formatWhen(item.createdAt, locale)}</td>
@@ -223,6 +265,16 @@ export function AdminActivityLogPage() {
                               {t("activityLogMore", { count: info.changes.length - 4 })}
                             </li>
                           )}
+                        </ul>
+                      )}
+                      {info.changes.length === 0 && info.details.length > 0 && (
+                        <ul className="mt-1 space-y-0.5">
+                          {info.details.map((detail) => (
+                            <li key={detail.field} className="text-xs text-mute">
+                              <span className="font-semibold text-ink/70">{detail.field}:</span>{" "}
+                              {detail.value}
+                            </li>
+                          ))}
                         </ul>
                       )}
                     </td>

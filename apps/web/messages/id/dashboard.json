@@ -1604,6 +1604,7 @@
     "actionDelete": "Menghapus",
     "actionRestore": "Memulihkan",
     "activityLogMore": "+{count} perubahan lainnya",
+    "activityLogEmptyValue": "(kosong)",
     "entity_announcement": "Pengumuman",
     "entity_assignment": "Tugas",
     "entity_attendance": "Absensi",
