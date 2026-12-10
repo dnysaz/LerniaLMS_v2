@@ -8,7 +8,8 @@ import { Header } from "@/components/landing/Header";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Komunitas | LerniaLMS",
+  alternates: { canonical: "/community" },
+  title: "Komunitas",
   description:
     "Bergabung dengan komunitas LerniaLMS untuk terhubung dengan pendidik, berbagi masukan, dan mempelajari praktik terbaik.",
 };

@@ -7,7 +7,8 @@ import { Header } from "@/components/landing/Header";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Apa itu LerniaLMS? | Sistem Manajemen Pembelajaran",
+  alternates: { canonical: "/what-is-lernia" },
+  title: { absolute: "Apa itu LerniaLMS? | Sistem Manajemen Pembelajaran" },
   description:
     "LerniaLMS adalah sistem manajemen pembelajaran lengkap untuk sekolah, universitas, dan lembaga pelatihan dalam mengelola kursus, tugas, nilai, dan kehadiran.",
 };

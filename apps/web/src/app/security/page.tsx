@@ -8,7 +8,8 @@ import type { IconName } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Keamanan | LerniaLMS",
+  alternates: { canonical: "/security" },
+  title: "Keamanan",
   description:
     "Pelajari praktik keamanan LerniaLMS, perlindungan data, pengamanan autentikasi, dan cara melaporkan kerentanan.",
 };

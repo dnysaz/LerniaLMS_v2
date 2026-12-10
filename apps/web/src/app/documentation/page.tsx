@@ -9,7 +9,8 @@ import type { IconName } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Dokumentasi | LerniaLMS",
+  alternates: { canonical: "/documentation" },
+  title: "Dokumentasi",
   description:
     "Dokumentasi LerniaLMS: panduan penyiapan, panduan peran, pengelolaan kursus, asesmen, kehadiran, dan administrasi.",
 };

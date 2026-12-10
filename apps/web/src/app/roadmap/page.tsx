@@ -9,7 +9,8 @@ import type { IconName } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Peta Jalan Produk | Rencana LerniaLMS",
+  alternates: { canonical: "/roadmap" },
+  title: "Peta Jalan Produk",
   description:
     "Lihat apa yang akan hadir berikutnya di LerniaLMS. Peta jalan produk kami menampilkan fitur dan peningkatan yang direncanakan berdasarkan masukan pengguna.",
 };

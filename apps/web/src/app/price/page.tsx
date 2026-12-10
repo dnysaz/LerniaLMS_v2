@@ -9,6 +9,7 @@ import { LandingEffects } from "@/components/landing/LandingEffects";
 import { Pricing } from "@/components/landing/Pricing";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/price" },
   title: "Harga",
   description:
     "Harga LerniaLMS per siswa per bulan dengan paket Gratis, Basic, Premium, dan Pro. Semakin banyak siswanya, semakin murah biaya per siswa.",

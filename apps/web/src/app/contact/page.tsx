@@ -9,7 +9,8 @@ import { Icon } from "@/components/ui/Icon";
 import type { IconName } from "@/components/ui/Icon";
 
 export const metadata: Metadata = {
-  title: "Hubungi Kami | Dukungan & Penjualan LerniaLMS",
+  alternates: { canonical: "/contact" },
+  title: "Hubungi Kami",
   description:
     "Hubungi LerniaLMS untuk pertanyaan penjualan, dukungan teknis, kemitraan, atau pertanyaan umum. Kami siap membantu.",
 };

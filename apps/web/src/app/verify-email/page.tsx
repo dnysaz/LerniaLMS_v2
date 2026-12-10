@@ -6,6 +6,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Konfirmasi email",
   description:
     "Konfirmasi alamat email yang terhubung ke akun LerniaLMS Anda.",

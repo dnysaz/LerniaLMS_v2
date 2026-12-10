@@ -6,7 +6,8 @@ import { Header } from "@/components/landing/Header";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "GDPR | LerniaLMS",
+  alternates: { canonical: "/gdpr" },
+  title: "GDPR",
   description:
     "Komitmen LerniaLMS terhadap kepatuhan GDPR, hak subjek data, dan bagaimana kami menangani data pribadi pengguna UE.",
 };

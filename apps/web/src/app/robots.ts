@@ -8,12 +8,14 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
+        // Prefix patterns (no trailing slash) so the bare segment paths
+        // (e.g. /app itself) are covered too, not just their children.
         disallow: [
-          "/app/",
-          "/teacher/",
-          "/student/",
-          "/sys-admin/",
-          "/api/",
+          "/app",
+          "/teacher",
+          "/student",
+          "/sys-admin",
+          "/api",
           "/login",
           "/register",
           "/verify-email",

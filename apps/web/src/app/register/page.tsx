@@ -5,6 +5,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Daftarkan sekolah",
   description:
     "Buat akun sekolah di LerniaLMS dan mulai gratis untuk 10 siswa pertama.",

@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Tentang LerniaLMS | Misi & Kisah Kami",
+  alternates: { canonical: "/about" },
+  title: { absolute: "Tentang LerniaLMS | Misi & Kisah Kami" },
   description:
     "Pelajari tentang LerniaLMS, misi kami mentransformasi pendidikan melalui teknologi, dan tim yang membangun masa depan manajemen pembelajaran.",
 };

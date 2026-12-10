@@ -6,6 +6,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Masuk",
   description:
     "Masuk ke dasbor LerniaLMS sebagai admin sekolah, guru, atau siswa.",

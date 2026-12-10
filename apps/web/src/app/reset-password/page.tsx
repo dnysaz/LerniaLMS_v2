@@ -6,6 +6,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Pilih kata sandi baru",
   description:
     "Atur kata sandi LerniaLMS baru dari tautan reset Anda.",

@@ -7,7 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Status Sistem | LerniaLMS",
+  alternates: { canonical: "/status" },
+  title: "Status Sistem",
   description:
     "Status operasional terkini layanan LerniaLMS, termasuk aplikasi web, API, autentikasi, dan penyimpanan file.",
 };

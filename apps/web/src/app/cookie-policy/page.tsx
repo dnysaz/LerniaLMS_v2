@@ -6,7 +6,8 @@ import { Header } from "@/components/landing/Header";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Kebijakan Cookie | LerniaLMS",
+  alternates: { canonical: "/cookie-policy" },
+  title: "Kebijakan Cookie",
   description:
     "Pelajari bagaimana LerniaLMS menggunakan cookie dan teknologi serupa untuk menyediakan, mengamankan, dan meningkatkan layanan.",
 };

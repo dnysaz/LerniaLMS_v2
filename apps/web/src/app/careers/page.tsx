@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Karier | LerniaLMS",
+  alternates: { canonical: "/careers" },
+  title: "Karier",
   description:
     "Bergabung dengan LerniaLMS dan bantu membangun alat pembelajaran yang sederhana dan mudah diakses untuk sekolah, universitas, dan pusat pelatihan.",
 };

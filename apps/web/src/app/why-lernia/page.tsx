@@ -9,7 +9,8 @@ import type { IconName } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Mengapa Memilih LerniaLMS? | Manfaat & Keunggulan",
+  alternates: { canonical: "/why-lernia" },
+  title: { absolute: "Mengapa Memilih LerniaLMS? | Manfaat & Keunggulan" },
   description:
     "Temukan alasan sekolah, universitas, dan pusat pelatihan memilih LerniaLMS untuk kebutuhan manajemen pembelajaran mereka. Sederhana, bertenaga, dan terjangkau.",
 };

@@ -33,7 +33,10 @@ const pages: PageEntry[] = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
+  // Stable last-modified date instead of "now" on every request: search
+  // engines trust lastmod more when it only moves on real content changes.
+  // Bump this date when substantial public content changes.
+  const lastModified = new Date("2026-12-10");
 
   return pages.map((page) => ({
     url: `${baseUrl}${page.path}`,

@@ -7,7 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Pers | LerniaLMS",
+  alternates: { canonical: "/press" },
+  title: "Pers",
   description:
     "Sumber daya pers LerniaLMS, fakta perusahaan, dan informasi kontak media untuk jurnalis dan pembuat konten.",
 };

@@ -56,19 +56,18 @@ export const metadata: Metadata = {
   authors: [{ name: "LerniaLMS", url: "https://lernialms.com" }],
   creator: "LerniaLMS",
   publisher: "LerniaLMS",
+  // Title/description are intentionally omitted from openGraph and twitter:
+  // Next.js fills them from each page's own title/description metadata, so
+  // every page gets its own share preview. The share image itself comes
+  // from opengraph-image.tsx / twitter-image.tsx.
   openGraph: {
     type: "website",
     locale: "id_ID",
+    url: "https://lernialms.com",
     siteName: "LerniaLMS",
-    title: "LerniaLMS – Pembelajaran daring yang rapi untuk setiap institusi",
-    description:
-      "Materi, tugas, nilai, dan kehadiran dalam satu sistem yang mudah dipakai guru, siswa, dan admin.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "LerniaLMS – Pembelajaran daring yang rapi untuk setiap institusi",
-    description:
-      "Materi, tugas, nilai, dan kehadiran dalam satu sistem yang mudah dipakai guru, siswa, dan admin.",
   },
   robots: { index: true, follow: true },
   manifest: "/manifest.json",

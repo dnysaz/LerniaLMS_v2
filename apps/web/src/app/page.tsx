@@ -41,8 +41,43 @@ async function fetchSchoolMeta(slug: string): Promise<MetaSchool | null> {
 async function HomePage() {
   const t = await getTranslations("landing.home");
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://lernialms.com/#organization",
+        name: "LerniaLMS",
+        url: "https://lernialms.com",
+        logo: "https://lernialms.com/logo512.png",
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://lernialms.com/#website",
+        name: "LerniaLMS",
+        url: "https://lernialms.com",
+        inLanguage: ["id", "en"],
+        publisher: { "@id": "https://lernialms.com/#organization" },
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: "LerniaLMS",
+        url: "https://lernialms.com",
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Web",
+        description: t("meta.description"),
+        offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
+        publisher: { "@id": "https://lernialms.com/#organization" },
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <LandingEffects />
       <Header />
       <main>
@@ -75,10 +110,12 @@ export async function generateMetadata(): Promise<Metadata> {
     }
   }
 
+  const t = await getTranslations("landing.home");
+
   return {
-    title: "LerniaLMS",
-    description:
-      "Sistem manajemen pembelajaran serbaguna untuk sekolah, universitas, dan pusat pelatihan.",
+    title: { absolute: t("meta.title") },
+    description: t("meta.description"),
+    alternates: { canonical: "/" },
   };
 }
 

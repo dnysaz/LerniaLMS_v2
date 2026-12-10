@@ -7,7 +7,8 @@ import { Header } from "@/components/landing/Header";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Blog | LerniaLMS",
+  alternates: { canonical: "/blog" },
+  title: "Blog",
   description:
     "Pembaruan produk, catatan keamanan, dan panduan praktis menjalankan kelas dengan LerniaLMS.",
 };

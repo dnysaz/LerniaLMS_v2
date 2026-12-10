@@ -9,7 +9,8 @@ import type { IconName } from "@/components/ui/Icon";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 
 export const metadata: Metadata = {
-  title: "Mitra | LerniaLMS",
+  alternates: { canonical: "/partners" },
+  title: "Mitra",
   description:
     "Bermitra dengan LerniaLMS untuk menghadirkan pengalaman belajar yang lebih baik. Jelajahi peluang integrasi, reseller, dan kemitraan strategis.",
 };
