@@ -41,9 +41,10 @@ export function progressWidth(value: number): string {
 type StatCardProps = {
   stat: DashboardStat;
   action?: ReactNode;
+  meter?: { value: number; label: string };
 };
 
-export function StatCard({ stat, action }: StatCardProps) {
+export function StatCard({ stat, action, meter }: StatCardProps) {
   const trendTone =
     stat.trend?.direction === "down"
       ? "text-red-600 dark:text-red-400"
@@ -56,10 +57,10 @@ export function StatCard({ stat, action }: StatCardProps) {
       ? "↑"
       : stat.trend?.direction === "down"
         ? "↓"
-        : "–";
+        : null;
 
   return (
-    <article className="panel rounded-2xl p-5  shadow">
+    <article className="panel rounded-2xl p-5 transition-colors hover:border-brand/30">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-semibold text-mute">{stat.label}</p>
         <div className="flex shrink-0 items-center gap-1">
@@ -78,9 +79,16 @@ export function StatCard({ stat, action }: StatCardProps) {
       <p className="f mt-3 text-3xl font-bold leading-none">{stat.value}</p>
       <p className="mt-2 text-xs text-mute">{stat.caption}</p>
 
-      {stat.trend ? (
+      {meter ? (
+        <div className="mt-3">
+          <Progress value={meter.value} tone={stat.tone} />
+          <p className="mt-1.5 text-[11px] font-semibold text-mute">
+            {meter.label}
+          </p>
+        </div>
+      ) : stat.trend ? (
         <p className={cx("mt-3 text-xs font-bold", trendTone)}>
-          <span aria-hidden="true">{trendIcon} </span>
+          {trendIcon ? <span aria-hidden="true">{trendIcon} </span> : null}
           {stat.trend.value}
         </p>
       ) : null}

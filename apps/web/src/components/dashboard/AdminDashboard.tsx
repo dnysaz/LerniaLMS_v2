@@ -19,7 +19,7 @@ import {
   SectionCard,
   StatCard,
 } from "@/components/dashboard/Primitives";
-import { adminNav } from "@/data/dashboard";
+import { adminNav, type DashboardStat } from "@/data/dashboard";
 import { AdminPlanSidebarCard } from "@/components/dashboard/AdminPlanSidebarCard";
 import { useAuth } from "@/lib/auth";
 import {
@@ -209,76 +209,96 @@ export function AdminDashboard() {
       : 0;
   const attendanceRate = Number(overview?.attendanceRate ?? 0);
   const attendanceRecords = Number(overview?.attendanceCount ?? 0);
-  const stats = [
+  const activePercent =
+    classList.length > 0
+      ? Math.round((activeClasses / classList.length) * 100)
+      : 0;
+  const stats: {
+    stat: DashboardStat;
+    meter?: { value: number; label: string };
+  }[] = [
     {
-      label: t("stats.studentsActive"),
-      value: String(studentCount),
-      caption: studentLimit
-        ? t("stats.limit", { count: studentLimit })
-        : t("stats.noPlanLimit"),
-      icon: "users" as const,
-      tone: "brand" as const,
-      trend: {
-        value: t("stats.ofQuota", { percent: studentPercent }),
-        direction: "flat" as const,
+      stat: {
+        label: t("stats.studentsActive"),
+        value: String(studentCount),
+        caption: studentLimit
+          ? t("stats.limit", { count: studentLimit })
+          : t("stats.noPlanLimit"),
+        icon: "users",
+        tone: "brand",
+      },
+      meter: {
+        value: studentPercent,
+        label: t("stats.ofQuota", { percent: studentPercent }),
       },
     },
     {
-      label: t("stats.teachers"),
-      value: String(teacherCount),
-      caption: teacherLimit
-        ? t("stats.limit", { count: teacherLimit })
-        : t("stats.noPlanLimit"),
-      icon: "cap" as const,
-      tone: "violet" as const,
-      trend: {
-        value: t("stats.ofQuota", { percent: teacherPercent }),
-        direction: "flat" as const,
+      stat: {
+        label: t("stats.teachers"),
+        value: String(teacherCount),
+        caption: teacherLimit
+          ? t("stats.limit", { count: teacherLimit })
+          : t("stats.noPlanLimit"),
+        icon: "cap",
+        tone: "violet",
+      },
+      meter: {
+        value: teacherPercent,
+        label: t("stats.ofQuota", { percent: teacherPercent }),
       },
     },
     {
-      label: t("stats.classesActive"),
-      value: String(activeClasses),
-      caption: t("stats.totalClasses", { count: classList.length }),
-      icon: "school" as const,
-      tone: "sun" as const,
-      ...(inactiveClasses > 0
+      stat: {
+        label: t("stats.classesActive"),
+        value: String(activeClasses),
+        caption: t("stats.totalClasses", { count: classList.length }),
+        icon: "school",
+        tone: "sun",
+      },
+      ...(classList.length > 0
         ? {
-            trend: {
-              value: t("stats.inactiveClasses", { count: inactiveClasses }),
-              direction: "flat" as const,
+            meter: {
+              value: activePercent,
+              label:
+                inactiveClasses > 0
+                  ? t("stats.inactiveClasses", { count: inactiveClasses })
+                  : t("stats.totalClasses", { count: classList.length }),
             },
           }
         : {}),
     },
     {
-      label: t("stats.attendanceRate"),
-      value: attendanceRecords ? `${attendanceRate}%` : "—",
-      caption: t("stats.records", { count: attendanceRecords }),
-      icon: "ok" as const,
-      tone: "green" as const,
+      stat: {
+        label: t("stats.attendanceRate"),
+        value: attendanceRecords ? `${attendanceRate}%` : "—",
+        caption: t("stats.records", { count: attendanceRecords }),
+        icon: "ok",
+        tone: "green",
+      },
       ...(attendanceRecords > 0
         ? {
-            trend: {
-              value: t("stats.absentPercent", {
+            meter: {
+              value: attendanceRate,
+              label: t("stats.absentPercent", {
                 percent: Math.max(0, 100 - attendanceRate),
               }),
-              direction: "flat" as const,
             },
           }
         : {}),
     },
     {
-      label: t("stats.adminAccounts"),
-      value: String(adminCount),
-      caption: adminLimit
-        ? t("stats.limit", { count: adminLimit })
-        : t("stats.noPlanLimit"),
-      icon: "shield" as const,
-      tone: "violet" as const,
-      trend: {
-        value: t("stats.ofQuota", { percent: adminPercent }),
-        direction: "flat" as const,
+      stat: {
+        label: t("stats.adminAccounts"),
+        value: String(adminCount),
+        caption: adminLimit
+          ? t("stats.limit", { count: adminLimit })
+          : t("stats.noPlanLimit"),
+        icon: "shield",
+        tone: "violet",
+      },
+      meter: {
+        value: adminPercent,
+        label: t("stats.ofQuota", { percent: adminPercent }),
       },
     },
   ];
@@ -335,48 +355,54 @@ export function AdminDashboard() {
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
 
-      {schoolSlug ? (
-        <SectionCard
-          title={t("portal.title")}
-          description={t("portal.description")}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-alt px-4 py-2 text-sm font-semibold">
-              <Icon name="globe" className="h-4 w-4 text-brand" />
-              {schoolSlug}.lernialms.com
-            </span>
-            <PrimaryAction icon="sliders" onClick={() => router.push("/app/school-site")}>
-              {t("portal.customize")}
-            </PrimaryAction>
-          </div>
-        </SectionCard>
-      ) : null}
-
-      {profilePercent < 100 ? (
-        <SectionCard
-          title={t("profile.title")}
-          description={t("profile.description")}
-        >
-          <Progress value={profilePercent} label={t("profile.progressLabel")} />
-          <p className="mt-3 text-sm text-mute">
-            {t("profile.completed", {
-              done: completedProfileFields,
-              total: profileFields.length,
-            })}
-          </p>
-          <div className="mt-4">
-            <PrimaryAction icon="plus" onClick={() => router.push("/app/profile")}>
-              {t("profile.complete")}
-            </PrimaryAction>
-          </div>
-        </SectionCard>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <StatCard key={stat.label} stat={stat} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {stats.map(({ stat, meter }) => (
+          <StatCard key={stat.label} stat={stat} meter={meter} />
         ))}
       </div>
+
+      {schoolSlug || profilePercent < 100 ? (
+        <div className="grid gap-5 xl:grid-cols-2">
+          {schoolSlug ? (
+            <SectionCard
+              className={profilePercent < 100 ? undefined : "xl:col-span-2"}
+              title={t("portal.title")}
+              description={t("portal.description")}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-alt px-4 py-2 text-sm font-semibold">
+                  <Icon name="globe" className="h-4 w-4 text-brand" />
+                  {schoolSlug}.lernialms.com
+                </span>
+                <PrimaryAction icon="sliders" onClick={() => router.push("/app/school-site")}>
+                  {t("portal.customize")}
+                </PrimaryAction>
+              </div>
+            </SectionCard>
+          ) : null}
+
+          {profilePercent < 100 ? (
+            <SectionCard
+              className={schoolSlug ? undefined : "xl:col-span-2"}
+              title={t("profile.title")}
+              description={t("profile.description")}
+            >
+              <Progress value={profilePercent} label={t("profile.progressLabel")} />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-mute">
+                  {t("profile.completed", {
+                    done: completedProfileFields,
+                    total: profileFields.length,
+                  })}
+                </p>
+                <PrimaryAction icon="plus" onClick={() => router.push("/app/profile")}>
+                  {t("profile.complete")}
+                </PrimaryAction>
+              </div>
+            </SectionCard>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="grid gap-5 xl:grid-cols-3">
         <SectionCard
@@ -493,7 +519,7 @@ export function AdminDashboard() {
 
         <section
           id="plans"
-          className="panel min-w-0 overflow-hidden rounded-2xl  shadow"
+          className="panel flex min-w-0 flex-col overflow-hidden"
         >
           <div className="relative overflow-hidden bg-brand p-5 text-onb">
             <span
