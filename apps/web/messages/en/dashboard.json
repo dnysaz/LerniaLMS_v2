@@ -1321,6 +1321,17 @@
     "accountSummary": "Account summary.",
     "address": "Address",
     "adminSettings": "Admin settings",
+    "adminAccounts": "Admin accounts",
+    "adminAccountsDesc": "Manage admin accounts for this school. The admin limit follows your active plan.",
+    "adminLimitReached": "Admin limit reached for your current plan. Upgrade to add more admins.",
+    "addAdmin": "Add admin",
+    "adminCreated": "Admin account created.",
+    "adminName": "Admin name",
+    "adminEmail": "Admin email",
+    "adminRoleLabel": "Admin",
+    "you": "You",
+    "createAdmin": "Create admin",
+    "adminLimitUsage": "{used} / {limit} admins used",
     "apiRateLimit": "API rate limit",
     "auditLog": "Audit log",
     "cancel": "Cancel",
@@ -1577,5 +1588,23 @@
     "deletePlan": "Delete plan",
     "deletePayment": "Delete payment",
     "deleteActivity": "Delete activity"
+  }
+,
+  "audit": {
+    "activityLog": "Activity log",
+    "activityLogDesc": "See what school admins changed. Only admin actions are recorded.",
+    "activityLogEmpty": "No admin activity yet.",
+    "activityLogActor": "Admin",
+    "activityLogAction": "Action",
+    "activityLogTarget": "Target",
+    "activityLogTime": "Time",
+    "activityLogDetails": "Details",
+    "actionCreate": "Created",
+    "actionUpdate": "Updated",
+    "actionDelete": "Deleted",
+    "actionRestore": "Restored",
+    "adminLimitLabel": "Admin accounts",
+    "adminLimitValue": "{used} / {limit} admins",
+    "adminLimitHint": "Number of admin accounts allowed by your current plan."
   }
 }

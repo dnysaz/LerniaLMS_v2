@@ -8,6 +8,7 @@ import { randomInt } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type {
   CreateCustomPricingRequestDto,
@@ -46,6 +47,7 @@ export class CustomPricingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   private async uniqueCode(): Promise<string> {
@@ -93,6 +95,15 @@ export class CustomPricingService {
       title: "New custom pricing request",
       body: `${actor.name} submitted a request for ${row.institution} (code ${row.code}).`,
       link: "/sys-admin/custom-pricing",
+    });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: actor.schoolId,
+      action: "CREATE",
+      entity: "custom_pricing",
+      entityId: row.id,
+      after: { code: row.code, institution: row.institution, status: row.status, students: row.students, teachers: row.teachers },
+      metadata: { source: "customPricing.create" },
     });
     return this.withRelations(row);
   }
@@ -185,6 +196,16 @@ export class CustomPricingService {
         link: "/app/plans",
       });
     }
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: existing.schoolId ?? null,
+      action: "UPDATE",
+      entity: "custom_pricing",
+      entityId: row.id,
+      before: { status: existing.status, counterPrice: existing.counterPrice },
+      after: { status: row.status, counterPrice: row.counterPrice, code: row.code },
+      metadata: { source: "customPricing.counter" },
+    });
     return this.withRelations(row);
   }
 
@@ -218,6 +239,16 @@ export class CustomPricingService {
       title: "Counter-offer accepted",
       body: `${actor.name} accepted the counter-offer for code ${existing.code}.`,
       link: "/sys-admin/custom-pricing",
+    });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: actor.schoolId,
+      action: "UPDATE",
+      entity: "custom_pricing",
+      entityId: row.id,
+      before: { status: existing.status, finalPrice: existing.finalPrice },
+      after: { status: row.status, finalPrice: row.finalPrice, code: row.code },
+      metadata: { source: "customPricing.accept" },
     });
     return this.withRelations(row);
   }
@@ -257,6 +288,16 @@ export class CustomPricingService {
       title: "New counter-offer",
       body: `${actor.name} counter-offered ${proposedPrice} for code ${existing.code}.`,
       link: "/sys-admin/custom-pricing",
+    });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: actor.schoolId,
+      action: "UPDATE",
+      entity: "custom_pricing",
+      entityId: row.id,
+      before: { status: existing.status, proposedPrice: existing.proposedPrice },
+      after: { status: row.status, proposedPrice: row.proposedPrice, code: row.code },
+      metadata: { source: "customPricing.counterOffer" },
     });
     return this.withRelations(row);
   }
@@ -365,6 +406,16 @@ export class CustomPricingService {
         link: "/app/plans",
       });
     }
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: existing.schoolId ?? null,
+      action: "UPDATE",
+      entity: "custom_pricing",
+      entityId: row.id,
+      before: { status: existing.status, finalPrice: existing.finalPrice },
+      after: { status: row.status, finalPrice: row.finalPrice, code: row.code, planId: row.planId },
+      metadata: { source: "customPricing.approve" },
+    });
     return this.withRelations(row);
   }
 
@@ -391,6 +442,16 @@ export class CustomPricingService {
         link: "/app/plans",
       });
     }
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: existing.schoolId ?? null,
+      action: "UPDATE",
+      entity: "custom_pricing",
+      entityId: row.id,
+      before: { status: existing.status },
+      after: { status: row.status, code: row.code },
+      metadata: { source: "customPricing.reject" },
+    });
     return this.withRelations(row);
   }
 
@@ -401,6 +462,15 @@ export class CustomPricingService {
     const existing = await this.prisma.customPricingRequest.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException("Custom pricing request not found");
     await this.prisma.customPricingRequest.delete({ where: { id } });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: existing.schoolId ?? null,
+      action: "DELETE",
+      entity: "custom_pricing",
+      entityId: id,
+      before: { code: existing.code, institution: existing.institution, status: existing.status },
+      metadata: { source: "customPricing.remove" },
+    });
     return { id };
   }
 

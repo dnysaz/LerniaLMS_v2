@@ -11,6 +11,7 @@ import { signDocumentUrl, stripDocumentUrlSignature } from "../../common/utils/f
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateLessonDto } from "./dto/create-lesson.dto.js";
 
@@ -31,6 +32,7 @@ export class LessonsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(actor: AuthenticatedUser, courseId?: string): Promise<Paginated<LessonSummary>> {
@@ -106,6 +108,17 @@ export class LessonsService {
         link: "/student/courses",
       });
     }
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: course.schoolId ?? actor.schoolId ?? null,
+        action: "CREATE",
+        entity: "lesson",
+        entityId: created.id,
+        after: { title: created.title, courseId: created.courseId, type: String(created.type) },
+        metadata: { source: "lessons.create", courseTitle: course.title },
+      });
+    }
     return {
       id: created.id,
       courseId: created.courseId,
@@ -131,6 +144,17 @@ export class LessonsService {
       );
     }
     await this.prisma.lesson.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: (existing as any).course?.schoolId ?? actor.schoolId ?? null,
+        action: "DELETE",
+        entity: "lesson",
+        entityId: id,
+        before: { title: (existing as any).title, courseId: (existing as any).courseId },
+        metadata: { source: "lessons.remove" },
+      });
+    }
     return { id };
   }
 }

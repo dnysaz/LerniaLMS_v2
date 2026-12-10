@@ -19,9 +19,12 @@ export class AuditController {
     @CurrentUser() actor: AuthenticatedUser,
     @Query("schoolId") schoolId?: string,
   ) {
-    // School admins only see their own school's logs; superadmins may filter.
+    // School admins only see their own school's logs, and only actions
+    // performed by admins; superadmins may filter by school and see all.
     const schoolIdResolved =
       actor.role === "SUPERADMIN" && schoolId ? schoolId : actor.schoolId ?? undefined;
-    return this.audit.list(schoolIdResolved);
+    return this.audit.list(schoolIdResolved, 200, {
+      adminOnly: actor.role === "ADMIN",
+    });
   }
 }

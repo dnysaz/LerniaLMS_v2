@@ -1321,6 +1321,17 @@
     "accountSummary": "Ringkasan akun.",
     "address": "Alamat",
     "adminSettings": "Pengaturan admin",
+    "adminAccounts": "Akun admin",
+    "adminAccountsDesc": "Kelola akun admin untuk sekolah ini. Batas admin mengikuti paket aktif Anda.",
+    "adminLimitReached": "Batas admin untuk paket saat ini sudah tercapai. Upgrade untuk menambah admin.",
+    "addAdmin": "Tambah admin",
+    "adminCreated": "Akun admin berhasil dibuat.",
+    "adminName": "Nama admin",
+    "adminEmail": "Email admin",
+    "adminRoleLabel": "Admin",
+    "you": "Anda",
+    "createAdmin": "Buat admin",
+    "adminLimitUsage": "{used} / {limit} admin terpakai",
     "apiRateLimit": "Batas laju API",
     "auditLog": "Log audit",
     "cancel": "Batal",
@@ -1577,5 +1588,23 @@
     "deletePlan": "Hapus paket",
     "deletePayment": "Hapus pembayaran",
     "deleteActivity": "Hapus aktivitas"
+  }
+,
+  "audit": {
+    "activityLog": "Log aktivitas",
+    "activityLogDesc": "Lihat perubahan yang dilakukan admin sekolah. Hanya aksi admin yang dicatat.",
+    "activityLogEmpty": "Belum ada aktivitas admin.",
+    "activityLogActor": "Admin",
+    "activityLogAction": "Aksi",
+    "activityLogTarget": "Target",
+    "activityLogTime": "Waktu",
+    "activityLogDetails": "Detail",
+    "actionCreate": "Membuat",
+    "actionUpdate": "Memperbarui",
+    "actionDelete": "Menghapus",
+    "actionRestore": "Memulihkan",
+    "adminLimitLabel": "Akun admin",
+    "adminLimitValue": "{used} / {limit} admin",
+    "adminLimitHint": "Jumlah akun admin yang diizinkan oleh paket saat ini."
   }
 }

@@ -8,6 +8,7 @@ import { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { CertificatesService } from "../certificates/certificates.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type {
@@ -47,6 +48,7 @@ export class EnrollmentsService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly certificates: CertificatesService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(actor: AuthenticatedUser) {
@@ -128,6 +130,9 @@ export class EnrollmentsService {
       link: `/student/courses/${course.id}`,
     });
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: course.schoolId ?? actor.schoolId ?? null, action: "CREATE", entity: "enrollment", entityId: enrollment.id, after: { studentId: enrollment.studentId, courseId: enrollment.courseId }, metadata: { source: "enrollments.create" } });
+    }
     return this.toSummary(enrollment);
   }
 
@@ -222,7 +227,7 @@ export class EnrollmentsService {
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { id },
       include: {
-        course: { select: { teacherId: true, schoolId: true } },
+        course: { select: { teacherId: true, schoolId: true, title: true } },
       },
     });
     if (!enrollment) throw new NotFoundException("Enrollment not found");
@@ -243,6 +248,19 @@ export class EnrollmentsService {
       data: { status: "CANCELLED" },
       include: ENROLLMENT_INCLUDE,
     });
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: enrollment.schoolId,
+        action: "UPDATE",
+        entity: "enrollment",
+        entityId: updated.id,
+        before: { status: enrollment.status },
+        after: { status: updated.status, studentId: updated.studentId, courseTitle: updated.course.title },
+        metadata: { source: "enrollments.cancel" },
+      });
+    }
 
     return this.toSummary(updated);
   }

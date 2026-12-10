@@ -26,6 +26,7 @@ function serviceWithEnrollment(enrollment: Record<string, unknown> | null) {
     prisma as never,
     {} as never,
     {} as never,
+    { record: async () => undefined } as never,
   );
 }
 

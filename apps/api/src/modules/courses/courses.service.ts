@@ -216,11 +216,11 @@ export class CoursesService {
       await this.notifyTeacherAssignedCourse(actor, teacherId, created.id, created.title);
     }
 
-    await this.audit.record({
+    if (actor.role === "ADMIN") await this.audit.record({
       actorId: actor.id,
       schoolId: actor.schoolId ?? undefined,
       action: "CREATE",
-      entity: "Course",
+      entity: "course",
       entityId: created.id,
       after: {
         id: created.id,
@@ -344,11 +344,11 @@ export class CoursesService {
       await this.notifyTeacherAssignedCourse(actor, teacherId, updated.id, updated.title);
     }
 
-    await this.audit.record({
+    if (actor.role === "ADMIN") await this.audit.record({
       actorId: actor.id,
       schoolId: updated.schoolId,
       action: "UPDATE",
-      entity: "Course",
+      entity: "course",
       entityId: updated.id,
       before: {
         id: existing.id,
@@ -394,11 +394,11 @@ export class CoursesService {
     if (!existing) throw new NotFoundException("Course not found");
     this.assertCourseAccess(actor, existing);
     await this.prisma.course.delete({ where: { id } });
-    await this.audit.record({
+    if (actor.role === "ADMIN") await this.audit.record({
       actorId: actor.id,
       schoolId: existing.schoolId,
       action: "DELETE",
-      entity: "Course",
+      entity: "course",
       entityId: id,
       before: {
         id: existing.id,

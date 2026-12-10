@@ -1489,3 +1489,25 @@ export const enrollmentsApi = {
     });
   },
 };
+
+
+export type AuditLogItem = {
+  id: string;
+  actorId: string | null;
+  schoolId: string | null;
+  action: "CREATE" | "UPDATE" | "DELETE" | "RESTORE";
+  entity: string;
+  entityId: string | null;
+  before: unknown;
+  after: unknown;
+  metadata: unknown;
+  createdAt: string;
+  actor: { id: string; name: string; email: string; role: string } | null;
+  actorRole?: string | null;
+};
+
+export const auditApi = {
+  list(token: string) {
+    return request<AuditLogItem[]>("/audit", { token });
+  },
+};

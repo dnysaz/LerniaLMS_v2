@@ -6,6 +6,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -20,6 +21,7 @@ import type {
 } from "../../common/types/authenticated-user.js";
 import { normalizeAvatarUrl } from "../../common/safe-url.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { MailService } from "../mail/mail.service.js";
 import { toUserProfile, type UserWithSchool } from "./auth.mapper.js";
 import type { ChangePasswordDto } from "./dto/change-password.dto.js";
@@ -55,6 +57,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly mail: MailService,
+    @Optional() private readonly audit?: AuditService,
   ) {}
 
   async register(
@@ -111,6 +114,16 @@ export class AuthService {
           include: { school: true, class: { select: { id: true, name: true } } },
         });
       });
+
+      await this.audit?.record({
+        actorId: user.id,
+        schoolId: user.schoolId ?? null,
+        action: "CREATE",
+        entity: "user",
+        entityId: user.id,
+        after: { name: user.name, email: user.email, schoolName: user.school?.name ?? null },
+        metadata: { source: "auth.register", actorName: user.name, actorEmail: user.email },
+      }).catch(() => undefined);
 
       const session = await this.issueSession(user, meta);
       const verificationSent = await this.sendVerificationEmail(user);
@@ -577,6 +590,18 @@ export class AuthService {
       include: { school: true, class: { select: { id: true, name: true } } },
     });
 
+    if (user.role === "ADMIN") {
+      await this.audit?.record({
+        actorId: user.id,
+        schoolId: user.schoolId ?? null,
+        action: "UPDATE",
+        entity: "user_profile",
+        entityId: user.id,
+        after: { name: user.name },
+        metadata: { source: "auth.updateProfile", actorName: user.name, fields: Object.keys(data) },
+      });
+    }
+
     return toUserProfile(user);
   }
 
@@ -616,6 +641,18 @@ export class AuthService {
       this.prisma.refreshToken.deleteMany({ where: { userId } }),
       this.prisma.user.delete({ where: { id: userId } }),
     ]);
+
+    if (user.role === "ADMIN") {
+      await this.audit?.record({
+        actorId: user.id,
+        schoolId: user.schoolId ?? null,
+        action: "DELETE",
+        entity: "user",
+        entityId: user.id,
+        before: { name: user.name, email: user.email },
+        metadata: { source: "auth.deleteProfile", actorName: user.name, actorEmail: user.email, actorRole: user.role },
+      });
+    }
   }
 
   async changePassword(
@@ -655,6 +692,17 @@ export class AuthService {
         data: { revokedAt: new Date() },
       }),
     ]);
+
+    if (user.role === "ADMIN") {
+      await this.audit?.record({
+        actorId: user.id,
+        schoolId: user.schoolId ?? null,
+        action: "UPDATE",
+        entity: "user_password",
+        entityId: user.id,
+        metadata: { source: "auth.changePassword", actorName: user.name },
+      });
+    }
 
     return { id: userId };
   }

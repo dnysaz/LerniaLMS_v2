@@ -6,11 +6,15 @@ import {
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { UpsertSettingDto } from "./dto/upsert-setting.dto.js";
 
 @Injectable()
 export class SettingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(actor: AuthenticatedUser) {
     if (!actor.schoolId) throw new ForbiddenException("Account not linked to a school");
@@ -66,14 +70,38 @@ export class SettingsService {
         }),
       ]);
 
+      if (actor.role === "ADMIN") {
+        await this.audit.record({
+          actorId: actor.id,
+          schoolId: actor.schoolId,
+          action: "UPDATE",
+          entity: "setting",
+          entityId: setting.id,
+          after: { key: dto.key, value: name },
+          metadata: { source: "settings.upsert" },
+        });
+      }
+
       return setting;
     }
 
-    return this.prisma.schoolSetting.upsert({
+    const setting = await this.prisma.schoolSetting.upsert({
       where: { schoolId_key: { schoolId: actor.schoolId, key: dto.key } },
       update: { value: dto.value },
       create: { schoolId: actor.schoolId, key: dto.key, value: dto.value },
     });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: actor.schoolId,
+        action: "UPDATE",
+        entity: "setting",
+        entityId: setting.id,
+        after: { key: setting.key },
+        metadata: { source: "settings.upsert" },
+      });
+    }
+    return setting;
   }
 
   async listPlatform(actor: AuthenticatedUser) {

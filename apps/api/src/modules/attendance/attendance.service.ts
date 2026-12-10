@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { BulkAttendanceDto } from "./dto/bulk-attendance.dto.js";
 import type { CreateAttendanceDto } from "./dto/create-attendance.dto.js";
@@ -30,6 +31,7 @@ export class AttendanceService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -157,6 +159,9 @@ export class AttendanceService {
       body: `${actor.name} recorded attendance for ${created.student?.name ?? "a student"}.`,
       link: "/app/attendance",
     });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: actor.schoolId, action: "CREATE", entity: "attendance", entityId: created.id, after: { classId: created.classId, studentId: created.studentId, status: created.status }, metadata: { source: "attendance.create" } });
+    }
     return {
       id: created.id,
       schoolId: created.schoolId,
@@ -245,6 +250,9 @@ export class AttendanceService {
       orderBy: { student: { name: "asc" } },
     });
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId, action: "UPDATE", entity: "attendance_bulk", entityId: classroom.id, after: { classId: classroom.id, date: dto.date, count: saved.length }, metadata: { source: "attendance.bulk" } });
+    }
     return {
       items: saved.map((record) => ({
         id: record.id,
@@ -290,6 +298,10 @@ export class AttendanceService {
       include: { student: { select: { name: true } } },
     });
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: existing.schoolId, action: "UPDATE", entity: "attendance", entityId: updated.id, before: { status: existing.status }, after: { status: updated.status }, metadata: { source: "attendance.update" } });
+    }
+
     return {
       id: updated.id,
       schoolId: updated.schoolId,
@@ -329,6 +341,9 @@ export class AttendanceService {
       }
     }
     await this.prisma.attendance.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: existing.schoolId, action: "DELETE", entity: "attendance", entityId: id, before: { classId: existing.classId, studentId: existing.studentId, status: existing.status }, metadata: { source: "attendance.remove" } });
+    }
     return { id };
   }
 }

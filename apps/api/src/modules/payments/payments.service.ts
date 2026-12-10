@@ -3,12 +3,14 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from "@nestjs/common";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 
 export type MidtransConfig = {
   clientKey: string | null;
@@ -44,7 +46,10 @@ export type MidtransNotification = MidtransTransactionStatus & {
 
 @Injectable()
 export class PaymentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly audit?: AuditService,
+  ) {}
 
   getConfig(): MidtransConfig {
     const isProduction = process.env.MIDTRANS_IS_PRODUCTION === "true";
@@ -163,6 +168,17 @@ export class PaymentsService {
     }
 
     await this.prisma.paymentOrder.delete({ where: { id: order.id } });
+    if (actor.role === "ADMIN") {
+      await this.audit?.record({
+        actorId: actor.id,
+        schoolId: actor.schoolId,
+        action: "DELETE",
+        entity: "payment_order",
+        entityId: order.id,
+        before: { orderId: order.orderId, planId: order.planId, status: order.status, amount: order.amount },
+        metadata: { source: "payments.removePendingOrder" },
+      });
+    }
     return { orderId };
   }
 
@@ -374,6 +390,15 @@ export class PaymentsService {
           },
         });
       }
+      await this.audit?.record({
+        actorId: actor.id,
+        schoolId: actor.schoolId,
+        action: "UPDATE",
+        entity: "subscription",
+        entityId: (result as any).subscription?.id ?? null,
+        after: { planId: plan.id, planName: plan.name, months },
+        metadata: { source: "payments.confirmFree", amount: 0 },
+      });
       return result;
     }
 
@@ -446,7 +471,17 @@ export class PaymentsService {
       );
     }
 
-    return this.settleOrder(order, plan, order.months ?? months);
+    const settledResult = await this.settleOrder(order, plan, order.months ?? months);
+    await this.audit?.record({
+      actorId: actor.id,
+      schoolId: actor.schoolId,
+      action: "UPDATE",
+      entity: "subscription",
+      entityId: (settledResult as any).subscription?.id ?? null,
+      after: { planId: plan.id, planName: plan.name, months: order.months ?? months, amount: order.amount },
+      metadata: { source: "payments.confirm" },
+    });
+    return settledResult;
   }
 
   async handleMidtransNotification(body: MidtransNotification) {

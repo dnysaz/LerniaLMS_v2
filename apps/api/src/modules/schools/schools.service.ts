@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { QuerySchoolsDto } from "./dto/query-schools.dto.js";
 import type { UpdateSchoolDto } from "./dto/update-school.dto.js";
 
@@ -50,7 +51,10 @@ export type PublicSchoolProfile = {
 
 @Injectable()
 export class SchoolsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async current(actor: AuthenticatedUser): Promise<SchoolSummary> {
     if (!actor.schoolId) {
@@ -145,6 +149,11 @@ export class SchoolsService {
       }
     }
 
+    const before = await this.prisma.school.findUnique({
+      where: { id: actor.schoolId },
+      select: { name: true, slug: true },
+    });
+
     let school;
     try {
       [school] = await this.prisma.$transaction([
@@ -178,6 +187,19 @@ export class SchoolsService {
       throw error;
     }
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: actor.schoolId,
+        action: "UPDATE",
+        entity: "school",
+        entityId: school.id,
+        before: { name: before?.name ?? null, slug: before?.slug ?? null },
+        after: { name: school.name, slug: school.slug },
+        metadata: { source: "schools.update" },
+      });
+    }
+
     return this.toSummary(school);
   }
 
@@ -205,6 +227,16 @@ export class SchoolsService {
       }),
     ]);
 
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: id,
+      action: "UPDATE",
+      entity: "school",
+      entityId: school.id,
+      after: { name: school.name, slug: school.slug },
+      metadata: { source: "schools.rename" },
+    });
+
     return this.toSummary(school);
   }
 
@@ -223,6 +255,16 @@ export class SchoolsService {
     }
 
     await this.prisma.school.delete({ where: { id } });
+
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: id,
+      action: "DELETE",
+      entity: "school",
+      entityId: id,
+      before: { name: existing.name, slug: existing.slug },
+      metadata: { source: "schools.remove" },
+    });
 
     return { id };
   }

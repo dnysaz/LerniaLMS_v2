@@ -25,6 +25,34 @@ export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
   async record(input: AuditLogInput): Promise<void> {
+    // Snapshot the actor's identity into metadata so the log stays readable
+    // (and filterable by role) even after the actor account is deleted.
+    // Explicit metadata values from the caller always win.
+    let metadata: unknown = input.metadata;
+    if (input.actorId) {
+      const isPlainObject =
+        metadata !== null &&
+        typeof metadata === "object" &&
+        !Array.isArray(metadata);
+      const base = (isPlainObject ? metadata : {}) as Record<string, unknown>;
+      const needsSnapshot =
+        !base.actorRole || !base.actorName || !base.actorEmail;
+      if (needsSnapshot) {
+        const actor = await this.prisma.user.findUnique({
+          where: { id: input.actorId },
+          select: { name: true, email: true, role: true },
+        });
+        if (actor) {
+          metadata = {
+            ...base,
+            actorRole: base.actorRole ?? actor.role,
+            actorName: base.actorName ?? actor.name,
+            actorEmail: base.actorEmail ?? actor.email,
+          };
+        }
+      }
+    }
+
     await this.prisma.auditLog.create({
       data: {
         actorId: input.actorId ?? null,
@@ -34,29 +62,62 @@ export class AuditService {
         entityId: input.entityId ?? null,
         before: (input.before ?? undefined) as Prisma.InputJsonValue | undefined,
         after: (input.after ?? undefined) as Prisma.InputJsonValue | undefined,
-        metadata: (input.metadata ?? undefined) as Prisma.InputJsonValue | undefined,
+        metadata: (metadata ?? undefined) as Prisma.InputJsonValue | undefined,
       },
     });
   }
 
-  async list(schoolId?: string | null, take = 200) {
+  async list(
+    schoolId?: string | null,
+    take = 200,
+    options?: { adminOnly?: boolean },
+  ) {
+    // When filtering to admin actors only, over-fetch so the limit still
+    // returns a full page after filtering.
+    const fetchTake = options?.adminOnly ? Math.max(take, 1000) : take;
     const rows = await this.prisma.auditLog.findMany({
       where: schoolId ? { schoolId } : { schoolId: null },
       orderBy: { createdAt: "desc" },
-      take,
+      take: fetchTake,
     });
 
-    return rows.map((row) => ({
-      id: row.id,
-      actorId: row.actorId,
-      schoolId: row.schoolId,
-      action: row.action,
-      entity: row.entity,
-      entityId: row.entityId,
-      before: row.before,
-      after: row.after,
-      metadata: row.metadata,
-      createdAt: row.createdAt,
-    }));
+    const actorIds = Array.from(new Set(rows.map((r) => r.actorId).filter(Boolean))) as string[];
+    const actors = actorIds.length
+      ? await this.prisma.user.findMany({
+          where: { id: { in: actorIds } },
+          select: { id: true, name: true, email: true, role: true },
+        })
+      : [];
+    const actorMap = new Map(actors.map((a) => [a.id, a]));
+
+    const enriched = rows.map((row) => {
+      const actor = row.actorId ? actorMap.get(row.actorId) ?? null : null;
+      const metaRole = (row.metadata as { actorRole?: unknown } | null)
+        ?.actorRole;
+      const actorRole =
+        actor?.role ?? (typeof metaRole === "string" ? metaRole : null);
+      return {
+        id: row.id,
+        actorId: row.actorId,
+        schoolId: row.schoolId,
+        action: row.action,
+        entity: row.entity,
+        entityId: row.entityId,
+        before: row.before,
+        after: row.after,
+        metadata: row.metadata,
+        createdAt: row.createdAt,
+        actor,
+        actorRole,
+      };
+    });
+
+    if (options?.adminOnly) {
+      return enriched
+        .filter((row) => row.actorRole === "ADMIN")
+        .slice(0, take);
+    }
+
+    return enriched;
   }
 }

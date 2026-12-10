@@ -10,6 +10,7 @@ import type { Prisma } from "@prisma/client";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateAssignmentDto } from "./dto/create-assignment.dto.js";
 import type { UpdateAssignmentDto } from "./dto/update-assignment.dto.js";
@@ -30,6 +31,7 @@ export class AssignmentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -101,6 +103,10 @@ export class AssignmentsService {
       });
     }
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: course.schoolId ?? actor.schoolId ?? null, action: "CREATE", entity: "assignment", entityId: created.id, after: { title: created.title, courseId: created.courseId }, metadata: { source: "assignments.create" } });
+    }
+
     return this.toSummary(created);
   }
 
@@ -142,8 +148,12 @@ export class AssignmentsService {
           : {}),
         ...(dto.status !== undefined ? { status: dto.status } : {}),
       },
-      include: { _count: { select: { submissions: true } } },
+      include: { _count: { select: { submissions: true } }, course: { select: { schoolId: true } } },
     });
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: (updated as any).course?.schoolId ?? actor.schoolId ?? null, action: "UPDATE", entity: "assignment", entityId: updated.id, before: { title: existing.title, status: existing.status }, after: { title: updated.title, status: updated.status }, metadata: { source: "assignments.update" } });
+    }
 
     return this.toSummary(updated);
   }
@@ -157,6 +167,9 @@ export class AssignmentsService {
     this.assertCourseAccess(actor, existing.course);
 
     await this.prisma.assignment.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: (existing as any).course?.schoolId ?? actor.schoolId ?? null, action: "DELETE", entity: "assignment", entityId: id, before: { title: (existing as any).title, courseId: (existing as any).courseId }, metadata: { source: "assignments.remove" } });
+    }
     return { id };
   }
 

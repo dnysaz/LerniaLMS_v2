@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeHtml, sanitizePlainText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { CreateBoardNoteDto } from "./dto/create-board-note.dto.js";
 import type { UpdateBoardNoteDto } from "./dto/update-board-note.dto.js";
 
@@ -42,7 +43,10 @@ type ClassroomScope = {
 
 @Injectable()
 export class BoardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(
     actor: AuthenticatedUser,
@@ -107,6 +111,9 @@ export class BoardService {
       });
     }
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: actor.schoolId ?? null, action: "CREATE", entity: "board_note", entityId: created.id, after: { classId: created.classId, title: created.title }, metadata: { source: "board.create" } });
+    }
     return this.toSummary(created);
   }
 
@@ -151,6 +158,9 @@ export class BoardService {
       include: NOTE_INCLUDE,
     });
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: actor.schoolId ?? null, action: "UPDATE", entity: "board_note", entityId: updated.id, before: { title: existing.title }, after: { title: updated.title }, metadata: { source: "board.update" } });
+    }
     return this.toSummary(updated);
   }
 
@@ -165,6 +175,9 @@ export class BoardService {
     if (!existing) throw new NotFoundException("Board note not found");
     await this.assertCanManage(actor, existing.class);
     await this.prisma.boardNote.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: actor.schoolId ?? null, action: "DELETE", entity: "board_note", entityId: id, before: { title: existing.title, classId: existing.classId }, metadata: { source: "board.remove" } });
+    }
     return { id };
   }
 

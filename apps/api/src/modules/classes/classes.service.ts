@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { signDocumentUrl } from "../../common/utils/file-url.js";
 import type { CreateClassDto } from "./dto/create-class.dto.js";
 import type { QueryClassesDto } from "./dto/query-classes.dto.js";
@@ -122,7 +123,10 @@ type ClassWithCounts = Prisma.ClassGetPayload<{
 
 @Injectable()
 export class ClassesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(
     actor: AuthenticatedUser,
@@ -206,6 +210,17 @@ export class ClassesService {
       },
       include: CLASS_INCLUDE,
     });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: actor.schoolId,
+        action: "CREATE",
+        entity: "class",
+        entityId: created.id,
+        after: { name: created.name, code: created.code, homeroomTeacherId: created.homeroomTeacherId },
+        metadata: { source: "classes.create" },
+      });
+    }
     return this.toSummary(created);
   }
 
@@ -282,6 +297,19 @@ export class ClassesService {
       return row;
     });
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: existing.schoolId,
+        action: "UPDATE",
+        entity: "class",
+        entityId: updated.id,
+        before: { name: existing.name, isActive: existing.isActive, homeroomTeacherId: existing.homeroomTeacherId },
+        after: { name: updated.name, isActive: updated.isActive, homeroomTeacherId: updated.homeroomTeacherId },
+        metadata: { source: "classes.update" },
+      });
+    }
+
     return this.toSummary(updated);
   }
 
@@ -309,6 +337,10 @@ export class ClassesService {
       }
       await tx.class.delete({ where: { id } });
     });
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: existing.schoolId, action: "DELETE", entity: "class", entityId: id, before: { name: existing.name, code: existing.code }, metadata: { source: "classes.remove" } });
+    }
 
     return { id };
   }
@@ -532,11 +564,11 @@ export class ClassesService {
     const [classroom, course] = await Promise.all([
       this.prisma.class.findUnique({
         where: { id: classId },
-        select: { id: true, schoolId: true, homeroomTeacherId: true },
+        select: { id: true, schoolId: true, homeroomTeacherId: true, name: true },
       }),
       this.prisma.course.findUnique({
         where: { id: courseId },
-        select: { id: true, schoolId: true, teacherId: true },
+        select: { id: true, schoolId: true, teacherId: true, title: true, classId: true },
       }),
     ]);
     if (!classroom) throw new NotFoundException("Class not found");
@@ -569,6 +601,19 @@ export class ClassesService {
       where: { id: courseId },
       data: { classId: attach ? classId : null },
     });
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: classroom.schoolId,
+        action: "UPDATE",
+        entity: "course_class",
+        entityId: courseId,
+        before: { classId: course.classId ?? null },
+        after: { classId: attach ? classId : null, className: classroom.name, courseTitle: course.title },
+        metadata: { source: "classes.setCourse" },
+      });
+    }
 
     return { courseId, classId: attach ? classId : null };
   }

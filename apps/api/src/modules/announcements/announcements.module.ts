@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common";
 
+import { AuditModule } from "../audit/audit.module.js";
 import { NotificationsModule } from "../notifications/notifications.module.js";
 import { AnnouncementsController } from "./announcements.controller.js";
 import { AnnouncementsService } from "./announcements.service.js";
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [AuditModule, NotificationsModule],
   controllers: [AnnouncementsController],
   providers: [AnnouncementsService],
 })

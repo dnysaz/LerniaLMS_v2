@@ -8,6 +8,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { UpsertClassSessionDto } from "./dto/upsert-class-session.dto.js";
 
 const SESSION_INCLUDE = {
@@ -37,7 +38,10 @@ export type ClassSessionSummary = {
 
 @Injectable()
 export class ClassSessionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async upsert(
     actor: AuthenticatedUser,
@@ -144,6 +148,18 @@ export class ClassSessionsService {
       include: SESSION_INCLUDE,
     });
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: classroom.schoolId,
+        action: "UPDATE",
+        entity: "class_session",
+        entityId: saved.id,
+        after: { classId: saved.classId, topic: saved.topic, date: saved.date.toISOString() },
+        metadata: { source: "classSessions.upsert" },
+      });
+    }
+
     return this.toSummary(saved);
   }
 
@@ -158,6 +174,17 @@ export class ClassSessionsService {
     if (!session) throw new NotFoundException("Class session not found");
     await this.assertCanManageClass(actor, session.class);
     await this.prisma.classSession.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: session.class.schoolId,
+        action: "DELETE",
+        entity: "class_session",
+        entityId: id,
+        before: { topic: session.topic, classId: session.classId },
+        metadata: { source: "classSessions.remove" },
+      });
+    }
     return { id };
   }
 

@@ -47,6 +47,7 @@ export function AdminDashboard() {
   const [subscription, setSubscription] = useState<any | null>(null);
   const [studentCount, setStudentCount] = useState(0);
   const [teacherCount, setTeacherCount] = useState(0);
+  const [adminCount, setAdminCount] = useState(0);
   const [overview, setOverview] = useState<any | null>(null);
   const [classList, setClassList] = useState<any[]>([]);
   const [recentAnnouncements, setRecentAnnouncements] = useState<any[]>([]);
@@ -103,6 +104,14 @@ export function AdminDashboard() {
       })
       .catch(() => {
         if (!cancelled) setTeacherCount(0);
+      });
+    usersApi
+      .list(token, { role: "ADMIN", limit: 1 })
+      .then((res: any) => {
+        if (!cancelled) setAdminCount(Number(res?.total ?? 0));
+      })
+      .catch(() => {
+        if (!cancelled) setAdminCount(0);
       });
     analyticsApi
       .overview(token)
@@ -172,6 +181,7 @@ export function AdminDashboard() {
   );
   const plan = subscription?.plan ?? null;
   const planName = plan?.name ?? t("plan.noPlan");
+  const adminLimit = plan?.maxAdmins ?? 0;
   const planPrice = t("plan.perStudent", {
     price: rupiah(plan?.pricePerStudent ?? 0),
   });
@@ -236,6 +246,14 @@ export function AdminDashboard() {
       icon: "ok" as const,
       tone: "green" as const,
       trend: { value: t("stats.allAttendance"), direction: "flat" as const },
+    },
+    {
+      label: t("stats.adminAccounts"),
+      value: adminLimit > 0 ? `${adminCount} / ${adminLimit}` : String(adminCount),
+      caption: adminLimit > 0 ? t("stats.adminAccountsHint") : t("stats.noPlanLimit"),
+      icon: "shield" as const,
+      tone: "violet" as const,
+      trend: { value: t("stats.currentSchoolData"), direction: "flat" as const },
     },
   ];
   const attendanceSegments =
@@ -497,6 +515,16 @@ export function AdminDashboard() {
                 </span>
               </div>
               <Progress value={teacherPercent} tone="violet" />
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
+                <span className="text-mute">{t("plan.adminQuota")}</span>
+                <span className="font-bold">
+                  {adminCount} / {adminLimit || "∞"}
+                </span>
+              </div>
+              <Progress value={adminLimit > 0 ? Math.min(100, Math.round((adminCount / adminLimit) * 100)) : 0} tone="sun" />
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-alt px-3 py-2.5 text-xs">

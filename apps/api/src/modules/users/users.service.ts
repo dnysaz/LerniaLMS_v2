@@ -16,6 +16,7 @@ import { generateInitialPassword } from "../../common/utils/password.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { toUserProfile, type UserWithSchool } from "../auth/auth.mapper.js";
 import { AuthService } from "../auth/auth.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { MailService, type EmailDeliveryStatus } from "../mail/mail.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { BulkCreateStudentsDto } from "./dto/bulk-create-students.dto.js";
@@ -45,6 +46,7 @@ export class UsersService {
     private readonly notifications: NotificationsService,
     private readonly mail: MailService,
     private readonly auth: AuthService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -346,6 +348,19 @@ export class UsersService {
       });
     }
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: target.schoolId,
+        action: "UPDATE",
+        entity: "user",
+        entityId: user.id,
+        before: { name: target.name, status: target.status, role: target.role, email: target.email },
+        after: { name: user.name, status: user.status, role: user.role, email: user.email },
+        metadata: { source: "users.update" },
+      });
+    }
+
     return toUserProfile(user);
   }
 
@@ -394,6 +409,18 @@ export class UsersService {
         },
         include: USER_INCLUDE,
       });
+      if (actor.role === "ADMIN") {
+        await this.audit.record({
+          actorId: actor.id,
+          schoolId: target.schoolId,
+          action: "UPDATE",
+          entity: "student_class",
+          entityId: target.id,
+          before: { classId: target.classId ?? null },
+          after: { classId: null },
+          metadata: { source: "users.assignStudentClass" },
+        });
+      }
       return toUserProfile(user);
     }
 
@@ -411,6 +438,19 @@ export class UsersService {
       },
       include: USER_INCLUDE,
     });
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: target.schoolId,
+        action: "UPDATE",
+        entity: "student_class",
+        entityId: target.id,
+        before: { classId: target.classId ?? null },
+        after: { classId: classroom.id },
+        metadata: { source: "users.assignStudentClass" },
+      });
+    }
 
     return toUserProfile(user);
   }
@@ -452,6 +492,18 @@ export class UsersService {
     // single-use link and chooses a new one themselves.
     const delivery = await this.auth.sendPasswordResetLink(target.id);
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: target.schoolId,
+        action: "UPDATE",
+        entity: "user_password",
+        entityId: target.id,
+        after: { targetEmail: target.email, targetRole: target.role },
+        metadata: { source: "users.resetPassword" },
+      });
+    }
+
     return {
       id: target.id,
       email: target.email,
@@ -485,6 +537,19 @@ export class UsersService {
       this.prisma.refreshToken.deleteMany({ where: { userId: target.id } }),
       this.prisma.user.delete({ where: { id: target.id } }),
     ]);
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: target.schoolId,
+        action: "DELETE",
+        entity: "user",
+        entityId: target.id,
+        before: { role: target.role, email: target.email, name: target.name },
+        metadata: { source: "users.remove" },
+      });
+    }
+
     return { id: target.id };
   }
 
@@ -639,6 +704,18 @@ export class UsersService {
       role: input.role,
       password,
     });
+
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId,
+        action: "CREATE",
+        entity: "user",
+        entityId: user.id,
+        after: { role: user.role, email: user.email, name: user.name },
+        metadata: { source: "users.create" },
+      });
+    }
 
     return {
       user: toUserProfile(user),

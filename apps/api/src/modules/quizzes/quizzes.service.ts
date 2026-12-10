@@ -10,6 +10,7 @@ import type { Prisma } from "@prisma/client";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateQuizDto } from "./dto/create-quiz.dto.js";
 import type { QuizQuestionInputDto } from "./dto/quiz-question.dto.js";
@@ -66,6 +67,7 @@ export class QuizzesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -202,6 +204,9 @@ export class QuizzesService {
       await this.notifyTeacherAssignedQuiz(actor, teacherId, created.id, created.title);
     }
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: course.schoolId ?? actor.schoolId ?? null, action: "CREATE", entity: "quiz", entityId: created.id, after: { title: created.title, courseId: created.courseId }, metadata: { source: "quizzes.create" } });
+    }
     return this.toSummary(created);
   }
 
@@ -265,6 +270,9 @@ export class QuizzesService {
       await this.notifyTeacherAssignedQuiz(actor, teacherId, updated.id, updated.title);
     }
 
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: (updated as any).course?.schoolId ?? actor.schoolId ?? null, action: "UPDATE", entity: "quiz", entityId: updated.id, before: { title: (existing as any).title }, after: { title: (updated as any).title }, metadata: { source: "quizzes.update" } });
+    }
     return this.toSummary(updated);
   }
 
@@ -277,6 +285,9 @@ export class QuizzesService {
     this.assertQuizAccess(actor, existing, existing.course);
 
     await this.prisma.quiz.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: (existing as any).course?.schoolId ?? actor.schoolId ?? null, action: "DELETE", entity: "quiz", entityId: id, before: { title: (existing as any).title, courseId: (existing as any).courseId }, metadata: { source: "quizzes.remove" } });
+    }
     return { id };
   }
 

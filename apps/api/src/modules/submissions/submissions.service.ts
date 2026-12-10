@@ -11,6 +11,7 @@ import { normalizeHttpUrl } from "../../common/safe-url.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateSubmissionDto } from "./dto/create-submission.dto.js";
 
@@ -37,6 +38,7 @@ export class SubmissionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -380,6 +382,18 @@ export class SubmissionsService {
       body: `${actor.name} gave your submission a score of ${score}.`,
       link: "/student/grades",
     });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: existing.student?.schoolId ?? actor.schoolId ?? null,
+        action: "UPDATE",
+        entity: "submission",
+        entityId: updated.id,
+        before: { score: existing.score },
+        after: { score: updated.score, studentName: updated.student?.name ?? existing.student?.name ?? null },
+        metadata: { source: "submissions.grade" },
+      });
+    }
     return {
       id: updated.id,
       studentId: updated.studentId,
@@ -415,6 +429,17 @@ export class SubmissionsService {
     if (!existing) throw new NotFoundException("Submission not found");
     this.assertCanManage(actor, existing);
     await this.prisma.submission.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: existing.student?.schoolId ?? actor.schoolId ?? null,
+        action: "DELETE",
+        entity: "submission",
+        entityId: id,
+        before: { studentId: existing.studentId, score: existing.score },
+        metadata: { source: "submissions.remove" },
+      });
+    }
     return { id };
   }
 

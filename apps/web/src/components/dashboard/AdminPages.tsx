@@ -921,10 +921,35 @@ export function AdminSettingsPage() {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [adminCount, setAdminCount] = useState<number | null>(null);
+  const [admins, setAdmins] = useState<any[]>([]);
+  const [adminLimit, setAdminLimit] = useState<number | null>(null);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [adminSaving, setAdminSaving] = useState(false);
+  const [adminForm, setAdminForm] = useState({ name: "", email: "" });
+  const [adminCreateError, setAdminCreateError] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const savedRef = useRef<{ name: string; address: string; avatarUrl: string | null } | null>(
     null,
   );
+
+  async function loadAdmins() {
+    if (!token) return;
+    const [adminsResult, subResult] = await Promise.allSettled([
+      usersApi.list(token, { role: "ADMIN", limit: 100 }),
+      subscriptionsApi.current(token),
+    ]);
+    if (adminsResult.status === "fulfilled") {
+      const payload: any = adminsResult.value;
+      const items: any[] = Array.isArray(payload?.items) ? payload.items : [];
+      const onlyAdmins = items.filter((item) => item.role === "ADMIN");
+      setAdmins(onlyAdmins);
+      setAdminCount(onlyAdmins.length);
+    }
+    if (subResult.status === "fulfilled") {
+      const sub: any = subResult.value;
+      setAdminLimit(sub?.plan?.maxAdmins ?? null);
+    }
+  }
 
   useEffect(() => {
     if (!token) return;
@@ -932,7 +957,8 @@ export function AdminSettingsPage() {
     Promise.allSettled([
       settingsApi.list(token),
       usersApi.list(token, { role: "ADMIN", limit: 100 }),
-    ]).then(([settingsResult, adminsResult]) => {
+      subscriptionsApi.current(token),
+    ]).then(([settingsResult, adminsResult, subResult]) => {
       if (cancelled) return;
 
       const response: any =
@@ -951,8 +977,14 @@ export function AdminSettingsPage() {
 
       if (adminsResult.status === "fulfilled") {
         const payload: any = adminsResult.value;
-        const admins: any[] = Array.isArray(payload?.items) ? payload.items : [];
-        setAdminCount(admins.filter((item) => item.role === "ADMIN").length);
+        const adminItems: any[] = Array.isArray(payload?.items) ? payload.items : [];
+        const onlyAdmins = adminItems.filter((item) => item.role === "ADMIN");
+        setAdmins(onlyAdmins);
+        setAdminCount(onlyAdmins.length);
+      }
+      if (subResult.status === "fulfilled") {
+        const sub: any = subResult.value;
+        setAdminLimit(sub?.plan?.maxAdmins ?? null);
       }
     });
     return () => {
@@ -1015,6 +1047,35 @@ export function AdminSettingsPage() {
       toast.error(e?.message ?? t("failedToSaveSettings"));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function createAdminSubmit() {
+    if (!token) return;
+    if (adminForm.name.trim().length < 2) {
+      setAdminCreateError(t("fullNameMustBeAtLeast"));
+      return;
+    }
+    if (!adminForm.email.trim()) {
+      setAdminCreateError(t("adminEmail"));
+      return;
+    }
+    setAdminSaving(true);
+    setAdminCreateError(null);
+    try {
+      await usersApi.create(token, {
+        name: adminForm.name.trim(),
+        email: adminForm.email.trim(),
+        role: "ADMIN",
+      });
+      toast.success(t("adminCreated"));
+      setAdminModalOpen(false);
+      setAdminForm({ name: "", email: "" });
+      await loadAdmins();
+    } catch (e: any) {
+      setAdminCreateError(e?.message ?? t("failedToSaveSettings"));
+    } finally {
+      setAdminSaving(false);
     }
   }
 
@@ -1218,6 +1279,62 @@ export function AdminSettingsPage() {
           </div>
         </div>
 
+        <SectionCard
+          title={t("adminAccounts")}
+          description={t("adminAccountsDesc")}
+          action={
+            <div className="flex items-center gap-2">
+              {adminLimit != null ? (
+                <Badge tone={(adminCount ?? 0) >= adminLimit ? "red" : "brand"}>
+                  {t("adminLimitUsage", { used: adminCount ?? 0, limit: adminLimit })}
+                </Badge>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn-p inline-flex items-center gap-2 px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={adminLimit != null && (adminCount ?? 0) >= adminLimit}
+                onClick={() => {
+                  setAdminCreateError(null);
+                  setAdminForm({ name: "", email: "" });
+                  setAdminModalOpen(true);
+                }}
+                title={adminLimit != null && (adminCount ?? 0) >= adminLimit ? t("adminLimitReached") : undefined}
+              >
+                <Icon name="plus" className="h-3.5 w-3.5" />
+                {t("addAdmin")}
+              </button>
+            </div>
+          }
+        >
+          <div className="grid gap-3">
+            {adminLimit != null && (adminCount ?? 0) >= adminLimit ? (
+              <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs font-medium text-amber-700">
+                {t("adminLimitReached")}
+              </p>
+            ) : null}
+            {admins.length === 0 ? (
+              <p className="text-sm text-mute">—</p>
+            ) : (
+              <div className="divide-y divide-line rounded-xl border border-line">
+                {admins.map((admin) => (
+                  <div key={admin.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">
+                        {admin.name || admin.email}
+                        {admin.id === user?.id ? (
+                          <span className="ml-2 text-[11px] font-medium text-mute">({t("you")})</span>
+                        ) : null}
+                      </p>
+                      <p className="truncate text-xs text-mute">{admin.email}</p>
+                    </div>
+                    <Badge tone="brand">{t("adminRoleLabel")}</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </SectionCard>
+
         <SectionCard title={t("dangerZone")} description={t("deleteYourAdminAccount")}>
           <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-4">
             <p className="text-sm font-semibold text-red-600">
@@ -1238,6 +1355,38 @@ export function AdminSettingsPage() {
           </div>
         </SectionCard>
       </div>
+
+      <FormModal
+        open={adminModalOpen}
+        title={t("addAdmin")}
+        description={t("adminAccountsDesc")}
+        onClose={() => { if (!adminSaving) setAdminModalOpen(false); }}
+        onSubmit={() => void createAdminSubmit()}
+        submitLabel={adminSaving ? t("saving") : t("createAdmin")}
+        submitting={adminSaving}
+      >
+        <div className="grid gap-4">
+          {adminCreateError ? (
+            <p className="rounded-xl border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-600">{adminCreateError}</p>
+          ) : null}
+          <FormField
+            label={t("adminName")}
+            value={adminForm.name}
+            onChange={(e: any) => setAdminForm((f) => ({ ...f, name: e.target.value }))}
+            placeholder={t("fullName")}
+          />
+          <FormField
+            label={t("adminEmail")}
+            type="email"
+            value={adminForm.email}
+            onChange={(e: any) => setAdminForm((f) => ({ ...f, email: e.target.value }))}
+            placeholder="admin@school.com"
+          />
+          <p className="text-xs text-mute">
+            {adminLimit != null ? t("adminLimitUsage", { used: adminCount ?? 0, limit: adminLimit }) : null}
+          </p>
+        </div>
+      </FormModal>
 
       <ConfirmModal
         open={deleteOpen}

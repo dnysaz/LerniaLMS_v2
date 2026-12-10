@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { sanitizeUserText } from "../../common/utils/sanitize.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { CreateAnnouncementDto } from "./dto/create-announcement.dto.js";
 import type { QueryAnnouncementsDto } from "./dto/query-announcements.dto.js";
@@ -31,6 +32,7 @@ export class AnnouncementsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(
@@ -198,6 +200,18 @@ export class AnnouncementsService {
         });
       }
     }
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: created.schoolId,
+        action: "CREATE",
+        entity: "announcement",
+        entityId: created.id,
+        after: { title: created.title, audience: created.audience, classId: created.classId },
+        metadata: { source: "announcements.create" },
+      });
+    }
+
     return {
       id: created.id,
       schoolId: created.schoolId,
@@ -224,6 +238,17 @@ export class AnnouncementsService {
       );
     }
     await this.prisma.announcement.delete({ where: { id } });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({
+        actorId: actor.id,
+        schoolId: existing.schoolId,
+        action: "DELETE",
+        entity: "announcement",
+        entityId: existing.id,
+        before: { title: existing.title, audience: existing.audience },
+        metadata: { source: "announcements.remove" },
+      });
+    }
     return { id };
   }
 }

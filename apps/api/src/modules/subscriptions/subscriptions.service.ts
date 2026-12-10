@@ -6,11 +6,15 @@ import {
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { UpdateSubscriptionDto } from "./dto/update-subscription.dto.js";
 
 @Injectable()
 export class SubscriptionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async current(actor: AuthenticatedUser) {
     if (!actor.schoolId) {
@@ -51,12 +55,16 @@ export class SubscriptionsService {
       throw new NotFoundException("No subscription found for this school");
     }
 
-    return this.prisma.subscription.update({
+    const updated = await this.prisma.subscription.update({
       where: { id: existing.id },
       data: dto.status
         ? { status: dto.status as "CANCELLED" | "EXPIRED" }
         : {},
       include: { plan: true },
     });
+    if (actor.role === "ADMIN") {
+      await this.audit.record({ actorId: actor.id, schoolId: actor.schoolId, action: "UPDATE", entity: "subscription", entityId: updated.id, after: { status: updated.status, planId: updated.planId }, metadata: { source: "subscriptions.update" } });
+    }
+    return updated;
   }
 }

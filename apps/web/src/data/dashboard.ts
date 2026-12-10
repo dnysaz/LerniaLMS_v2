@@ -235,6 +235,7 @@ export const adminNav: DashboardNavSection[] = [
       { label: "institutionProfile", icon: "school", href: "/app/profile" },
       { label: "schoolPortal", icon: "globe", href: "/app/school-site" },
       { label: "adminSettings", icon: "sliders", href: "/app/settings" },
+      { label: "activityLog", icon: "file-text", href: "/app/activity-log" },
     ],
   },
 ];
