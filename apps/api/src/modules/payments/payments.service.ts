@@ -535,12 +535,13 @@ export class PaymentsService {
       planId: string;
       amount: number;
     },
-    plan: { id: string; cycle: string },
+    plan: { id: string; cycle: string; pricePerStudent?: number },
     monthsOverride?: number | null,
   ) {
+    const isFree = Number(plan.pricePerStudent ?? 0) === 0;
     const months = Math.max(1, Number(monthsOverride ?? plan.cycle) || 1);
     const startedAt = new Date();
-    const renewsAt = addMonths(startedAt, months);
+    const renewsAt = isFree ? null : addMonths(startedAt, months);
 
     const invoice = await this.prisma.$transaction(async (tx) => {
       // Claim the order first so a webhook and a client-side confirmation
@@ -613,16 +614,17 @@ export class PaymentsService {
 
   private async activateSubscription(
     actor: AuthenticatedUser,
-    plan: { id: string; cycle?: string },
+    plan: { id: string; cycle?: string; pricePerStudent?: number },
     monthsOverride?: number,
   ) {
     if (!actor.schoolId) {
       throw new ForbiddenException("Only school admins can confirm a payment");
     }
 
+    const isFree = Number(plan.pricePerStudent ?? 0) === 0;
     const months = Math.max(1, Number(monthsOverride ?? plan.cycle) || 1);
     const startedAt = new Date();
-    const renewsAt = addMonths(startedAt, months);
+    const renewsAt = isFree ? null : addMonths(startedAt, months);
 
     // Confirming the same free/custom plan twice (for example a double click
     // or a client retry) must not create a second invoice or restart the term.
@@ -630,14 +632,25 @@ export class PaymentsService {
       where: { schoolId: actor.schoolId },
       include: { plan: true },
     });
-    if (
-      current?.planId === plan.id &&
-      current.status === "ACTIVE" &&
-      current.renewsAt &&
-      current.renewsAt.getTime() > Date.now()
-    ) {
+    const isSameActivePlan = current?.planId === plan.id && current.status === "ACTIVE";
+    const stillValid =
+      current?.renewsAt == null || current.renewsAt.getTime() > Date.now();
+    if (isSameActivePlan && (isFree || stillValid)) {
+      // Normalize legacy free subscriptions that still have an expiry date.
+      if (isFree && current?.renewsAt != null) {
+        const updated = await this.prisma.subscription.update({
+          where: { schoolId: actor.schoolId },
+          data: { renewsAt: null },
+          include: { plan: true },
+        });
+        const invoice = await this.prisma.invoice.findFirst({
+          where: { schoolId: actor.schoolId, subscriptionId: current.id },
+          orderBy: { issuedAt: "desc" },
+        });
+        return { subscription: updated, invoice, plan };
+      }
       const invoice = await this.prisma.invoice.findFirst({
-        where: { schoolId: actor.schoolId, subscriptionId: current.id },
+        where: { schoolId: actor.schoolId, subscriptionId: current!.id },
         orderBy: { issuedAt: "desc" },
       });
       return { subscription: current, invoice, plan };

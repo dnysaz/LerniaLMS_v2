@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { PlanCarousel, type ApiPlan } from "@/components/landing/Pricing";
+import { CustomPricingRequestForm } from "@/components/landing/CustomPricingRequestForm";
 import { useAuth } from "@/lib/auth";
 import { authApi } from "@/lib/api";
 import {
@@ -512,12 +513,32 @@ export function AdminAnalyticsPage() {
 }
 
 export function AdminCustomPricingPage() {
-  const router = useRouter();
-  useEffect(() => {
-    // Custom pricing codes are reviewed and redeemed from the billing page.
-    router.replace("/app/plans");
-  }, [router]);
-  return null;
+  const t = useTranslations("landing.customPricingRequest");
+  const tPlan = useTranslations("dashboard.plan");
+  return (
+    <RoleDashboardPage
+      role={ADMIN_ROLE}
+      title={t("title")}
+      subtitle={t("subtitle")}
+    >
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Link
+            href="/app/plans"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-mute transition-colors hover:text-ink"
+          >
+            <span aria-hidden="true">←</span>
+            {tPlan("plansBilling")}
+          </Link>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-semibold text-mute">
+          <i className="h-2 w-2 rounded-full bg-sun" />
+          {t("badge")}
+        </span>
+        <CustomPricingRequestForm variant="dashboard" />
+      </div>
+    </RoleDashboardPage>
+  );
 }
 
 export function AdminProfilePage() {
@@ -1289,6 +1310,7 @@ export function AdminSettingsPage() {
 export function AdminPlanPage() {
   const t = useTranslations("dashboard.plan");
   const locale = useLocale();
+  const router = useRouter();
   const { accessToken: token } = useAuth();
   const toast = useToast();
   const [plans, setPlans] = useState<ApiPlan[]>([]);
@@ -1618,19 +1640,22 @@ export function AdminPlanPage() {
                 </div>
                 <div>
                   <p className="text-sm font-bold">
-                    {currentPlan.cycle ?? "—"} month
-                    {currentPlan.cycle === "1" ? "" : "s"}
+                    {(currentPlan.pricePerStudent ?? 0) === 0
+                      ? "—"
+                      : `${currentPlan.cycle ?? "—"} month${currentPlan.cycle === "1" ? "" : "s"}`}
                   </p>
                   <p className="text-xs text-mute">{t("billingCycle")}</p>
                 </div>
                 <div>
                   <p className="text-sm font-bold">
-                    {subscription?.renewsAt
-                      ? new Date(subscription.renewsAt).toLocaleDateString(
-                          "id-ID",
-                          { day: "2-digit", month: "short", year: "numeric" },
-                        )
-                      : "—"}
+                    {(currentPlan.pricePerStudent ?? 0) === 0
+                      ? t("noExpiry")
+                      : subscription?.renewsAt
+                        ? new Date(subscription.renewsAt).toLocaleDateString(
+                            locale === "en" ? "en-US" : "id-ID",
+                            { day: "2-digit", month: "short", year: "numeric" },
+                          )
+                        : "—"}
                   </p>
                   <p className="text-xs text-mute">{t("activeUntil")}</p>
                 </div>
@@ -1646,7 +1671,7 @@ export function AdminPlanPage() {
                         { day: "2-digit", month: "long", year: "numeric" },
                       )}
                     </span>
-                    {subscription?.renewsAt ? " " : ". "}
+                    {subscription?.renewsAt || (currentPlan.pricePerStudent ?? 0) === 0 ? " " : ". "}
                   </>
                 ) : null}
                 {subscription?.renewsAt ? (
@@ -1660,6 +1685,8 @@ export function AdminPlanPage() {
                     </span>
                     .{" "}
                   </>
+                ) : (currentPlan.pricePerStudent ?? 0) === 0 ? (
+                  <>{t("freePlanNoExpiry")} </>
                 ) : null}
                 {t("planChangeImmediate")}
               </p>
@@ -1779,6 +1806,11 @@ export function AdminPlanPage() {
         <SectionCard
           title={t("availablePlans")}
           description={t("pricesArePerStudentCustomPlans")}
+          action={
+            <Link href="/app/plans/custom-pricing" className="btn btn-o px-4 py-2 text-sm">
+              {t("requestCustomPricing")}
+            </Link>
+          }
         >
           {loading ? (
             <p className="text-sm text-mute">{t("loadingPlans")}</p>
@@ -1790,14 +1822,13 @@ export function AdminPlanPage() {
               <PlanCarousel
                 plans={allPlans}
                 showIntro={false}
+                customPricingHref="/app/plans/custom-pricing"
                 ctaFor={(plan) => {
                   if (plan.id === "custom-pricing") {
                     return {
-                      label: t("applyCode"),
+                      label: t("requestCustomPricing"),
                       onClick: () => {
-                        document
-                          .getElementById("redeem-code")
-                          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        router.push("/app/plans/custom-pricing");
                       },
                       disabled: false,
                     };

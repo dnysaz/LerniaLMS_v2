@@ -48,6 +48,8 @@
         "title": "Students"
       },
       "viewPlans": {
+      "applyCode": "Apply code",
+      "backToPlans": "Back to plans",
         "title": "View plans",
         "description": "See all available plans"
       },

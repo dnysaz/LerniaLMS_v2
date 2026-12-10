@@ -342,7 +342,7 @@ export function SchoolBrandingPage() {
                 </>
               )}
 
-              <div className="absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-4">
+              <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-3 p-4">
                 <span
                   className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold backdrop-blur ${
                     heroBgUrl
@@ -388,8 +388,8 @@ export function SchoolBrandingPage() {
               </div>
             </div>
 
-            <div className="px-5 pb-6 sm:px-6">
-              <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="relative z-10 px-5 pb-6 sm:px-6">
+              <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex min-w-0 items-end gap-4">
                   <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-surface bg-alt text-brand shadow-sm sm:h-24 sm:w-24">
                     {logoPreview ? (
