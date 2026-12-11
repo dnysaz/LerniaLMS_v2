@@ -550,8 +550,15 @@ export function AdminProfilePage() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [logoInfo, setLogoInfo] = useState("");
+  const [brandDisplay, setBrandDisplay] = useState<"both" | "logo" | "name">(
+    "both",
+  );
   const logoInputRef = useRef<HTMLInputElement>(null);
-  const savedRef = useRef<{ form: typeof form; logoUrl: string | null } | null>(null);
+  const savedRef = useRef<{
+    form: typeof form;
+    logoUrl: string | null;
+    brandDisplay: "both" | "logo" | "name";
+  } | null>(null);
   const [form, setForm] = useState({
     name: user?.schoolName ?? "",
     address: "",
@@ -593,6 +600,7 @@ export function AdminProfilePage() {
     setForm(snapshot.form);
     setLogoUrl(snapshot.logoUrl);
     setLogoPreview(snapshot.logoUrl);
+    setBrandDisplay(snapshot.brandDisplay);
     setLogoInfo("");
   }
 
@@ -614,6 +622,7 @@ export function AdminProfilePage() {
         ["academicYear", form.academicYear.trim()],
         ["semester", form.semester.trim()],
         ["logoUrl", logoUrl || ""],
+        ["brandDisplay", brandDisplay],
       ];
       await Promise.all(
         entries.map(([key, value]) => settingsApi.upsert(token, { key, value })),
@@ -621,6 +630,7 @@ export function AdminProfilePage() {
       const snapshot = {
         form: { ...form, name: form.name.trim() },
         logoUrl,
+        brandDisplay,
       };
       savedRef.current = snapshot;
       setForm(snapshot.form);
@@ -670,11 +680,21 @@ export function AdminProfilePage() {
           semester: values.get("semester") || "Ganjil",
         };
         const nextLogo = values.get("logoUrl") || null;
+        const storedDisplay = values.get("brandDisplay");
+        const nextBrandDisplay: "both" | "logo" | "name" =
+          storedDisplay === "logo" || storedDisplay === "name"
+            ? storedDisplay
+            : "both";
 
         setForm(next);
         setLogoUrl(nextLogo);
         setLogoPreview(nextLogo);
-        savedRef.current = { form: next, logoUrl: nextLogo };
+        setBrandDisplay(nextBrandDisplay);
+        savedRef.current = {
+          form: next,
+          logoUrl: nextLogo,
+          brandDisplay: nextBrandDisplay,
+        };
       } catch {
         if (!cancelled) toast.error(t("failedToLoadInstitutionProfile"));
       } finally {
@@ -722,8 +742,7 @@ export function AdminProfilePage() {
                       : t("addAnAddressSoStudentsAnd")}
                   </p>
                   <p className="mt-1 text-[11px] text-mute">
-                    {logoInfo ||
-                      "PNG, JPG or WebP up to 512 KB — compressed to WebP and stored in R2."}
+                    {logoInfo || t("institutionLogoNote")}
                   </p>
                 </div>
               </div>
@@ -779,6 +798,57 @@ export function AdminProfilePage() {
                     placeholder={t("shortDescriptionOfYourInstitution")}
                     rows={4}
                   />
+                </div>
+              </SectionCard>
+
+              <SectionCard
+                title={t("brandDisplay")}
+                description={t("brandDisplayDescription")}
+              >
+                <div
+                  role="group"
+                  aria-label={t("brandDisplay")}
+                  className="grid gap-2 sm:grid-cols-3"
+                >
+                  {(
+                    [
+                      { value: "both", label: t("brandDisplayBoth") },
+                      { value: "logo", label: t("brandDisplayLogo") },
+                      { value: "name", label: t("brandDisplayName") },
+                    ] as const
+                  ).map((option) => {
+                    const active = brandDisplay === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setBrandDisplay(option.value)}
+                        className={
+                          active
+                            ? "rounded-xl border border-brand bg-brand/10 px-3 py-2.5 text-sm font-semibold text-brand"
+                            : "rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-semibold text-mute hover:bg-alt hover:text-ink"
+                        }
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 flex items-center gap-3 rounded-xl border border-line bg-alt/60 px-3 py-2.5">
+                  {brandDisplay !== "name" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={logoPreview || "https://cdn.lernialms.com/lernia-logo/1.png"}
+                      alt=""
+                      className="h-8 w-auto max-w-[96px] shrink-0 object-contain"
+                    />
+                  ) : null}
+                  {brandDisplay !== "logo" ? (
+                    <span className="truncate text-sm font-bold">
+                      {form.name || "LerniaLMS"}
+                    </span>
+                  ) : null}
                 </div>
               </SectionCard>
 

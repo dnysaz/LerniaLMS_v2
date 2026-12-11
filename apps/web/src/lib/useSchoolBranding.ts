@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { schoolsApi } from "./api";
 import { useAuth } from "./auth";
+import type { SchoolBrandDisplay } from "./tenantBranding";
 
 export const SCHOOL_BRANDING_EVENT = "lernia:school-branding";
 
@@ -18,14 +19,20 @@ export function refreshSchoolBranding() {
  * Branding for the signed-in school: the institution name and its uploaded
  * logo. Collectors fall back to LerniaLMS while no school data exists (for
  * example on the platform's own superadmin dashboard).
+ *
+ * `brandDisplay` is the school admin's choice of what to show in the sidebar:
+ * logo + name, logo only, or name only.
  */
 export function useSchoolBranding() {
   const { user, accessToken } = useAuth();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [brandDisplay, setBrandDisplay] =
+    useState<SchoolBrandDisplay>("both");
 
   useEffect(() => {
     if (!accessToken || !user?.schoolName) {
       setLogoUrl(null);
+      setBrandDisplay("both");
       return;
     }
 
@@ -35,10 +42,16 @@ export function useSchoolBranding() {
       schoolsApi
         .current(accessToken)
         .then((res) => {
-          if (!cancelled) setLogoUrl(res?.logoUrl?.trim() || null);
+          if (cancelled) return;
+          setLogoUrl(res?.logoUrl?.trim() || null);
+          setBrandDisplay(
+            res?.brandDisplay === "logo" || res?.brandDisplay === "name"
+              ? res.brandDisplay
+              : "both",
+          );
         })
         .catch(() => {
-          // Keep the last known logo (or the LerniaLMS default).
+          // Keep the last known branding (or the LerniaLMS default).
         });
     }
 
@@ -54,5 +67,6 @@ export function useSchoolBranding() {
   return {
     schoolName: user?.schoolName?.trim() || null,
     logoUrl,
+    brandDisplay,
   };
 }

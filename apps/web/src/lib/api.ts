@@ -1482,6 +1482,7 @@ export const schoolsApi = {
       name: string;
       slug: string;
       logoUrl: string | null;
+      brandDisplay: "both" | "logo" | "name";
       userCount: number;
       createdAt: string;
       updatedAt: string;

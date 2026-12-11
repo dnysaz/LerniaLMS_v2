@@ -1237,7 +1237,13 @@
     "updatePassword": "Perbarui kata sandi",
     "updating": "Memperbarui…",
     "saving": "Menyimpan…",
-    "saveChanges": "Simpan perubahan"
+    "saveChanges": "Simpan perubahan",
+    "brandDisplay": "Tampilan brand sidebar",
+    "brandDisplayBoth": "Logo + nama",
+    "brandDisplayDescription": "Pilih apa yang tampil sebagai brand institusi di sidebar dasbor. Logo ini terpisah dari logo portal sekolah.",
+    "brandDisplayLogo": "Logo saja",
+    "brandDisplayName": "Nama saja",
+    "institutionLogoNote": "Tampil di sidebar dasbor untuk admin, guru, dan siswa Anda. Portal sekolah di subdomain memakai logo sendiri (halaman Portal sekolah)."
   },
   "reportDownloadModal": {
     "cancel": "Batal",
@@ -1349,7 +1355,8 @@
     "uploadLogo": "Unggah logo",
     "saving": "Menyimpan…",
     "saveChanges": "Simpan perubahan",
-    "schoolNamePlaceholder": "SMA Nusantara"
+    "schoolNamePlaceholder": "SMA Nusantara",
+    "portalLogoNote": "Ini logo portal sekolah (halaman landing dan login di subdomain Anda). Terpisah dari logo profil institusi di dasbor."
   },
   "schools": {
     "activePlan": "Paket aktif",

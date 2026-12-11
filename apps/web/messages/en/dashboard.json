@@ -1237,7 +1237,13 @@
     "updatePassword": "Update password",
     "updating": "Updating…",
     "saving": "Saving…",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "brandDisplay": "Sidebar brand",
+    "brandDisplayBoth": "Logo + name",
+    "brandDisplayDescription": "Choose what appears as your institution's brand in the dashboard sidebar. This logo is separate from the school portal logo.",
+    "brandDisplayLogo": "Logo only",
+    "brandDisplayName": "Name only",
+    "institutionLogoNote": "Shown in the dashboard sidebar for your admins, teachers and students. The school portal at your subdomain uses its own logo (School portal page)."
   },
   "reportDownloadModal": {
     "cancel": "Cancel",
@@ -1349,7 +1355,8 @@
     "uploadLogo": "Upload logo",
     "saving": "Saving…",
     "saveChanges": "Save changes",
-    "schoolNamePlaceholder": "Springfield Academy"
+    "schoolNamePlaceholder": "Springfield Academy",
+    "portalLogoNote": "This is the school portal logo (landing and login pages on your subdomain). It is separate from the institution profile logo in the dashboard."
   },
   "schools": {
     "activePlan": "Active plan",

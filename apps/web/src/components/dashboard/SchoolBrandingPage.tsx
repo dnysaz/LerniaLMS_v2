@@ -24,7 +24,8 @@ const BASE_DOMAIN = (
 const BRANDING_KEYS = [
   "title",
   "description",
-  "logoUrl",
+  // The portal has its own logo, separate from the institution profile logo.
+  "portalLogoUrl",
   "heroBgUrl",
   "themeColor",
   "heroText",
@@ -112,7 +113,7 @@ export function SchoolBrandingPage() {
         };
         const nextTitle = get("title");
         const nextDescription = get("description");
-        const nextLogo = get("logoUrl") || null;
+        const nextLogo = get("portalLogoUrl") || null;
         const nextHeroBg = get("heroBgUrl") || null;
         const nextTheme = get("themeColor") || "#2548f5";
         const nextHero = get("heroText");
@@ -317,7 +318,7 @@ export function SchoolBrandingPage() {
       const values: Record<(typeof BRANDING_KEYS)[number], string> = {
         title: title.trim(),
         description: description.trim(),
-        logoUrl: logoUrl ?? "",
+        portalLogoUrl: logoUrl ?? "",
         heroBgUrl: heroBgUrl ?? "",
         themeColor,
         heroText: heroText.trim(),
@@ -547,6 +548,7 @@ export function SchoolBrandingPage() {
               <p className="mt-4 text-xs text-mute">
                 {t("logoAndHeroUploadHint")}
               </p>
+              <p className="mt-1 text-xs text-mute">{t("portalLogoNote")}</p>
 
               <div className="mt-5 grid gap-5 border-t border-line pt-5 md:grid-cols-2">
                 <FormField

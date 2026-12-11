@@ -19,11 +19,18 @@ import { AuditService } from "../audit/audit.service.js";
 import type { QuerySchoolsDto } from "./dto/query-schools.dto.js";
 import type { UpdateSchoolDto } from "./dto/update-school.dto.js";
 
+export type SchoolBrandDisplay = "both" | "logo" | "name";
+
+function parseBrandDisplay(value: string | null | undefined): SchoolBrandDisplay {
+  return value === "logo" || value === "name" ? value : "both";
+}
+
 export type SchoolSummary = {
   id: string;
   name: string;
   slug: string;
   logoUrl: string | null;
+  brandDisplay: SchoolBrandDisplay;
   userCount: number;
   createdAt: Date;
   updatedAt: Date;
@@ -47,6 +54,7 @@ export type PublicSchoolProfile = {
   title: string | null;
   description: string | null;
   logoUrl: string | null;
+  brandDisplay: SchoolBrandDisplay;
   heroBgUrl: string | null;
   themeColor: string | null;
   heroText: string | null;
@@ -73,7 +81,7 @@ export class SchoolsService {
       include: {
         _count: { select: { users: true } },
         settings: {
-          where: { key: "logoUrl" },
+          where: { key: { in: ["logoUrl", "brandDisplay"] } },
           select: { key: true, value: true },
         },
       },
@@ -88,6 +96,10 @@ export class SchoolsService {
       logoUrl:
         school.settings.find((setting) => setting.key === "logoUrl")?.value ||
         null,
+      brandDisplay: parseBrandDisplay(
+        school.settings.find((setting) => setting.key === "brandDisplay")
+          ?.value,
+      ),
     };
   }
 
@@ -106,6 +118,8 @@ export class SchoolsService {
                 "title",
                 "description",
                 "logoUrl",
+                "portalLogoUrl",
+                "brandDisplay",
                 "heroBgUrl",
                 "themeColor",
                 "heroText",
@@ -135,7 +149,10 @@ export class SchoolsService {
       name: school.name,
       title: value("title"),
       description: value("description"),
-      logoUrl: value("logoUrl"),
+      // The portal (landing/login) has its own logo, separate from the
+      // institution profile logo shown inside the dashboard.
+      logoUrl: value("portalLogoUrl"),
+      brandDisplay: parseBrandDisplay(value("brandDisplay")),
       heroBgUrl: value("heroBgUrl"),
       themeColor: value("themeColor"),
       heroText: value("heroText"),
@@ -510,6 +527,7 @@ export class SchoolsService {
       slug: school.slug,
       // Filled in by callers that load the logo setting; null means default.
       logoUrl: null,
+      brandDisplay: "both",
       userCount: school._count.users,
       createdAt: school.createdAt,
       updatedAt: school.updatedAt,

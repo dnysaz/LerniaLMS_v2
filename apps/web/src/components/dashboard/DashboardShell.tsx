@@ -62,6 +62,9 @@ function ShellContent({
   const brandName = branding.schoolName || "LerniaLMS";
   const brandLogo =
     branding.logoUrl || "https://cdn.lernialms.com/lernia-logo/1.png";
+  // The school admin chooses what the sidebar shows as its brand.
+  const showBrandLogo = branding.brandDisplay !== "name";
+  const showBrandName = branding.brandDisplay !== "logo";
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -167,19 +170,37 @@ function ShellContent({
           <Link
             href="/"
             className={cx(
-              "flex min-w-0 items-center",
+              "flex min-w-0 items-center gap-2.5",
               collapsed && "lg:hidden",
             )}
             title={brandName}
             aria-label={brandName}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={brandLogo}
-              alt={brandName}
-              className="h-8 w-auto max-w-[160px] object-contain"
-            />
+            {showBrandLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brandLogo}
+                alt={brandName}
+                className={cx(
+                  "h-8 w-auto shrink-0 object-contain",
+                  showBrandName ? "max-w-[96px]" : "max-w-[160px]",
+                )}
+              />
+            ) : null}
+            {showBrandName ? (
+              <span className="truncate text-sm font-bold leading-tight">
+                {brandName}
+              </span>
+            ) : null}
           </Link>
+          {collapsed && !showBrandLogo ? (
+            <span
+              className="hidden h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand text-xs font-extrabold text-onb lg:grid"
+              aria-hidden="true"
+            >
+              {brandName.slice(0, 1).toUpperCase()}
+            </span>
+          ) : null}
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -220,9 +241,9 @@ function ShellContent({
             </span>
             <div className={cx("min-w-0", collapsed && "lg:hidden")}>
               <p className="truncate text-sm font-bold">{roleLabel}</p>
-              <p className="truncate text-xs text-mute">
-                {brandName}
-              </p>
+              {showBrandName ? (
+                <p className="truncate text-xs text-mute">{brandName}</p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -331,9 +352,11 @@ function ShellContent({
             </button>
 
             <div className="hidden min-w-0 md:block">
-              <p className="max-w-[220px] truncate text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
-                {brandName}
-              </p>
+              {showBrandName ? (
+                <p className="max-w-[220px] truncate text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
+                  {brandName}
+                </p>
+              ) : null}
               <p className="truncate text-sm font-bold">{roleLabel}</p>
             </div>
 

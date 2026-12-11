@@ -29,6 +29,8 @@ export async function AuthLayout({
   const branding = await getTenantBranding();
   const brandName = branding?.name ?? "LerniaLMS";
   const brandLogo = branding?.logoUrl ?? DEFAULT_LOGO;
+  const showBrandLogo = (branding?.brandDisplay ?? "both") !== "name";
+  const showBrandName = (branding?.brandDisplay ?? "both") !== "logo";
 
   return (
     <div className="band b-hero flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
@@ -51,21 +53,23 @@ export async function AuthLayout({
 
             <div className="relative">
               <Link href="/" className="flex shrink-0 items-center gap-3">
-                <span
-                  className={
-                    branding?.logoUrl
-                      ? "inline-flex items-center rounded-xl bg-white/95 px-2.5 py-1.5"
-                      : "inline-flex items-center"
-                  }
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={brandLogo}
-                    alt={brandName}
-                    className="h-10 w-auto max-w-[200px] object-contain"
-                  />
-                </span>
-                {branding ? (
+                {showBrandLogo ? (
+                  <span
+                    className={
+                      branding?.logoUrl
+                        ? "inline-flex items-center rounded-xl bg-white/95 px-2.5 py-1.5"
+                        : "inline-flex items-center"
+                    }
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={brandLogo}
+                      alt={brandName}
+                      className="h-10 w-auto max-w-[200px] object-contain"
+                    />
+                  </span>
+                ) : null}
+                {branding && showBrandName ? (
                   <span className="text-sm font-bold leading-tight">
                     {branding.name}
                   </span>
@@ -107,13 +111,15 @@ export async function AuthLayout({
                     : "inline-flex shrink-0 items-center rounded-xl bg-brand px-3 py-2 lg:hidden"
                 }
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={brandLogo}
-                  alt={brandName}
-                  className="h-7 w-auto max-w-[150px] object-contain"
-                />
-                {branding ? (
+                {showBrandLogo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={brandLogo}
+                    alt={brandName}
+                    className="h-7 w-auto max-w-[150px] object-contain"
+                  />
+                ) : null}
+                {branding && showBrandName ? (
                   <span className="max-w-[140px] truncate text-sm font-bold text-ink">
                     {branding.name}
                   </span>

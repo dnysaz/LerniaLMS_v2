@@ -2,10 +2,17 @@ import { headers } from "next/headers";
 
 import { API_URL } from "./api";
 
+export type SchoolBrandDisplay = "both" | "logo" | "name";
+
 export type TenantBranding = {
   name: string;
   logoUrl: string | null;
+  brandDisplay: SchoolBrandDisplay;
 };
+
+function parseBrandDisplay(value: unknown): SchoolBrandDisplay {
+  return value === "logo" || value === "name" ? value : "both";
+}
 
 /**
  * Branding of the school whose subdomain is serving the request.
@@ -36,12 +43,14 @@ export async function getTenantBranding(): Promise<TenantBranding | null> {
     const data = (await res.json()) as {
       name?: unknown;
       logoUrl?: unknown;
+      brandDisplay?: unknown;
     };
     const name = typeof data.name === "string" ? data.name.trim() : "";
     if (!name) return null;
     return {
       name,
       logoUrl: typeof data.logoUrl === "string" ? data.logoUrl.trim() || null : null,
+      brandDisplay: parseBrandDisplay(data.brandDisplay),
     };
   } catch {
     return null;
