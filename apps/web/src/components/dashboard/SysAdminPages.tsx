@@ -1172,9 +1172,7 @@ export function SysAdminPlansPage() {
     tax: p.taxPercentage ?? 0,
     discount: p.discountPercentage ?? 0,
     features: p.features ?? "",
-    // `isPopular` = nilai lama untuk "Disarankan"; tetap dibaca agar paket hasil
-    // seed lama (hitam di landing) juga tampil sebagai Disarankan di halaman ini.
-    recommended: Boolean(p.recommended || p.isPopular),
+    recommended: Boolean(p.recommended),
     showDiscount: Boolean(p.showDiscount),
     isPublic: Boolean(p.isPublic ?? true),
     schoolCount: Number(p.schoolCount ?? 0),
@@ -1373,7 +1371,6 @@ export function SysAdminPlansPage() {
             discountPercentage: form.discountPercentage ? Number(form.discountPercentage) : 0,
             features: form.features.trim() || null,
             recommended: form.recommended,
-            isPopular: form.recommended,
             showDiscount: form.showDiscount,
             isPublic: form.isPublic,
           };

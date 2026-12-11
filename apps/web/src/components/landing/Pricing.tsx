@@ -20,7 +20,6 @@ export type ApiPlan = {
   discountPercentage: number;
   features?: string | null;
   recommended?: boolean;
-  isPopular?: boolean;
   showDiscount?: boolean;
 };
 
@@ -243,7 +242,7 @@ export function PlanCard({
   }
 
   const showDiscount = Boolean(plan.showDiscount && plan.discountPercentage > 0);
-  const isRecommended = Boolean(plan.recommended || plan.isPopular);
+  const isRecommended = Boolean(plan.recommended);
 
   const months = Number(plan.cycle) || 1;
   const students = plan.maxStudents || 1;
@@ -266,11 +265,7 @@ export function PlanCard({
         className={`relative flex h-full flex-col overflow-hidden rounded-2xl p-6 ${
           isRecommended ? "text-bg" : "panel"
         }`}
-        style={
-  plan.isPopular
-    ? { background: "linear-gradient(135deg, var(--ink) 0%, #0a1020 100%)" }
-    : isRecommended ? { background: "var(--ink)" } : undefined
-}
+        style={isRecommended ? { background: "var(--ink)" } : undefined}
       >
         <h3 className="flex items-center gap-2 text-base font-bold">
           {plan.name}
