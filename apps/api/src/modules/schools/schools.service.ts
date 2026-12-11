@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -196,6 +197,9 @@ export class SchoolsService {
     const slug = dto.slug?.trim().toLowerCase();
 
     if (slug) {
+      if (RESERVED_SCHOOL_SLUGS.has(slug)) {
+        throw new BadRequestException("That subdomain is reserved");
+      }
       const existing = await this.prisma.school.findUnique({
         where: { slug },
         select: { id: true },
