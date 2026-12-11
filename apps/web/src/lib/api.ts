@@ -1294,12 +1294,45 @@ export type PlatformAnalytics = {
   }[];
 };
 
+export type SystemHealth = {
+  timestamp: string;
+  server: {
+    hostname: string;
+    platform: string;
+    arch: string;
+    release: string;
+    nodeVersion: string;
+    uptimeSeconds: number;
+    processUptimeSeconds: number;
+    pid: number;
+  };
+  cpu: { model: string; cores: number; speedMHz: number | null; loadAvg: number[]; usagePercent: number };
+  memory: { totalBytes: number; usedBytes: number; freeBytes: number; usedPercent: number };
+  disk: { path: string; totalBytes: number; usedBytes: number; freeBytes: number; usedPercent: number } | null;
+  network: {
+    rxBytesPerSec: number; txBytesPerSec: number; totalRxBytes: number; totalTxBytes: number;
+    interfaces: Array<{ iface: string; address: string; family: string; mac: string }>;
+  };
+  ports: Array<{ proto: string; address: string; port: number; process: string | null }>;
+  database: {
+    connected: boolean; name: string | null; version: string | null; sizeBytes: number | null;
+    connections: { total: number; active: number; idle: number } | null; error: string | null;
+  };
+  ssl: { primary: { domain: string; active: boolean; issuer: string | null; subject: string | null; validFrom: string | null; validTo: string | null; daysRemaining: number | null; authorized: boolean; authorizationError: string | null; error: string | null } };
+  cloudflare: { connected: boolean; trace: { ip: string | null; colo: string | null; loc: string | null; http: string | null; tls: string | null; warp: string | null; gateway: string | null } | null; error: string | null };
+  ip: { ip: string | null; hostname: string | null; city: string | null; region: string | null; country: string | null; loc: string | null; org: string | null; postal: string | null; timezone: string | null } | null;
+  env: { nodeEnv: string; port: string | null };
+};
+
 export const analyticsApi = {
   overview(token: string | null) {
     return request<Record<string, number>>("/analytics/overview", { token });
   },
   platform(token: string | null) {
     return request<PlatformAnalytics>("/analytics/platform", { token });
+  },
+  systemHealth(token: string | null) {
+    return request<SystemHealth>("/analytics/system-health", { token });
   },
 };
 

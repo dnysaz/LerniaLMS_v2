@@ -13,6 +13,7 @@ import {
   settingsApi,
   usersApi,
   type SchoolDetail,
+  type SystemHealth,
 } from "@/lib/api";
 import { useEffect, useState } from "react";
 import {
@@ -1848,102 +1849,405 @@ export function SysAdminHealthPage() {
   const [health, setHealth] = useState<any | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [email, setEmail] = useState<any | null>(null);
+  const [sys, setSys] = useState<SystemHealth | null>(null);
+  const [sysError, setSysError] = useState<string | null>(null);
+  const [history, setHistory] = useState<Array<{ at: number; cpu: number; mem: number; rx: number; tx: number }>>([]);
 
   useEffect(() => {
     let cancelled = false;
     healthApi
       .check()
-      .then((result) => {
-        if (!cancelled) {
-          setHealth(result);
-          setHealthError(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setHealth(null);
-          setHealthError(true);
-        }
-      });
+      .then((result) => { if (!cancelled) { setHealth(result); setHealthError(false); } })
+      .catch(() => { if (!cancelled) { setHealth(null); setHealthError(true); } });
     if (token) {
-      usersApi
-        .emailStatus(token)
-        .then((result) => {
-          if (!cancelled) setEmail(result);
-        })
-        .catch(() => {
-          if (!cancelled) setEmail(null);
-        });
+      usersApi.emailStatus(token).then((result) => { if (!cancelled) setEmail(result); }).catch(() => { if (!cancelled) setEmail(null); });
     }
-    return () => {
-      cancelled = true;
+    return () => { cancelled = true; };
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const load = async () => {
+      try {
+        const snap = await analyticsApi.systemHealth(token);
+        if (cancelled) return;
+        setSys(snap);
+        setSysError(null);
+        setHistory((prev) => {
+          const next = [...prev, {
+            at: Date.parse(snap.timestamp) || Date.now(),
+            cpu: snap.cpu.usagePercent,
+            mem: snap.memory.usedPercent,
+            rx: snap.network.rxBytesPerSec,
+            tx: snap.network.txBytesPerSec,
+          }];
+          return next.slice(-40);
+        });
+      } catch (e: any) {
+        if (!cancelled) setSysError(e?.message ?? "Failed to load system health");
+      } finally {
+        if (!cancelled) timer = setTimeout(load, 5000);
+      }
     };
+    void load();
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [token]);
 
   const services = [
     {
       name: t("apiGateway"),
-      value: health
-        ? `Operational · uptime ${Math.floor(Number(health.uptime ?? 0) / 60)}m`
-        : healthError
-          ? t("unreachable")
-          : t("checking"),
-      status: health ? ("ok" as const) : healthError ? ("warn" as const) : ("warn" as const),
+      value: health ? `Operational · uptime ${Math.floor(Number(health.uptime ?? 0) / 60)}m` : healthError ? t("unreachable") : t("checking"),
+      status: health ? t("normal") : healthError ? t("down") : t("checking"),
+      ok: !!health,
+      warn: false,
+      detail: health ? `API ${String(health.status ?? "ok")}` : undefined,
     },
     {
-      name: t("postgreSQL"),
-      value: health ? t("connected") : healthError ? t("connectionCheckFailed") : t("checking"),
-      status: health ? ("ok" as const) : ("warn" as const),
+      name: "PostgreSQL",
+      value: sys?.database?.connected ? `${sys.database.version ?? "Connected"} · ${sys.database.name ?? ""}` : sys?.database ? t("unreachable") : t("checking"),
+      status: sys?.database?.connected ? t("normal") : sys?.database ? t("down") : t("checking"),
+      ok: !!sys?.database?.connected,
+      warn: false,
+      detail: sys?.database?.sizeBytes != null ? `${formatBytes(sys.database.sizeBytes)} · ${sys.database.connections?.total ?? 0} conn` : sys?.database?.error ?? undefined,
     },
     {
       name: t("emailDelivery"),
-      value: email
-        ? email.configured
-          ? `Configured · ${email.provider ?? "provider"}`
-          : t("notConfigured")
-                  : t("checking"),
-      status: email?.configured ? ("ok" as const) : ("warn" as const),
+      value: email?.configured ? `Configured · ${email.provider ?? "Brevo"}` : email ? t("notConfigured") : t("checking"),
+      status: email ? (email.configured ? t("normal") : t("down")) : t("checking"),
+      ok: !!email?.configured,
+      warn: !!email && !email.configured,
+      detail: email?.sender ? `${email.sender}${email.senderName ? ` (${email.senderName})` : ""}` : undefined,
+    },
+    {
+      name: "SSL",
+      value: sys?.ssl?.primary?.active ? `${sys.ssl.primary.domain} · ${sys.ssl.primary.daysRemaining ?? "?"}d left` : sys ? (sys?.ssl?.primary?.error ?? "Unavailable") : t("checking"),
+      status: sys?.ssl?.primary?.active ? (Number(sys.ssl.primary.daysRemaining ?? 99) < 14 ? t("down") : t("normal")) : sys ? t("down") : t("checking"),
+      ok: !!sys?.ssl?.primary?.active && Number(sys?.ssl?.primary?.daysRemaining ?? 99) >= 14,
+      warn: !!sys?.ssl?.primary?.active && Number(sys?.ssl?.primary?.daysRemaining ?? 99) < 14,
+      detail: sys?.ssl?.primary?.issuer ? `Issuer: ${sys.ssl.primary.issuer}` : undefined,
+    },
+    {
+      name: "Cloudflare",
+      value: sys?.cloudflare?.connected ? `Connected · ${sys.cloudflare.trace?.colo ?? "edge"} (${sys.cloudflare.trace?.loc ?? "-"})` : sys ? t("unreachable") : t("checking"),
+      status: sys?.cloudflare?.connected ? t("normal") : sys ? t("down") : t("checking"),
+      ok: !!sys?.cloudflare?.connected,
+      warn: false,
+      detail: sys?.cloudflare?.trace?.ip ? `Edge sees IP ${sys.cloudflare.trace.ip}` : sys?.cloudflare?.error ?? undefined,
     },
   ];
+
   return (
-    <RoleDashboardPage
-      role={SYSADMIN_ROLE}
-      title={t("platformHealth")}
-      subtitle={t("serviceStatusAndIncidents")}
-      actions={
-        <ActionButton
-          variant="outline"
-          icon="download"
-          onClick={() =>
-            setReport({
-              title: t("platformHealthReport"),
-              filename: "platform-health",
-              columns: [t("service"), t("value"), t("status")],
-              rows: services.map((sv: any) => [sv.name, sv.value, sv.status === "ok" ? t("normal") : t("warning")]),
-              summaryLines: [[t("generated"), new Date().toLocaleString()]],
-            })
-          }
-        >{t("downloadReport")}</ActionButton>
-      }
-    >
-      <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {services.map((s) => (
-          <SectionCard key={s.name} title={s.name}>
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-mute">{s.value}</p>
-              <Badge tone={s.status === "ok" ? "green" : "sun"}>
-                {s.status === "ok" ? t("normal") : "Warning"}
-              </Badge>
+    <RoleDashboardPage role={SYSADMIN_ROLE} title={t("platformHealth")} subtitle={t("serviceStatusAndIncidents")}>
+      <SectionCard title={t("platformHealth")}
+        description={t("serviceStatusAndIncidents")}
+        action={<ActionButton icon="download" onClick={() => setReport({
+          title: t("platformHealth"),
+          filename: "platform-health-report",
+          columns: ["Service", "Value", "Status", "Detail"],
+          rows: services.map((s) => [s.name, s.value, s.status, s.detail ?? "-"]),
+        })}>{t("downloadReport")}</ActionButton>}
+      >
+        <div className="space-y-2.5">
+          {services.map((service) => (
+            <div key={service.name} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-alt/20 px-4 py-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5">
+                  <span className={cx("h-2 w-2 shrink-0 rounded-full", service.ok ? "bg-emerald-500" : service.warn ? "bg-amber-500" : "bg-red-500")} />
+                  <p className="text-sm font-bold">{service.name}</p>
+                </div>
+                <p className="mt-0.5 truncate pl-[18px] text-xs text-mute">{service.value}</p>
+                {service.detail ? <p className="mt-0.5 truncate pl-[18px] text-[11px] text-mute/80">{service.detail}</p> : null}
+              </div>
+              <Badge tone={service.ok ? "green" : service.warn ? "sun" : "red"}>{service.status}</Badge>
             </div>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-alt">
-              <div className={cx("h-full rounded-full", s.status === "ok" ? "bg-emerald-500" : "bg-sun")} style={{ width: s.status === "ok" ? "100%" : "60%" }} />
-            </div>
-          </SectionCard>
-        ))}
+          ))}
+        </div>
+        {sysError ? <p className="mt-3 text-xs text-red-600">{sysError}</p> : null}
+      </SectionCard>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <RealtimeChart title={t("cpuUsage")} subtitle={t("realtime5s")} color="#3b82f6" unit="%" max={100} data={history.map((h) => h.cpu)} labels={history.map((h) => new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }))} current={sys?.cpu.usagePercent ?? null} />
+        <RealtimeChart title={t("memoryUsage")} subtitle={t("realtime5s")} color="#8b5cf6" unit="%" max={100} data={history.map((h) => h.mem)} labels={history.map((h) => new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }))} current={sys?.memory.usedPercent ?? null} />
       </div>
-      <EmptyHint>{t("advancedMonitoringUptimeAndLatencyPer")}</EmptyHint>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <RealtimeChart title={t("networkRx")} subtitle={t("bytesPerSecRealtime")} color="#10b981" unit="/s" max={Math.max(1024, ...history.map((h) => h.rx))} data={history.map((h) => h.rx)} labels={history.map((h) => new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }))} current={sys?.network.rxBytesPerSec ?? null} formatValue={formatBytes} />
+        <RealtimeChart title={t("networkTx")} subtitle={t("bytesPerSecRealtime")} color="#f59e0b" unit="/s" max={Math.max(1024, ...history.map((h) => h.tx))} data={history.map((h) => h.tx)} labels={history.map((h) => new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }))} current={sys?.network.txBytesPerSec ?? null} formatValue={formatBytes} />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <MetricCard icon="activity" label="CPU" value={sys ? `${sys.cpu.usagePercent}%` : "—"} caption={sys ? `${sys.cpu.cores} cores · load ${sys.cpu.loadAvg[0]?.toFixed(2) ?? "0"}` : t("checking")} tone={pctTone(sys?.cpu.usagePercent)} />
+        <MetricCard icon="server" label="RAM" value={sys ? `${sys.memory.usedPercent}%` : "—"} caption={sys ? `${formatBytes(sys.memory.usedBytes)} / ${formatBytes(sys.memory.totalBytes)}` : t("checking")} tone={pctTone(sys?.memory.usedPercent)} />
+        <MetricCard icon="file" label="Disk (/)" value={sys?.disk ? `${sys.disk.usedPercent}%` : "—"} caption={sys?.disk ? `${formatBytes(sys.disk.usedBytes)} / ${formatBytes(sys.disk.totalBytes)}` : t("checking")} tone={pctTone(sys?.disk?.usedPercent)} />
+        <MetricCard icon="globe" label="Network" value={sys ? `↓ ${formatBytes(sys.network.rxBytesPerSec)}/s` : "—"} caption={sys ? `↑ ${formatBytes(sys.network.txBytesPerSec)}/s` : t("checking")} tone="brand" />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <SectionCard title={t("serverDetails")} description={t("serverDetailsDesc")}>
+          <InfoGrid rows={[
+            [t("hostname"), sys?.server.hostname],
+            [t("platform"), sys ? `${sys.server.platform} (${sys.server.arch})` : null],
+            [t("osRelease"), sys?.server.release],
+            ["Node.js", sys?.server.nodeVersion],
+            [t("processPid"), sys?.server.pid != null ? String(sys.server.pid) : null],
+            [t("serverUptime"), sys ? formatDuration(sys.server.uptimeSeconds) : null],
+            [t("processUptime"), sys ? formatDuration(sys.server.processUptimeSeconds) : null],
+            [t("environment"), sys?.env.nodeEnv],
+            [t("port"), sys?.env.port ?? "-"],
+          ]} />
+        </SectionCard>
+
+        <SectionCard title={t("cpuDetails")} description={t("cpuDetailsDesc")}>
+          <InfoGrid rows={[
+            [t("model"), sys?.cpu.model],
+            [t("cores"), sys?.cpu.cores != null ? String(sys.cpu.cores) : null],
+            [t("speed"), sys?.cpu.speedMHz ? `${sys.cpu.speedMHz} MHz` : null],
+            [t("loadAvg1m"), sys?.cpu.loadAvg?.[0]?.toFixed(2)],
+            [t("loadAvg5m"), sys?.cpu.loadAvg?.[1]?.toFixed(2)],
+            [t("loadAvg15m"), sys?.cpu.loadAvg?.[2]?.toFixed(2)],
+            [t("usage"), sys ? `${sys.cpu.usagePercent}%` : null],
+          ]} />
+        </SectionCard>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <SectionCard title={t("database")} description={t("databaseDesc")}>
+          <InfoGrid rows={[
+            [t("dbStatus"), sys ? (sys.database.connected ? t("connected") : t("unreachable")) : null],
+            [t("dbName"), sys?.database.name],
+            [t("version"), sys?.database.version],
+            [t("size"), sys?.database.sizeBytes != null ? formatBytes(sys.database.sizeBytes) : null],
+            [t("connectionsTotal"), sys?.database.connections?.total != null ? String(sys.database.connections.total) : null],
+            [t("active"), sys?.database.connections?.active != null ? String(sys.database.connections.active) : null],
+            [t("idle"), sys?.database.connections?.idle != null ? String(sys.database.connections.idle) : null],
+            [t("error"), sys?.database.error ?? "-"],
+          ]} />
+        </SectionCard>
+
+        <SectionCard title={t("sslTls")} description={t("sslTlsDesc")}>
+          <InfoGrid rows={[
+            ["Domain", sys?.ssl.primary.domain],
+            [t("sslActive"), sys ? (sys.ssl.primary.active ? t("yes") : t("no")) : null],
+            [t("issuer"), sys?.ssl.primary.issuer],
+            [t("subject"), sys?.ssl.primary.subject],
+            [t("validFrom"), sys?.ssl.primary.validFrom ? new Date(sys.ssl.primary.validFrom).toLocaleString() : null],
+            [t("validTo"), sys?.ssl.primary.validTo ? new Date(sys.ssl.primary.validTo).toLocaleString() : null],
+            [t("daysRemaining"), sys?.ssl.primary.daysRemaining != null ? String(sys.ssl.primary.daysRemaining) : null],
+            [t("authorized"), sys ? (sys.ssl.primary.authorized ? t("yes") : `${t("no")} (${sys.ssl.primary.authorizationError ?? "unknown"})`) : null],
+          ]} />
+        </SectionCard>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <SectionCard title={t("cloudflare")} description={t("cloudflareDesc")}>
+          <InfoGrid rows={[
+            [t("edgeReachable"), sys ? (sys.cloudflare.connected ? t("yes") : t("no")) : null],
+            [t("edgeIp"), sys?.cloudflare.trace?.ip],
+            [t("colo"), sys?.cloudflare.trace?.colo],
+            [t("location"), sys?.cloudflare.trace?.loc],
+            ["HTTP", sys?.cloudflare.trace?.http],
+            ["TLS", sys?.cloudflare.trace?.tls],
+            ["WARP", sys?.cloudflare.trace?.warp],
+            ["Gateway", sys?.cloudflare.trace?.gateway],
+          ]} />
+          <p className="mt-2 text-[11px] text-mute">{t("cloudflareNote")}</p>
+        </SectionCard>
+
+        <SectionCard title={t("serverIpProvider")} description={t("serverIpProviderDesc")}>
+          <InfoGrid rows={[
+            [t("publicIp"), sys?.ip?.ip],
+            [t("hostname"), sys?.ip?.hostname],
+            [t("providerOrg"), sys?.ip?.org],
+            [t("city"), sys?.ip?.city],
+            [t("region"), sys?.ip?.region],
+            [t("country"), sys?.ip?.country],
+            [t("latLon"), sys?.ip?.loc],
+            [t("postal"), sys?.ip?.postal],
+            [t("timezone"), sys?.ip?.timezone],
+          ]} />
+        </SectionCard>
+      </div>
+
+      <SectionCard title={t("networkInterfaces")} description={t("networkInterfacesDesc")}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
+              <th className="px-3 py-2">{t("iface")}</th><th className="px-3 py-2">{t("address")}</th><th className="px-3 py-2">{t("family")}</th><th className="px-3 py-2">{t("mac")}</th>
+            </tr></thead>
+            <tbody>
+              {(sys?.network.interfaces ?? []).map((n, i) => (
+                <tr key={`${n.iface}-${n.address}-${i}`} className="border-b border-line/60 last:border-0">
+                  <td className="px-3 py-2 font-medium">{n.iface}</td>
+                  <td className="px-3 py-2 font-mono text-xs">{n.address}</td>
+                  <td className="px-3 py-2 text-mute">{n.family}</td>
+                  <td className="px-3 py-2 font-mono text-xs text-mute">{n.mac}</td>
+                </tr>
+              ))}
+              {!sys?.network.interfaces?.length ? <tr><td className="px-3 py-3 text-mute" colSpan={4}>{sys ? t("noInterfaceData") : t("checking")}</td></tr> : null}
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 text-xs text-mute">
+          <div>{t("totalRx")}: <span className="font-semibold text-ink">{sys ? formatBytes(sys.network.totalRxBytes) : "—"}</span></div>
+          <div>{t("totalTx")}: <span className="font-semibold text-ink">{sys ? formatBytes(sys.network.totalTxBytes) : "—"}</span></div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title={t("openPorts")} description={t("openPortsDesc")}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
+              <th className="px-3 py-2">{t("proto")}</th><th className="px-3 py-2">{t("address")}</th><th className="px-3 py-2">{t("port")}</th><th className="px-3 py-2">{t("process")}</th>
+            </tr></thead>
+            <tbody>
+              {(sys?.ports ?? []).map((p, i) => (
+                <tr key={`${p.proto}-${p.address}-${p.port}-${i}`} className="border-b border-line/60 last:border-0">
+                  <td className="px-3 py-2 uppercase text-mute">{p.proto}</td>
+                  <td className="px-3 py-2 font-mono text-xs">{p.address}</td>
+                  <td className="px-3 py-2 font-mono text-xs font-semibold">{p.port}</td>
+                  <td className="px-3 py-2">{p.process ?? <span className="text-mute">—</span>}</td>
+                </tr>
+              ))}
+              {!sys?.ports?.length ? <tr><td className="px-3 py-3 text-mute" colSpan={4}>{sys ? t("noPortsData") : t("checking")}</td></tr> : null}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
+      <ReportDownloadModal open={!!report} report={report} onClose={() => setReport(null)} />
     </RoleDashboardPage>
+  );
+}
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let v = bytes;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+  const digits = v >= 100 || i === 0 ? 0 : v >= 10 ? 1 : 2;
+  return `${v.toFixed(digits)} ${units[i]}`;
+}
+
+function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const parts = [] as string[];
+  if (d) parts.push(`${d}d`);
+  if (h || d) parts.push(`${h}h`);
+  parts.push(`${m}m`);
+  return parts.join(" ");
+}
+
+function pctTone(v: number | undefined | null): Tone {
+  if (v == null) return "brand";
+  if (v >= 90) return "red";
+  if (v >= 75) return "sun";
+  return "green";
+}
+
+function InfoGrid({ rows }: { rows: Array<[string, string | null | undefined]> }) {
+  return (
+    <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex items-baseline justify-between gap-3 border-b border-line/50 py-1.5 last:border-0">
+          <span className="text-xs text-mute">{label}</span>
+          <span className="text-right text-xs font-semibold text-ink break-all">{value ?? "—"}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MetricCard({ icon, label, value, caption, tone }: { icon: any; label: string; value: string; caption: string; tone: Tone }) {
+  const toneClass: Record<Tone, string> = {
+    brand: "text-brand bg-brand/10",
+    green: "text-emerald-600 bg-emerald-500/10",
+    sun: "text-amber-600 bg-amber-500/10",
+    red: "text-red-600 bg-red-500/10",
+    violet: "text-violet-600 bg-violet-500/10",
+  };
+  return (
+    <div className="rounded-xl border border-line bg-alt/20 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-bold text-mute">{label}</p>
+        <span className={cx("inline-flex h-8 w-8 items-center justify-center rounded-lg", toneClass[tone])}>
+          <Icon name={icon} className="h-4 w-4" />
+        </span>
+      </div>
+      <p className="mt-2 text-2xl font-extrabold tracking-tight text-ink">{value}</p>
+      <p className="mt-1 text-[11px] text-mute">{caption}</p>
+    </div>
+  );
+}
+
+function RealtimeChart({
+  title, subtitle, color, data, labels, max, unit, current, formatValue,
+}: {
+  title: string; subtitle: string; color: string; data: number[]; labels: string[];
+  max: number; unit: string; current: number | null; formatValue?: (n: number) => string;
+}) {
+  const w = 600;
+  const h = 160;
+  const pad = { l: 8, r: 8, t: 10, b: 20 };
+  const iw = w - pad.l - pad.r;
+  const ih = h - pad.t - pad.b;
+  const safeMax = Math.max(1, max);
+  const points = data.length > 0 ? data : [0];
+  const coords = points.map((v, i) => {
+    const x = pad.l + (points.length === 1 ? iw / 2 : (i / (points.length - 1)) * iw);
+    const y = pad.t + ih - (Math.min(v, safeMax) / safeMax) * ih;
+    return { x, y, v };
+  });
+  const first = coords[0]!;
+  const last = coords[coords.length - 1]!;
+  const line = coords.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const area = `${line} L ${last.x.toFixed(1)} ${(pad.t + ih).toFixed(1)} L ${first.x.toFixed(1)} ${(pad.t + ih).toFixed(1)} Z`;
+  const fmt = (n: number) => (formatValue ? formatValue(n) : `${n.toFixed(1)}${unit}`);
+  const gridLines = [0, 0.25, 0.5, 0.75, 1];
+
+  return (
+    <SectionCard title={title} description={subtitle}
+      action={<span className="rounded-full bg-alt px-2.5 py-1 text-xs font-bold" style={{ color }}>{current != null ? fmt(current) : "—"}</span>}
+    >
+      <div className="relative">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full" style={{ height: 180 }}>
+          <defs>
+            <linearGradient id={`grad-${title.replace(/[^a-z]/gi,'')}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+              <stop offset="100%" stopColor={color} stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          {gridLines.map((g) => {
+            const y = pad.t + ih - g * ih;
+            return (
+              <g key={g}>
+                <line x1={pad.l} y1={y} x2={w - pad.r} y2={y} stroke="currentColor" strokeOpacity="0.08" strokeDasharray="4 4" />
+                <text x={w - pad.r} y={y - 2} textAnchor="end" fontSize="8" fill="currentColor" fillOpacity="0.45">{formatValue ? formatBytes(safeMax * g) : `${(safeMax * g).toFixed(0)}${unit}`}</text>
+              </g>
+            );
+          })}
+          <path d={area} fill={`url(#grad-${title.replace(/[^a-z]/gi,'')})`} />
+          <path d={line} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          {last ? (
+            <g>
+              <circle cx={last.x} cy={last.y} r="3.5" fill={color} />
+              <circle cx={last.x} cy={last.y} r="7" fill={color} fillOpacity="0.15">
+                <animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite" />
+                <animate attributeName="fill-opacity" values="0.2;0.05;0.2" dur="2s" repeatCount="indefinite" />
+              </circle>
+            </g>
+          ) : null}
+        </svg>
+        <div className="mt-1 flex justify-between text-[10px] text-mute">
+          <span>{labels[0] ?? ""}</span>
+          <span>{labels[labels.length - 1] ?? ""}</span>
+        </div>
+      </div>
+    </SectionCard>
   );
 }
 
