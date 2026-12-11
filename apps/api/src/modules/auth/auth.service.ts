@@ -85,7 +85,12 @@ export class AuthService {
 
     const email = dto.email.trim().toLowerCase();
 
-    const existing = await this.prisma.user.findUnique({ where: { email } });
+    // A platform admin address must stay unique so main-site login is
+    // unambiguous. Teachers/students may reuse the address elsewhere.
+    const existing = await this.prisma.user.findFirst({
+      where: { email, role: { in: ["ADMIN", "SUPERADMIN"] } },
+      select: { id: true },
+    });
     if (existing) {
       throw new ConflictException("Email is already registered");
     }
@@ -205,10 +210,32 @@ export class AuthService {
 
   async login(dto: LoginDto, meta: SessionMeta): Promise<IssuedSession> {
     const email = dto.email.trim().toLowerCase();
-    const user = await this.prisma.user.findUnique({
-      where: { email },
+    // One address can own several accounts (for example the free plan's
+    // admin is also its only teacher), so pick the account that matches the
+    // login surface: admin on the main site, teacher/student on a school
+    // subdomain, narrowed further by the role of the form being used.
+    const user = await this.prisma.user.findFirst({
+      where: meta.schoolSlug
+        ? {
+            email,
+            school: { slug: meta.schoolSlug },
+            ...(dto.role
+              ? { role: dto.role }
+              : { role: { in: ["TEACHER", "STUDENT"] } }),
+          }
+        : { email, role: { in: ["ADMIN", "SUPERADMIN"] } },
       include: { school: true, class: { select: { id: true, name: true } } },
-    });
+      orderBy: { createdAt: "asc" },
+    }) ??
+      // No admin account for this address on the main site: fall back to any
+      // role so the portal guidance below still explains where to sign in.
+      (meta.schoolSlug
+        ? null
+        : await this.prisma.user.findFirst({
+            where: { email },
+            include: { school: true, class: { select: { id: true, name: true } } },
+            orderBy: { createdAt: "asc" },
+          }));
 
     if (!user?.passwordHash) {
       this.logger.warn(`login_failed reason=unknown_user_or_no_password`);
@@ -471,13 +498,13 @@ export class AuthService {
         "If an account exists for that email and still needs confirmation, a confirmation link is on its way.",
     };
 
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    const users = await this.prisma.user.findMany({
+      where: { email, status: { not: "SUSPENDED" }, emailVerifiedAt: null },
+    });
 
-    if (!user || user.status === "SUSPENDED" || user.emailVerifiedAt) {
-      return response;
+    for (const user of users) {
+      await this.sendVerificationEmail(user);
     }
-
-    await this.sendVerificationEmail(user);
 
     return response;
   }
@@ -491,13 +518,16 @@ export class AuthService {
         "If an account exists for that email, a password reset link is on its way.",
     };
 
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    // Accounts may share an address, so let each of them reset its own
+    // password; only the link the owner actually opens is consumed.
+    const users = await this.prisma.user.findMany({
+      where: { email, status: { not: "SUSPENDED" } },
+      select: { id: true },
+    });
 
-    if (!user || user.status === "SUSPENDED") {
-      return response;
+    for (const user of users) {
+      await this.sendPasswordResetLink(user.id);
     }
-
-    await this.sendPasswordResetLink(user.id);
 
     return response;
   }

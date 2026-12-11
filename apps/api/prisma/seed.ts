@@ -50,28 +50,31 @@ async function main(): Promise<void> {
   for (const account of ACCOUNTS) {
     const schoolId = account.role === "SUPERADMIN" ? null : school.id;
 
-    await prisma.user.upsert({
-      where: { email: account.email },
-      create: {
-        email: account.email,
-        name: account.name,
-        passwordHash,
-        role: account.role,
-        status: "ACTIVE",
-        schoolId,
-        emailVerifiedAt: now,
-      },
-      update: {
-        name: account.name,
-        passwordHash,
-        role: account.role,
-        status: "ACTIVE",
-        schoolId,
-        classId: null,
-        studentCode: null,
-        emailVerifiedAt: now,
-      },
+    const existing = await prisma.user.findFirst({
+      where: { email: account.email, role: account.role, schoolId },
+      select: { id: true },
     });
+
+    // Email is no longer globally unique: the same address can own an admin
+    // and a teacher account. Key the seed account by email + role + school.
+    const fields = {
+      email: account.email,
+      name: account.name,
+      passwordHash,
+      role: account.role,
+      status: "ACTIVE" as const,
+      schoolId,
+      emailVerifiedAt: now,
+    };
+
+    if (existing) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: { ...fields, classId: null, studentCode: null },
+      });
+    } else {
+      await prisma.user.create({ data: fields });
+    }
     console.log(`Upserted ${account.role} account: ${account.email}`);
   }
 

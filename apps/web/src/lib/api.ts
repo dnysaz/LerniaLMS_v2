@@ -212,10 +212,15 @@ export async function ensureCsrfToken(): Promise<string | undefined> {
 
 // Export all original API modules
 export const authApi = {
-  login(email: string, password: string, csrfToken?: string) {
+  login(
+    email: string,
+    password: string,
+    role?: "TEACHER" | "STUDENT",
+    csrfToken?: string,
+  ) {
     return request<AuthSession>("/auth/login", {
       method: "POST",
-      body: { email, password },
+      body: { email, password, ...(role ? { role } : {}) },
       csrfToken,
     });
   },

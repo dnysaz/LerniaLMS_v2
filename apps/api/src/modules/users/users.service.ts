@@ -277,8 +277,13 @@ export class UsersService {
     if (dto.email !== undefined) {
       const email = dto.email.trim().toLowerCase();
       if (email !== target.email) {
-        const existing = await this.prisma.user.findUnique({
-          where: { email },
+        // Admins keep a globally unique address (main-site login); teacher and
+        // student addresses only need to be unique within their school role.
+        const existing = await this.prisma.user.findFirst({
+          where:
+            target.role === "ADMIN" || target.role === "SUPERADMIN"
+              ? { email, role: { in: ["ADMIN", "SUPERADMIN"] }, id: { not: target.id } }
+              : { email, schoolId: target.schoolId, role: target.role, id: { not: target.id } },
           select: { id: true },
         });
         if (existing) {
@@ -594,10 +599,23 @@ export class UsersService {
     await this.assertPlanCapacity(schoolId, input.role);
 
     const email = input.email.trim().toLowerCase();
-    const existing = await this.prisma.user.findUnique({ where: { email } });
+    // Admin addresses stay globally unique for main-site login. A teacher or
+    // student may share the admin's address (free plan: one admin, one
+    // teacher), so those only need to be unique per school and role.
+    const existing = await this.prisma.user.findFirst({
+      where:
+        input.role === "ADMIN"
+          ? { email, role: { in: ["ADMIN", "SUPERADMIN"] } }
+          : { email, schoolId, role: input.role },
+      select: { id: true },
+    });
 
     if (existing) {
-      throw new ConflictException("Email is already registered");
+      throw new ConflictException(
+        input.role === "ADMIN"
+          ? "Email is already registered as an admin"
+          : "This email is already used by another account with the same role",
+      );
     }
 
     let classroom:

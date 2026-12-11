@@ -50,7 +50,7 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
     setSubmitting(true);
 
     try {
-      const signedIn = await login(email.trim(), password);
+      const signedIn = await login(email.trim(), password, roleHint);
       redirectAfterAuth(signedIn.role, next, router);
     } catch (caught) {
       if (

@@ -28,7 +28,11 @@ type AuthContextValue = {
   user: UserProfile | null;
   accessToken: string | null;
   ready: boolean;
-  login: (email: string, password: string) => Promise<UserProfile>;
+  login: (
+    email: string,
+    password: string,
+    role?: "TEACHER" | "STUDENT",
+  ) => Promise<UserProfile>;
   register: (input: RegisterInput) => Promise<AuthSession>;
   logout: () => Promise<void>;
   updateUser: (user: UserProfile) => void;
@@ -111,9 +115,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applySession, clearSession]);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, role?: "TEACHER" | "STUDENT") => {
       const csrf = getStoredCsrfToken();
-      const session = await authApi.login(email, password, csrf ?? undefined);
+      const session = await authApi.login(email, password, role, csrf ?? undefined);
       applySession(session);
       return session.user;
     },

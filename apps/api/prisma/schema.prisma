@@ -112,7 +112,7 @@ model School {
 
 model User {
   id              String     @id @default(uuid(7))
-  email           String     @unique
+  email           String
   name            String
   passwordHash    String?
   avatarUrl       String?
@@ -155,6 +155,10 @@ model User {
   enrollments       Enrollment[]
   certificates      Certificate[]
 
+  // The same address may hold one account per role in a school (for
+  // example an admin who also teaches). Platform accounts have no school.
+  @@unique([email, schoolId, role])
+  @@index([email])
   @@index([schoolId, role])
   @@index([schoolId, status])
   @@index([classId])
