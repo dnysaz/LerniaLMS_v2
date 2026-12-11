@@ -140,15 +140,42 @@ export class SchoolsService {
    * slug is free; otherwise `slug` is the next free candidate. School names
    * themselves may repeat — only subdomains must be unique.
    */
-  async slugAvailability(name: string): Promise<{
+  async slugAvailability(
+    name: string,
+    opts?: { slug?: string; excludeSchoolId?: string },
+  ): Promise<{
     slug: string;
     baseSlug: string;
     available: boolean;
+    reserved: boolean;
   }> {
+    // Exact-slug check used by the school admin when editing their own
+    // subdomain: the school's current slug counts as available for itself.
+    if (opts?.slug) {
+      const checked = slugifySchoolName(opts.slug);
+      const reserved = RESERVED_SCHOOL_SLUGS.has(checked);
+      const existing = reserved
+        ? null
+        : await this.prisma.school.findUnique({
+            where: { slug: checked },
+            select: { id: true },
+          });
+      const available =
+        !reserved &&
+        (!existing || existing.id === opts.excludeSchoolId);
+
+      return { slug: checked, baseSlug: checked, available, reserved };
+    }
+
     const baseSlug = slugifySchoolName(name ?? "");
     const slug = await this.findAvailableSlug(baseSlug);
 
-    return { slug, baseSlug, available: slug === baseSlug };
+    return {
+      slug,
+      baseSlug,
+      available: slug === baseSlug,
+      reserved: RESERVED_SCHOOL_SLUGS.has(baseSlug),
+    };
   }
 
   private async findAvailableSlug(base: string): Promise<string> {

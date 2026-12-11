@@ -257,10 +257,20 @@ export const authApi = {
    * registration. `available` means the exact name-derived slug is free;
    * otherwise `slug` is the next free candidate.
    */
-  checkSubdomain(name: string) {
-    return request<{ slug: string; baseSlug: string; available: boolean }>(
-      `/public/schools/slug-availability?name=${encodeURIComponent(name)}`,
-    );
+  checkSubdomain(
+    name: string,
+    opts?: { slug?: string; schoolId?: string | null },
+  ) {
+    const params = new URLSearchParams();
+    if (name) params.set("name", name);
+    if (opts?.slug) params.set("slug", opts.slug);
+    if (opts?.schoolId) params.set("schoolId", opts.schoolId);
+    return request<{
+      slug: string;
+      baseSlug: string;
+      available: boolean;
+      reserved: boolean;
+    }>(`/public/schools/slug-availability?${params.toString()}`);
   },
 
   /** Unauthenticated variant used from the login page before sign-in. */

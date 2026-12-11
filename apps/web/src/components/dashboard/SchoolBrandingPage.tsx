@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth";
-import { settingsApi, schoolsApi, uploadsApi } from "@/lib/api";
+import { authApi, settingsApi, schoolsApi, uploadsApi } from "@/lib/api";
 import { compressImageToWebp, ImageCompressionError } from "@/lib/image";
 import { writeSchoolPortalPreview } from "@/lib/schoolPortalPreview";
 import { RoleDashboardPage } from "./RoleDashboardPage";
@@ -37,7 +37,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 export function SchoolBrandingPage() {
   const t = useTranslations("dashboard.schoolBrandingPage");
-  const { accessToken: token } = useAuth();
+  const { accessToken: token, user } = useAuth();
   const toast = useToast();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -52,6 +52,11 @@ export function SchoolBrandingPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [slugCheck, setSlugCheck] = useState<
+    | { status: "idle" }
+    | { status: "checking" }
+    | { status: "available" | "taken" | "reserved" | "invalid"; slug: string }
+  >({ status: "idle" });
   const [uploading, setUploading] = useState(false);
   const [uploadingBg, setUploadingBg] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -223,6 +228,52 @@ export function SchoolBrandingPage() {
     setAddress(snapshot.address);
   }
 
+  // Live availability check while editing the subdomain: warn immediately
+  // when the chosen address is taken by another school or reserved, instead
+  // of only failing at save time.
+  useEffect(() => {
+    const clean = slug.trim().toLowerCase();
+
+    if (!clean || clean === savedRef.current.slug) {
+      setSlugCheck({ status: "idle" });
+      return;
+    }
+
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(clean)) {
+      setSlugCheck({ status: "invalid", slug: clean });
+      return;
+    }
+
+    setSlugCheck({ status: "checking" });
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const info = await authApi.checkSubdomain("", {
+          slug: clean,
+          schoolId: user?.schoolId,
+        });
+        if (cancelled) return;
+        setSlugCheck({
+          status: info.reserved
+            ? "reserved"
+            : info.available
+              ? "available"
+              : "taken",
+          slug: clean,
+        });
+      } catch {
+        if (!cancelled) {
+          setSlugCheck({ status: "idle" });
+        }
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [slug, user?.schoolId]);
+
   async function saveBranding() {
     if (!token) return;
     if (name.trim().length < 2) {
@@ -235,6 +286,26 @@ export function SchoolBrandingPage() {
         t("subdomainRules"),
       );
       return;
+    }
+    if (cleanSlug !== savedRef.current.slug) {
+      if (slugCheck.status === "checking") {
+        toast.error(t("subdomainChecking"));
+        return;
+      }
+      if (slugCheck.status === "taken") {
+        toast.error(
+          t("subdomainTakenEdit", {
+            url: `${cleanSlug}.${BASE_DOMAIN}`,
+          }),
+        );
+        return;
+      }
+      if (slugCheck.status === "reserved") {
+        toast.error(
+          t("subdomainReserved", { url: `${cleanSlug}.${BASE_DOMAIN}` }),
+        );
+        return;
+      }
     }
     if (!HEX_COLOR.test(themeColor)) {
       toast.error(t("themeColorMustBeAHex"));
@@ -277,7 +348,18 @@ export function SchoolBrandingPage() {
       setSlug(cleanSlug);
       toast.success(t("schoolPortalUpdated"));
     } catch (e: any) {
-      toast.error(e?.message ?? t("failedToSaveBranding"));
+      const message = String(e?.message ?? "");
+      if (/already taken/i.test(message)) {
+        toast.error(
+          t("subdomainTakenEdit", { url: `${cleanSlug}.${BASE_DOMAIN}` }),
+        );
+      } else if (/reserved/i.test(message)) {
+        toast.error(
+          t("subdomainReserved", { url: `${cleanSlug}.${BASE_DOMAIN}` }),
+        );
+      } else {
+        toast.error(e?.message ?? t("failedToSaveBranding"));
+      }
     } finally {
       setSaving(false);
     }
@@ -499,6 +581,41 @@ export function SchoolBrandingPage() {
                     <span className="font-semibold text-ink">
                       {portalSlug}.{BASE_DOMAIN}
                     </span>{t("lowercaseLettersDigitsAndHyphensOnly")}</span>
+                  {slugCheck.status === "checking" ? (
+                    <span className="mt-1.5 block text-xs text-mute">
+                      {t("subdomainChecking")}
+                    </span>
+                  ) : slugCheck.status === "available" ? (
+                    <span className="mt-1.5 flex items-center gap-1.5 break-all text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <Icon name="check" className="h-3.5 w-3.5 shrink-0" />
+                      {t("subdomainAvailablePortal", {
+                        url: `${slugCheck.slug}.${BASE_DOMAIN}`,
+                      })}
+                    </span>
+                  ) : slugCheck.status === "taken" ? (
+                    <span className="mt-1.5 flex items-center gap-1.5 break-all text-xs font-semibold text-red-600 dark:text-red-400">
+                      <Icon name="shield" className="h-3.5 w-3.5 shrink-0" />
+                      {t("subdomainTakenEdit", {
+                        url: `${slugCheck.slug}.${BASE_DOMAIN}`,
+                      })}
+                    </span>
+                  ) : slugCheck.status === "reserved" ? (
+                    <span className="mt-1.5 flex items-center gap-1.5 break-all text-xs font-semibold text-red-600 dark:text-red-400">
+                      <Icon name="shield" className="h-3.5 w-3.5 shrink-0" />
+                      {t("subdomainReserved", {
+                        url: `${slugCheck.slug}.${BASE_DOMAIN}`,
+                      })}
+                    </span>
+                  ) : slugCheck.status === "invalid" ? (
+                    <span className="mt-1.5 block text-xs font-semibold text-red-600 dark:text-red-400">
+                      {t("subdomainRules")}
+                    </span>
+                  ) : slug.trim() &&
+                    slug.trim().toLowerCase() === savedRef.current.slug ? (
+                    <span className="mt-1.5 block text-xs text-mute">
+                      {t("subdomainCurrent")}
+                    </span>
+                  ) : null}
                 </label>
               </div>
             </div>

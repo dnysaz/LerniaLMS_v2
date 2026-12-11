@@ -16,12 +16,30 @@ export class PublicSchoolsController {
   @ApiOperation({
     summary: "Preview the unique school subdomain for a school name",
   })
-  @ApiQuery({ name: "name", required: true, example: "SMA Nusantara" })
+  @ApiQuery({ name: "name", required: false, example: "SMA Nusantara" })
+  @ApiQuery({
+    name: "slug",
+    required: false,
+    description: "Exact subdomain to check (edit flow)",
+    example: "sma-nusantara",
+  })
+  @ApiQuery({
+    name: "schoolId",
+    required: false,
+    description: "School that owns the slug being edited, if any",
+  })
   @ApiOkResponse({
     description: "Base slug, currently assignable slug, and exact-match availability",
   })
-  slugAvailability(@Query("name") name: string) {
-    return this.schools.slugAvailability(name);
+  slugAvailability(
+    @Query("name") name: string,
+    @Query("slug") slug?: string,
+    @Query("schoolId") schoolId?: string,
+  ) {
+    return this.schools.slugAvailability(name, {
+      slug,
+      excludeSchoolId: schoolId,
+    });
   }
 
   @Public()
