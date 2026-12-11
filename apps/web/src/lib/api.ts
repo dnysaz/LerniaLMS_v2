@@ -1347,8 +1347,11 @@ export const analyticsApi = {
   systemHealth(token: string | null) {
     return request<SystemHealth>("/analytics/system-health", { token });
   },
-  visitors(token: string | null) {
-    return request<{ items: VisitorTrace[] }>("/analytics/visitors", { token });
+  visitors(token: string | null, params?: { limit?: number; offset?: number }) {
+    const q = new URLSearchParams();
+    q.set("limit", String(params?.limit ?? 50));
+    q.set("offset", String(params?.offset ?? 0));
+    return request<{ items: VisitorTrace[]; total: number; limit: number; offset: number; hasMore: boolean }>(`/analytics/visitors?${q.toString()}`, { token });
   },
 };
 

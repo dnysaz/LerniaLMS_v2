@@ -1854,6 +1854,10 @@ export function SysAdminHealthPage() {
   const [sysError, setSysError] = useState<string | null>(null);
   const [history, setHistory] = useState<Array<{ at: number; cpu: number; mem: number; rx: number; tx: number }>>([]);
   const [visitors, setVisitors] = useState<VisitorTrace[]>([]);
+  const [visitorsTotal, setVisitorsTotal] = useState(0);
+  const [visitorsHasMore, setVisitorsHasMore] = useState(false);
+  const [visitorsShown, setVisitorsShown] = useState(50);
+  const [portsShown, setPortsShown] = useState(50);
   const [accessTab, setAccessTab] = useState<"visitors" | "ports">("visitors");
 
   useEffect(() => {
@@ -1876,11 +1880,13 @@ export function SysAdminHealthPage() {
       try {
         const [snap, vis] = await Promise.all([
           analyticsApi.systemHealth(token),
-          analyticsApi.visitors(token).catch(() => ({ items: [] as VisitorTrace[] })),
+          analyticsApi.visitors(token, { limit: visitorsShown, offset: 0 }).catch(() => ({ items: [] as VisitorTrace[], total: 0, hasMore: false, limit: visitorsShown, offset: 0 })),
         ]);
         if (cancelled) return;
         setSys(snap);
         setVisitors(vis.items ?? []);
+        setVisitorsTotal((vis as any).total ?? (vis.items ?? []).length);
+        setVisitorsHasMore(!!(vis as any).hasMore);
         setSysError(null);
         setHistory((prev) => {
           const next = [...prev, {
@@ -1900,7 +1906,7 @@ export function SysAdminHealthPage() {
     };
     void load();
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
-  }, [token]);
+  }, [token, visitorsShown]);
 
   const services = [
     {
@@ -2194,7 +2200,7 @@ export function SysAdminHealthPage() {
       <SectionCard title={t("accessAndPorts")} description={t("accessAndPortsDesc")}>
         <div className="mb-4 flex flex-wrap gap-2">
           {([
-            { key: "visitors" as const, label: t("visitorsTab"), count: visitors.length },
+            { key: "visitors" as const, label: t("visitorsTab"), count: visitorsTotal },
             { key: "ports" as const, label: t("portsTab"), count: sys?.ports?.length ?? 0 },
           ]).map((tab) => (
             <button
@@ -2243,6 +2249,14 @@ export function SysAdminHealthPage() {
                 {!visitors.length ? <tr><td className="px-3 py-3 text-mute" colSpan={7}>{sys ? t("noVisitorsData") : t("checking")}</td></tr> : null}
               </tbody>
             </table>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="text-xs text-mute">{t("showingCount", { shown: visitors.length, total: visitorsTotal })}</p>
+              {visitorsHasMore ? (
+                <button type="button" onClick={() => setVisitorsShown((n) => n + 50)} className="rounded-lg border border-line bg-alt/40 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-alt">
+                  {t("loadMore")}
+                </button>
+              ) : null}
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -2251,7 +2265,7 @@ export function SysAdminHealthPage() {
                 <th className="px-3 py-2">{t("proto")}</th><th className="px-3 py-2">{t("address")}</th><th className="px-3 py-2">{t("port")}</th><th className="px-3 py-2">{t("process")}</th>
               </tr></thead>
               <tbody>
-                {(sys?.ports ?? []).map((p, i) => (
+                {(sys?.ports ?? []).slice(0, portsShown).map((p, i) => (
                   <tr key={`${p.proto}-${p.address}-${p.port}-${i}`} className="border-b border-line/60 last:border-0">
                     <td className="px-3 py-2 uppercase text-mute">{p.proto}</td>
                     <td className="px-3 py-2 font-mono text-xs">{p.address}</td>
@@ -2262,6 +2276,14 @@ export function SysAdminHealthPage() {
                 {!sys?.ports?.length ? <tr><td className="px-3 py-3 text-mute" colSpan={4}>{sys ? t("noPortsData") : t("checking")}</td></tr> : null}
               </tbody>
             </table>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <p className="text-xs text-mute">{t("showingCount", { shown: Math.min(portsShown, (sys?.ports ?? []).length), total: (sys?.ports ?? []).length })}</p>
+              {(sys?.ports?.length ?? 0) > portsShown ? (
+                <button type="button" onClick={() => setPortsShown((n) => n + 50)} className="rounded-lg border border-line bg-alt/40 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-alt">
+                  {t("loadMore")}
+                </button>
+              ) : null}
+            </div>
           </div>
         )}
       </SectionCard>

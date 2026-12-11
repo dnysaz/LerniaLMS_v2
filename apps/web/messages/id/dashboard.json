@@ -1009,7 +1009,9 @@
     "status": "Status",
     "user": "Pengguna",
     "duration": "Durasi",
-    "noVisitorsData": "Belum ada permintaan pengunjung yang tercatat."
+    "noVisitorsData": "Belum ada permintaan pengunjung yang tercatat.",
+    "loadMore": "Muat lagi",
+    "showingCount": "Menampilkan {shown} dari {total}"
   },
   "payments": {
     "actions": "Aksi",

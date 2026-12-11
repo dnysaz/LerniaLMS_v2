@@ -1009,7 +1009,9 @@
     "status": "Status",
     "user": "User",
     "duration": "Duration",
-    "noVisitorsData": "No visitor requests recorded yet."
+    "noVisitorsData": "No visitor requests recorded yet.",
+    "loadMore": "Load more",
+    "showingCount": "Showing {shown} of {total}"
   },
   "payments": {
     "actions": "Actions",

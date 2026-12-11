@@ -1,4 +1,4 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Query } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -48,9 +48,14 @@ export class AnalyticsController {
 
   @Get("visitors")
   @Roles("SUPERADMIN")
-  @ApiOperation({ summary: "Recent API visitors/requests (superadmin only, in-memory)" })
+  @ApiOperation({ summary: "Recent API visitors/requests (superadmin only, in-memory, paginated)" })
   @ApiOkResponse({ description: "Recent request traces" })
-  visitors() {
-    return { items: getRecentRequestTraces(120) };
+  visitors(@Query("limit") limit?: string, @Query("offset") offset?: string) {
+    const parsedLimit = limit ? Number(limit) : 50;
+    const parsedOffset = offset ? Number(offset) : 0;
+    return getRecentRequestTraces(
+      Number.isFinite(parsedLimit) ? parsedLimit : 50,
+      Number.isFinite(parsedOffset) ? parsedOffset : 0,
+    );
   }
 }

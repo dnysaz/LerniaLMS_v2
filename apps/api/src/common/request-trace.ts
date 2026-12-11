@@ -43,6 +43,10 @@ export function recordRequestTrace(trace: Omit<RequestTrace, "path"> & { path: s
   if (traces.length > MAX_TRACES) traces.length = MAX_TRACES;
 }
 
-export function getRecentRequestTraces(limit = 100): RequestTrace[] {
-  return traces.slice(0, Math.max(0, limit));
+export function getRecentRequestTraces(limit = 50, offset = 0): { items: RequestTrace[]; total: number; limit: number; offset: number; hasMore: boolean } {
+  const safeLimit = Math.min(50, Math.max(1, Math.floor(limit)));
+  const safeOffset = Math.max(0, Math.floor(offset));
+  const items = traces.slice(safeOffset, safeOffset + safeLimit);
+  const nextOffset = safeOffset + items.length;
+  return { items, total: traces.length, limit: safeLimit, offset: safeOffset, hasMore: nextOffset < traces.length };
 }
