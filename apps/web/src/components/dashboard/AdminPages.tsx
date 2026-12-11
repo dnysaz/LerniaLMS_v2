@@ -5,6 +5,7 @@ import { PlanCarousel, type ApiPlan } from "@/components/landing/Pricing";
 import { CustomPricingRequestForm } from "@/components/landing/CustomPricingRequestForm";
 import { useAuth } from "@/lib/auth";
 import { authApi } from "@/lib/api";
+import { refreshSchoolBranding } from "@/lib/useSchoolBranding";
 import {
   analyticsApi,
   announcementsApi,
@@ -624,6 +625,8 @@ export function AdminProfilePage() {
       savedRef.current = snapshot;
       setForm(snapshot.form);
       if (user) updateUser({ ...user, schoolName: snapshot.form.name });
+      // The dashboard shell shows this name/logo, so refresh it right away.
+      refreshSchoolBranding();
       toast.success(t("institutionProfileSaved"));
     } catch (e: any) {
       toast.error(e?.message ?? t("failedToSaveProfile"));

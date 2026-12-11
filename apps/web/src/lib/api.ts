@@ -1481,6 +1481,7 @@ export const schoolsApi = {
       id: string;
       name: string;
       slug: string;
+      logoUrl: string | null;
       userCount: number;
       createdAt: string;
       updatedAt: string;

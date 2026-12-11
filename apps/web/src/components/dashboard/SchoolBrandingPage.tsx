@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth";
 import { authApi, settingsApi, schoolsApi, uploadsApi } from "@/lib/api";
+import { refreshSchoolBranding } from "@/lib/useSchoolBranding";
 import { compressImageToWebp, ImageCompressionError } from "@/lib/image";
 import { writeSchoolPortalPreview } from "@/lib/schoolPortalPreview";
 import { RoleDashboardPage } from "./RoleDashboardPage";
@@ -37,7 +38,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 export function SchoolBrandingPage() {
   const t = useTranslations("dashboard.schoolBrandingPage");
-  const { accessToken: token, user } = useAuth();
+  const { accessToken: token, user, updateUser } = useAuth();
   const toast = useToast();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -346,6 +347,8 @@ export function SchoolBrandingPage() {
         address,
       };
       setSlug(cleanSlug);
+      if (user) updateUser({ ...user, schoolName: name.trim() });
+      refreshSchoolBranding();
       toast.success(t("schoolPortalUpdated"));
     } catch (e: any) {
       const message = String(e?.message ?? "");

@@ -11,6 +11,7 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import type { DashboardNavSection } from "@/data/dashboard";
 import { useAuth } from "@/lib/auth";
+import { useSchoolBranding } from "@/lib/useSchoolBranding";
 
 import { cx } from "./Primitives";
 import { NotificationsBell } from "./NotificationsBell";
@@ -57,6 +58,10 @@ function ShellContent({
 }: DashboardShellProps) {
   const t = useTranslations("shell");
   const { user, logout } = useAuth();
+  const branding = useSchoolBranding();
+  const brandName = branding.schoolName || "LerniaLMS";
+  const brandLogo =
+    branding.logoUrl || "https://cdn.lernialms.com/lernia-logo/1.png";
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -165,13 +170,13 @@ function ShellContent({
               "flex min-w-0 items-center",
               collapsed && "lg:hidden",
             )}
-            title="LerniaLMS"
-            aria-label="LerniaLMS"
+            title={brandName}
+            aria-label={brandName}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://cdn.lernialms.com/lernia-logo/1.png"
-              alt="LerniaLMS"
+              src={brandLogo}
+              alt={brandName}
               className="h-8 w-auto max-w-[160px] object-contain"
             />
           </Link>
@@ -216,7 +221,7 @@ function ShellContent({
             <div className={cx("min-w-0", collapsed && "lg:hidden")}>
               <p className="truncate text-sm font-bold">{roleLabel}</p>
               <p className="truncate text-xs text-mute">
-                {user?.schoolName ?? "LerniaLMS"}
+                {brandName}
               </p>
             </div>
           </div>
@@ -326,8 +331,8 @@ function ShellContent({
             </button>
 
             <div className="hidden min-w-0 md:block">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
-                LerniaLMS
+              <p className="max-w-[220px] truncate text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
+                {brandName}
               </p>
               <p className="truncate text-sm font-bold">{roleLabel}</p>
             </div>

@@ -4,6 +4,9 @@ import { getTranslations } from "next-intl/server";
 
 import { Icon } from "@/components/ui/Icon";
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
+import { getTenantBranding } from "@/lib/tenantBranding";
+
+const DEFAULT_LOGO = "https://cdn.lernialms.com/lernia-logo/2.png";
 
 type AuthLayoutProps = {
   title: string;
@@ -20,6 +23,12 @@ export async function AuthLayout({
 }: AuthLayoutProps) {
   const t = await getTranslations("auth.layout");
   const highlights = [t("highlight1"), t("highlight2"), t("highlight3")];
+
+  // On a school subdomain the sign-in pages carry that school's identity;
+  // the main domain keeps the LerniaLMS branding.
+  const branding = await getTenantBranding();
+  const brandName = branding?.name ?? "LerniaLMS";
+  const brandLogo = branding?.logoUrl ?? DEFAULT_LOGO;
 
   return (
     <div className="band b-hero flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
@@ -41,13 +50,26 @@ export async function AuthLayout({
             />
 
             <div className="relative">
-              <Link href="/" className="flex shrink-0 items-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="https://cdn.lernialms.com/lernia-logo/2.png"
-                  alt="LerniaLMS"
-                  className="h-10 w-auto max-w-[200px] object-contain"
-                />
+              <Link href="/" className="flex shrink-0 items-center gap-3">
+                <span
+                  className={
+                    branding?.logoUrl
+                      ? "inline-flex items-center rounded-xl bg-white/95 px-2.5 py-1.5"
+                      : "inline-flex items-center"
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={brandLogo}
+                    alt={brandName}
+                    className="h-10 w-auto max-w-[200px] object-contain"
+                  />
+                </span>
+                {branding ? (
+                  <span className="text-sm font-bold leading-tight">
+                    {branding.name}
+                  </span>
+                ) : null}
               </Link>
 
               <h2 className="f mt-14 max-w-sm text-4xl font-bold leading-[1.1]">
@@ -70,7 +92,7 @@ export async function AuthLayout({
             </div>
 
             <p className="relative text-xs opacity-70">
-              © {new Date().getFullYear()} LerniaLMS
+              © {new Date().getFullYear()} {brandName}
             </p>
           </aside>
 
@@ -78,15 +100,24 @@ export async function AuthLayout({
             <div className="mb-8 flex items-center justify-between gap-3">
               <Link
                 href="/"
-                aria-label="LerniaLMS"
-                className="inline-flex shrink-0 items-center rounded-xl bg-brand px-3 py-2 lg:hidden"
+                aria-label={brandName}
+                className={
+                  branding?.logoUrl
+                    ? "inline-flex shrink-0 items-center gap-2 lg:hidden"
+                    : "inline-flex shrink-0 items-center rounded-xl bg-brand px-3 py-2 lg:hidden"
+                }
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://cdn.lernialms.com/lernia-logo/2.png"
-                  alt="LerniaLMS"
+                  src={brandLogo}
+                  alt={brandName}
                   className="h-7 w-auto max-w-[150px] object-contain"
                 />
+                {branding ? (
+                  <span className="max-w-[140px] truncate text-sm font-bold text-ink">
+                    {branding.name}
+                  </span>
+                ) : null}
               </Link>
               <LocaleSwitcher className="ml-auto" />
             </div>

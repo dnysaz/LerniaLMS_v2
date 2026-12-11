@@ -23,6 +23,7 @@ export type SchoolSummary = {
   id: string;
   name: string;
   slug: string;
+  logoUrl: string | null;
   userCount: number;
   createdAt: Date;
   updatedAt: Date;
@@ -69,14 +70,25 @@ export class SchoolsService {
 
     const school = await this.prisma.school.findUnique({
       where: { id: actor.schoolId },
-      include: { _count: { select: { users: true } } },
+      include: {
+        _count: { select: { users: true } },
+        settings: {
+          where: { key: "logoUrl" },
+          select: { key: true, value: true },
+        },
+      },
     });
 
     if (!school) {
       throw new NotFoundException("School not found");
     }
 
-    return this.toSummary(school);
+    return {
+      ...this.toSummary(school),
+      logoUrl:
+        school.settings.find((setting) => setting.key === "logoUrl")?.value ||
+        null,
+    };
   }
 
   /**
@@ -496,6 +508,8 @@ export class SchoolsService {
       id: school.id,
       name: school.name,
       slug: school.slug,
+      // Filled in by callers that load the logo setting; null means default.
+      logoUrl: null,
       userCount: school._count.users,
       createdAt: school.createdAt,
       updatedAt: school.updatedAt,
