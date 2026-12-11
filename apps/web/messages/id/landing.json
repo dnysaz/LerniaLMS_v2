@@ -1524,7 +1524,11 @@
       "keepStrong": "Paket & tagihan → Tukar kode harga khusus",
       "keepSuffix": "setelah disetujui.",
       "register": "Daftarkan sekolah",
-      "viewPlans": "Lihat paket standar"
+      "viewPlans": "Lihat paket standar",
+      "backToPlans": "Kembali ke paket",
+      "applyCode": "Terapkan kode",
+      "pendingNote": "Permintaan Anda sedang menunggu peninjauan. Halaman ini akan tetap terkunci di sini sampai permintaan disetujui dan diterapkan oleh superadmin.",
+      "approvedNote": "Permintaan Anda telah disetujui. Tukarkan kode di Paket & tagihan untuk mengaktifkan paket khusus Anda."
     },
     "errors": {
       "institutionRequired": "Nama institusi wajib diisi.",

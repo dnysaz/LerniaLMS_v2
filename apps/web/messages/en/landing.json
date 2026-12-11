@@ -1524,7 +1524,11 @@
       "keepStrong": "Plans & billing → Redeem custom pricing code",
       "keepSuffix": "after approval.",
       "register": "Register school",
-      "viewPlans": "View standard plans"
+      "viewPlans": "View standard plans",
+      "backToPlans": "Back to plans",
+      "applyCode": "Apply code",
+      "pendingNote": "Your request is pending review. This page will stay locked here until the request is approved and applied by the superadmin.",
+      "approvedNote": "Your request has been approved. Redeem the code in Plans & billing to activate your custom plan."
     },
     "errors": {
       "institutionRequired": "Institution name is required.",

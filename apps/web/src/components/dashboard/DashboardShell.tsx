@@ -440,7 +440,7 @@ function ShellContent({
 
           <div id="ringkasan" className="mt-6 space-y-5">
             <Suspense fallback={<PageLoadingSkeleton />}>
-              {children}
+              <div key={pathname}>{children}</div>
             </Suspense>
           </div>
         </main>

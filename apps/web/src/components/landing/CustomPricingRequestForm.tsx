@@ -16,6 +16,8 @@ type Props = {
 export function CustomPricingRequestForm({ variant = "public" }: Props) {
   const t = useTranslations("landing.customPricingRequest");
   const { accessToken: token, user } = useAuth();
+  const [existing, setExisting] = useState<import("@/lib/api").CustomPricingRequestSummary | null>(null);
+  const [loadingExisting, setLoadingExisting] = useState(variant === "dashboard");
 
   const [form, setForm] = useState({
     institution: "",
@@ -35,6 +37,28 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
         : { ...current, institution: user.schoolName ?? "" },
     );
   }, [user?.schoolName]);
+
+  // In dashboard, lock the page to the latest pending/approved (not yet redeemed) request.
+  useEffect(() => {
+    if (variant !== "dashboard" || !token) {
+      setLoadingExisting(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows = await customPricingApi.mine(token);
+        if (cancelled) return;
+        const pending = (rows || []).find((r: any) => r.status === "PENDING" || r.status === "APPROVED");
+        setExisting(pending ?? null);
+      } catch {
+        if (!cancelled) setExisting(null);
+      } finally {
+        if (!cancelled) setLoadingExisting(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [variant, token]);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +99,7 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
         proposedPrice: form.proposedPrice ? Number(form.proposedPrice) : undefined,
       });
       setResult({ code: created.code, institution: created.institution });
+      setExisting(created as any);
     } catch (caught) {
       setError(
         caught instanceof ApiError ? caught.message : t("errors.submitFailed"),
@@ -84,31 +109,39 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
     }
   }
 
-  if (result) {
+  const locked = variant === "dashboard"
+    ? (existing ?? (result ? ({ code: result.code, institution: result.institution, status: "PENDING" } as any) : null))
+    : (result ? ({ code: result.code, institution: result.institution, status: "PENDING" } as any) : null);
+
+  if (locked) {
     const successClassName =
       variant === "dashboard"
         ? "rounded-2xl border border-line bg-surface p-7 text-center"
         : "panel mt-10 rounded-3xl p-7 text-center";
+    const isApproved = (locked as any).status === "APPROVED";
     return (
       <section className={successClassName}>
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
-          <Icon name="ok" className="h-6 w-6" />
+          <Icon name={isApproved ? "ok" : "clock"} className="h-6 w-6" />
         </span>
         <h2 className="mt-4 text-2xl font-bold">{t("success.title")}</h2>
         <p className="mt-2 text-sm text-mute">
-          {t("success.bodyPrefix")} <strong>{result.institution}</strong>{" "}
+          {t("success.bodyPrefix")} <strong>{(locked as any).institution}</strong>{" "}
           {t("success.bodySuffix")}
         </p>
         <p className="mt-6 text-xs font-bold uppercase tracking-wide text-mute">
           {t("success.codeLabel")}
         </p>
         <p className="f mt-2 text-5xl font-bold tracking-[0.3em]">
-          {result.code}
+          {(locked as any).code}
         </p>
         <p className="mt-4 text-sm text-mute">
           {t("success.keepPrefix")} <strong>{t("success.keepStrong")}</strong>{" "}
           {t("success.keepSuffix")}
         </p>
+        {variant === "dashboard" ? (
+          <p className="mt-3 text-sm text-mute">{isApproved ? t("success.approvedNote") : t("success.pendingNote")}</p>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {variant === "dashboard" ? (
             <>
@@ -138,6 +171,14 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
     variant === "dashboard"
       ? "space-y-5"
       : "panel mt-10 space-y-5 rounded-3xl p-7";
+
+  if (variant === "dashboard" && loadingExisting) {
+    return (
+      <div className={formClassName}>
+        <div className="h-40 animate-pulse rounded-2xl bg-alt/40" />
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className={formClassName}>
