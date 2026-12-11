@@ -9,6 +9,7 @@ import {
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { getRecentRequestTraces } from "../../common/request-trace.js";
 import { AnalyticsService } from "./analytics.service.js";
 import { SystemHealthService } from "./system-health.service.js";
 
@@ -43,5 +44,13 @@ export class AnalyticsController {
   @ApiOkResponse({ description: "System health snapshot" })
   systemHealthSnapshot() {
     return this.systemHealth.getSnapshot();
+  }
+
+  @Get("visitors")
+  @Roles("SUPERADMIN")
+  @ApiOperation({ summary: "Recent API visitors/requests (superadmin only, in-memory)" })
+  @ApiOkResponse({ description: "Recent request traces" })
+  visitors() {
+    return { items: getRecentRequestTraces(120) };
   }
 }

@@ -14,6 +14,7 @@ import {
   usersApi,
   type SchoolDetail,
   type SystemHealth,
+  type VisitorTrace,
 } from "@/lib/api";
 import { useEffect, useState } from "react";
 import {
@@ -1852,6 +1853,8 @@ export function SysAdminHealthPage() {
   const [sys, setSys] = useState<SystemHealth | null>(null);
   const [sysError, setSysError] = useState<string | null>(null);
   const [history, setHistory] = useState<Array<{ at: number; cpu: number; mem: number; rx: number; tx: number }>>([]);
+  const [visitors, setVisitors] = useState<VisitorTrace[]>([]);
+  const [accessTab, setAccessTab] = useState<"visitors" | "ports">("visitors");
 
   useEffect(() => {
     let cancelled = false;
@@ -1871,9 +1874,13 @@ export function SysAdminHealthPage() {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const load = async () => {
       try {
-        const snap = await analyticsApi.systemHealth(token);
+        const [snap, vis] = await Promise.all([
+          analyticsApi.systemHealth(token),
+          analyticsApi.visitors(token).catch(() => ({ items: [] as VisitorTrace[] })),
+        ]);
         if (cancelled) return;
         setSys(snap);
+        setVisitors(vis.items ?? []);
         setSysError(null);
         setHistory((prev) => {
           const next = [...prev, {
@@ -1949,18 +1956,18 @@ export function SysAdminHealthPage() {
           rows: services.map((s) => [s.name, s.value, s.status, s.detail ?? "-"]),
         })}>{t("downloadReport")}</ActionButton>}
       >
-        <div className="space-y-2.5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {services.map((service) => (
-            <div key={service.name} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-alt/20 px-4 py-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5">
-                  <span className={cx("h-2 w-2 shrink-0 rounded-full", service.ok ? "bg-emerald-500" : service.warn ? "bg-amber-500" : "bg-red-500")} />
-                  <p className="text-sm font-bold">{service.name}</p>
+            <div key={service.name} className="rounded-xl border border-line bg-alt/20 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className={cx("h-2.5 w-2.5 shrink-0 rounded-full", service.ok ? "bg-emerald-500" : service.warn ? "bg-amber-500" : "bg-red-500")} />
+                  <p className="text-sm font-bold truncate">{service.name}</p>
                 </div>
-                <p className="mt-0.5 truncate pl-[18px] text-xs text-mute">{service.value}</p>
-                {service.detail ? <p className="mt-0.5 truncate pl-[18px] text-[11px] text-mute/80">{service.detail}</p> : null}
+                <Badge tone={service.ok ? "green" : service.warn ? "sun" : "red"}>{service.status}</Badge>
               </div>
-              <Badge tone={service.ok ? "green" : service.warn ? "sun" : "red"}>{service.status}</Badge>
+              <p className="mt-2 pl-[18px] text-xs text-mute break-words">{service.value}</p>
+              {service.detail ? <p className="mt-1 pl-[18px] text-[11px] text-mute/80 break-words">{service.detail}</p> : null}
             </div>
           ))}
         </div>
@@ -2094,25 +2101,79 @@ export function SysAdminHealthPage() {
         </div>
       </SectionCard>
 
-      <SectionCard title={t("openPorts")} description={t("openPortsDesc")}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
-              <th className="px-3 py-2">{t("proto")}</th><th className="px-3 py-2">{t("address")}</th><th className="px-3 py-2">{t("port")}</th><th className="px-3 py-2">{t("process")}</th>
-            </tr></thead>
-            <tbody>
-              {(sys?.ports ?? []).map((p, i) => (
-                <tr key={`${p.proto}-${p.address}-${p.port}-${i}`} className="border-b border-line/60 last:border-0">
-                  <td className="px-3 py-2 uppercase text-mute">{p.proto}</td>
-                  <td className="px-3 py-2 font-mono text-xs">{p.address}</td>
-                  <td className="px-3 py-2 font-mono text-xs font-semibold">{p.port}</td>
-                  <td className="px-3 py-2">{p.process ?? <span className="text-mute">—</span>}</td>
-                </tr>
-              ))}
-              {!sys?.ports?.length ? <tr><td className="px-3 py-3 text-mute" colSpan={4}>{sys ? t("noPortsData") : t("checking")}</td></tr> : null}
-            </tbody>
-          </table>
+      <SectionCard title={t("accessAndPorts")} description={t("accessAndPortsDesc")}>
+        <div className="mb-4 flex flex-wrap gap-2">
+          {([
+            { key: "visitors" as const, label: t("visitorsTab"), count: visitors.length },
+            { key: "ports" as const, label: t("portsTab"), count: sys?.ports?.length ?? 0 },
+          ]).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setAccessTab(tab.key)}
+              className={cx(
+                "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
+                accessTab === tab.key ? "bg-brand text-white" : "bg-alt text-mute hover:text-ink",
+              )}
+            >
+              {tab.label}
+              <span className={cx("rounded-full px-1.5 py-0.5 text-[10px]", accessTab === tab.key ? "bg-white/20 text-white" : "bg-surface text-mute")}>{tab.count}</span>
+            </button>
+          ))}
         </div>
+
+        {accessTab === "visitors" ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
+                <th className="px-3 py-2">{t("time")}</th>
+                <th className="px-3 py-2">{t("method")}</th>
+                <th className="px-3 py-2">{t("urlPath")}</th>
+                <th className="px-3 py-2">{t("status")}</th>
+                <th className="px-3 py-2">IP</th>
+                <th className="px-3 py-2">{t("user")}</th>
+                <th className="px-3 py-2">{t("duration")}</th>
+              </tr></thead>
+              <tbody>
+                {visitors.map((v, i) => (
+                  <tr key={`${v.at}-${i}`} className="border-b border-line/60 last:border-0">
+                    <td className="px-3 py-2 whitespace-nowrap text-xs text-mute">{new Date(v.at).toLocaleTimeString()}</td>
+                    <td className="px-3 py-2"><span className="rounded bg-alt px-1.5 py-0.5 font-mono text-[11px] font-semibold">{v.method}</span></td>
+                    <td className="px-3 py-2 font-mono text-[11px] max-w-[420px] truncate" title={v.path}>{v.path}</td>
+                    <td className="px-3 py-2">
+                      <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-bold", v.statusCode >= 500 ? "bg-red-500/10 text-red-600" : v.statusCode >= 400 ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600")}>
+                        {v.statusCode}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 font-mono text-[11px] text-mute">{v.ip ?? "—"}</td>
+                    <td className="px-3 py-2 text-xs text-mute max-w-[180px] truncate" title={v.userName ?? v.role ?? ""}>{v.userName ? `${v.userName}${v.role ? ` (${v.role})` : ""}` : (v.role ?? "—")}</td>
+                    <td className="px-3 py-2 text-xs text-mute whitespace-nowrap">{v.durationMs} ms</td>
+                  </tr>
+                ))}
+                {!visitors.length ? <tr><td className="px-3 py-3 text-mute" colSpan={7}>{sys ? t("noVisitorsData") : t("checking")}</td></tr> : null}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
+                <th className="px-3 py-2">{t("proto")}</th><th className="px-3 py-2">{t("address")}</th><th className="px-3 py-2">{t("port")}</th><th className="px-3 py-2">{t("process")}</th>
+              </tr></thead>
+              <tbody>
+                {(sys?.ports ?? []).map((p, i) => (
+                  <tr key={`${p.proto}-${p.address}-${p.port}-${i}`} className="border-b border-line/60 last:border-0">
+                    <td className="px-3 py-2 uppercase text-mute">{p.proto}</td>
+                    <td className="px-3 py-2 font-mono text-xs">{p.address}</td>
+                    <td className="px-3 py-2 font-mono text-xs font-semibold">{p.port}</td>
+                    <td className="px-3 py-2">{p.process ?? <span className="text-mute">—</span>}</td>
+                  </tr>
+                ))}
+                {!sys?.ports?.length ? <tr><td className="px-3 py-3 text-mute" colSpan={4}>{sys ? t("noPortsData") : t("checking")}</td></tr> : null}
+              </tbody>
+            </table>
+          </div>
+        )}
       </SectionCard>
 
       <ReportDownloadModal open={!!report} report={report} onClose={() => setReport(null)} />

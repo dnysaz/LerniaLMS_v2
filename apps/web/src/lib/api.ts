@@ -1324,6 +1324,19 @@ export type SystemHealth = {
   env: { nodeEnv: string; port: string | null };
 };
 
+export type VisitorTrace = {
+  at: string;
+  method: string;
+  path: string;
+  statusCode: number;
+  durationMs: number;
+  ip: string | null;
+  userAgent: string | null;
+  userId: string | null;
+  userName: string | null;
+  role: string | null;
+};
+
 export const analyticsApi = {
   overview(token: string | null) {
     return request<Record<string, number>>("/analytics/overview", { token });
@@ -1333,6 +1346,9 @@ export const analyticsApi = {
   },
   systemHealth(token: string | null) {
     return request<SystemHealth>("/analytics/system-health", { token });
+  },
+  visitors(token: string | null) {
+    return request<{ items: VisitorTrace[] }>("/analytics/visitors", { token });
   },
 };
 

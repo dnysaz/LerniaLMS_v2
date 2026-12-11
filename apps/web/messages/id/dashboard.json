@@ -998,7 +998,18 @@
     "noPortsData": "Tidak ada port listening terdeteksi (atau ss tidak tersedia).",
     "cloudflareNote": "* Menampilkan Cloudflare edge trace yang terlihat dari server ini. Untuk analitik zona lengkap, gunakan dashboard/API token Cloudflare.",
     "yes": "Ya",
-    "no": "Tidak"
+    "no": "Tidak",
+    "accessAndPorts": "Akses & port",
+    "accessAndPortsDesc": "Permintaan pengunjung terbaru dan port listening di server.",
+    "visitorsTab": "Pengunjung",
+    "portsTab": "Port",
+    "time": "Waktu",
+    "method": "Metode",
+    "urlPath": "URL / Path",
+    "status": "Status",
+    "user": "Pengguna",
+    "duration": "Durasi",
+    "noVisitorsData": "Belum ada permintaan pengunjung yang tercatat."
   },
   "payments": {
     "actions": "Aksi",

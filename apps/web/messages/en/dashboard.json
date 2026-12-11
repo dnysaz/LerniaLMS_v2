@@ -998,7 +998,18 @@
     "noPortsData": "No listening ports detected (or ss unavailable).",
     "cloudflareNote": "* Shows Cloudflare edge trace as seen from this server. For full zone analytics, use the Cloudflare dashboard/API token integration.",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "accessAndPorts": "Access & ports",
+    "accessAndPortsDesc": "Recent visitor requests and listening ports on the server.",
+    "visitorsTab": "Visitors",
+    "portsTab": "Ports",
+    "time": "Time",
+    "method": "Method",
+    "urlPath": "URL / Path",
+    "status": "Status",
+    "user": "User",
+    "duration": "Duration",
+    "noVisitorsData": "No visitor requests recorded yet."
   },
   "payments": {
     "actions": "Actions",
