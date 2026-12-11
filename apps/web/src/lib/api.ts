@@ -1365,6 +1365,9 @@ export const settingsApi = {
   listPlatform(token: string | null) {
     return request<unknown[]>("/settings/platform", { token });
   },
+  publicPlatform() {
+    return request<unknown[]>("/settings/public");
+  },
   upsertPlatform(token: string | null, body: unknown) {
     return request("/settings/platform", { method: "POST", body, token });
   },

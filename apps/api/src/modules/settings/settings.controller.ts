@@ -8,6 +8,7 @@ import {
 } from "@nestjs/swagger";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { Public } from "../../common/decorators/public.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { UpsertSettingDto } from "./dto/upsert-setting.dto.js";
@@ -32,6 +33,14 @@ export class SettingsController {
   @ApiCreatedResponse({ description: "Setting saved" })
   upsert(@CurrentUser() actor: AuthenticatedUser, @Body() dto: UpsertSettingDto) {
     return this.settings.upsert(actor, dto);
+  }
+
+  @Get("public")
+  @Public()
+  @ApiOperation({ summary: "Public platform settings (maintenance notice)" })
+  @ApiOkResponse({ description: "Public platform settings" })
+  publicPlatform() {
+    return this.settings.listPublicPlatform();
   }
 
   @Get("platform")

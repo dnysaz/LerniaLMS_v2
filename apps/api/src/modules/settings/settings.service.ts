@@ -124,6 +124,22 @@ export class SettingsService {
     return this.prisma.platformSetting.findMany({ orderBy: { key: "asc" } });
   }
 
+  /** Platform settings that may be read without authentication. */
+  async listPublicPlatform() {
+    const keys = [
+      "platformName",
+      "supportEmail",
+      "maintenanceMode",
+      "maintenanceMessage",
+      "maintenanceEta",
+    ];
+
+    return this.prisma.platformSetting.findMany({
+      where: { key: { in: keys } },
+      orderBy: { key: "asc" },
+    });
+  }
+
   async upsertPlatform(actor: AuthenticatedUser, dto: UpsertSettingDto) {
     if (actor.role !== "SUPERADMIN") {
       throw new ForbiddenException("Only superadmin can manage platform settings");

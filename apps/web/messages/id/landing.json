@@ -1553,12 +1553,10 @@
     "submit": "Kirim permintaan",
     "submitting": "Mengirim…"
   },
-  "maintenanceMode": "Modus pemeliharaan",
-  "maintenanceEnabled": "Aktif",
-  "maintenanceDisabled": "Nonaktif",
-  "maintenanceHoldAPIs": "Semua API di server ini sedang dipaus sementara.",
-  "maintenanceModalTitle": "Situs dalam perawatan",
-  "maintenanceModalDescription": "Sistem saat ini sedang dalam modus pemeliharaan. Silakan coba lagi nanti.",
-  "settingsSaved": "Pengaturan disimpan",
+  "maintenanceModalBadge": "Sedang dalam perawatan",
+  "maintenanceModalTitle": "Situs sedang dalam perawatan",
+  "maintenanceModalDescription": "LerniaLMS sedang diperbarui dan dirawat saat ini. Sebagian besar fitur mungkin masih dapat dibuka, tetapi bisa terjadi respons lambat atau gangguan penggunaan selama periode ini.",
+  "maintenanceModalEtaLabel": "Perkiraan selesai",
+  "maintenanceModalNote": "Mohon tunggu sampai perawatan selesai. Platform kembali normal secara otomatis setelah superadmin menonaktifkan mode perawatan.",
   "close": "Tutup"
 }

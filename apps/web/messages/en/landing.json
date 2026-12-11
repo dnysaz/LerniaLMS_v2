@@ -1553,12 +1553,10 @@
     "submit": "Submit request",
     "submitting": "Submitting…"
   },
-  "maintenanceMode": "Maintenance mode",
-  "maintenanceEnabled": "Enabled",
-  "maintenanceDisabled": "Disabled",
-  "maintenanceHoldAPIs": "All APIs on this server are temporarily on hold.",
-  "maintenanceModalTitle": "Site under maintenance",
-  "maintenanceModalDescription": "The system is currently under maintenance mode. Please try again later.",
-  "settingsSaved": "Settings saved",
+  "maintenanceModalBadge": "Maintenance in progress",
+  "maintenanceModalTitle": "The site is under maintenance",
+  "maintenanceModalDescription": "LerniaLMS is being updated and maintained right now. Most features may still open, but you can expect slow responses or disrupted usage during this period.",
+  "maintenanceModalEtaLabel": "Estimated finish",
+  "maintenanceModalNote": "Please wait until maintenance is finished. The platform returns to normal automatically once the superadmin turns maintenance mode off.",
   "close": "Close"
 }

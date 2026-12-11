@@ -2427,17 +2427,40 @@ function RealtimeChart({
 
 /* ---------------- Settings ---------------- */
 const SETTING_DEFAULTS: Record<string, string> = {
+  // General
   platformName: "LerniaLMS",
   webUrl: "https://lernialms.com",
   supportEmail: "hello@lernialms.com",
+  supportPhone: "",
   timezone: "Asia/Makassar",
+  defaultLanguage: "id",
+  // Maintenance
+  maintenanceMode: "false",
+  maintenanceMessage: "",
+  maintenanceEta: "",
+  // Security
   require2fa: "true",
+  enforceStrongPassword: "true",
+  sessionTimeoutMinutes: "30",
+  maxLoginAttempts: "5",
   apiRateLimit: "true",
   auditLog: "true",
+  // Email & notifications
   transactionalEmail: "true",
   paymentNotifications: "true",
   newsletter: "false",
-  maintenanceMode: "false",
+  adminAlertEmail: "",
+  emailSenderName: "LerniaLMS",
+  // Enrollment & academics
+  allowSelfRegistration: "true",
+  autoApproveEnrollments: "false",
+  trialPeriodDays: "14",
+  academicYearStart: "",
+  passingGrade: "75",
+  // Commerce
+  defaultCurrency: "IDR",
+  taxPercent: "11",
+  invoicePrefix: "INV",
 };
 
 export function SysAdminSettingsPage() {
@@ -2466,6 +2489,8 @@ export function SysAdminSettingsPage() {
   const valueOf = (key: string) => values[key] ?? SETTING_DEFAULTS[key] ?? "";
   const setValue = (key: string, value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
+  const toggleWith = (key: string) => (checked: boolean) =>
+    setValue(key, String(checked));
 
   async function save() {
     if (!token) return;
@@ -2474,9 +2499,12 @@ export function SysAdminSettingsPage() {
     setNotice(null);
     try {
       await Promise.all(
-        Object.keys(SETTING_DEFAULTS).map((key) =>
-          settingsApi.upsertPlatform(token, { key, value: valueOf(key) }),
-        ),
+        Object.keys(SETTING_DEFAULTS)
+          // Never overwrite a stored value with an empty optional field.
+          .filter((key) => valueOf(key) !== "")
+          .map((key) =>
+            settingsApi.upsertPlatform(token, { key, value: valueOf(key) }),
+          ),
       );
       setNotice(t("settingsSaved"));
     } catch (e: any) {
@@ -2485,6 +2513,8 @@ export function SysAdminSettingsPage() {
       setSaving(false);
     }
   }
+
+  const maintenanceOn = valueOf("maintenanceMode") === "true";
 
   return (
     <RoleDashboardPage
@@ -2499,7 +2529,8 @@ export function SysAdminSettingsPage() {
     >
       {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
-      <SectionCard title={t("general")}>
+
+      <SectionCard title={t("general")} description={t("generalDescription")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
             label={t("platformName")}
@@ -2517,62 +2548,244 @@ export function SysAdminSettingsPage() {
             value={valueOf("supportEmail")}
             onChange={(e: any) => setValue("supportEmail", e.target.value)}
           />
+          <FormField
+            label={t("supportPhone")}
+            type="tel"
+            placeholder="+62 8xx xxxx xxxx"
+            value={valueOf("supportPhone")}
+            onChange={(e: any) => setValue("supportPhone", e.target.value)}
+          />
           <FormSelect
             label={t("timeZone")}
             options={[
-              { value: "Asia/Makassar", label: "Asia/Makassar" },
-              { value: "Asia/Jakarta", label: "Asia/Jakarta" },
+              { value: "Asia/Makassar", label: "Asia/Makassar (WITA)" },
+              { value: "Asia/Jakarta", label: "Asia/Jakarta (WIB)" },
+              { value: "Asia/Jayapura", label: "Asia/Jayapura (WIT)" },
               { value: "UTC", label: "UTC" },
             ]}
             value={valueOf("timezone")}
             onChange={(e: any) => setValue("timezone", e.target.value)}
           />
+          <FormSelect
+            label={t("defaultLanguage")}
+            options={[
+              { value: "id", label: t("languageIndonesian") },
+              { value: "en", label: t("languageEnglish") },
+            ]}
+            value={valueOf("defaultLanguage")}
+            onChange={(e: any) => setValue("defaultLanguage", e.target.value)}
+          />
         </div>
       </SectionCard>
-      <SectionCard title={t("security")}>
-        <ToggleRow
-          label={t("require2faForSuperadmin")}
-          description={t("enableTwoFactorAuthentication")}
-          checked={valueOf("require2fa") === "true"}
-          onChange={(e: any) => setValue("require2fa", String(e.target.checked))}
-        />
-        <ToggleRow
-          label={t("apiRateLimit")}
-          description={t("limitRequestsPerIp")}
-          checked={valueOf("apiRateLimit") === "true"}
-          onChange={(e: any) => setValue("apiRateLimit", String(e.target.checked))}
-        />
-        <ToggleRow
-          label={t("auditLog")}
-          description={t("logAllAdminActions")}
-          checked={valueOf("auditLog") === "true"}
-          onChange={(e: any) => setValue("auditLog", String(e.target.checked))}
-        />
+
+      <SectionCard
+        title={t("maintenanceMode")}
+        description={t("maintenanceModeDescription")}
+        action={
+          <span
+            className={
+              maintenanceOn
+                ? "rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700"
+                : "rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"
+            }
+          >
+            {maintenanceOn ? t("maintenanceEnabled") : t("maintenanceDisabled")}
+          </span>
+        }
+      >
+        <div className="grid gap-4">
+          <ToggleRow
+            label={t("maintenanceMode")}
+            description={t("maintenanceModeHint")}
+            checked={maintenanceOn}
+            onChange={toggleWith("maintenanceMode")}
+          />
+          <FormTextarea
+            label={t("maintenanceMessage")}
+            hint={t("maintenanceMessageHint")}
+            rows={3}
+            value={valueOf("maintenanceMessage")}
+            onChange={(e: any) => setValue("maintenanceMessage", e.target.value)}
+          />
+          <FormField
+            label={t("maintenanceEta")}
+            hint={t("maintenanceEtaHint")}
+            placeholder="11 Dec 2026, 22:00 WITA"
+            value={valueOf("maintenanceEta")}
+            onChange={(e: any) => setValue("maintenanceEta", e.target.value)}
+          />
+        </div>
       </SectionCard>
-      <SectionCard title={t("emailNotifications")}>
-        <EmailDeliveryBanner />
-        <ToggleRow
-          label={t("transactionalEmailPreference")}
-          description={t("savedPreferenceForPlatformAccountEmails")}
-          checked={valueOf("transactionalEmail") === "true"}
-          onChange={(e: any) =>
-            setValue("transactionalEmail", String(e.target.checked))
-          }
-        />
-        <ToggleRow
-          label={t("paymentNotifications")}
-          description={t("sendPaymentConfirmationToTheSchool")}
-          checked={valueOf("paymentNotifications") === "true"}
-          onChange={(e: any) =>
-            setValue("paymentNotifications", String(e.target.checked))
-          }
-        />
-        <ToggleRow
-          label={t("maintenanceMode")}
-          description={t("maintenanceHoldAPIs")}
-          checked={valueOf("maintenanceMode") === "true"}
-          onChange={(e: any) => setValue("maintenanceMode", String(e.target.checked))}
-        />
+
+      <SectionCard title={t("security")} description={t("securityDescription")}>
+        <div className="grid gap-4">
+          <ToggleRow
+            label={t("require2faForSuperadmin")}
+            description={t("enableTwoFactorAuthentication")}
+            checked={valueOf("require2fa") === "true"}
+            onChange={toggleWith("require2fa")}
+          />
+          <ToggleRow
+            label={t("enforceStrongPassword")}
+            description={t("enforceStrongPasswordHint")}
+            checked={valueOf("enforceStrongPassword") === "true"}
+            onChange={toggleWith("enforceStrongPassword")}
+          />
+          <ToggleRow
+            label={t("apiRateLimit")}
+            description={t("limitRequestsPerIp")}
+            checked={valueOf("apiRateLimit") === "true"}
+            onChange={toggleWith("apiRateLimit")}
+          />
+          <ToggleRow
+            label={t("auditLog")}
+            description={t("logAllAdminActions")}
+            checked={valueOf("auditLog") === "true"}
+            onChange={toggleWith("auditLog")}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={t("sessionTimeoutMinutes")}
+              hint={t("sessionTimeoutMinutesHint")}
+              type="number"
+              min={5}
+              max={480}
+              value={valueOf("sessionTimeoutMinutes")}
+              onChange={(e: any) => setValue("sessionTimeoutMinutes", e.target.value)}
+            />
+            <FormField
+              label={t("maxLoginAttempts")}
+              hint={t("maxLoginAttemptsHint")}
+              type="number"
+              min={3}
+              max={20}
+              value={valueOf("maxLoginAttempts")}
+              onChange={(e: any) => setValue("maxLoginAttempts", e.target.value)}
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={t("emailNotifications")}
+        description={t("emailNotificationsDescription")}
+      >
+        <div className="grid gap-4">
+          <EmailDeliveryBanner />
+          <ToggleRow
+            label={t("transactionalEmailPreference")}
+            description={t("savedPreferenceForPlatformAccountEmails")}
+            checked={valueOf("transactionalEmail") === "true"}
+            onChange={toggleWith("transactionalEmail")}
+          />
+          <ToggleRow
+            label={t("paymentNotifications")}
+            description={t("sendPaymentConfirmationToTheSchool")}
+            checked={valueOf("paymentNotifications") === "true"}
+            onChange={toggleWith("paymentNotifications")}
+          />
+          <ToggleRow
+            label={t("newsletter")}
+            description={t("sendTheMonthlyNewsletter")}
+            checked={valueOf("newsletter") === "true"}
+            onChange={toggleWith("newsletter")}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={t("adminAlertEmail")}
+              hint={t("adminAlertEmailHint")}
+              type="email"
+              value={valueOf("adminAlertEmail")}
+              onChange={(e: any) => setValue("adminAlertEmail", e.target.value)}
+            />
+            <FormField
+              label={t("emailSenderName")}
+              hint={t("emailSenderNameHint")}
+              value={valueOf("emailSenderName")}
+              onChange={(e: any) => setValue("emailSenderName", e.target.value)}
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={t("enrollmentSection")}
+        description={t("enrollmentDescription")}
+      >
+        <div className="grid gap-4">
+          <ToggleRow
+            label={t("allowSelfRegistration")}
+            description={t("allowSelfRegistrationHint")}
+            checked={valueOf("allowSelfRegistration") === "true"}
+            onChange={toggleWith("allowSelfRegistration")}
+          />
+          <ToggleRow
+            label={t("autoApproveEnrollments")}
+            description={t("autoApproveEnrollmentsHint")}
+            checked={valueOf("autoApproveEnrollments") === "true"}
+            onChange={toggleWith("autoApproveEnrollments")}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={t("trialPeriodDays")}
+              hint={t("trialPeriodDaysHint")}
+              type="number"
+              min={0}
+              max={90}
+              value={valueOf("trialPeriodDays")}
+              onChange={(e: any) => setValue("trialPeriodDays", e.target.value)}
+            />
+            <FormField
+              label={t("passingGrade")}
+              hint={t("passingGradeHint")}
+              type="number"
+              min={0}
+              max={100}
+              value={valueOf("passingGrade")}
+              onChange={(e: any) => setValue("passingGrade", e.target.value)}
+            />
+            <FormField
+              label={t("academicYearStart")}
+              hint={t("academicYearStartHint")}
+              type="date"
+              value={valueOf("academicYearStart")}
+              onChange={(e: any) => setValue("academicYearStart", e.target.value)}
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={t("commerceSection")}
+        description={t("commerceDescription")}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormSelect
+            label={t("defaultCurrency")}
+            options={[
+              { value: "IDR", label: t("currencyIdr") },
+              { value: "USD", label: t("currencyUsd") },
+            ]}
+            value={valueOf("defaultCurrency")}
+            onChange={(e: any) => setValue("defaultCurrency", e.target.value)}
+          />
+          <FormField
+            label={t("taxPercent")}
+            hint={t("taxPercentHint")}
+            type="number"
+            min={0}
+            max={100}
+            step="0.1"
+            value={valueOf("taxPercent")}
+            onChange={(e: any) => setValue("taxPercent", e.target.value)}
+          />
+          <FormField
+            label={t("invoicePrefix")}
+            hint={t("invoicePrefixHint")}
+            value={valueOf("invoicePrefix")}
+            onChange={(e: any) => setValue("invoicePrefix", e.target.value)}
+          />
+        </div>
       </SectionCard>
     </RoleDashboardPage>
   );
