@@ -1172,7 +1172,9 @@ export function SysAdminPlansPage() {
     tax: p.taxPercentage ?? 0,
     discount: p.discountPercentage ?? 0,
     features: p.features ?? "",
-    recommended: Boolean(p.recommended),
+    // `isPopular` = nilai lama untuk "Disarankan"; tetap dibaca agar paket hasil
+    // seed lama (hitam di landing) juga tampil sebagai Disarankan di halaman ini.
+    recommended: Boolean(p.recommended || p.isPopular),
     showDiscount: Boolean(p.showDiscount),
     isPublic: Boolean(p.isPublic ?? true),
     schoolCount: Number(p.schoolCount ?? 0),
@@ -1458,19 +1460,25 @@ export function SysAdminPlansPage() {
               label={t("recommended")}
               description={t("showThisPlanWithABlack")}
               checked={form.recommended}
-              onChange={(e: any) => setForm({ ...form, recommended: e.target.checked })}
+              onChange={(checked: boolean) =>
+                setForm({ ...form, recommended: checked })
+              }
             />
             <ToggleRow
               label={t("showDiscount")}
               description={t("showADiscountRibbonWithThe")}
               checked={form.showDiscount}
-              onChange={(e: any) => setForm({ ...form, showDiscount: e.target.checked })}
+              onChange={(checked: boolean) =>
+                setForm({ ...form, showDiscount: checked })
+              }
             />
             <ToggleRow
               label={t("publicPlan")}
               description={t("showThisPlanOnTheHomepage")}
               checked={form.isPublic}
-              onChange={(e: any) => setForm({ ...form, isPublic: e.target.checked })}
+              onChange={(checked: boolean) =>
+                setForm({ ...form, isPublic: checked })
+              }
             />
           </div>
           {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}

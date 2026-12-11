@@ -116,7 +116,10 @@ async function main(): Promise<void> {
   }
 
   console.log(`Seeding complete. Found ${schools.length} schools.`);
-  // Seed default plans/packages
+  // Seed default plans/packages.
+  // Seed hanya mengisi data dasar paket + pajak. "Disarankan", diskon, dan
+  // tampil-tidaknya pita diskon sengaja dibiarkan kosong (default false/0)
+  // dan diatur sys admin lewat menu Sys Admin > Paket.
   const defaultPlans = [
     {
       name: "Paket Mini",
@@ -124,11 +127,12 @@ async function main(): Promise<void> {
       pricePerStudent: 9900, // Rp 9.900 per siswa per bulan
       maxStudents: 50,
       maxTeachers: 5,
+      maxAdmins: 1,
+      cycle: "1", // bulanan
       taxPercentage: 11,
-      isPopular: false,
+      isPublic: true,
       features:
         "Dukungan lewat email\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
-      cycle: "1", // bulanan
     },
     {
       name: "Paket Normal",
@@ -137,11 +141,11 @@ async function main(): Promise<void> {
       maxStudents: 150,
       maxTeachers: 15,
       maxAdmins: 3,
+      cycle: "1", // bulanan
       taxPercentage: 11,
-      isPopular: true,
+      isPublic: true,
       features:
         "Dukungan lewat email\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
-      cycle: "1", // bulanan
     },
     {
       name: "Paket Pro",
@@ -150,11 +154,11 @@ async function main(): Promise<void> {
       maxStudents: 350,
       maxTeachers: 35,
       maxAdmins: 3,
+      cycle: "1", // bulanan
       taxPercentage: 11,
-      isPopular: false,
+      isPublic: true,
       features:
         "Dukungan prioritas\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
-      cycle: "1", // bulanan
     },
     {
       name: "Paket Gratis",
@@ -162,45 +166,41 @@ async function main(): Promise<void> {
       pricePerStudent: 0, // Rp 0 per siswa per bulan
       maxStudents: 10,
       maxTeachers: 1,
-      taxPercentage: 11,
-      isPopular: false,
-      features: "Dukungan di dalam aplikasi\nPelatihan gratis via Zoom",
+      maxAdmins: 1,
       cycle: "1", // bulanan
+      taxPercentage: 11,
+      isPublic: true,
+      features: "Dukungan di dalam aplikasi\nPelatihan gratis via Zoom",
     },
   ];
 
   for (const plan of defaultPlans) {
+    // Paket baru memakai default kolom: recommended/isPopular/showDiscount = false,
+    // discountPercentage = 0.
+    const data = {
+      name: plan.name,
+      pricePerStudent: plan.pricePerStudent,
+      maxStudents: plan.maxStudents,
+      maxTeachers: plan.maxTeachers,
+      maxAdmins: plan.maxAdmins,
+      cycle: plan.cycle,
+      taxPercentage: plan.taxPercentage,
+      isPublic: plan.isPublic,
+      features: plan.features,
+    };
+
     // Nama lama berbahasa Inggris diganti agar seed ulang tidak membuat paket ganda.
     const existingPlan = await prisma.plan.findFirst({
       where: { name: { in: [plan.name, plan.legacyName] } },
     });
 
     if (!existingPlan) {
-      await prisma.plan.create({
-        data: {
-          name: plan.name,
-          pricePerStudent: plan.pricePerStudent,
-          maxStudents: plan.maxStudents,
-          maxTeachers: plan.maxTeachers,
-          maxAdmins: plan.maxAdmins ?? 1,
-          taxPercentage: plan.taxPercentage,
-          isPopular: plan.isPopular,
-          features: plan.features,
-          cycle: plan.cycle,
-        },
-      });
+      await prisma.plan.create({ data });
       console.log(`Created plan: ${plan.name}`);
     } else {
-      await prisma.plan.update({
-        where: { id: existingPlan.id },
-        data: {
-          name: plan.name,
-          features: plan.features,
-          maxAdmins: plan.maxAdmins ?? 1,
-          taxPercentage: plan.taxPercentage,
-          isPopular: plan.isPopular,
-        },
-      });
+      // Sengaja tidak menyentuh recommended/isPopular/showDiscount/discountPercentage
+      // agar pengaturan sys admin tidak tertimpa saat seed dijalankan ulang.
+      await prisma.plan.update({ where: { id: existingPlan.id }, data });
       console.log(`Updated plan: ${plan.name}`);
     }
   }
