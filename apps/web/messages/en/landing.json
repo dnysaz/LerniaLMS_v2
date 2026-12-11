@@ -6,6 +6,10 @@
     "mainMenu": "Main menu",
     "openDashboard": "open dashboard"
   },
+  "notice": {
+    "maintenanceText": "LerniaLMS is under maintenance right now; some features may be temporarily unavailable.",
+    "maintenanceEta": "Estimated back online: {eta}"
+  },
   "nav": {
     "groups": {
       "features": "Features",

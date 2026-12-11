@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { dashboardPathForRole } from "@lernialms/shared";
 
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
+import { PlatformNoticeBar } from "@/components/PlatformNoticeBar";
 import { Icon } from "@/components/ui/Icon";
 import { navGroups } from "@/data/landing";
 import { useAuth } from "@/lib/auth";
@@ -28,17 +29,7 @@ export function Header() {
       className="fixed inset-x-0 top-0 z-50 flex flex-col"
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
     >
-      <div className="w-full bg-yellow-400 px-4 py-2 text-center text-xs font-semibold text-black shadow-sm sm:text-sm">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-          <span>{t("banner")}</span>
-          <Link
-            href="/contact"
-            className="whitespace-nowrap font-bold underline underline-offset-2 hover:no-underline"
-          >
-            {t("contact")}
-          </Link>
-        </div>
-      </div>
+      <PlatformNoticeBar />
 
       <div className="relative mx-auto mt-2 mb-4 flex h-16 w-[min(96%,1600px)] items-stretch justify-between rounded-full border border-line bg-bg pl-6 pr-3 shadow">
         <Link

@@ -2438,6 +2438,12 @@ const SETTING_DEFAULTS: Record<string, string> = {
   maintenanceMode: "false",
   maintenanceMessage: "",
   maintenanceEta: "",
+  // Notice bar
+  noticeBannerEnabled: "true",
+  noticeBannerTextId:
+    "LerniaLMS masih dalam pengembangan dan belum menerima pengguna nyata. Ada pertanyaan?",
+  noticeBannerTextEn:
+    "LerniaLMS is still in development and not yet accepting real users. Have questions?",
   // Security
   enforceStrongPassword: "false",
   sessionTimeoutMinutes: "30",
@@ -2609,6 +2615,35 @@ export function SysAdminSettingsPage() {
             value={valueOf("maintenanceEta")}
             onChange={(e: any) => setValue("maintenanceEta", e.target.value)}
           />
+        </div>
+      </SectionCard>
+
+      <SectionCard
+        title={t("noticeBanner")}
+        description={t("noticeBannerDescription")}
+      >
+        <div className="grid gap-4">
+          <ToggleRow
+            label={t("enableNoticeBanner")}
+            description={t("enableNoticeBannerHint")}
+            checked={valueOf("noticeBannerEnabled") === "true"}
+            onChange={toggleWith("noticeBannerEnabled")}
+          />
+          <FormTextarea
+            label={t("noticeBannerTextId")}
+            hint={t("noticeBannerTextHint")}
+            rows={2}
+            value={valueOf("noticeBannerTextId")}
+            onChange={(e: any) => setValue("noticeBannerTextId", e.target.value)}
+          />
+          <FormTextarea
+            label={t("noticeBannerTextEn")}
+            hint={t("noticeBannerTextHint")}
+            rows={2}
+            value={valueOf("noticeBannerTextEn")}
+            onChange={(e: any) => setValue("noticeBannerTextEn", e.target.value)}
+          />
+          <p className="text-xs text-mute">{t("noticeBannerMaintenanceNote")}</p>
         </div>
       </SectionCard>
 

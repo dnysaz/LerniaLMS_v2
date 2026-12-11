@@ -6,6 +6,10 @@
     "mainMenu": "Menu utama",
     "openDashboard": "buka dasbor"
   },
+  "notice": {
+    "maintenanceText": "LerniaLMS sedang dalam perawatan; sebagian fitur mungkin belum bisa dipakai sementara.",
+    "maintenanceEta": "Perkiraan selesai: {eta}"
+  },
   "nav": {
     "groups": {
       "features": "Fitur",

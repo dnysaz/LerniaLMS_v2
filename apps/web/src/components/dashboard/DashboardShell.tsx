@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/auth";
 import { cx } from "./Primitives";
 import { NotificationsBell } from "./NotificationsBell";
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
+import { PlatformNoticeBar } from "@/components/PlatformNoticeBar";
 import { SearchModal } from "./SearchModal";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
@@ -312,6 +313,7 @@ function ShellContent({
           collapsed ? "lg:pl-[84px]" : "lg:pl-[280px]",
         )}
       >
+        <PlatformNoticeBar />
         <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
           <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
             <button

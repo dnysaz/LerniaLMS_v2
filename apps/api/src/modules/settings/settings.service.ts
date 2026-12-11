@@ -134,6 +134,9 @@ export class SettingsService {
       "maintenanceMode",
       "maintenanceMessage",
       "maintenanceEta",
+      "noticeBannerEnabled",
+      "noticeBannerTextEn",
+      "noticeBannerTextId",
     ];
 
     return this.prisma.platformSetting.findMany({
