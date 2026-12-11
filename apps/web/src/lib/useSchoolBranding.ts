@@ -27,12 +27,12 @@ export function useSchoolBranding() {
   const { user, accessToken } = useAuth();
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [brandDisplay, setBrandDisplay] =
-    useState<SchoolBrandDisplay>("both");
+    useState<SchoolBrandDisplay>("logo");
 
   useEffect(() => {
     if (!accessToken || !user?.schoolName) {
       setLogoUrl(null);
-      setBrandDisplay("both");
+      setBrandDisplay("logo");
       return;
     }
 
@@ -47,7 +47,7 @@ export function useSchoolBranding() {
           setBrandDisplay(
             res?.brandDisplay === "logo" || res?.brandDisplay === "name"
               ? res.brandDisplay
-              : "both",
+              : "logo",
           );
         })
         .catch(() => {

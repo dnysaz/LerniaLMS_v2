@@ -551,7 +551,7 @@ export function AdminProfilePage() {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [logoInfo, setLogoInfo] = useState("");
   const [brandDisplay, setBrandDisplay] = useState<"both" | "logo" | "name">(
-    "both",
+    "logo",
   );
   const logoInputRef = useRef<HTMLInputElement>(null);
   const savedRef = useRef<{
@@ -682,9 +682,9 @@ export function AdminProfilePage() {
         const nextLogo = values.get("logoUrl") || null;
         const storedDisplay = values.get("brandDisplay");
         const nextBrandDisplay: "both" | "logo" | "name" =
-          storedDisplay === "logo" || storedDisplay === "name"
+          storedDisplay === "both" || storedDisplay === "name"
             ? storedDisplay
-            : "both";
+            : "logo";
 
         setForm(next);
         setLogoUrl(nextLogo);

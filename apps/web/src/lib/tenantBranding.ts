@@ -11,7 +11,7 @@ export type TenantBranding = {
 };
 
 function parseBrandDisplay(value: unknown): SchoolBrandDisplay {
-  return value === "logo" || value === "name" ? value : "both";
+  return value === "both" || value === "name" ? value : "logo";
 }
 
 /**

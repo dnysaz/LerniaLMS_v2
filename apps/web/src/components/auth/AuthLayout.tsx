@@ -29,8 +29,8 @@ export async function AuthLayout({
   const branding = await getTenantBranding();
   const brandName = branding?.name ?? "LerniaLMS";
   const brandLogo = branding?.logoUrl ?? DEFAULT_LOGO;
-  const showBrandLogo = (branding?.brandDisplay ?? "both") !== "name";
-  const showBrandName = (branding?.brandDisplay ?? "both") !== "logo";
+  const showBrandLogo = (branding?.brandDisplay ?? "logo") !== "name";
+  const showBrandName = (branding?.brandDisplay ?? "logo") !== "logo";
 
   return (
     <div className="band b-hero flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-12">

@@ -22,7 +22,7 @@ import type { UpdateSchoolDto } from "./dto/update-school.dto.js";
 export type SchoolBrandDisplay = "both" | "logo" | "name";
 
 function parseBrandDisplay(value: string | null | undefined): SchoolBrandDisplay {
-  return value === "logo" || value === "name" ? value : "both";
+  return value === "both" || value === "name" ? value : "logo";
 }
 
 export type SchoolSummary = {
@@ -527,7 +527,7 @@ export class SchoolsService {
       slug: school.slug,
       // Filled in by callers that load the logo setting; null means default.
       logoUrl: null,
-      brandDisplay: "both",
+      brandDisplay: "logo",
       userCount: school._count.users,
       createdAt: school.createdAt,
       updatedAt: school.updatedAt,
