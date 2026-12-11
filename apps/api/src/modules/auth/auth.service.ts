@@ -92,6 +92,12 @@ export class AuthService {
 
     await this.assertPasswordStrength(dto.password, email);
     const passwordHash = await bcrypt.hash(dto.password, PASSWORD_ROUNDS);
+    // New schools start on the free plan until they buy a package.
+    const freePlan = await this.prisma.plan.findFirst({
+      where: { pricePerStudent: 0 },
+      orderBy: { createdAt: "asc" },
+      select: { id: true },
+    });
     // Retry with a fresh slug if a concurrent registration took the
     // candidate between the availability check and the insert.
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -120,6 +126,17 @@ export class AuthService {
             { schoolId: school.id, key: "twoFactorLogin", value: "false" },
           ],
         });
+
+        if (freePlan) {
+          await tx.subscription.create({
+            data: {
+              schoolId: school.id,
+              planId: freePlan.id,
+              status: "ACTIVE",
+              startedAt: new Date(),
+            },
+          });
+        }
 
         return tx.user.create({
           data: {
@@ -731,39 +748,60 @@ export class AuthService {
       throw new UnauthorizedException("Password is incorrect");
     }
 
-    // A school must always keep at least one admin. When the last admin
-    // deletes their own account, the institution (and all of its data) is
-    // removed as well.
+    // A paid school must keep at least one admin, so the last admin has to
+    // hand over ownership first. A free-plan school only allows one admin, so
+    // its owner is permitted to delete the account, which deletes the school
+    // and all of its data with it.
+    let deleteSchool = false;
     if (user.role === "ADMIN" && user.schoolId) {
       const adminCount = await this.prisma.user.count({
         where: { schoolId: user.schoolId, role: "ADMIN" },
       });
 
       if (adminCount <= 1) {
-        // Deleting the last admin would orphan the whole school. Require a
-        // second admin (ownership transfer) instead of cascading the delete.
-        throw new BadRequestException(
-          "You are the last admin of this school. Add another admin before deleting your account.",
-        );
+        const subscription = await this.prisma.subscription.findUnique({
+          where: { schoolId: user.schoolId },
+          include: { plan: true },
+        });
+        const isFreePlan =
+          !subscription || subscription.plan.pricePerStudent === 0;
+
+        if (!isFreePlan) {
+          throw new BadRequestException(
+            "You are the last admin of this school. Add another admin before deleting your account.",
+          );
+        }
+
+        deleteSchool = true;
       }
+    }
+
+    if (user.role === "ADMIN") {
+      await this.audit?.record({
+        // The school row (and its cascaded audit rows) disappears below, so
+        // keep this record at platform level when the school is deleted.
+        actorId: user.id,
+        schoolId: deleteSchool ? null : user.schoolId ?? null,
+        action: "DELETE",
+        entity: deleteSchool ? "school" : "user",
+        entityId: deleteSchool ? user.schoolId : user.id,
+        before: { name: user.name, email: user.email },
+        metadata: {
+          source: "auth.deleteProfile",
+          actorName: user.name,
+          actorEmail: user.email,
+          actorRole: user.role,
+          schoolDeleted: deleteSchool,
+        },
+      });
     }
 
     await this.prisma.$transaction([
       this.prisma.refreshToken.deleteMany({ where: { userId } }),
-      this.prisma.user.delete({ where: { id: userId } }),
+      deleteSchool && user.schoolId
+        ? this.prisma.school.delete({ where: { id: user.schoolId } })
+        : this.prisma.user.delete({ where: { id: userId } }),
     ]);
-
-    if (user.role === "ADMIN") {
-      await this.audit?.record({
-        actorId: user.id,
-        schoolId: user.schoolId ?? null,
-        action: "DELETE",
-        entity: "user",
-        entityId: user.id,
-        before: { name: user.name, email: user.email },
-        metadata: { source: "auth.deleteProfile", actorName: user.name, actorEmail: user.email, actorRole: user.role },
-      });
-    }
   }
 
   private async maxLoginAttempts(): Promise<number> {
