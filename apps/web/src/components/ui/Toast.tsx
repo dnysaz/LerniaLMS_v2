@@ -26,14 +26,14 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 function variantStyles(variant: ToastVariant): string {
   switch (variant) {
     case "success":
-      return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+      return "border-emerald-700 bg-emerald-600 text-white";
     case "error":
-      return "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300";
+      return "border-red-700 bg-red-600 text-white";
     case "warning":
-      return "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300";
+      return "border-amber-600 bg-amber-400 text-amber-950";
     case "info":
     default:
-      return "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300";
+      return "border-blue-700 bg-blue-600 text-white";
   }
 }
 
@@ -51,17 +51,17 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: strin
       role="status"
       aria-live="polite"
       className={[
-        "pointer-events-auto w-[min(92vw,380px)] rounded-xl border px-4 py-3 shadow-lg backdrop-blur-sm transition-all duration-200",
+        "pointer-events-auto w-[min(92vw,380px)] rounded-xl border px-4 py-3 shadow-xl transition-all duration-200",
         variantStyles(item.variant),
         visible ? "translate-x-0 opacity-100" : "translate-x-3 opacity-0",
       ].join(" ")}
     >
       <div className="flex items-start gap-3">
-        <p className="flex-1 text-sm leading-5">{item.message}</p>
+        <p className="flex-1 text-sm font-medium leading-5">{item.message}</p>
         <button
           type="button"
           onClick={() => onDismiss(item.id)}
-          className="shrink-0 rounded-md px-1.5 py-0.5 text-xs opacity-70 hover:opacity-100"
+          className="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold opacity-80 hover:bg-black/10 hover:opacity-100"
           aria-label={t("dismissNotification")}
         >
           ×
@@ -107,9 +107,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     () => ({
       push,
       success: (m, d) => push(m, "success", d),
-      error: (m, d) => push(m, "error", d ?? 7000),
+      error: (m, d) => push(m, "error", d),
       info: (m, d) => push(m, "info", d),
-      warning: (m, d) => push(m, "warning", d ?? 6000),
+      warning: (m, d) => push(m, "warning", d),
       dismiss,
     }),
     [push, dismiss],
