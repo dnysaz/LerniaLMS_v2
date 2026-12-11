@@ -188,7 +188,7 @@ function ShellContent({
               />
             ) : null}
             {showBrandName ? (
-              <span className="truncate text-sm font-bold leading-tight">
+              <span className="f line-clamp-2 min-w-0 text-[15px] font-extrabold leading-[1.2] tracking-[-0.015em] text-ink">
                 {brandName}
               </span>
             ) : null}
