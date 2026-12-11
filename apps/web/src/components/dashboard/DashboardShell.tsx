@@ -62,9 +62,11 @@ function ShellContent({
   const brandName = branding.schoolName || "LerniaLMS";
   const brandLogo =
     branding.logoUrl || "https://cdn.lernialms.com/lernia-logo/1.png";
-  // The school admin chooses what the sidebar shows as its brand.
+  // The school admin chooses what the sidebar shows as its brand. The
+  // platform (sys admin) sidebar has no school, so it stays logo only.
   const showBrandLogo = branding.brandDisplay !== "name";
-  const showBrandName = branding.brandDisplay !== "logo";
+  const showBrandName =
+    role !== "SUPERADMIN" && branding.brandDisplay !== "logo";
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
