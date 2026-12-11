@@ -1878,9 +1878,10 @@ export function SysAdminHealthPage() {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const load = async () => {
       try {
+        const offset = Math.max(0, visitorsShown - 50);
         const [snap, vis] = await Promise.all([
           analyticsApi.systemHealth(token),
-          analyticsApi.visitors(token, { limit: visitorsShown, offset: 0 }).catch(() => ({ items: [] as VisitorTrace[], total: 0, hasMore: false, limit: visitorsShown, offset: 0 })),
+          analyticsApi.visitors(token, { limit: visitorsShown, offset: offset }).catch(() => ({ items: [] as VisitorTrace[], total: 0, hasMore: false, limit: visitorsShown, offset: offset })),
         ]);
         if (cancelled) return;
         setSys(snap);
