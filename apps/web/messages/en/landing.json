@@ -48,8 +48,8 @@
         "title": "Students"
       },
       "viewPlans": {
-      "applyCode": "Apply code",
-      "backToPlans": "Back to plans",
+        "applyCode": "Apply code",
+        "backToPlans": "Back to plans",
         "title": "View plans",
         "description": "See all available plans"
       },
@@ -1552,5 +1552,13 @@
     },
     "submit": "Submit request",
     "submitting": "Submitting…"
-  }
+  },
+  "maintenanceMode": "Maintenance mode",
+  "maintenanceEnabled": "Enabled",
+  "maintenanceDisabled": "Disabled",
+  "maintenanceHoldAPIs": "All APIs on this server are temporarily on hold.",
+  "maintenanceModalTitle": "Site under maintenance",
+  "maintenanceModalDescription": "The system is currently under maintenance mode. Please try again later.",
+  "settingsSaved": "Settings saved",
+  "close": "Close"
 }

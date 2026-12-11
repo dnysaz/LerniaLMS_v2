@@ -1725,5 +1725,15 @@
     "adminLimitLabel": "Admin accounts",
     "adminLimitValue": "{used} / {limit} admins",
     "adminLimitHint": "Number of admin accounts allowed by your current plan."
+  },
+  "dashboard": {
+    "require2faForSuperadmin": "Require 2FA for superadmin",
+    "maintenanceMode": "Maintenance mode",
+    "maintenanceEnabled": "Enabled",
+    "maintenanceDisabled": "Disabled",
+    "maintenanceHoldAPIs": "All APIs on this server are temporarily on hold.",
+    "maintenanceModalTitle": "Site under maintenance",
+    "maintenanceModalDescription": "The system is currently under maintenance mode. Please try again later.",
+    "settingsSaved": "Settings saved"
   }
 }

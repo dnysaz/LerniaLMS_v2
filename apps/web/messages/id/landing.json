@@ -48,8 +48,8 @@
         "title": "Siswa"
       },
       "viewPlans": {
-      "applyCode": "Terapkan kode",
-      "backToPlans": "Kembali ke paket",
+        "applyCode": "Terapkan kode",
+        "backToPlans": "Kembali ke paket",
         "title": "Lihat paket",
         "description": "Lihat semua paket yang tersedia"
       },
@@ -1552,5 +1552,13 @@
     },
     "submit": "Kirim permintaan",
     "submitting": "Mengirim…"
-  }
+  },
+  "maintenanceMode": "Modus pemeliharaan",
+  "maintenanceEnabled": "Aktif",
+  "maintenanceDisabled": "Nonaktif",
+  "maintenanceHoldAPIs": "Semua API di server ini sedang dipaus sementara.",
+  "maintenanceModalTitle": "Situs dalam perawatan",
+  "maintenanceModalDescription": "Sistem saat ini sedang dalam modus pemeliharaan. Silakan coba lagi nanti.",
+  "settingsSaved": "Pengaturan disimpan",
+  "close": "Tutup"
 }

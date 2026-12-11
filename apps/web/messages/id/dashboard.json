@@ -1725,5 +1725,15 @@
     "adminLimitLabel": "Akun admin",
     "adminLimitValue": "{used} / {limit} admin",
     "adminLimitHint": "Jumlah akun admin yang diizinkan oleh paket saat ini."
+  },
+  "dashboard": {
+    "require2faForSuperadmin": "Perlukan 2FA untuk Superadmin",
+    "maintenanceMode": "Modus pemeliharaan",
+    "maintenanceEnabled": "Aktif",
+    "maintenanceDisabled": "Nonaktif",
+    "maintenanceHoldAPIs": "Semua API di server ini sedang dipaus sementara.",
+    "maintenanceModalTitle": "Situs dalam perawatan",
+    "maintenanceModalDescription": "Sistem saat ini sedang dalam modus pemeliharaan. Silakan coba lagi nanti.",
+    "settingsSaved": "Pengaturan disimpan"
   }
 }

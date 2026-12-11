@@ -2437,6 +2437,7 @@ const SETTING_DEFAULTS: Record<string, string> = {
   transactionalEmail: "true",
   paymentNotifications: "true",
   newsletter: "false",
+  maintenanceMode: "false",
 };
 
 export function SysAdminSettingsPage() {
@@ -2567,10 +2568,10 @@ export function SysAdminSettingsPage() {
           }
         />
         <ToggleRow
-          label={t("newsletter")}
-          description={t("sendTheMonthlyNewsletter")}
-          checked={valueOf("newsletter") === "true"}
-          onChange={(e: any) => setValue("newsletter", String(e.target.checked))}
+          label={t("maintenanceMode")}
+          description={t("maintenanceHoldAPIs")}
+          checked={valueOf("maintenanceMode") === "true"}
+          onChange={(e: any) => setValue("maintenanceMode", String(e.target.checked))}
         />
       </SectionCard>
     </RoleDashboardPage>
