@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { useState, useEffect } from "react";
 
 import { Cta } from "@/components/landing/Cta";
-import { useAuth } from "@/lib/auth";
-import { settingsApi } from "@/lib/api";
 import { Faq } from "@/components/landing/Faq";
 import { Features } from "@/components/landing/Features";
 import { Footer } from "@/components/landing/Footer";
 import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { LandingEffects } from "@/components/landing/LandingEffects";
+import { MaintenanceGate } from "@/components/landing/MaintenanceGate";
 import { Pricing } from "@/components/landing/Pricing";
 import { Quote } from "@/components/landing/Quote";
 import { Roles } from "@/components/landing/Roles";
@@ -42,42 +40,7 @@ async function fetchSchoolMeta(slug: string): Promise<MetaSchool | null> {
 }
 
 async function HomePage() {
-  const t = await getTranslations("landing.home")
-  const { accessToken: token } = useAuth();
-  const [maintenance, setMaintenance] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (!token) return;
-    settingsApi
-      .listPlatform(token)
-      .then((res: any) => {
-        const items = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
-        const val = items.find((s: any) => s.key === "maintenanceMode");
-        setMaintenance(val ? val.value === "true" : null);
-      })
-      .catch(() => setMaintenance(null));
-  }, [token]);
-
-  if (maintenance === true) {
-    return (
-      <div
-        className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/60"
-      >
-        <div className="relative flex w-full max-w-2xl flex-col items-center gap-6 bg-white rounded-2xl p-8 shadow-2xl">
-          <h2 className="text-2xl font-bold text-ink">{t("maintenanceModalTitle")}</h2>
-          <p className="text-base text-mute">{t("maintenanceModalDescription")}</p>
-          <p className="text-sm text-mute">{t("maintenanceHoldAPIs")}</p>
-          <button
-            type="button"
-            onClick={() => setMaintenance(false)}
-            className="mt-4 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink"
-          >
-            {t("close")}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const t = await getTranslations("landing.home");
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -116,6 +79,7 @@ async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      <MaintenanceGate />
       <LandingEffects />
       <Header />
       <main>
