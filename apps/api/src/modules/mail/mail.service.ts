@@ -1,6 +1,8 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, Optional } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { BrevoClient } from "@getbrevo/brevo";
+
+import { PlatformConfigService } from "../settings/platform-config.service.js";
 
 export type EmailDeliveryStatus = {
   configured: boolean;
@@ -88,7 +90,10 @@ export class MailService {
   private readonly webUrl: string;
   private lastError: string | null = null;
 
-  constructor(private readonly config: ConfigService) {
+  constructor(
+    private readonly config: ConfigService,
+    @Optional() private readonly platform?: PlatformConfigService,
+  ) {
     const apiKey = this.config.get<string>("BREVO_API_KEY")?.trim() ?? "";
     const senderEmail =
       this.config.get<string>("BREVO_SENDER_EMAIL")?.trim() ||
@@ -256,10 +261,14 @@ export class MailService {
     input: ContactMessageEmail,
   ): Promise<MailDeliveryResult> {
     const configuredInbox =
+      (await this.platform?.get("adminAlertEmail", ""))?.trim() ?? "";
+    const envInbox =
       this.config.get<string>("CONTACT_INBOX_EMAIL")?.trim() ?? "";
     const inbox = isEmail(configuredInbox)
       ? configuredInbox
-      : "lernialms@gmail.com";
+      : isEmail(envInbox)
+        ? envInbox
+        : "lernialms@gmail.com";
 
     return this.send({
       to: inbox,
@@ -295,9 +304,13 @@ export class MailService {
       };
     }
 
+    const configuredName = (await this.platform?.get("emailSenderName", ""))?.trim();
+
     try {
       await this.client.transactionalEmails.sendTransacEmail({
-        sender: this.sender,
+        sender: configuredName
+          ? { ...this.sender, name: configuredName }
+          : this.sender,
         to: [{ email: message.to }],
         subject: cleanHeader(message.subject),
         htmlContent: message.htmlContent,

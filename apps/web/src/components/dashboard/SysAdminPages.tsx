@@ -2439,28 +2439,15 @@ const SETTING_DEFAULTS: Record<string, string> = {
   maintenanceMessage: "",
   maintenanceEta: "",
   // Security
-  require2fa: "true",
-  enforceStrongPassword: "true",
+  enforceStrongPassword: "false",
   sessionTimeoutMinutes: "30",
   maxLoginAttempts: "5",
   apiRateLimit: "true",
   auditLog: "true",
+  allowSelfRegistration: "true",
   // Email & notifications
-  transactionalEmail: "true",
-  paymentNotifications: "true",
-  newsletter: "false",
   adminAlertEmail: "",
   emailSenderName: "LerniaLMS",
-  // Enrollment & academics
-  allowSelfRegistration: "true",
-  autoApproveEnrollments: "false",
-  trialPeriodDays: "14",
-  academicYearStart: "",
-  passingGrade: "75",
-  // Commerce
-  defaultCurrency: "IDR",
-  taxPercent: "11",
-  invoicePrefix: "INV",
 };
 
 export function SysAdminSettingsPage() {
@@ -2576,6 +2563,14 @@ export function SysAdminSettingsPage() {
             onChange={(e: any) => setValue("defaultLanguage", e.target.value)}
           />
         </div>
+        <div className="mt-4">
+          <ToggleRow
+            label={t("allowSelfRegistration")}
+            description={t("allowSelfRegistrationHint")}
+            checked={valueOf("allowSelfRegistration") === "true"}
+            onChange={toggleWith("allowSelfRegistration")}
+          />
+        </div>
       </SectionCard>
 
       <SectionCard
@@ -2619,12 +2614,6 @@ export function SysAdminSettingsPage() {
 
       <SectionCard title={t("security")} description={t("securityDescription")}>
         <div className="grid gap-4">
-          <ToggleRow
-            label={t("require2faForSuperadmin")}
-            description={t("enableTwoFactorAuthentication")}
-            checked={valueOf("require2fa") === "true"}
-            onChange={toggleWith("require2fa")}
-          />
           <ToggleRow
             label={t("enforceStrongPassword")}
             description={t("enforceStrongPasswordHint")}
@@ -2672,24 +2661,6 @@ export function SysAdminSettingsPage() {
       >
         <div className="grid gap-4">
           <EmailDeliveryBanner />
-          <ToggleRow
-            label={t("transactionalEmailPreference")}
-            description={t("savedPreferenceForPlatformAccountEmails")}
-            checked={valueOf("transactionalEmail") === "true"}
-            onChange={toggleWith("transactionalEmail")}
-          />
-          <ToggleRow
-            label={t("paymentNotifications")}
-            description={t("sendPaymentConfirmationToTheSchool")}
-            checked={valueOf("paymentNotifications") === "true"}
-            onChange={toggleWith("paymentNotifications")}
-          />
-          <ToggleRow
-            label={t("newsletter")}
-            description={t("sendTheMonthlyNewsletter")}
-            checked={valueOf("newsletter") === "true"}
-            onChange={toggleWith("newsletter")}
-          />
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               label={t("adminAlertEmail")}
@@ -2708,85 +2679,6 @@ export function SysAdminSettingsPage() {
         </div>
       </SectionCard>
 
-      <SectionCard
-        title={t("enrollmentSection")}
-        description={t("enrollmentDescription")}
-      >
-        <div className="grid gap-4">
-          <ToggleRow
-            label={t("allowSelfRegistration")}
-            description={t("allowSelfRegistrationHint")}
-            checked={valueOf("allowSelfRegistration") === "true"}
-            onChange={toggleWith("allowSelfRegistration")}
-          />
-          <ToggleRow
-            label={t("autoApproveEnrollments")}
-            description={t("autoApproveEnrollmentsHint")}
-            checked={valueOf("autoApproveEnrollments") === "true"}
-            onChange={toggleWith("autoApproveEnrollments")}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              label={t("trialPeriodDays")}
-              hint={t("trialPeriodDaysHint")}
-              type="number"
-              min={0}
-              max={90}
-              value={valueOf("trialPeriodDays")}
-              onChange={(e: any) => setValue("trialPeriodDays", e.target.value)}
-            />
-            <FormField
-              label={t("passingGrade")}
-              hint={t("passingGradeHint")}
-              type="number"
-              min={0}
-              max={100}
-              value={valueOf("passingGrade")}
-              onChange={(e: any) => setValue("passingGrade", e.target.value)}
-            />
-            <FormField
-              label={t("academicYearStart")}
-              hint={t("academicYearStartHint")}
-              type="date"
-              value={valueOf("academicYearStart")}
-              onChange={(e: any) => setValue("academicYearStart", e.target.value)}
-            />
-          </div>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title={t("commerceSection")}
-        description={t("commerceDescription")}
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormSelect
-            label={t("defaultCurrency")}
-            options={[
-              { value: "IDR", label: t("currencyIdr") },
-              { value: "USD", label: t("currencyUsd") },
-            ]}
-            value={valueOf("defaultCurrency")}
-            onChange={(e: any) => setValue("defaultCurrency", e.target.value)}
-          />
-          <FormField
-            label={t("taxPercent")}
-            hint={t("taxPercentHint")}
-            type="number"
-            min={0}
-            max={100}
-            step="0.1"
-            value={valueOf("taxPercent")}
-            onChange={(e: any) => setValue("taxPercent", e.target.value)}
-          />
-          <FormField
-            label={t("invoicePrefix")}
-            hint={t("invoicePrefixHint")}
-            value={valueOf("invoicePrefix")}
-            onChange={(e: any) => setValue("invoicePrefix", e.target.value)}
-          />
-        </div>
-      </SectionCard>
     </RoleDashboardPage>
   );
 }

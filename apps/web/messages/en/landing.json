@@ -1557,6 +1557,9 @@
   "maintenanceModalTitle": "The site is under maintenance",
   "maintenanceModalDescription": "LerniaLMS is being updated and maintained right now. Most features may still open, but you can expect slow responses or disrupted usage during this period.",
   "maintenanceModalEtaLabel": "Estimated finish",
-  "maintenanceModalNote": "Please wait until maintenance is finished. The platform returns to normal automatically once the superadmin turns maintenance mode off.",
+  "maintenanceModalNote": "You can keep using LerniaLMS while we work, but some pages may load slowly or behave unexpectedly. If something looks broken, it is best to wait until maintenance is finished.",
+  "maintenanceModalDismiss": "I understand, continue",
+  "maintenanceModalClose": "Close the notice",
+  "maintenanceModalContact": "Contact support",
   "close": "Close"
 }

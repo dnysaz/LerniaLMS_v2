@@ -4,12 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Icon } from "@/components/ui/Icon";
-
-const socials = [
-  { label: "Instagram", href: "https://instagram.com/lernialms", kind: "instagram" },
-  { label: "TikTok", href: "https://tiktok.com/@lernialms", kind: "tiktok" },
-  { label: "Email", href: "mailto:hello@lernialms.com", kind: "email" },
-];
+import { usePlatformSettings } from "@/lib/usePlatformSettings";
 
 const columns = [
   {
@@ -56,6 +51,15 @@ const columns = [
 
 export function Footer() {
   const t = useTranslations("landing.footer");
+  const platform = usePlatformSettings();
+  const supportEmail = platform.supportEmail || "hello@lernialms.com";
+  const supportPhone = platform.supportPhone?.trim();
+  const platformName = platform.platformName || "LerniaLMS";
+  const socials = [
+    { label: "Instagram", href: "https://instagram.com/lernialms", kind: "instagram" },
+    { label: "TikTok", href: "https://tiktok.com/@lernialms", kind: "tiktok" },
+    { label: "Email", href: `mailto:${supportEmail}`, kind: "email" },
+  ];
 
   return (
     <footer className="relative mt-10 bg-[#0b1020] text-slate-200">
@@ -68,7 +72,7 @@ export function Footer() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://cdn.lernialms.com/lernia-logo/2.png"
-                alt="LerniaLMS"
+                alt={platformName}
                 className="h-11 w-auto max-w-[220px] object-contain"
               />
             </Link>
@@ -108,12 +112,15 @@ export function Footer() {
               <p className="mt-1 text-slate-400">
                 {t("emailUs")}{" "}
                 <a
-                  href="mailto:hello@lernialms.com"
+                  href={`mailto:${supportEmail}`}
                   className="font-semibold text-brand hover:underline"
                 >
-                  hello@lernialms.com
+                  {supportEmail}
                 </a>
                 .
+                {supportPhone ? (
+                  <span className="mt-1 block text-slate-500">{supportPhone}</span>
+                ) : null}
               </p>
             </div>
           </div>

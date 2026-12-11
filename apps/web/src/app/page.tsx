@@ -10,6 +10,7 @@ import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { LandingEffects } from "@/components/landing/LandingEffects";
 import { MaintenanceGate } from "@/components/landing/MaintenanceGate";
+import { getPublicPlatformSettings } from "@/lib/platformSettings";
 import { Pricing } from "@/components/landing/Pricing";
 import { Quote } from "@/components/landing/Quote";
 import { Roles } from "@/components/landing/Roles";
@@ -40,35 +41,43 @@ async function fetchSchoolMeta(slug: string): Promise<MetaSchool | null> {
 }
 
 async function HomePage() {
-  const t = await getTranslations("landing.home");
+  const [t, platform] = await Promise.all([
+    getTranslations("landing.home"),
+    getPublicPlatformSettings(),
+  ]);
+
+  // Branding comes from platform settings so the superadmin can rename the
+  // product without a deploy.
+  const platformName = platform.platformName || "LerniaLMS";
+  const siteUrl = (platform.webUrl || "https://lernialms.com").replace(/\/$/, "");
 
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://lernialms.com/#organization",
-        name: "LerniaLMS",
-        url: "https://lernialms.com",
-        logo: "https://lernialms.com/logo512.png",
+        "@id": `${siteUrl}/#organization`,
+        name: platformName,
+        url: siteUrl,
+        logo: `${siteUrl}/logo512.png`,
       },
       {
         "@type": "WebSite",
-        "@id": "https://lernialms.com/#website",
-        name: "LerniaLMS",
-        url: "https://lernialms.com",
+        "@id": `${siteUrl}/#website`,
+        name: platformName,
+        url: siteUrl,
         inLanguage: ["id", "en"],
-        publisher: { "@id": "https://lernialms.com/#organization" },
+        publisher: { "@id": `${siteUrl}/#organization` },
       },
       {
         "@type": "SoftwareApplication",
-        name: "LerniaLMS",
-        url: "https://lernialms.com",
+        name: platformName,
+        url: siteUrl,
         applicationCategory: "EducationalApplication",
         operatingSystem: "Web",
         description: t("meta.description"),
         offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
-        publisher: { "@id": "https://lernialms.com/#organization" },
+        publisher: { "@id": `${siteUrl}/#organization` },
       },
     ],
   };

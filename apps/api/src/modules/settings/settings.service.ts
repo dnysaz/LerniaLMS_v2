@@ -8,12 +8,14 @@ import type { AuthenticatedUser } from "../../common/types/authenticated-user.js
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { UpsertSettingDto } from "./dto/upsert-setting.dto.js";
+import { PlatformConfigService } from "./platform-config.service.js";
 
 @Injectable()
 export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly platformConfig: PlatformConfigService,
   ) {}
 
   async list(actor: AuthenticatedUser) {
@@ -145,10 +147,15 @@ export class SettingsService {
       throw new ForbiddenException("Only superadmin can manage platform settings");
     }
 
-    return this.prisma.platformSetting.upsert({
+    const setting = await this.prisma.platformSetting.upsert({
       where: { key: dto.key },
       update: { value: dto.value },
       create: { key: dto.key, value: dto.value },
     });
+
+    // Runtime consumers cache these values, so drop the cache immediately.
+    this.platformConfig.invalidate();
+
+    return setting;
   }
 }

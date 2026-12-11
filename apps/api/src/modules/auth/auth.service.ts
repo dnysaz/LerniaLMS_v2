@@ -29,6 +29,7 @@ import {
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import { MailService } from "../mail/mail.service.js";
+import { PlatformConfigService } from "../settings/platform-config.service.js";
 import { toUserProfile, type UserWithSchool } from "./auth.mapper.js";
 import type { ChangePasswordDto } from "./dto/change-password.dto.js";
 import type { LoginDto } from "./dto/login.dto.js";
@@ -66,12 +67,22 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly mail: MailService,
     @Optional() private readonly audit?: AuditService,
+    @Optional() private readonly platform?: PlatformConfigService,
   ) {}
 
   async register(
     dto: RegisterDto,
     meta: SessionMeta,
   ): Promise<RegisteredSession> {
+    if (
+      this.platform &&
+      !(await this.platform.getBoolean("allowSelfRegistration", true))
+    ) {
+      throw new ForbiddenException(
+        "New school registration is currently closed. Please contact support.",
+      );
+    }
+
     const email = dto.email.trim().toLowerCase();
 
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -207,8 +218,9 @@ export class AuthService {
       // Track failed login attempt
       await this.recordFailedLogin(user.id, user.failedLoginAttempts);
       const nextAttempts = user.failedLoginAttempts + 1;
+      const threshold = await this.maxLoginAttempts();
       this.logger.warn(
-        `login_failed reason=bad_password attempts=${nextAttempts} locked=${nextAttempts >= MAX_FAILED_ATTEMPTS}`,
+        `login_failed reason=bad_password attempts=${nextAttempts} locked=${nextAttempts >= threshold}`,
       );
       throw new UnauthorizedException("Invalid email or password");
     }
@@ -289,7 +301,7 @@ export class AuthService {
     };
 
     // Lock account if max attempts reached
-    if (newAttempts >= MAX_FAILED_ATTEMPTS) {
+    if (newAttempts >= (await this.maxLoginAttempts())) {
       updateData.lockedUntil = new Date(now.getTime() + LOCKOUT_DURATION_MS);
     }
 
@@ -754,6 +766,22 @@ export class AuthService {
     }
   }
 
+  private async maxLoginAttempts(): Promise<number> {
+    const value = await this.platform?.getNumber("maxLoginAttempts", MAX_FAILED_ATTEMPTS);
+    return Math.min(Math.max(value ?? MAX_FAILED_ATTEMPTS, 3), 20);
+  }
+
+  /** Access-token lifetime, driven by the platform session timeout setting. */
+  private async accessTokenTtlSeconds(): Promise<number> {
+    const fallbackMinutes =
+      this.config.get<number>("JWT_ACCESS_TTL_SECONDS") ?? 15 * 60;
+    const minutes = await this.platform?.getNumber(
+      "sessionTimeoutMinutes",
+      Math.round(fallbackMinutes / 60),
+    );
+    return Math.min(Math.max((minutes ?? 15) * 60, 60), 480 * 60);
+  }
+
   private async assertPasswordStrength(password: string, email?: string): Promise<void> {
     const hasLetter = /[A-Za-z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
@@ -763,6 +791,17 @@ export class AuthService {
     if (!hasLetter || !hasNumber) {
       throw new BadRequestException(
         "Password must contain at least one letter and one number.",
+      );
+    }
+
+    // Optional hardening: mixed case on top of the baseline letter + number
+    // rule (the DTOs already require 10 characters everywhere).
+    const strict =
+      this.platform !== undefined &&
+      (await this.platform.getBoolean("enforceStrongPassword", false));
+    if (strict && !(/[a-z]/.test(password) && /[A-Z]/.test(password))) {
+      throw new BadRequestException(
+        "Password must contain both uppercase and lowercase letters.",
       );
     }
 
@@ -874,7 +913,9 @@ export class AuthService {
       schoolId: user.schoolId,
     };
 
-    const accessToken = await this.jwt.signAsync(payload);
+    const accessToken = await this.jwt.signAsync(payload, {
+      expiresIn: await this.accessTokenTtlSeconds(),
+    });
     const { rawToken, maxAgeMs } = await this.createRefreshToken(
       user.id,
       meta,

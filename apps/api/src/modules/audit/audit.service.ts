@@ -1,7 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { PlatformConfigService } from "../settings/platform-config.service.js";
 
 export type AuditActionValue =
   | "CREATE"
@@ -22,9 +23,21 @@ export type AuditLogInput = {
 
 @Injectable()
 export class AuditService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly platform?: PlatformConfigService,
+  ) {}
 
   async record(input: AuditLogInput): Promise<void> {
+    // Auditing is on by default; the superadmin can switch it off from
+    // platform settings when an audit trail is not wanted.
+    if (
+      this.platform &&
+      !(await this.platform.getBoolean("auditLog", true))
+    ) {
+      return;
+    }
+
     // Snapshot the actor's identity into metadata so the log stays readable
     // (and filterable by role) even after the actor account is deleted.
     // Explicit metadata values from the caller always win.

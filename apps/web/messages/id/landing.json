@@ -1557,6 +1557,9 @@
   "maintenanceModalTitle": "Situs sedang dalam perawatan",
   "maintenanceModalDescription": "LerniaLMS sedang diperbarui dan dirawat saat ini. Sebagian besar fitur mungkin masih dapat dibuka, tetapi bisa terjadi respons lambat atau gangguan penggunaan selama periode ini.",
   "maintenanceModalEtaLabel": "Perkiraan selesai",
-  "maintenanceModalNote": "Mohon tunggu sampai perawatan selesai. Platform kembali normal secara otomatis setelah superadmin menonaktifkan mode perawatan.",
+  "maintenanceModalNote": "LerniaLMS tetap bisa Anda gunakan selama perawatan, tetapi sebagian halaman mungkin lambat atau berperilaku tidak biasa. Jika ada yang terasa rusak, sebaiknya tunggu sampai perawatan selesai.",
+  "maintenanceModalDismiss": "Saya mengerti, lanjutkan",
+  "maintenanceModalClose": "Tutup pemberitahuan",
+  "maintenanceModalContact": "Hubungi dukungan",
   "close": "Tutup"
 }

@@ -1,11 +1,12 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 import { CsrfController } from "./common/csrf.controller.js";
 import { CsrfGuard } from "./common/guards/csrf.guard.js";
+import { PlatformThrottlerGuard } from "./common/guards/platform-throttler.guard.js";
 import { JwtAuthGuard } from "./common/guards/jwt-auth.guard.js";
 import { RolesGuard } from "./common/guards/roles.guard.js";
 import { TenantGuard } from "./common/guards/tenant.guard.js";
@@ -17,6 +18,7 @@ import { SubscriptionsModule } from "./modules/subscriptions/subscriptions.modul
 import { TodosModule } from "./modules/todos/todos.module.js";
 import { PaymentsModule } from "./modules/payments/payments.module.js";
 import { AnalyticsModule } from "./modules/analytics/analytics.module.js";
+import { PlatformConfigModule } from "./modules/settings/platform-config.module.js";
 import { SettingsModule } from "./modules/settings/settings.module.js";
 import { LessonsModule } from "./modules/lessons/lessons.module.js";
 import { InvoicesModule } from "./modules/invoices/invoices.module.js";
@@ -54,6 +56,7 @@ import { ContactModule } from "./modules/contact/contact.module.js";
     HealthModule,
     AuthModule,
     AnalyticsModule,
+    PlatformConfigModule,
     SettingsModule,
     LessonsModule,
     InvoicesModule,
@@ -89,7 +92,7 @@ import { ContactModule } from "./modules/contact/contact.module.js";
     // genuine third-party webhooks should opt out with @SkipCsrf().
     CsrfGuard,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: PlatformThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: TenantGuard },
