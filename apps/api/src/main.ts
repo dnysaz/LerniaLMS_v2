@@ -48,6 +48,18 @@ async function bootstrap(): Promise<void> {
     throw new Error("CORS_ORIGINS must be configured in production.");
   }
 
+  const exactCorsOrigins = new Set(corsOrigins.filter((o) => !o.includes("*")));
+  const wildcardCorsOrigins = corsOrigins
+    .filter((o) => o.includes("*"))
+    .map((pattern) => {
+      // Support wildcard subdomain patterns like https://*.lernialms.com.
+      // Escape regex metacharacters, then allow one DNS label where '*' appears.
+      const escaped = pattern
+        .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/\*/g, "[a-z0-9](?:[a-z0-9-]*[a-z0-9])?");
+      return new RegExp(`^${escaped}$`, "i");
+    });
+
   app.setGlobalPrefix("v1");
   app.use(requestLogger);
   app.use(cookieParser());
@@ -80,7 +92,18 @@ async function bootstrap(): Promise<void> {
     }),
   );
   app.enableCors({
-    origin: corsOrigins,
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      // Allow non-browser/server-to-server requests with no Origin header.
+      if (!origin) return callback(null, true);
+      if (exactCorsOrigins.has(origin)) return callback(null, true);
+      if (wildcardCorsOrigins.some((re) => re.test(origin))) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   });
   // Only trust a single reverse-proxy hop. Deployments that expose the API
@@ -118,7 +141,8 @@ async function bootstrap(): Promise<void> {
   }
 
   const port = Number(process.env.PORT ?? 4000);
-  await app.listen(port, "0.0.0.0");
+  const host = process.env.API_HOST ?? "0.0.0.0";
+  await app.listen(port, host);
 
   console.log(`LerniaLMS API: http://localhost:${port}/v1`);
   if (!isProduction) {

@@ -30,7 +30,7 @@ describe("LessonsService tenant/ownership scoping", () => {
         delete: vi.fn(),
       },
     };
-    const service = new LessonsService(prisma as never, { record: vi.fn() } as never);
+    const service = new LessonsService(prisma as never, { notifyStudents: vi.fn() } as never, { record: vi.fn() } as never);
 
     await expect(service.remove(actor(), "l1")).rejects.toThrow(
       "You can only remove materials from courses you teach",
@@ -50,7 +50,7 @@ describe("LessonsService tenant/ownership scoping", () => {
         delete: vi.fn(),
       },
     };
-    const service = new LessonsService(prisma as never, { record: vi.fn() } as never);
+    const service = new LessonsService(prisma as never, { notifyStudents: vi.fn() } as never, { record: vi.fn() } as never);
 
     await expect(service.remove(actor({ role: "ADMIN" }), "l1")).rejects.toThrow("Access denied");
   });
