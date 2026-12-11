@@ -216,6 +216,7 @@ export class AuthController {
   @Patch("password")
   @ApiBearerAuth()
   @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 10, ttl: 300_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Change the signed-in user's password" })
   changePassword(
@@ -229,6 +230,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
   @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 5, ttl: 300_000 } })
   @ApiOperation({ summary: "Delete the signed-in user's own account" })
   async deleteMe(
     @CurrentUser() user: AuthenticatedUser,

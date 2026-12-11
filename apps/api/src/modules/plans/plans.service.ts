@@ -97,6 +97,8 @@ export class PlansService {
     if (actor.role !== "SUPERADMIN") {
       throw new ForbiddenException("Only superadmin can update plans");
     }
+    const existing = await this.prisma.plan.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) throw new NotFoundException("Plan not found");
     const updated = await this.prisma.plan.update({
       where: { id },
       data: dto,

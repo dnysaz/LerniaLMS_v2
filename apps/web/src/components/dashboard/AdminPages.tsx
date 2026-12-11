@@ -1081,7 +1081,7 @@ export function AdminSettingsPage() {
 
   async function changePasswordSubmit() {
     if (!token) return;
-    if (password.newPassword.length < 8) {
+    if (password.newPassword.length < 10) {
       toast.error(t("newPasswordMustBeAtLeast"));
       return;
     }

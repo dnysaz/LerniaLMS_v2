@@ -50,24 +50,42 @@ export class TodosService {
   }
 
   async toggle(id: string, actor: AuthenticatedUser) {
-    const existing = await this.prisma.todo.findUnique({ where: { id } });
-    if (!existing || !this.canAccess(existing, actor)) {
+    const existing = await this.findOwned(id, actor);
+    if (!existing) {
       throw new NotFoundException("Todo not found");
     }
 
     return this.prisma.todo.update({
-      where: { id },
+      where: { id: existing.id },
       data: { completed: !existing.completed },
     });
   }
 
   async remove(id: string, actor: AuthenticatedUser) {
-    const existing = await this.prisma.todo.findUnique({ where: { id } });
-    if (!existing || !this.canAccess(existing, actor)) {
+    const existing = await this.findOwned(id, actor);
+    if (!existing) {
       throw new NotFoundException("Todo not found");
     }
 
-    return this.prisma.todo.delete({ where: { id } });
+    return this.prisma.todo.delete({ where: { id: existing.id } });
+  }
+
+  private async findOwned(id: string, actor: AuthenticatedUser) {
+    return this.prisma.todo.findFirst({
+      where: this.ownerWhere(id, actor),
+    });
+  }
+
+  private ownerWhere(
+    id: string,
+    actor: AuthenticatedUser,
+  ): Prisma.TodoWhereInput {
+    if (actor.role === "SUPERADMIN") return { id };
+    return {
+      id,
+      userId: actor.id,
+      ...(actor.schoolId ? { schoolId: actor.schoolId } : {}),
+    };
   }
 
   private canAccess(

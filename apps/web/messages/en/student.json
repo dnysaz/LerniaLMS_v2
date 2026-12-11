@@ -311,7 +311,7 @@
     "fullNameIsRequired": "Full name is required.",
     "manageYourPersonalInformationAndAccount": "Manage your personal information and account security.",
     "newPassword": "New password",
-    "newPasswordMustBeAtLeast": "New password must be at least 8 characters.",
+    "newPasswordMustBeAtLeast": "New password must be at least 10 characters and include a letter and a number.",
     "notAssigned": "Not assigned",
     "parentGuardian": "Parent / guardian",
     "passwordChanged": "Password changed.",

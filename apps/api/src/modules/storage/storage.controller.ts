@@ -16,6 +16,7 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
@@ -41,6 +42,7 @@ export class StorageController {
 
   @Post("presign")
   @ApiBearerAuth()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
   @ApiOperation({
     summary: "Create a presigned PUT URL for direct file upload",
@@ -68,6 +70,7 @@ export class StorageController {
 
   @Post("verify")
   @ApiBearerAuth()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
   @ApiOperation({
     summary: "Verify that an uploaded file matches its declared type",
@@ -86,6 +89,7 @@ export class StorageController {
 
   @Post("images")
   @ApiBearerAuth()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
   @ApiOperation({ summary: "Upload a compressed image to object storage" })
   @ApiCreatedResponse({ description: "Image stored" })
@@ -110,6 +114,7 @@ export class StorageController {
 
   @Post("documents")
   @ApiBearerAuth()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Roles("ADMIN", "SUPERADMIN")
   @ApiOperation({
     summary: "Upload a small PDF via data URL (legacy)",
@@ -149,8 +154,14 @@ export class StorageController {
     @Query("sig") sig: string | undefined,
     @Res() response: Response,
   ) {
-    if (!key) {
+    if (!key || key.length > 512) {
       throw new NotFoundException("File key is required");
+    }
+    if (expires && !/^[0-9]+$/.test(expires)) {
+      throw new ForbiddenException("Invalid or expired document link");
+    }
+    if (sig && !/^[A-Za-z0-9_-]+$/.test(sig)) {
+      throw new ForbiddenException("Invalid or expired document link");
     }
 
     // Validate key to prevent path traversal and ensure safe pattern

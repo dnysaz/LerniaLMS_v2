@@ -89,8 +89,13 @@ async function request<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  // Use provided CSRF token, otherwise fall back to stored token
-  const csrfToUse = providedCsrfToken || csrfToken;
+  // Use provided CSRF token, otherwise fall back to stored token. For unsafe
+  // methods we auto-fetch one so global API CSRF protection does not break
+  // authenticated calls made before a page explicitly primed the token.
+  let csrfToUse = providedCsrfToken || csrfToken;
+  if (!csrfToUse && !["GET", "HEAD", "OPTIONS"].includes(method) && path !== "/csrf/token") {
+    csrfToUse = (await ensureCsrfToken()) ?? null;
+  }
 
   if (csrfToUse) {
     headers["X-CSRF-Token"] = csrfToUse;
@@ -182,16 +187,27 @@ export function clearCsrfToken(): void {
  * yet. Public auth forms (forgot/reset/verify) can run before the provider
  * has fetched the token.
  */
+let csrfTokenPromise: Promise<string | undefined> | null = null;
+
 export async function ensureCsrfToken(): Promise<string | undefined> {
   if (csrfToken) {
     return csrfToken;
   }
-
-  try {
-    return (await getCsrfToken()) ?? undefined;
-  } catch {
-    return undefined;
+  if (csrfTokenPromise) {
+    return csrfTokenPromise;
   }
+
+  csrfTokenPromise = (async () => {
+    try {
+      return (await getCsrfToken()) ?? undefined;
+    } catch {
+      return undefined;
+    } finally {
+      csrfTokenPromise = null;
+    }
+  })();
+
+  return csrfTokenPromise;
 }
 
 // Export all original API modules
@@ -344,10 +360,12 @@ export type ContactInput = {
 };
 
 export const contactApi = {
-  send(input: ContactInput) {
+  async send(input: ContactInput) {
+    const csrf = await ensureCsrfToken();
     return request<{ sent: boolean }>("/contact", {
       method: "POST",
       body: input,
+      csrfToken: csrf,
     });
   },
 };

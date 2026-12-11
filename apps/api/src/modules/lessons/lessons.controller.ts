@@ -19,6 +19,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateLessonDto } from "./dto/create-lesson.dto.js";
+import { QueryLessonsDto } from "./dto/query-lessons.dto.js";
 import { LessonsService } from "./lessons.service.js";
 
 @ApiTags("lessons")
@@ -30,8 +31,8 @@ export class LessonsController {
   @Get()
   @Roles("ADMIN", "TEACHER", "STUDENT", "SUPERADMIN")
   @ApiOperation({ summary: "List lessons" })
-  list(@CurrentUser() actor: AuthenticatedUser, @Query("courseId") courseId?: string) {
-    return this.lessons.list(actor, courseId);
+  list(@CurrentUser() actor: AuthenticatedUser, @Query() query: QueryLessonsDto) {
+    return this.lessons.list(actor, query.courseId);
   }
 
   @Post()

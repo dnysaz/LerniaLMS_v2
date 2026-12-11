@@ -20,6 +20,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateSubmissionDto } from "./dto/create-submission.dto.js";
+import { QuerySubmissionsDto } from "./dto/query-submissions.dto.js";
 import { SubmissionsService } from "./submissions.service.js";
 
 @ApiTags("submissions")
@@ -33,11 +34,13 @@ export class SubmissionsController {
   @ApiOperation({ summary: "List submissions" })
   list(
     @CurrentUser() actor: AuthenticatedUser,
-    @Query("quizId") quizId?: string,
-    @Query("assignmentId") assignmentId?: string,
-    @Query("studentId") studentId?: string,
+    @Query() query: QuerySubmissionsDto,
   ) {
-    return this.submissions.list(actor, { quizId, assignmentId, studentId });
+    return this.submissions.list(actor, {
+      quizId: query.quizId,
+      assignmentId: query.assignmentId,
+      studentId: query.studentId,
+    });
   }
 
   @Post()

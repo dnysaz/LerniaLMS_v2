@@ -84,12 +84,16 @@ import { ContactModule } from "./modules/contact/contact.module.js";
   ],
   controllers: [CsrfController],
   providers: [
+    // Request-scoped guard dependency (CsrfGuard reads Reflector) plus global
+    // enforcement below. Mutating routes are CSRF-protected by default; only
+    // genuine third-party webhooks should opt out with @SkipCsrf().
     CsrfGuard,
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: TenantGuard },
+    { provide: APP_GUARD, useClass: CsrfGuard },
   ],
 })
 export class AppModule {}

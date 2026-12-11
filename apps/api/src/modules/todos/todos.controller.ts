@@ -14,6 +14,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateTodoDto } from "./dto/create-todo.dto.js";
+import { QueryTodosDto } from "./dto/query-todos.dto.js";
 import { TodosService } from "./todos.service.js";
 
 @ApiTags("todos")
@@ -26,9 +27,9 @@ export class TodosController {
   @Get()
   list(
     @CurrentUser() actor: AuthenticatedUser,
-    @Query("schoolId") schoolId?: string,
+    @Query() query: QueryTodosDto,
   ) {
-    return this.todos.list(actor, schoolId);
+    return this.todos.list(actor, query.schoolId);
   }
 
   @Post()

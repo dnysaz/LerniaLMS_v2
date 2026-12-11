@@ -22,6 +22,7 @@ import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateClassDto } from "./dto/create-class.dto.js";
 import { QueryClassesDto } from "./dto/query-classes.dto.js";
+import { QueryClassDayDto } from "./dto/query-class-day.dto.js";
 import { SetClassCourseDto } from "./dto/set-class-course.dto.js";
 import { UpdateClassDto } from "./dto/update-class.dto.js";
 import { ClassesService } from "./classes.service.js";
@@ -45,9 +46,9 @@ export class ClassesController {
   day(
     @CurrentUser() actor: AuthenticatedUser,
     @Param("id") id: string,
-    @Query("date") date?: string,
+    @Query() query: QueryClassDayDto,
   ) {
-    return this.classes.day(actor, id, date);
+    return this.classes.day(actor, id, query.date);
   }
 
   @Put(":id/courses")

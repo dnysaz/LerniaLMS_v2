@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, Query } from "@nestjs/common";
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
@@ -15,6 +16,7 @@ export class ReportsController {
   constructor(private readonly reports: ReportsService) {}
 
   @Get("teacher-recap")
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Roles("TEACHER", "ADMIN", "SUPERADMIN")
   @ApiOperation({ summary: "Build a recap of student results for a teacher" })
   @ApiOkResponse({ description: "Per-assignment, per-week, and final recap" })
@@ -26,6 +28,7 @@ export class ReportsController {
   }
 
   @Post("teacher-recap/send")
+  @Throttle({ default: { limit: 10, ttl: 300_000 } })
   @Roles("TEACHER")
   @ApiOperation({ summary: "Send a teacher recap to the school admin" })
   sendTeacherRecap(

@@ -160,9 +160,25 @@ export class StorageService {
       );
     }
 
-    const folder = input.folder && /^[a-z0-9-]{1,32}$/i.test(input.folder)
-      ? input.folder
-      : "misc";
+    // Keep folders predictable and tenant-scoped; ignore arbitrary client paths.
+    const allowedFolders = new Set([
+      "misc",
+      "avatars",
+      "branding",
+      "curriculum",
+      "assignments",
+      "submissions",
+      "submissions-attachments",
+      "lessons",
+      "classes",
+      "announcements",
+      "board",
+    ]);
+    const requestedFolder =
+      input.folder && /^[a-z0-9-]{1,32}$/i.test(input.folder)
+        ? input.folder.toLowerCase()
+        : "misc";
+    const folder = allowedFolders.has(requestedFolder) ? requestedFolder : "misc";
     const category = isPdf ? "documents" : "images";
     const owner = actor.schoolId || actor.id;
     const key = `${category}/${owner}/${folder}/${Date.now()}-${randomUUID().slice(0, 8)}.${extension}`;

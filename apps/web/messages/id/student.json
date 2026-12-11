@@ -311,7 +311,7 @@
     "fullNameIsRequired": "Nama lengkap wajib diisi.",
     "manageYourPersonalInformationAndAccount": "Kelola informasi pribadi dan keamanan akun Anda.",
     "newPassword": "Kata sandi baru",
-    "newPasswordMustBeAtLeast": "Kata sandi baru minimal 8 karakter.",
+    "newPasswordMustBeAtLeast": "Kata sandi baru minimal 10 karakter dan harus berisi huruf serta angka.",
     "notAssigned": "Belum ditetapkan",
     "parentGuardian": "Orang tua / wali",
     "passwordChanged": "Kata sandi berhasil diubah.",

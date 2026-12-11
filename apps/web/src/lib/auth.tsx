@@ -11,10 +11,9 @@ import {
   type ReactNode,
 } from "react";
 
-import { authApi, ensureCsrfToken, getStoredCsrfToken, clearCsrfToken, type RegisterInput } from "./api";
+import { authApi, ensureCsrfToken, getStoredCsrfToken, type RegisterInput } from "./api";
 import { redirectAfterAuth } from "@/lib/redirect";
 
-const CACHE_KEY = "lernia.user";
 const RESTORE_PATHS = [
   "/app",
   "/sys-admin",
@@ -55,35 +54,6 @@ function refreshSession(): Promise<AuthSession> {
 }
 
 
-function readCachedUser(): UserProfile | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const raw = window.sessionStorage.getItem(CACHE_KEY);
-    return raw ? (JSON.parse(raw) as UserProfile) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeCachedUser(user: UserProfile | null): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    if (user) {
-      window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(user));
-    } else {
-      window.sessionStorage.removeItem(CACHE_KEY);
-    }
-  } catch {
-    // sessionStorage may be blocked; ignore failures.
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -92,30 +62,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const applySession = useCallback((session: AuthSession) => {
     setAccessToken(session.accessToken);
     setUser(session.user);
-    writeCachedUser(session.user);
     setReady(true);
   }, []);
 
   const clearSession = useCallback(() => {
     setAccessToken(null);
     setUser(null);
-    writeCachedUser(null);
   }, []);
 
   useEffect(() => {
     let cancelled = false;
 
-    const cached = readCachedUser();
-    if (cached) {
-      setUser(cached);
-    }
-
     const path = window.location.pathname;
-    const needsRestore =
-      cached !== null ||
-      RESTORE_PATHS.some(
-        (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-      );
+    const needsRestore = RESTORE_PATHS.some(
+      (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+    );
 
     void (async () => {
       // Make sure the CSRF token is available before any cookie-authenticated
@@ -181,7 +142,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateUser = useCallback((nextUser: UserProfile) => {
     setUser(nextUser);
-    writeCachedUser(nextUser);
   }, []);
 
   const value = useMemo<AuthContextValue>(

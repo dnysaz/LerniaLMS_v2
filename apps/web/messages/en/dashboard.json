@@ -1367,7 +1367,7 @@
     "manageYourAdministratorAccountAndSecurity": "Manage your administrator account and security.",
     "newPassword": "New password",
     "newPasswordAndConfirmationDoNot": "New password and confirmation do not match.",
-    "newPasswordMustBeAtLeast": "New password must be at least 8 characters.",
+    "newPasswordMustBeAtLeast": "New password must be at least 10 characters and include a letter and a number.",
     "newsletter": "Newsletter",
     "password": "Password",
     "passwordUpdated": "Password updated.",

@@ -1770,7 +1770,7 @@ export function StudentProfilePage() {
 
   async function changePassword() {
     if (!token) return;
-    if (passwords.newPassword.length < 8) {
+    if (passwords.newPassword.length < 10) {
       toast.error(t("newPasswordMustBeAtLeast"));
       return;
     }

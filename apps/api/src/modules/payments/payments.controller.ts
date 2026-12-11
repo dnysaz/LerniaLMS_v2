@@ -18,6 +18,7 @@ import {
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Public } from "../../common/decorators/public.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
+import { SkipCsrf } from "../../common/decorators/skip-csrf.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { ConfirmPaymentDto } from "./dto/confirm-payment.dto.js";
 import { CreateSnapPaymentDto } from "./dto/create-snap-payment.dto.js";
@@ -42,6 +43,7 @@ export class PaymentsController {
 
   @Post("midtrans/notification")
   @Public()
+  @SkipCsrf()
   @HttpCode(200)
   @ApiOperation({ summary: "Midtrans payment notification webhook" })
   @ApiOkResponse({ description: "Notification processed" })

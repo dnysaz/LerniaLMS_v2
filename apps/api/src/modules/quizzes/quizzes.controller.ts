@@ -21,6 +21,7 @@ import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateQuizDto } from "./dto/create-quiz.dto.js";
 import { UpdateQuizDto } from "./dto/update-quiz.dto.js";
+import { QueryQuizzesDto } from "./dto/query-quizzes.dto.js";
 import { QuizzesService } from "./quizzes.service.js";
 
 @ApiTags("quizzes")
@@ -32,8 +33,8 @@ export class QuizzesController {
   @Get()
   @Roles("ADMIN", "TEACHER", "STUDENT", "SUPERADMIN")
   @ApiOperation({ summary: "List quizzes" })
-  list(@CurrentUser() actor: AuthenticatedUser, @Query("courseId") courseId?: string) {
-    return this.quizzes.list(actor, courseId);
+  list(@CurrentUser() actor: AuthenticatedUser, @Query() query: QueryQuizzesDto) {
+    return this.quizzes.list(actor, query.courseId);
   }
 
   @Get(":id")

@@ -190,15 +190,16 @@ export class NotificationsService {
   }
 
   async markRead(actor: AuthenticatedUser, id: string): Promise<NotificationSummary> {
-    const existing = await this.prisma.notification.findFirst({
+    const updated = await this.prisma.notification.updateMany({
       where: { id, recipientId: actor.id },
-    });
-    if (!existing) throw new NotFoundException("Notification not found");
-    const row = await this.prisma.notification.update({
-      where: { id },
       data: { readAt: new Date() },
+    });
+    if (updated.count === 0) throw new NotFoundException("Notification not found");
+    const row = await this.prisma.notification.findFirst({
+      where: { id, recipientId: actor.id },
       include: { actor: { select: { name: true } } },
     });
+    if (!row) throw new NotFoundException("Notification not found");
     return this.map(row);
   }
 
@@ -211,11 +212,10 @@ export class NotificationsService {
   }
 
   async remove(actor: AuthenticatedUser, id: string): Promise<{ id: string }> {
-    const existing = await this.prisma.notification.findFirst({
+    const deleted = await this.prisma.notification.deleteMany({
       where: { id, recipientId: actor.id },
     });
-    if (!existing) throw new NotFoundException("Notification not found");
-    await this.prisma.notification.delete({ where: { id } });
+    if (deleted.count === 0) throw new NotFoundException("Notification not found");
     return { id };
   }
 

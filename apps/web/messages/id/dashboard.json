@@ -1367,7 +1367,7 @@
     "manageYourAdministratorAccountAndSecurity": "Kelola akun administrator dan keamanan Anda.",
     "newPassword": "Kata sandi baru",
     "newPasswordAndConfirmationDoNot": "Kata sandi baru dan konfirmasinya tidak cocok.",
-    "newPasswordMustBeAtLeast": "Kata sandi baru minimal 8 karakter.",
+    "newPasswordMustBeAtLeast": "Kata sandi baru minimal 10 karakter dan harus berisi huruf serta angka.",
     "newsletter": "Buletin",
     "password": "Kata sandi",
     "passwordUpdated": "Kata sandi diperbarui.",

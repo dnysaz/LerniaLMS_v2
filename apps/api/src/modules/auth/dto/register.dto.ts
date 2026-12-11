@@ -28,9 +28,9 @@ export class RegisterDto {
   @MaxLength(160)
   email!: string;
 
-  @ApiProperty({ example: "StrongPass123!", minLength: 8 })
+  @ApiProperty({ example: "StrongPass123!", minLength: 10 })
   @IsString()
-  @MinLength(8)
+  @MinLength(10)
   @MaxLength(72)
   password!: string;
 

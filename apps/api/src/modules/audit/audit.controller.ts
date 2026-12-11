@@ -5,6 +5,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { AuditService } from "./audit.service.js";
+import { QueryAuditDto } from "./dto/query-audit.dto.js";
 
 @ApiTags("audit")
 @ApiBearerAuth()
@@ -17,12 +18,14 @@ export class AuditController {
   @ApiOperation({ summary: "List audit logs within scope" })
   list(
     @CurrentUser() actor: AuthenticatedUser,
-    @Query("schoolId") schoolId?: string,
+    @Query() query: QueryAuditDto,
   ) {
     // School admins only see their own school's logs, and only actions
     // performed by admins; superadmins may filter by school and see all.
     const schoolIdResolved =
-      actor.role === "SUPERADMIN" && schoolId ? schoolId : actor.schoolId ?? undefined;
+      actor.role === "SUPERADMIN" && query.schoolId
+        ? query.schoolId
+        : actor.schoolId ?? undefined;
     return this.audit.list(schoolIdResolved, 200, {
       adminOnly: actor.role === "ADMIN",
     });

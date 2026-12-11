@@ -4,6 +4,7 @@ import { Throttle } from "@nestjs/throttler";
 
 import { Public } from "../../common/decorators/public.decorator.js";
 import { SchoolsService } from "./schools.service.js";
+import { QuerySlugAvailabilityDto } from "./dto/query-slug-availability.dto.js";
 
 @ApiTags("public-schools")
 @Controller("public/schools")
@@ -31,14 +32,10 @@ export class PublicSchoolsController {
   @ApiOkResponse({
     description: "Base slug, currently assignable slug, and exact-match availability",
   })
-  slugAvailability(
-    @Query("name") name: string,
-    @Query("slug") slug?: string,
-    @Query("schoolId") schoolId?: string,
-  ) {
-    return this.schools.slugAvailability(name, {
-      slug,
-      excludeSchoolId: schoolId,
+  slugAvailability(@Query() query: QuerySlugAvailabilityDto) {
+    return this.schools.slugAvailability(query.name ?? "", {
+      slug: query.slug,
+      excludeSchoolId: query.schoolId,
     });
   }
 

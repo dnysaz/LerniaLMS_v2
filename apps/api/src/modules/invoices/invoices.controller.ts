@@ -19,6 +19,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateInvoiceDto } from "./dto/create-invoice.dto.js";
+import { QueryInvoicesDto } from "./dto/query-invoices.dto.js";
 import { InvoicesService } from "./invoices.service.js";
 
 @ApiTags("invoices")
@@ -30,8 +31,8 @@ export class InvoicesController {
   @Get()
   @Roles("ADMIN", "SUPERADMIN")
   @ApiOperation({ summary: "List invoices" })
-  list(@CurrentUser() actor: AuthenticatedUser, @Query("schoolId") schoolId?: string) {
-    return this.invoices.list(actor, schoolId);
+  list(@CurrentUser() actor: AuthenticatedUser, @Query() query: QueryInvoicesDto) {
+    return this.invoices.list(actor, query.schoolId);
   }
 
   @Get(":id")

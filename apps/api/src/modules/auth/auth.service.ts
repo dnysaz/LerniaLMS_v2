@@ -5,6 +5,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
   Optional,
   UnauthorizedException,
@@ -57,6 +58,8 @@ export type RegisteredSession = IssuedSession & {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -76,6 +79,7 @@ export class AuthService {
       throw new ConflictException("Email is already registered");
     }
 
+    await this.assertPasswordStrength(dto.password, email);
     const passwordHash = await bcrypt.hash(dto.password, PASSWORD_ROUNDS);
     // Retry with a fresh slug if a concurrent registration took the
     // candidate between the availability check and the insert.
@@ -179,6 +183,7 @@ export class AuthService {
     });
 
     if (!user?.passwordHash) {
+      this.logger.warn(`login_failed reason=unknown_user_or_no_password`);
       throw new UnauthorizedException("Invalid email or password");
     }
 
@@ -187,6 +192,7 @@ export class AuthService {
       const remainingMinutes = Math.ceil(
         (user.lockedUntil.getTime() - Date.now()) / 60000,
       );
+      this.logger.warn(`login_blocked reason=locked remainingMinutes=${remainingMinutes}`);
       throw new ForbiddenException(
         `Account is locked due to too many failed login attempts. Please try again in ${remainingMinutes} minute(s).`,
       );
@@ -200,6 +206,10 @@ export class AuthService {
     if (!passwordMatches) {
       // Track failed login attempt
       await this.recordFailedLogin(user.id, user.failedLoginAttempts);
+      const nextAttempts = user.failedLoginAttempts + 1;
+      this.logger.warn(
+        `login_failed reason=bad_password attempts=${nextAttempts} locked=${nextAttempts >= MAX_FAILED_ATTEMPTS}`,
+      );
       throw new UnauthorizedException("Invalid email or password");
     }
 
@@ -315,6 +325,7 @@ export class AuthService {
         where: { userId: stored.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      this.logger.warn(`refresh_token_reuse_detected userId=${stored.userId}`);
 
       throw new UnauthorizedException(
         "This session is no longer valid. Please sign in again.",
@@ -479,6 +490,17 @@ export class AuthService {
     ) {
       throw new BadRequestException(
         "This reset link is invalid or has expired. Request a new one.",
+      );
+    }
+
+    await this.assertPasswordStrength(newPassword, stored.user.email);
+
+    if (
+      stored.user.passwordHash &&
+      (await bcrypt.compare(newPassword, stored.user.passwordHash))
+    ) {
+      throw new BadRequestException(
+        "New password must be different from the current password.",
       );
     }
 
@@ -732,6 +754,56 @@ export class AuthService {
     }
   }
 
+  private async assertPasswordStrength(password: string, email?: string): Promise<void> {
+    const hasLetter = /[A-Za-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const localPart = (email ?? "").split("@")[0]?.toLowerCase() ?? "";
+    const lower = password.toLowerCase();
+
+    if (!hasLetter || !hasNumber) {
+      throw new BadRequestException(
+        "Password must contain at least one letter and one number.",
+      );
+    }
+
+    if (localPart.length >= 3 && lower.includes(localPart)) {
+      throw new BadRequestException(
+        "Password must not contain your email address.",
+      );
+    }
+
+    if (await this.isBreachedPassword(password)) {
+      throw new BadRequestException(
+        "This password has appeared in a data breach. Please choose a different password.",
+      );
+    }
+  }
+
+  private async isBreachedPassword(password: string): Promise<boolean> {
+    const mode = (this.config.get<string>("PASSWORD_BREACH_CHECK") ?? "").toLowerCase();
+    if (mode !== "true" && mode !== "hibp" && mode !== "1") {
+      return false;
+    }
+
+    try {
+      const sha1 = createHash("sha1").update(password).digest("hex").toUpperCase();
+      const prefix = sha1.slice(0, 5);
+      const suffix = sha1.slice(5);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3000);
+      const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+        signal: controller.signal,
+        headers: { "Add-Padding": "true" },
+      }).finally(() => clearTimeout(timeout));
+      if (!res.ok) return false; // fail-open
+      const body = await res.text();
+      return body.split("\n").some((line) => line.split(":")[0]?.trim().toUpperCase() === suffix);
+    } catch (error) {
+      this.logger.warn("password_breach_check_unavailable");
+      return false; // fail-open to avoid blocking auth on network issues
+    }
+  }
+
   async changePassword(
     userId: string,
     dto: ChangePasswordDto,
@@ -756,6 +828,14 @@ export class AuthService {
     ) {
       throw new BadRequestException("New password and confirmation do not match");
     }
+
+    if (await bcrypt.compare(dto.newPassword, user.passwordHash ?? "")) {
+      throw new BadRequestException(
+        "New password must be different from the current password.",
+      );
+    }
+
+    await this.assertPasswordStrength(dto.newPassword, user.email);
 
     const passwordHash = await bcrypt.hash(dto.newPassword, PASSWORD_ROUNDS);
 

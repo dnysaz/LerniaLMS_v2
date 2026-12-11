@@ -107,7 +107,7 @@ export function ResetPasswordForm() {
         placeholder={tc("passwordMinPlaceholder")}
         autoComplete="new-password"
         required
-        minLength={8}
+        minLength={10}
         maxLength={72}
       />
 
@@ -119,7 +119,7 @@ export function ResetPasswordForm() {
         placeholder={tc("reenterPassword")}
         autoComplete="new-password"
         required
-        minLength={8}
+        minLength={10}
         maxLength={72}
       />
 

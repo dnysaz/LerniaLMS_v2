@@ -39,8 +39,8 @@ export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
   async search(actor: AuthenticatedUser, q: string): Promise<SearchResults> {
-    const query = q.trim().toLowerCase().replace(/\s+/g, "");
-    if (query.length < 3) {
+    const query = q.trim();
+    if (query.length < 3 || query.length > 80) {
       return EMPTY;
     }
     const contains = (value: string) => ({

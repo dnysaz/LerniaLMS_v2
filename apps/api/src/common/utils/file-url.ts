@@ -16,7 +16,12 @@ type ParsedStorageUrl = {
 };
 
 function signingSecret(): string {
-  return process.env.FILE_URL_SECRET ?? process.env.JWT_SECRET ?? "";
+  const secret = process.env.FILE_URL_SECRET ?? process.env.JWT_SECRET ?? "";
+  return secret;
+}
+
+function hasSigningSecret(): boolean {
+  return signingSecret().length >= 16;
 }
 
 /** True for keys that must be treated as private documents. */
@@ -65,6 +70,13 @@ export function signDocumentUrl(
   const key = parsed.url.searchParams.get("key");
   if (!key || !isDocumentKey(key)) return value;
 
+  // Fail closed: never mint an unsigned/weakly-signed document URL.
+  if (!hasSigningSecret()) {
+    throw new Error(
+      "FILE_URL_SECRET (or JWT_SECRET) must be configured to sign document URLs",
+    );
+  }
+
   const expires = Date.now() + DOCUMENT_URL_TTL_MS;
   parsed.url.searchParams.set("expires", String(expires));
   parsed.url.searchParams.set("sig", signDocumentKey(key, expires));
@@ -109,6 +121,7 @@ export function verifyDocumentSignature(
 ): boolean {
   if (!isDocumentKey(key)) return true;
   if (!expires || !signature) return false;
+  if (!hasSigningSecret()) return false;
 
   const expiry = Number(expires);
   if (!Number.isFinite(expiry) || expiry <= Date.now()) return false;

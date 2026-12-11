@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
   Optional,
   UnauthorizedException,
@@ -46,6 +47,8 @@ export type MidtransNotification = MidtransTransactionStatus & {
 
 @Injectable()
 export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly audit?: AuditService,
@@ -538,6 +541,7 @@ export class PaymentsService {
     if (settled) {
       const paidAmount = Number(grossAmount);
       if (!Number.isFinite(paidAmount) || paidAmount !== order.amount) {
+        this.logger.warn(`midtrans_webhook_amount_mismatch orderId=${orderId}`);
         throw new BadRequestException(
           "Paid amount does not match the selected plan",
         );
@@ -561,8 +565,9 @@ export class PaymentsService {
       transactionStatus === "deny" ||
       transactionStatus === "failure"
     ) {
+      // Never regress a settled order (webhook retries / out-of-order delivery).
       await this.prisma.paymentOrder.updateMany({
-        where: { id: order.id, status: { not: "PAID" } },
+        where: { id: order.id, status: { notIn: ["PAID", "EXPIRED", "FAILED"] } },
         data: {
           status: transactionStatus === "expire" ? "EXPIRED" : "FAILED",
         },

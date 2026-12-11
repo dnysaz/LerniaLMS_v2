@@ -12,6 +12,7 @@ import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { NotificationsService } from "./notifications.service.js";
+import { QueryNotificationsDto } from "./dto/query-notifications.dto.js";
 
 @ApiTags("notifications")
 @ApiBearerAuth()
@@ -22,14 +23,12 @@ export class NotificationsController {
   @Get()
   list(
     @CurrentUser() actor: AuthenticatedUser,
-    @Query("unreadOnly") unreadOnly?: string,
-    @Query("limit") limit?: string,
-    @Query("page") page?: string,
+    @Query() query: QueryNotificationsDto,
   ) {
     return this.service.list(actor, {
-      unreadOnly: unreadOnly === "true",
-      limit: limit ? Number(limit) : undefined,
-      page: page ? Number(page) : undefined,
+      unreadOnly: query.unreadOnly,
+      limit: query.limit,
+      page: query.page,
     });
   }
 

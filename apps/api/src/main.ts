@@ -11,16 +11,42 @@ import { AppModule } from "./app.module.js";
 import { requestLogger } from "./common/middleware/request-logger.middleware.js";
 import { initMonitoring } from "./common/monitoring.js";
 
+function assertSecurityConfig(isProduction: boolean): void {
+  if (!isProduction) return;
+
+  const jwtSecret = process.env.JWT_SECRET ?? "";
+  const weakJwt =
+    jwtSecret.length < 32 ||
+    /change-me|default|secret|example|localhost/i.test(jwtSecret);
+  if (weakJwt) {
+    throw new Error(
+      "JWT_SECRET must be set to a strong random value (>= 32 chars) in production.",
+    );
+  }
+
+  const fileSecret = process.env.FILE_URL_SECRET ?? "";
+  if (fileSecret && fileSecret.length < 32) {
+    throw new Error(
+      "FILE_URL_SECRET must be >= 32 chars when set (use a strong random value).",
+    );
+  }
+}
+
 async function bootstrap(): Promise<void> {
   initMonitoring();
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const isProduction = process.env.NODE_ENV === "production";
+  assertSecurityConfig(isProduction);
 
   const corsOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
+
+  if (isProduction && corsOrigins.length === 0) {
+    throw new Error("CORS_ORIGINS must be configured in production.");
+  }
 
   app.setGlobalPrefix("v1");
   app.use(requestLogger);

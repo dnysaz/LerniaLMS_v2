@@ -25,6 +25,11 @@ export default async function GoPage({
     redirect("/");
   }
 
+  // Defense-in-depth: only accept a UUID-shaped school id before using it.
+  if (!/^[0-9a-f-]{20,}$/i.test(id)) {
+    redirect("/");
+  }
+
   let slug: string | null = null;
 
   try {
@@ -40,7 +45,7 @@ export default async function GoPage({
     slug = null;
   }
 
-  if (!slug) {
+  if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     redirect("/");
   }
 

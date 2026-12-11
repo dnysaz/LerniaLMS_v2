@@ -21,6 +21,7 @@ import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreateAssignmentDto } from "./dto/create-assignment.dto.js";
 import { UpdateAssignmentDto } from "./dto/update-assignment.dto.js";
+import { QueryAssignmentsDto } from "./dto/query-assignments.dto.js";
 import { AssignmentsService } from "./assignments.service.js";
 
 @ApiTags("assignments")
@@ -32,8 +33,8 @@ export class AssignmentsController {
   @Get()
   @Roles("ADMIN", "TEACHER", "STUDENT", "SUPERADMIN")
   @ApiOperation({ summary: "List assignments" })
-  list(@CurrentUser() actor: AuthenticatedUser, @Query("courseId") courseId?: string) {
-    return this.assignments.list(actor, courseId);
+  list(@CurrentUser() actor: AuthenticatedUser, @Query() query: QueryAssignmentsDto) {
+    return this.assignments.list(actor, query.courseId);
   }
 
   @Post()

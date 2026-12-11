@@ -20,6 +20,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { BoardService } from "./board.service.js";
+import { QueryBoardDto } from "./dto/query-board.dto.js";
 import { CreateBoardNoteDto } from "./dto/create-board-note.dto.js";
 import { UpdateBoardNoteDto } from "./dto/update-board-note.dto.js";
 
@@ -32,8 +33,8 @@ export class BoardController {
   @Get()
   @Roles("ADMIN", "TEACHER", "STUDENT", "SUPERADMIN")
   @ApiOperation({ summary: "List digital board notes for a class" })
-  list(@CurrentUser() actor: AuthenticatedUser, @Query("classId") classId?: string) {
-    return this.board.list(actor, classId);
+  list(@CurrentUser() actor: AuthenticatedUser, @Query() query: QueryBoardDto) {
+    return this.board.list(actor, query.classId);
   }
 
   @Post()
