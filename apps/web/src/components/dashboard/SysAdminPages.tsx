@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { EmailDeliveryBanner } from "./EmailDeliveryBanner";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { useAuth } from "@/lib/auth";
+import { refreshPlatformSettings } from "@/lib/usePlatformSettings";
 import {
   analyticsApi,
   healthApi,
@@ -2458,6 +2460,7 @@ const SETTING_DEFAULTS: Record<string, string> = {
 
 export function SysAdminSettingsPage() {
   const t = useTranslations("dashboard.settings");
+  const router = useRouter();
   const { accessToken: token } = useAuth();
   const [values, setValues] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -2499,6 +2502,10 @@ export function SysAdminSettingsPage() {
             settingsApi.upsertPlatform(token, { key, value: valueOf(key) }),
           ),
       );
+      // Apply the new branding/notice right away everywhere (this page's
+      // notice bar included) and re-render the server output behind it.
+      await refreshPlatformSettings();
+      router.refresh();
       setNotice(t("settingsSaved"));
     } catch (e: any) {
       setError(e?.message ?? t("failedToSaveSettings"));
