@@ -1949,12 +1949,102 @@ export function SysAdminHealthPage() {
     <RoleDashboardPage role={SYSADMIN_ROLE} title={t("platformHealth")} subtitle={t("serviceStatusAndIncidents")}>
       <SectionCard title={t("platformHealth")}
         description={t("serviceStatusAndIncidents")}
-        action={<ActionButton icon="download" onClick={() => setReport({
-          title: t("platformHealth"),
-          filename: "platform-health-report",
-          columns: ["Service", "Value", "Status", "Detail"],
-          rows: services.map((s) => [s.name, s.value, s.status, s.detail ?? "-"]),
-        })}>{t("downloadReport")}</ActionButton>}
+        action={<ActionButton icon="download" onClick={() => {
+          const rows: Array<Array<string | number>> = [];
+          const add = (section: string, field: string, value: string | number | null | undefined) => {
+            rows.push([section, field, value == null || value === "" ? "-" : String(value)]);
+          };
+          services.forEach((sv) => {
+            add("Service status", sv.name, sv.status);
+            add("Service status", `${sv.name} - value`, sv.value);
+            if (sv.detail) add("Service status", `${sv.name} - detail`, sv.detail);
+          });
+          add("Server", "Hostname", sys?.server.hostname);
+          add("Server", "Platform", sys ? `${sys.server.platform} (${sys.server.arch})` : null);
+          add("Server", "OS release", sys?.server.release);
+          add("Server", "Node.js", sys?.server.nodeVersion);
+          add("Server", "Process PID", sys?.server.pid);
+          add("Server", "Server uptime", sys ? formatDuration(sys.server.uptimeSeconds) : null);
+          add("Server", "Process uptime", sys ? formatDuration(sys.server.processUptimeSeconds) : null);
+          add("Server", "Environment", sys?.env.nodeEnv);
+          add("Server", "Port", sys?.env.port ?? "-");
+          add("CPU", "Model", sys?.cpu.model);
+          add("CPU", "Cores", sys?.cpu.cores);
+          add("CPU", "Speed (MHz)", sys?.cpu.speedMHz ?? null);
+          add("CPU", "Usage (%)", sys?.cpu.usagePercent);
+          add("CPU", "Load avg (1m)", sys?.cpu.loadAvg?.[0]);
+          add("CPU", "Load avg (5m)", sys?.cpu.loadAvg?.[1]);
+          add("CPU", "Load avg (15m)", sys?.cpu.loadAvg?.[2]);
+          add("Memory", "Total", sys ? formatBytes(sys.memory.totalBytes) : null);
+          add("Memory", "Used", sys ? formatBytes(sys.memory.usedBytes) : null);
+          add("Memory", "Free", sys ? formatBytes(sys.memory.freeBytes) : null);
+          add("Memory", "Usage (%)", sys?.memory.usedPercent);
+          add("Disk", "Path", sys?.disk?.path);
+          add("Disk", "Total", sys?.disk ? formatBytes(sys.disk.totalBytes) : null);
+          add("Disk", "Used", sys?.disk ? formatBytes(sys.disk.usedBytes) : null);
+          add("Disk", "Free", sys?.disk ? formatBytes(sys.disk.freeBytes) : null);
+          add("Disk", "Usage (%)", sys?.disk?.usedPercent);
+          add("Network", "RX / sec", sys ? formatBytes(sys.network.rxBytesPerSec) + "/s" : null);
+          add("Network", "TX / sec", sys ? formatBytes(sys.network.txBytesPerSec) + "/s" : null);
+          add("Network", "Total RX", sys ? formatBytes(sys.network.totalRxBytes) : null);
+          add("Network", "Total TX", sys ? formatBytes(sys.network.totalTxBytes) : null);
+          (sys?.network.interfaces ?? []).forEach((n, i) => { add("Network interface", `#${i + 1} ${n.iface}`, `${n.address} (${n.family}, MAC ${n.mac})`); });
+          add("Database", "Connected", sys ? (sys.database.connected ? "Yes" : "No") : null);
+          add("Database", "Name", sys?.database.name);
+          add("Database", "Version", sys?.database.version);
+          add("Database", "Size", sys?.database.sizeBytes != null ? formatBytes(sys.database.sizeBytes) : null);
+          add("Database", "Connections total", sys?.database.connections?.total);
+          add("Database", "Connections active", sys?.database.connections?.active);
+          add("Database", "Connections idle", sys?.database.connections?.idle);
+          add("Database", "Error", sys?.database.error ?? "-");
+          add("SSL/TLS", "Domain", sys?.ssl.primary.domain);
+          add("SSL/TLS", "Active", sys ? (sys.ssl.primary.active ? "Yes" : "No") : null);
+          add("SSL/TLS", "Issuer", sys?.ssl.primary.issuer);
+          add("SSL/TLS", "Subject", sys?.ssl.primary.subject);
+          add("SSL/TLS", "Valid from", sys?.ssl.primary.validFrom ? new Date(sys.ssl.primary.validFrom).toLocaleString() : null);
+          add("SSL/TLS", "Valid to", sys?.ssl.primary.validTo ? new Date(sys.ssl.primary.validTo).toLocaleString() : null);
+          add("SSL/TLS", "Days remaining", sys?.ssl.primary.daysRemaining);
+          add("SSL/TLS", "Authorized", sys ? (sys.ssl.primary.authorized ? "Yes" : `No (${sys.ssl.primary.authorizationError ?? "unknown"})`) : null);
+          add("Cloudflare", "Edge reachable", sys ? (sys.cloudflare.connected ? "Yes" : "No") : null);
+          add("Cloudflare", "Edge IP", sys?.cloudflare.trace?.ip);
+          add("Cloudflare", "Colo", sys?.cloudflare.trace?.colo);
+          add("Cloudflare", "Location", sys?.cloudflare.trace?.loc);
+          add("Cloudflare", "HTTP", sys?.cloudflare.trace?.http);
+          add("Cloudflare", "TLS", sys?.cloudflare.trace?.tls);
+          add("Cloudflare", "WARP", sys?.cloudflare.trace?.warp);
+          add("Cloudflare", "Gateway", sys?.cloudflare.trace?.gateway);
+          add("Server IP / Provider", "Public IP", sys?.ip?.ip);
+          add("Server IP / Provider", "Hostname", sys?.ip?.hostname);
+          add("Server IP / Provider", "Provider / Org", sys?.ip?.org);
+          add("Server IP / Provider", "City", sys?.ip?.city);
+          add("Server IP / Provider", "Region", sys?.ip?.region);
+          add("Server IP / Provider", "Country", sys?.ip?.country);
+          add("Server IP / Provider", "Location (lat,lon)", sys?.ip?.loc);
+          add("Server IP / Provider", "Postal", sys?.ip?.postal);
+          add("Server IP / Provider", "Timezone", sys?.ip?.timezone);
+          (sys?.ports ?? []).forEach((port, i) => { add("Open port", `#${i + 1}`, `${port.proto.toUpperCase()} ${port.address}:${port.port}${port.process ? ` (${port.process})` : ""}`); });
+          visitors.slice(0, 100).forEach((v, i) => { add("Recent visitor", `#${i + 1} ${new Date(v.at).toLocaleString()}`, `${v.method} ${v.path} -> ${v.statusCode} (${v.durationMs}ms)${v.ip ? ` IP:${v.ip}` : ""}${v.userName ? ` user:${v.userName}` : ""}${v.role ? ` role:${v.role}` : ""}`); });
+          setReport({
+            title: t("platformHealth"),
+            filename: "platform-health-report",
+            columns: ["Section", "Field", "Value"],
+            rows,
+            summaryLines: [
+              ["Generated at", new Date().toLocaleString()],
+              ["Server hostname", sys?.server.hostname ?? "-"],
+              ["Server uptime", sys ? formatDuration(sys.server.uptimeSeconds) : "-"],
+              ["CPU usage", sys ? `${sys.cpu.usagePercent}% (${sys.cpu.cores} cores)` : "-"],
+              ["Memory usage", sys ? `${sys.memory.usedPercent}% (${formatBytes(sys.memory.usedBytes)} / ${formatBytes(sys.memory.totalBytes)})` : "-"],
+              ["Disk usage", sys?.disk ? `${sys.disk.usedPercent}% (${formatBytes(sys.disk.usedBytes)} / ${formatBytes(sys.disk.totalBytes)})` : "-"],
+              ["Database", sys?.database.connected ? `${sys.database.version ?? "Connected"} / ${formatBytes(sys.database.sizeBytes ?? 0)}` : (sys?.database?.error ?? "Unavailable")],
+              ["SSL", sys?.ssl.primary.active ? `${sys.ssl.primary.domain} (${sys.ssl.primary.daysRemaining ?? "?"} days left)` : (sys?.ssl.primary.error ?? "Unavailable")],
+              ["Cloudflare", sys?.cloudflare.connected ? `${sys.cloudflare.trace?.colo ?? "-"} (${sys.cloudflare.trace?.loc ?? "-"}) ${sys.cloudflare.trace?.ip ?? ""}` : "Unavailable"],
+              ["Public IP / Provider", sys?.ip ? `${sys.ip.ip ?? "-"} / ${sys.ip.org ?? "-"}` : "-"],
+              ["Open ports", String(sys?.ports?.length ?? 0)],
+              ["Recent visitors (shown)", String(Math.min(visitors.length, 100))],
+            ],
+          });
+        }}>{t("downloadReport")}</ActionButton>}
       >
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {services.map((service) => (
