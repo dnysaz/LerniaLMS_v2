@@ -44,7 +44,9 @@ export function recordRequestTrace(trace: Omit<RequestTrace, "path"> & { path: s
 }
 
 export function getRecentRequestTraces(limit = 50, offset = 0): { items: RequestTrace[]; total: number; limit: number; offset: number; hasMore: boolean } {
-  const safeLimit = Math.min(50, Math.max(1, Math.floor(limit)));
+  // Page size is 50 per UI request, but allow a larger window (up to buffer)
+  // so "Load more" can request 50/100/150... without being capped back to 50.
+  const safeLimit = Math.min(MAX_TRACES, Math.max(1, Math.floor(limit)));
   const safeOffset = Math.max(0, Math.floor(offset));
   const items = traces.slice(safeOffset, safeOffset + safeLimit);
   const nextOffset = safeOffset + items.length;
