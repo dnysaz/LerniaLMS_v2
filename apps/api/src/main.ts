@@ -141,7 +141,7 @@ async function bootstrap(): Promise<void> {
   }
 
   const port = Number(process.env.PORT ?? 4000);
-  const host = process.env.API_HOST ?? "0.0.0.0";
+  const host = process.env.API_HOST ?? (isProduction ? "127.0.0.1" : "0.0.0.0");
   await app.listen(port, host);
 
   console.log(`LerniaLMS API: http://localhost:${port}/v1`);
