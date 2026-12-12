@@ -1803,22 +1803,7 @@ export function AdminPlanPage() {
     }
   }
 
-  const customPlan: ApiPlan = {
-    id: "custom-pricing",
-    name: "Custom Pricing",
-    pricePerStudent: 0,
-    maxStudents: 0,
-    maxTeachers: 0,
-    maxAdmins: 0,
-    cycle: "1",
-    taxPercentage: 0,
-    discountPercentage: 0,
-    features:
-      "Request a plan that fits your institution\nCustom student count\nCustom teacher count\nCustom billing cycle\nCustom pricing",
-    recommended: false,
-    showDiscount: false,
-  };
-  const allPlans = [...plans, customPlan];
+  const allPlans = plans;
   const previewPlan = redeemPreview?.plan ?? null;
   const previewMonths = Math.max(1, Number(previewPlan?.cycle) || 1);
   const previewBreakdown = previewPlan
@@ -2052,15 +2037,6 @@ export function AdminPlanPage() {
                 showIntro={false}
                 customPricingHref="/app/plans/custom-pricing"
                 ctaFor={(plan) => {
-                  if (plan.id === "custom-pricing") {
-                    return {
-                      label: t("requestCustomPricing"),
-                      onClick: () => {
-                        router.push("/app/plans/custom-pricing");
-                      },
-                      disabled: false,
-                    };
-                  }
                   const isCurrent = currentPlan?.id === plan.id;
                   const isFree = (plan.pricePerStudent || 0) <= 0;
                   const busy = subscribingId === plan.id;

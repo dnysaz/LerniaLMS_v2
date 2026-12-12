@@ -39,6 +39,7 @@ import {
   Donut,
   InitialsAvatar,
   Legend,
+  LineChart,
   Progress,
   SectionCard,
   StatCard,
@@ -54,6 +55,13 @@ import type { Tone } from "@/data/dashboard";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const SYSADMIN_ROLE = "SUPERADMIN" as const;
+
+const PLAN_LINE_COLORS = [
+  "#6366f1",
+  "#22c55e",
+  "#f59e0b",
+  "#ef4444",
+];
 
 const ROLE_LABEL: Record<string, string> = {
   SUPERADMIN: "Superadmin",
@@ -1082,6 +1090,162 @@ export function SysAdminUsersPage() {
 }
 
 /* ---------------- Plans ---------------- */
+type PlanDetailData = {
+  id: string;
+  name: string;
+  price: string;
+  priceValue: number;
+  students: number;
+  teachers: number;
+  admins: number;
+  cycle: string;
+  tax: number;
+  discount: number;
+  features: string;
+  recommended: boolean;
+  showDiscount: boolean;
+  isPublic: boolean;
+  schoolCount: number;
+};
+
+function PlanDetailModal({
+  plan,
+  onClose,
+  onEdit,
+  onDelete,
+}: {
+  plan: PlanDetailData | null;
+  onClose: () => void;
+  onEdit: (plan: PlanDetailData) => void;
+  onDelete: (plan: PlanDetailData) => void;
+}) {
+  const t = useTranslations("dashboard.plans");
+  if (!plan) return null;
+  const features = plan.features
+    .split(/\r?\n/)
+    .map((feature: string) => feature.trim())
+    .filter(Boolean);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-bold">{plan.name}</h3>
+            <p className="mt-1 text-xs text-mute">
+              {plan.price} / student · {plan.cycle} months
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-o px-3 py-1.5 text-xs"
+            aria-label={t("close")}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          <Badge tone={plan.isPublic ? "brand" : "neutral"}>
+            {plan.isPublic ? t("public") : t("custom")}
+          </Badge>
+          {plan.recommended ? (
+            <Badge tone="brand">{t("recommended")}</Badge>
+          ) : null}
+          {plan.discount ? (
+            <Badge tone="neutral">{plan.discount}% discount</Badge>
+          ) : null}
+          {plan.tax ? (
+            <Badge tone="neutral">Tax {plan.tax}%</Badge>
+          ) : null}
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {[
+            { label: t("students"), value: plan.students, icon: "users" as const },
+            { label: t("teachers"), value: plan.teachers, icon: "cap" as const },
+            { label: "Admins", value: plan.admins, icon: "shield" as const },
+          ].map((limit) => (
+            <div
+              key={limit.label}
+              className="rounded-xl bg-alt/60 px-2 py-2.5 text-center"
+            >
+              <Icon
+                name={limit.icon}
+                className="mx-auto h-3.5 w-3.5 text-mute"
+              />
+              <p className="mt-1 text-sm font-bold leading-none">
+                {limit.value}
+              </p>
+              <p className="mt-1 text-[9px] font-semibold uppercase tracking-wide text-mute">
+                {limit.label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-mute">
+            {t("includedFeatures")}
+          </p>
+          {features.length === 0 ? (
+            <p className="mt-2 text-xs text-mute">{t("noFeaturesListedYet")}</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {features.map((feature: string) => (
+                <li
+                  key={feature}
+                  className="flex items-start gap-1.5 text-xs text-mute"
+                >
+                  <Icon
+                    name="check"
+                    className="mt-0.5 h-3 w-3 shrink-0 text-brand"
+                  />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-3">
+          <div>
+            <p className="text-sm font-bold leading-none">
+              {plan.schoolCount}
+            </p>
+            <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute">
+              School{plan.schoolCount === 1 ? "" : "s"} subscribed
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onEdit(plan)}
+              className="btn btn-o px-2.5 py-1.5 text-xs"
+            >
+              {t("edit")}
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(plan)}
+              className="btn btn-o px-2 py-1.5 text-xs text-mute hover:bg-alt hover:text-ink"
+            >
+              {t("deletePlan")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function SysAdminPlansPage() {
   const t = useTranslations("dashboard.plans");
   const { accessToken: token } = useAuth();
@@ -1111,6 +1275,9 @@ export function SysAdminPlansPage() {
     setForm,
   );
 
+  const [detailTarget, setDetailTarget] = useState<
+    (typeof plans)[number] | null
+  >(null);
   const [deleteTarget, setDeleteTarget] = useState<{
     id: string;
     name: string;
@@ -1196,139 +1363,6 @@ export function SysAdminPlansPage() {
     (sum, plan) => sum + plan.schoolCount,
     0,
   );
-
-  function renderPlanCard(plan: (typeof plans)[number]) {
-    const features = plan.features
-      .split(/\r?\n/)
-      .map((feature: string) => feature.trim())
-      .filter(Boolean);
-
-    return (
-      <article
-        key={plan.id}
-        className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface"
-      >
-        <div className="h-1 w-full bg-brand" />
-        <div className="flex flex-1 flex-col p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="truncate font-bold">{plan.name}</h3>
-                {plan.recommended ? (
-                  <Badge tone="brand">{t("recommended")}</Badge>
-                ) : null}
-              </div>
-              <p className="mt-1 text-[11px] text-mute">
-                {plan.isPublic
-                  ? t("shownOnHomepageAndPricing")
-                  : t("privatePlanForACustomAgreement")}
-              </p>
-            </div>
-            <Badge tone={plan.isPublic ? "brand" : "neutral"}>
-              {plan.isPublic ? t("public") : t("custom")}
-            </Badge>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-end gap-x-1.5 gap-y-1">
-            <span className="f text-2xl font-bold leading-none">
-              {plan.price}
-            </span>
-            <span className="pb-0.5 text-[11px] text-mute">{t("studentMonth")}</span>
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <Badge tone="neutral">
-              {plan.cycle} month{Number(plan.cycle) === 1 ? "" : "s"}
-            </Badge>
-            {plan.discount ? (
-              <Badge tone="neutral">{plan.discount}% discount</Badge>
-            ) : null}
-            {plan.tax ? (
-              <Badge tone="neutral">Tax {plan.tax}%</Badge>
-            ) : null}
-          </div>
-
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {[
-              { label: t("students"), value: plan.students, icon: "users" as const },
-              { label: t("teachers"), value: plan.teachers, icon: "cap" as const },
-              { label: "Admins", value: plan.admins, icon: "shield" as const },
-            ].map((limit) => (
-              <div
-                key={limit.label}
-                className="rounded-xl bg-alt/60 px-2 py-2.5 text-center"
-              >
-                <Icon
-                  name={limit.icon}
-                  className="mx-auto h-3.5 w-3.5 text-mute"
-                />
-                <p className="mt-1 text-sm font-bold leading-none">
-                  {limit.value}
-                </p>
-                <p className="mt-1 text-[9px] font-semibold uppercase tracking-wide text-mute">
-                  {limit.label}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 flex-1 border-t border-line pt-3">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-mute">{t("includedFeatures")}</p>
-            {features.length === 0 ? (
-              <p className="mt-2 text-xs text-mute">{t("noFeaturesListedYet")}</p>
-            ) : (
-              <ul className="mt-2 space-y-1.5">
-                {features.slice(0, 5).map((feature: string) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-1.5 text-xs text-mute"
-                  >
-                    <Icon
-                      name="check"
-                      className="mt-0.5 h-3 w-3 shrink-0 text-brand"
-                    />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {features.length > 5 ? (
-              <p className="mt-1.5 text-[10px] font-semibold text-mute">
-                +{features.length - 5} more feature
-                {features.length - 5 === 1 ? "" : "s"}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-3">
-            <div>
-              <p className="text-sm font-bold leading-none">
-                {plan.schoolCount}
-              </p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute">
-                School{plan.schoolCount === 1 ? "" : "s"} subscribed
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button type="button"
-                onClick={() => openEdit(plan)}
-                className="btn btn-o px-2.5 py-1.5 text-xs"
-                title={`Edit ${plan.name}`}
-              >
-                <Icon name="edit" className="h-3.5 w-3.5" />{t("edit")}</button>
-              <button type="button"
-                onClick={() => setDeleteTarget({ id: plan.id, name: plan.name })}
-                className="btn btn-o px-2 py-1.5 text-xs text-mute hover:bg-alt hover:text-ink"
-                title={`Delete ${plan.name}`}
-              >
-                <Icon name="trash" className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
-    );
-  }
 
   return (
     <RoleDashboardPage
@@ -1543,8 +1577,27 @@ export function SysAdminPlansPage() {
             <ActionButton icon="plus" className="mt-4" onClick={openCreate}>{t("createPublicPlan")}</ActionButton>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {publicPlans.map(renderPlanCard)}
+          <div className="space-y-2">
+            {publicPlans.map((plan) => (
+              <div
+                key={plan.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4"
+              >
+                <div className="min-w-0">
+                  <p className="font-bold">{plan.name}</p>
+                  <p className="mt-0.5 text-xs text-mute">
+                    {plan.price} / student · {plan.cycle} months
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailTarget(plan)}
+                  className="btn btn-o px-4 py-2.5 text-sm whitespace-nowrap"
+                >
+                  {t("detail")}
+                </button>
+              </div>
+            ))}
           </div>
         )}
       </section>
@@ -1553,27 +1606,15 @@ export function SysAdminPlansPage() {
         title={t("planDistribution")}
         description={t("schoolsSubscribedToEachPlan")}
       >
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-xl border border-line bg-alt/30 p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("publicPlans")}</p>
-              <Badge tone="brand">{publicPlans.length}</Badge>
-            </div>
-            {publicPlans.length === 0 ? (
-              <p className="py-6 text-center text-xs text-mute">{t("noPublicPlansYet2")}</p>
-            ) : (
-              <BarChart
-                bars={publicPlans.map((plan) => ({
-                  label: plan.name,
-                  value: plan.schoolCount,
-                  display: String(plan.schoolCount),
-                }))}
-                tone="brand"
-              />
-            )}
-          </div>
-        </div>
-        <p className="mt-4 text-[11px] text-mute">{t("barHeightRepresentsTheNumberOf")}</p>
+        <LineChart
+          series={publicPlans.map((plan, index) => ({
+            label: plan.name,
+            color:
+              PLAN_LINE_COLORS[index % PLAN_LINE_COLORS.length] ??
+              "#6366f1",
+            values: [plan.schoolCount],
+          }))}
+        />
       </SectionCard>
 
       <ConfirmModal
@@ -1605,6 +1646,19 @@ export function SysAdminPlansPage() {
           } finally {
             setDeleting(false);
           }
+        }}
+      />
+
+      <PlanDetailModal
+        plan={detailTarget}
+        onClose={() => setDetailTarget(null)}
+        onEdit={(p) => {
+          setDetailTarget(null);
+          openEdit(p);
+        }}
+        onDelete={(p) => {
+          setDetailTarget(null);
+          setDeleteTarget({ id: p.id, name: p.name });
         }}
       />
     </RoleDashboardPage>

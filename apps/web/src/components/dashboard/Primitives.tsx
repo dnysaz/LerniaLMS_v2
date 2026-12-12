@@ -377,3 +377,114 @@ export function IconBubble({
     </span>
   );
 }
+
+type LineSeries = {
+  label: string;
+  color: string;
+  values: number[];
+};
+
+export function LineChart({
+  series,
+  height = 220,
+}: {
+  series: LineSeries[];
+  height?: number;
+}) {
+  const width = 600;
+  const h = height;
+  const max = Math.max(1, ...series.flatMap((s) => s.values));
+  const n = Math.max(1, ...series.map((s) => s.values.length));
+  // When every series has a single value, spread them across the chart so
+  // each plan is represented by its own colored line segment and dot.
+  const singlePoints = series.every((s) => s.values.length <= 1);
+
+  const x = (index: number, seriesIndex: number) =>
+    singlePoints
+      ? ((seriesIndex + 0.5) / Math.max(1, series.length)) * width
+      : n <= 1
+        ? width / 2
+        : (index / (n - 1)) * width;
+  const y = (value: number) => h - 8 - (value / max) * (h - 16);
+
+  return (
+    <div>
+      <svg
+        viewBox={`0 0 ${width} ${h}`}
+        className="h-auto w-full"
+        role="img"
+        aria-label="line chart"
+      >
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line
+            key={f}
+            x1={0}
+            x2={width}
+            y1={h - 8 - f * (h - 16)}
+            y2={h - 8 - f * (h - 16)}
+            stroke="var(--line)"
+            strokeWidth={1}
+          />
+        ))}
+        {series.map((s, seriesIndex) => {
+          if (s.values.length === 0) return null;
+          if (s.values.length === 1) {
+            const value = s.values[0];
+            if (value === undefined) return null;
+            const cx = x(0, seriesIndex);
+            const cy = y(value);
+            return (
+              <line
+                key={s.label}
+                x1={cx - 18}
+                x2={cx + 18}
+                y1={cy}
+                y2={cy}
+                stroke={s.color}
+                strokeWidth={3}
+                strokeLinecap="round"
+              />
+            );
+          }
+          const points = s.values
+            .map((value, index) => `${x(index, seriesIndex)},${y(value)}`)
+            .join(" ");
+          return (
+            <polyline
+              key={s.label}
+              points={points}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={2}
+            />
+          );
+        })}
+        {series.flatMap((s, seriesIndex) =>
+          s.values.map((value, index) => (
+            <circle
+              key={`${s.label}-${index}`}
+              cx={x(index, seriesIndex)}
+              cy={y(value)}
+              r={3.5}
+              fill={s.color}
+            />
+          )),
+        )}
+      </svg>
+      <div className="mt-2 flex flex-wrap gap-3">
+        {series.map((s) => (
+          <span
+            key={s.label}
+            className="flex items-center gap-1 text-xs text-mute"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ background: s.color }}
+            />
+            {s.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -77,22 +77,7 @@ export function Pricing({ showIntro = true }: PricingProps) {
   const sortedPlans = freePlan ? [freePlan, ...otherPlans] : plans;
   const visiblePlans = sortedPlans.slice(0, 6);
 
-  // Add Custom Pricing card at the end
-  const customPricingCard: ApiPlan = {
-    id: "custom-pricing",
-    name: "Custom Pricing",
-    pricePerStudent: 0,
-    maxStudents: 0,
-    maxTeachers: 0,
-    maxAdmins: 0,
-    cycle: "1",
-    taxPercentage: 0,
-    discountPercentage: 0,
-    features: "Request a plan that fits your institution\\nCustom student count\\nCustom teacher count\\nCustom billing cycle\\nCustom pricing",
-    recommended: false,
-    showDiscount: false,
-  };
-  const allPlans = [...visiblePlans, customPricingCard];
+  const allPlans = visiblePlans;
   const useCarouselAll = allPlans.length > MAX_VISIBLE;
 
   const gridClass = `
@@ -182,46 +167,6 @@ export function PlanCard({
   customPricingHref?: string;
 }) {
   const t = useTranslations("landing.pricing");
-  const isCustomPricing = plan.id === "custom-pricing";
-
-  if (isCustomPricing) {
-    const customFeatures = ["0", "1", "2", "3", "4"];
-    return (
-      <div className="relative h-full">
-        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl p-6 panel">
-          <h3 className="flex items-center gap-2 text-base font-bold">
-            {t("custom.name")}
-          </h3>
-
-          <div className="mt-4">
-            <p className="f text-3xl font-bold">{t("custom.price")}</p>
-          </div>
-          <p className="text-sm opacity-70">{t("custom.period")}</p>
-          <p className="mt-1 text-xs font-semibold text-mute">
-            {t("custom.billed")}
-          </p>
-
-          <ul className="mt-5 flex-1 space-y-2 text-sm font-medium">
-            {customFeatures.map((feature, index) => (
-              <li key={`custom-${index}`} className="flex items-start gap-2">
-                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-brand text-brand text-xs">
-                  <Icon name="check" className="h-3.5 w-3.5" />
-                </span>
-                <span className="text-onbg/90">
-                  {t(`custom.features.${feature}`)}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <Link href={customPricingHref} className="btn mt-6 btn-o">
-            {t("custom.cta")}
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
   const featureLines = plan.features
     ? plan.features.split("\n").map((line) => line.trim()).filter(Boolean)
     : [];
