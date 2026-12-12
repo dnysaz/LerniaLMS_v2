@@ -15,6 +15,7 @@ import { useSchoolBranding } from "@/lib/useSchoolBranding";
 
 import { cx } from "./Primitives";
 import { NotificationsBell } from "./NotificationsBell";
+import { PageHelpButton } from "./PageHelpButton";
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { PlatformNoticeBar } from "@/components/PlatformNoticeBar";
 import { SearchModal } from "./SearchModal";
@@ -447,6 +448,7 @@ function ShellContent({
       </div>
       </div>
     <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+    <PageHelpButton key={pathname} title={title} />
     </>
   );
 }

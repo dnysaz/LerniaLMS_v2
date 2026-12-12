@@ -63,6 +63,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Help articles (.md) are read from disk at request time by
+  // /api/help. Make sure they ship with the server output even in a
+  // traced/standalone-style deployment.
+  outputFileTracingIncludes: {
+    "/api/help/**": ["./src/help-docs/**/*"],
+  },
   async headers() {
     return [
       {

@@ -151,5 +151,13 @@
     "failing": "Account emails are failing. {error}",
     "paused": "Account emails are paused. {message}",
     "fallback": "Email delivery is not configured yet. Account emails (credentials, email confirmation, password resets) cannot be sent until an email provider is configured."
+  },
+  "help": {
+    "buttonLabel": "Help for this page",
+    "modalDescription": "What this page is for, and how to use it.",
+    "close": "Close",
+    "loading": "Loading the guide…",
+    "failed": "The guide could not be loaded. Please try again.",
+    "notYet": "A guide for this page does not exist yet. Please contact your school admin for help."
   }
 }

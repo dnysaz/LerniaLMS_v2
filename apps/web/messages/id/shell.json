@@ -151,5 +151,13 @@
     "failing": "Email akun sedang gagal. {error}",
     "paused": "Email akun dijeda. {message}",
     "fallback": "Pengiriman email belum dikonfigurasi. Email akun (kredensial, konfirmasi email, reset kata sandi) tidak dapat dikirim sampai penyedia email dikonfigurasi."
+  },
+  "help": {
+    "buttonLabel": "Bantuan untuk halaman ini",
+    "modalDescription": "Fungsi halaman ini, dan cara menggunakannya.",
+    "close": "Tutup",
+    "loading": "Memuat panduan…",
+    "failed": "Panduan tidak bisa dimuat. Silakan coba lagi.",
+    "notYet": "Panduan untuk halaman ini belum ada. Silakan hubungi admin sekolah Anda untuk bantuan."
   }
 }
