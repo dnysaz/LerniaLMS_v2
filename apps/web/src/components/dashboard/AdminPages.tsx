@@ -16,7 +16,6 @@ import {
   classesApi,
   customPricingApi,
   idCodesApi,
-  type IdCodeRole,
   invoicesApi,
   plansApi,
   paymentsApi,
@@ -49,6 +48,10 @@ import { Badge, SectionCard, StatCard } from "./Primitives";
 import { Icon } from "@/components/ui/Icon";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
+import {
+  IdPatternBuilderModal,
+  previewIdPattern,
+} from "./IdPatternBuilderModal";
 import { useToast } from "@/components/ui/Toast";
 import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
 
@@ -552,10 +555,7 @@ export function AdminProfilePage() {
   const [uploading, setUploading] = useState(false);
   const [studentPattern, setStudentPattern] = useState("");
   const [teacherPattern, setTeacherPattern] = useState("");
-  const [savingPatterns, setSavingPatterns] = useState(false);
-  const [patternError, setPatternError] = useState<string | null>(null);
-  const [applyTarget, setApplyTarget] = useState<IdCodeRole | null>(null);
-  const [applying, setApplying] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [logoInfo, setLogoInfo] = useState("");
@@ -722,46 +722,6 @@ export function AdminProfilePage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
-
-    function idPreview(pattern: string): string | null {
-    const value = pattern.trim();
-    if (!value) return null;
-    return value
-      .replace(/\{class\}/g, "7A")
-      .replace(/\{year\}/g, String(new Date().getFullYear()))
-      .replace(/\{seq(?::(\d{1,2}))?\}/g, (_match, width?: string) =>
-        String(1).padStart(Number(width ?? 3), "0"),
-      );
-  }
-
-  async function savePatterns() {
-    if (!token) return;
-    setSavingPatterns(true);
-    setPatternError(null);
-    try {
-      await idCodesApi.savePattern(token, "student", studentPattern.trim() || null);
-      await idCodesApi.savePattern(token, "teacher", teacherPattern.trim() || null);
-      toast.success(t("idPatternSaved"));
-    } catch (e: any) {
-      setPatternError(e?.message ?? t("failedToSaveProfile"));
-    } finally {
-      setSavingPatterns(false);
-    }
-  }
-
-  async function applyPattern(role: IdCodeRole) {
-    if (!token) return;
-    setApplying(true);
-    try {
-      const count = await idCodesApi.apply(token, role);
-      toast.success(t("idPatternApplied", { count }));
-      setApplyTarget(null);
-    } catch (e: any) {
-      toast.error(e?.message ?? t("failedToSaveProfile"));
-    } finally {
-      setApplying(false);
-    }
-  }
 
   return (
     <RoleDashboardPage
@@ -1010,70 +970,51 @@ export function AdminProfilePage() {
             description={t("idPatternDescription")}
           >
             <div className="grid gap-5">
-              <p className="text-xs text-mute">{t("idPatternHint")}</p>
               <div className="grid gap-5 md:grid-cols-2">
-                <div className="grid gap-3">
-                  <FormField
-                    label={t("studentIdPattern")}
-                    value={studentPattern}
-                    onChange={(e: any) => setStudentPattern(e.target.value)}
-                    placeholder="{year}{seq:3}"
-                    hint={t("idPatternEmptyHint")}
-                  />
-                  {idPreview(studentPattern) ? (
+                <div className="grid content-start gap-2">
+                  <p className="text-sm font-medium">{t("studentIdPattern")}</p>
+                  {studentPattern ? (
+                    <code className="w-fit rounded-lg bg-alt px-2.5 py-1.5 text-sm font-semibold">
+                      {studentPattern}
+                    </code>
+                  ) : (
+                    <p className="text-sm text-mute">{t("idPatternEmptyHint")}</p>
+                  )}
+                  {previewIdPattern(studentPattern) ? (
                     <p className="text-xs text-mute">
                       {t("idPatternPreview")}:{" "}
                       <code className="rounded bg-alt px-1.5 py-0.5 font-semibold text-ink">
-                        {idPreview(studentPattern)}
+                        {previewIdPattern(studentPattern)}
                       </code>
                     </p>
                   ) : null}
-                  <button
-                    type="button"
-                    className="btn btn-o w-fit px-3 py-2 text-xs"
-                    onClick={() => setApplyTarget("student")}
-                    disabled={!studentPattern.trim()}
-                  >
-                    {t("applyStudentPattern")}
-                  </button>
                 </div>
-                <div className="grid gap-3">
-                  <FormField
-                    label={t("teacherIdPattern")}
-                    value={teacherPattern}
-                    onChange={(e: any) => setTeacherPattern(e.target.value)}
-                    placeholder="GR-{year}-{seq:3}"
-                    hint={t("idPatternEmptyHint")}
-                  />
-                  {idPreview(teacherPattern) ? (
+                <div className="grid content-start gap-2">
+                  <p className="text-sm font-medium">{t("teacherIdPattern")}</p>
+                  {teacherPattern ? (
+                    <code className="w-fit rounded-lg bg-alt px-2.5 py-1.5 text-sm font-semibold">
+                      {teacherPattern}
+                    </code>
+                  ) : (
+                    <p className="text-sm text-mute">{t("idPatternEmptyHint")}</p>
+                  )}
+                  {previewIdPattern(teacherPattern) ? (
                     <p className="text-xs text-mute">
                       {t("idPatternPreview")}:{" "}
                       <code className="rounded bg-alt px-1.5 py-0.5 font-semibold text-ink">
-                        {idPreview(teacherPattern)}
+                        {previewIdPattern(teacherPattern)}
                       </code>
                     </p>
                   ) : null}
-                  <button
-                    type="button"
-                    className="btn btn-o w-fit px-3 py-2 text-xs"
-                    onClick={() => setApplyTarget("teacher")}
-                    disabled={!teacherPattern.trim()}
-                  >
-                    {t("applyTeacherPattern")}
-                  </button>
                 </div>
               </div>
-              {patternError ? (
-                <p className="text-sm text-red-500">{patternError}</p>
-              ) : null}
               <div className="flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   className="btn btn-p px-4 py-2.5 text-sm"
-                  onClick={() => void savePatterns()}
-                  disabled={savingPatterns}
+                  onClick={() => setBuilderOpen(true)}
                 >
-                  {savingPatterns ? t("saving") : t("saveIdPattern")}
+                  {t("idBuilderOpen")}
                 </button>
               </div>
             </div>
@@ -1100,26 +1041,17 @@ export function AdminProfilePage() {
           </div>
         </div>
       )}
-      {applyTarget ? (
-        <ConfirmModal
-          open
-          variant="warning"
-          title={t("applyPatternTitle")}
-          description={
-            applyTarget === "student"
-              ? t("applyStudentPatternDescription")
-              : t("applyTeacherPatternDescription")
-          }
-          confirmLabel={t("applyIdPattern")}
-          loading={applying}
-          onClose={() => {
-            if (!applying) setApplyTarget(null);
-          }}
-          onConfirm={async () => {
-            await applyPattern(applyTarget);
-          }}
-        />
-      ) : null}
+      <IdPatternBuilderModal
+        open={builderOpen}
+        token={token}
+        studentPattern={studentPattern}
+        teacherPattern={teacherPattern}
+        onClose={() => setBuilderOpen(false)}
+        onSaved={(student, teacher) => {
+          setStudentPattern(student);
+          setTeacherPattern(teacher);
+        }}
+      />
     </RoleDashboardPage>
   );
 }

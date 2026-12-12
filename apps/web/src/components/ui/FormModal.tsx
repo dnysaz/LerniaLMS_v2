@@ -25,6 +25,7 @@ type FormModalProps = {
   onSubmit?: () => void | Promise<void>;
   draftSavedLabel?: string;
   inline?: boolean;
+  extraActions?: ReactNode;
 };
 
 export function FormModal({
@@ -40,6 +41,7 @@ export function FormModal({
   onSubmit,
   draftSavedLabel,
   inline = false,
+  extraActions,
 }: FormModalProps) {
   const t = useTranslations("common");
   const [mounted, setMounted] = useState(false);
@@ -110,6 +112,7 @@ export function FormModal({
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-4">
         <p className="text-xs text-mute">{draftSavedLabel ?? ""}</p>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {extraActions}
           <button
             type="button"
             onClick={onClose}
