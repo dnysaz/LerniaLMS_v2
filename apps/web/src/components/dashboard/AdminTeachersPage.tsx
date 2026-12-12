@@ -37,7 +37,7 @@ const ADMIN_ROLE = "ADMIN" as const;
 export function AdminTeachersPage() {
   const t = useTranslations("dashboard.adminTeachersPage");
   const ts = useTranslations("dashboard.shared");
-  const { accessToken: token } = useAuth();
+  const { accessToken: token, user } = useAuth();
   const [teachers, setTeachers] = useState<SchoolUser[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [search, setSearch] = useState("");
@@ -62,8 +62,12 @@ export function AdminTeachersPage() {
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
 
+  // Drafts use the account id so a draft from another school (or an older
+  // session) never restores class ids that this school cannot use.
+  const draftKey = user?.id ? `draft:admin-teachers:create:${user.id}` : null;
+
   const { clearDraft, draftSavedLabel } = useFormDraft(
-    createOpen ? "draft:admin-teachers:create" : null,
+    createOpen ? draftKey : null,
     createForm,
     setCreateForm,
   );
@@ -338,20 +342,32 @@ export function AdminTeachersPage() {
           }
           setSubmitting(true);
           setError(null);
+          // Keep only classes that still exist in this school. A restored
+          // draft can contain ids of classes that were deleted or that belong
+          // to another school, and the API rejects the whole request for them.
+          const selectedClassIds = createForm.classIds.filter((id) =>
+            classes.some((classroom) => classroom.id === id),
+          );
+          if (selectedClassIds.length !== createForm.classIds.length) {
+            setCreateForm((current) => ({
+              ...current,
+              classIds: selectedClassIds,
+            }));
+          }
           try {
             const created: any = await usersApi.createTeacher(token, {
               name: createForm.name.trim(),
               email: createForm.email.trim(),
-              classIds: createForm.classIds,
+              classIds: selectedClassIds,
             });
             await refresh();
             clearDraft();
             setCreateForm({ name: "", email: "", classIds: [] });
             setCreateOpen(false);
             const classNote =
-              createForm.classIds.length > 0
+              selectedClassIds.length > 0
                 ? t("homeroomAssignedNote", {
-                    count: createForm.classIds.length,
+                    count: selectedClassIds.length,
                   })
                 : t("assignClassesFromTheTeacherList");
             const emailNote =

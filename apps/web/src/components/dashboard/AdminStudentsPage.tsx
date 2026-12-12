@@ -52,7 +52,7 @@ type BulkResult = {
 export function AdminStudentsPage() {
   const t = useTranslations("dashboard.adminStudentsPage");
   const ts = useTranslations("dashboard.shared");
-  const { accessToken: token } = useAuth();
+  const { accessToken: token, user } = useAuth();
   const [students, setStudents] = useState<SchoolUser[] | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [search, setSearch] = useState("");
@@ -87,8 +87,12 @@ export function AdminStudentsPage() {
   const [bulkResult, setBulkResult] = useState<BulkResult | null>(null);
   const bulkInputRef = useRef<HTMLInputElement>(null);
 
+  // Scope the draft to the account so a draft from another school never
+  // restores a class id that this school cannot use.
+  const draftKey = user?.id ? `draft:admin-students:create:${user.id}` : null;
+
   const { clearDraft, draftSavedLabel } = useFormDraft(
-    createOpen ? "draft:admin-students:create" : null,
+    createOpen ? draftKey : null,
     createForm,
     setCreateForm,
   );
@@ -464,11 +468,24 @@ export function AdminStudentsPage() {
           }
           setSubmitting(true);
           setError(null);
+          // Ignore a restored draft class id that no longer exists in this
+          // school; the select already shows "Assign later" for it.
+          const selectedClassId = classes.some(
+            (classroom) => classroom.id === createForm.classId,
+          )
+            ? createForm.classId
+            : "";
+          if (selectedClassId !== createForm.classId) {
+            setCreateForm((current) => ({
+              ...current,
+              classId: selectedClassId,
+            }));
+          }
                 try {
             const created: any = await usersApi.createStudent(token, {
               name: createForm.name.trim(),
               email: createForm.email.trim(),
-              classId: createForm.classId || undefined,
+              classId: selectedClassId || undefined,
             });
             await refresh();
             clearDraft();
