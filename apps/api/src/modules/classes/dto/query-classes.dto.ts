@@ -21,6 +21,14 @@ export class QueryClassesDto {
   @IsString()
   search?: string;
 
+  @ApiPropertyOptional({
+    description:
+      "Only for superadmin: limit the list to one school. Other roles are always scoped to their own school.",
+  })
+  @IsOptional()
+  @IsString()
+  schoolId?: string;
+
   get skip(): number {
     return (this.page - 1) * this.limit;
   }

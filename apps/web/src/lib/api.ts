@@ -470,9 +470,19 @@ export type ClassDay = {
 };
 
 export const classesApi = {
-  list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
+  list(
+    token: string | null,
+    query?: {
+      search?: string;
+      page?: number;
+      limit?: number;
+      /** Superadmin only: read the classes of one school. */
+      schoolId?: string;
+    },
+  ) {
     const params = new URLSearchParams();
     if (query?.search) params.set("search", query.search);
+    if (query?.schoolId) params.set("schoolId", query.schoolId);
     if (query?.page) params.set("page", String(query.page));
     if (query?.limit) params.set("limit", String(query.limit));
     const qs = params.toString();

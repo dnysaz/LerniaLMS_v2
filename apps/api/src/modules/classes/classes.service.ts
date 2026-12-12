@@ -135,7 +135,11 @@ export class ClassesService {
     if (!actor.schoolId && actor.role !== "SUPERADMIN") {
       throw new ForbiddenException("Account not linked to a school");
     }
-    const schoolId = actor.schoolId ?? undefined;
+    // A superadmin reads platform-wide data, so it may pick one school. Every
+    // other role stays limited to its own school.
+    const schoolId =
+      actor.schoolId ??
+      (actor.role === "SUPERADMIN" ? query.schoolId : undefined);
 
     const where: Prisma.ClassWhereInput = {};
     if (schoolId) where.schoolId = schoolId;
