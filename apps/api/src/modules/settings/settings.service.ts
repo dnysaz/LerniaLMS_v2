@@ -150,10 +150,26 @@ export class SettingsService {
       throw new ForbiddenException("Only superadmin can manage platform settings");
     }
 
+    const before = await this.prisma.platformSetting.findUnique({
+      where: { key: dto.key },
+      select: { value: true },
+    });
+
     const setting = await this.prisma.platformSetting.upsert({
       where: { key: dto.key },
       update: { value: dto.value },
       create: { key: dto.key, value: dto.value },
+    });
+
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: null,
+      action: "UPDATE",
+      entity: "platform_setting",
+      entityId: setting.id,
+      before: { key: dto.key, value: before?.value ?? null },
+      after: { key: setting.key, value: setting.value },
+      metadata: { source: "settings.platform" },
     });
 
     // Runtime consumers cache these values, so drop the cache immediately.

@@ -22,12 +22,19 @@ export class AuditController {
   ) {
     // School admins only see their own school's logs, and only actions
     // performed by admins; superadmins may filter by school and see all.
+    const isSuperadmin = actor.role === "SUPERADMIN";
     const schoolIdResolved =
-      actor.role === "SUPERADMIN" && query.schoolId
+      isSuperadmin && query.schoolId
         ? query.schoolId
         : actor.schoolId ?? undefined;
-    return this.audit.list(schoolIdResolved, 200, {
+    const limit = query.limit ?? 50;
+    const offset = query.offset ?? 0;
+    return this.audit.list(schoolIdResolved, {
       adminOnly: actor.role === "ADMIN",
+      // Platform-wide feed: every school plus platform-level entries.
+      all: isSuperadmin && !query.schoolId && query.scope === "all",
+      limit,
+      offset,
     });
   }
 }

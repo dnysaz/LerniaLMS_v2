@@ -8,6 +8,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { CreateInvoiceDto } from "./dto/create-invoice.dto.js";
 
 export type InvoiceSummary = {
@@ -21,7 +22,10 @@ export type InvoiceSummary = {
 
 @Injectable()
 export class InvoicesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(actor: AuthenticatedUser, schoolId?: string): Promise<Paginated<InvoiceSummary>> {
     if (!actor.schoolId && actor.role !== "SUPERADMIN") {
@@ -137,6 +141,19 @@ export class InvoicesService {
         status: dto.status ?? "PENDING",
       },
     });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: created.schoolId,
+      action: "CREATE",
+      entity: "invoice",
+      entityId: created.id,
+      after: {
+        amount: created.amount,
+        status: created.status,
+        schoolId: created.schoolId,
+      },
+      metadata: { source: "invoices.create" },
+    });
     return {
       id: created.id,
       schoolId: created.schoolId,
@@ -154,6 +171,15 @@ export class InvoicesService {
       throw new ForbiddenException("Access denied");
     }
     await this.prisma.invoice.delete({ where: { id } });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: existing.schoolId,
+      action: "DELETE",
+      entity: "invoice",
+      entityId: id,
+      before: { amount: existing.amount, status: existing.status },
+      metadata: { source: "invoices.remove" },
+    });
     return { id };
   }
 }

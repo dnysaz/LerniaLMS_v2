@@ -1615,10 +1615,30 @@ export type AuditLogItem = {
   createdAt: string;
   actor: { id: string; name: string; email: string; role: string } | null;
   actorRole?: string | null;
+  schoolName?: string | null;
 };
 
 export const auditApi = {
-  list(token: string) {
-    return request<AuditLogItem[]>("/audit", { token });
+  list(
+    token: string,
+    query?: {
+      schoolId?: string;
+      scope?: "all" | "school";
+      limit?: number;
+      offset?: number;
+    },
+  ) {
+    const params = new URLSearchParams();
+    if (query?.schoolId) params.set("schoolId", query.schoolId);
+    if (query?.scope) params.set("scope", query.scope);
+    if (query?.limit) params.set("limit", String(query.limit));
+    if (query?.offset) params.set("offset", String(query.offset));
+    const qs = params.toString();
+    return request<{
+      items: AuditLogItem[];
+      total: number;
+      limit: number;
+      offset: number;
+    }>(`/audit${qs ? `?${qs}` : ""}`, { token });
   },
 };

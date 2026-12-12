@@ -82,19 +82,73 @@ export class AuditService {
 
   async list(
     schoolId?: string | null,
-    take = 200,
-    options?: { adminOnly?: boolean },
+    options?: {
+      adminOnly?: boolean;
+      all?: boolean;
+      limit?: number;
+      offset?: number;
+    },
   ) {
-    // When filtering to admin actors only, over-fetch so the limit still
-    // returns a full page after filtering.
-    const fetchTake = options?.adminOnly ? Math.max(take, 1000) : take;
-    const rows = await this.prisma.auditLog.findMany({
-      where: schoolId ? { schoolId } : { schoolId: null },
-      orderBy: { createdAt: "desc" },
-      take: fetchTake,
-    });
+    const take = options?.limit ?? 50;
+    const offset = options?.offset ?? 0;
+    const where = options?.all
+      ? undefined
+      : schoolId
+        ? { schoolId }
+        : { schoolId: null };
 
-    const actorIds = Array.from(new Set(rows.map((r) => r.actorId).filter(Boolean))) as string[];
+    // Admin-only filtering needs the actor role, so over-fetch, filter in
+    // memory, then page the filtered rows.
+    if (options?.adminOnly) {
+      const rows = await this.prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        take: 1000,
+        include: { school: { select: { name: true } } },
+      });
+      const filtered = (await this.enrich(rows)).filter(
+        (row) => row.actorRole === "ADMIN",
+      );
+      return {
+        items: filtered.slice(offset, offset + take),
+        total: filtered.length,
+        limit: take,
+        offset,
+      };
+    }
+
+    const [total, rows] = await Promise.all([
+      this.prisma.auditLog.count({ where }),
+      this.prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: offset,
+        take,
+        include: { school: { select: { name: true } } },
+      }),
+    ]);
+
+    return { items: await this.enrich(rows), total, limit: take, offset };
+  }
+
+  private async enrich(
+    rows: Array<{
+      id: string;
+      actorId: string | null;
+      schoolId: string | null;
+      action: string;
+      entity: string;
+      entityId: string | null;
+      before: unknown;
+      after: unknown;
+      metadata: unknown;
+      createdAt: Date;
+      school?: { name: string } | null;
+    }>,
+  ) {
+    const actorIds = Array.from(
+      new Set(rows.map((r) => r.actorId).filter(Boolean)),
+    ) as string[];
     const actors = actorIds.length
       ? await this.prisma.user.findMany({
           where: { id: { in: actorIds } },
@@ -103,7 +157,7 @@ export class AuditService {
       : [];
     const actorMap = new Map(actors.map((a) => [a.id, a]));
 
-    const enriched = rows.map((row) => {
+    return rows.map((row) => {
       const actor = row.actorId ? actorMap.get(row.actorId) ?? null : null;
       const metaRole = (row.metadata as { actorRole?: unknown } | null)
         ?.actorRole;
@@ -122,15 +176,8 @@ export class AuditService {
         createdAt: row.createdAt,
         actor,
         actorRole,
+        schoolName: row.school?.name ?? null,
       };
     });
-
-    if (options?.adminOnly) {
-      return enriched
-        .filter((row) => row.actorRole === "ADMIN")
-        .slice(0, take);
-    }
-
-    return enriched;
   }
 }

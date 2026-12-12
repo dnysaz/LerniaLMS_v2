@@ -186,8 +186,8 @@ export function AdminActivityLogPage() {
     (async () => {
       setLoading(true);
       try {
-        const res = await auditApi.list(accessToken);
-        if (!cancelled) setItems(Array.isArray(res) ? res : []);
+        const res = await auditApi.list(accessToken, { limit: 50 });
+        if (!cancelled) setItems(Array.isArray(res.items) ? res.items : []);
       } catch {
         if (!cancelled) setItems([]);
       } finally {

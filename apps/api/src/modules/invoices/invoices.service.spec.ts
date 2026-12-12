@@ -34,7 +34,7 @@ describe("InvoicesService tenant scoping", () => {
       },
       paymentOrder: { findUnique: vi.fn() },
       subscription: { findUnique: vi.fn() },
-    } as never);
+    } as never, { record: vi.fn() } as never);
 
     await expect(service.findOne(actor(), "inv-1")).rejects.toThrow("Access denied");
   });
@@ -55,7 +55,7 @@ describe("InvoicesService tenant scoping", () => {
       },
       paymentOrder: { findUnique: vi.fn().mockResolvedValue(null) },
       subscription: { findUnique: vi.fn().mockResolvedValue(null) },
-    } as never);
+    } as never, { record: vi.fn() } as never);
 
     await expect(
       service.findOne(actor({ role: "SUPERADMIN", schoolId: null }), "inv-1"),

@@ -1,7 +1,7 @@
 "use client";
 
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { EmailDeliveryBanner } from "./EmailDeliveryBanner";
 import { RoleDashboardPage } from "./RoleDashboardPage";
@@ -9,12 +9,14 @@ import { useAuth } from "@/lib/auth";
 import { refreshPlatformSettings } from "@/lib/usePlatformSettings";
 import {
   analyticsApi,
+  auditApi,
   healthApi,
   invoicesApi,
   plansApi,
   schoolsApi,
   settingsApi,
   usersApi,
+  type AuditLogItem,
   type SchoolDetail,
   type SystemHealth,
   type VisitorTrace,
@@ -55,6 +57,7 @@ import type { Tone } from "@/data/dashboard";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const SYSADMIN_ROLE = "SUPERADMIN" as const;
+const AUDIT_PAGE_SIZE = 50;
 
 const ROLE_LABEL: Record<string, string> = {
   SUPERADMIN: "Superadmin",
@@ -1866,15 +1869,211 @@ export function SysAdminRevenuePage() {
 }
 
 /* ---------------- Activity ---------------- */
+function auditScalar(value: unknown): value is string | number | boolean {
+  return (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  );
+}
+
+function auditLabel(from: Record<string, unknown>, to: Record<string, unknown>): string {
+  const keys = [
+    "name",
+    "title",
+    "institution",
+    "code",
+    "email",
+    "targetEmail",
+    "planName",
+    "className",
+    "courseTitle",
+  ];
+  for (const key of keys) {
+    for (const source of [to, from]) {
+      const value = source[key];
+      if (typeof value === "string" && value.trim()) return value;
+    }
+  }
+  return "";
+}
+
+function auditDetail(from: Record<string, unknown>, to: Record<string, unknown>): string {
+  const parts: string[] = [];
+  const keys = new Set([...Object.keys(to), ...Object.keys(from)]);
+  for (const key of keys) {
+    if (key === "id" || key.endsWith("Id") || /url/i.test(key)) continue;
+    const before = from[key] ?? null;
+    const after = to[key] ?? null;
+    if (!auditScalar(before) || !auditScalar(after)) continue;
+    const fromText = before === null ? "—" : String(before);
+    const toText = after === null ? "—" : String(after);
+    if (fromText === toText) continue;
+    const label = key
+      .replace(/_/g, " ")
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/^./, (c) => c.toUpperCase());
+    const changed = Object.keys(from).length > 0 && Object.keys(to).length > 0;
+    parts.push(changed ? `${label}: ${fromText} → ${toText}` : `${label}: ${toText}`);
+    if (parts.length >= 3) break;
+  }
+  return parts.join(" · ");
+}
+
 export function SysAdminActivityPage() {
   const t = useTranslations("dashboard.activity");
+  const locale = useLocale();
+  const { accessToken: token } = useAuth();
   const [report, setReport] = useState<ReportData | null>(null);
-  const items: {
-    title: string;
-    detail: string;
-    time: string;
-    tone: Tone;
-  }[] = [];
+  const [logs, setLogs] = useState<AuditLogItem[]>([]);
+  const [logsTotal, setLogsTotal] = useState(0);
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [search, setSearch] = useState("");
+  const [schoolFilter, setSchoolFilter] = useState("all");
+  const [roleFilter, setRoleFilter] = useState("all");
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    setLoading(true);
+    auditApi
+      .list(token, { scope: "all", limit: AUDIT_PAGE_SIZE, offset: 0 })
+      .then((result) => {
+        if (!cancelled) {
+          setLogs(Array.isArray(result.items) ? result.items : []);
+          setLogsTotal(result.total ?? 0);
+          setLoadError(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLogs([]);
+          setLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    schoolsApi
+      .list(token, { limit: 200 })
+      .then((result) => {
+        if (cancelled) return;
+        setSchools(
+          (result.items ?? [])
+            .map((item: any) => ({ id: String(item.id), name: String(item.name) }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  const loadMore = () => {
+    if (!token || loadingMore) return;
+    setLoadingMore(true);
+    auditApi
+      .list(token, {
+        scope: "all",
+        limit: AUDIT_PAGE_SIZE,
+        offset: logs.length,
+      })
+      .then((result) => {
+        const next = Array.isArray(result.items) ? result.items : [];
+        setLogs((current) => {
+          const seen = new Set(current.map((item) => item.id));
+          return [...current, ...next.filter((item) => !seen.has(item.id))];
+        });
+        setLogsTotal(result.total ?? 0);
+      })
+      .catch(() => undefined)
+      .finally(() => setLoadingMore(false));
+  };
+
+  const actionLabel = (action: AuditLogItem["action"]) =>
+    action === "CREATE"
+      ? t("actionCreate")
+      : action === "UPDATE"
+        ? t("actionUpdate")
+        : action === "DELETE"
+          ? t("actionDelete")
+          : t("actionRestore");
+
+  const entityLabel = (entity: string) => {
+    const known: Record<string, string> = {
+      plan: t("entityPlan"),
+      invoice: t("entityInvoice"),
+      platform_setting: t("entityPlatformSetting"),
+      custom_pricing: t("entityCustomPricing"),
+      school: t("entitySchool"),
+      user: t("entityUser"),
+      subscription: t("entitySubscription"),
+    };
+    return (
+      known[entity] ??
+      entity
+        .replace(/_/g, " ")
+        .replace(/^./, (c) => c.toUpperCase())
+    );
+  };
+
+  const entries = logs
+    .filter((item) => {
+      const after = (item.after ?? {}) as Record<string, unknown>;
+      const before = (item.before ?? {}) as Record<string, unknown>;
+      if (schoolFilter === "platform" && item.schoolId) return false;
+      if (schoolFilter !== "all" && schoolFilter !== "platform" && item.schoolId !== schoolFilter) {
+        return false;
+      }
+      const role = item.actor?.role ?? item.actorRole ?? "";
+      if (roleFilter === "superadmin" && role !== "SUPERADMIN") return false;
+      if (roleFilter === "admin" && role !== "ADMIN") return false;
+      if (!search.trim()) return true;
+      const haystack = [
+        item.actor?.name,
+        item.actor?.email,
+        item.entity,
+        item.schoolName,
+        auditLabel(before, after),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(search.trim().toLowerCase());
+    })
+    .map((item) => {
+      const after = (item.after ?? {}) as Record<string, unknown>;
+      const before = (item.before ?? {}) as Record<string, unknown>;
+      const target = auditLabel(before, after);
+      const detail = auditDetail(before, after);
+      return {
+        id: item.id,
+        action: item.action,
+        actionText: actionLabel(item.action),
+        entity: entityLabel(item.entity),
+        target,
+        detail,
+        actorName: item.actor?.name ?? t("unknownActor"),
+        actorRole: item.actor?.role ?? item.actorRole ?? "—",
+        school: item.schoolName ?? t("platform"),
+        time: new Date(item.createdAt).toLocaleString(
+          locale === "en" ? "en-US" : "id-ID",
+          {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          },
+        ),
+      };
+    });
+
   return (
     <RoleDashboardPage
       role={SYSADMIN_ROLE}
@@ -1888,36 +2087,134 @@ export function SysAdminActivityPage() {
             setReport({
               title: t("activityLog"),
               filename: "activity-log",
-              columns: [t("activity"), t("detail"), t("time")],
-              rows: items.map((it: any) => [it.title, it.detail, it.time]),
-              summaryLines: [[t("totalEntries"), String(items.length)]],
+              columns: [
+                t("time"),
+                t("actor"),
+                t("action"),
+                t("target"),
+                t("school"),
+                t("detail"),
+              ],
+              rows: entries.map((entry) => [
+                entry.time,
+                `${entry.actorName} (${entry.actorRole})`,
+                `${entry.actionText} ${entry.entity}`,
+                entry.target || "—",
+                entry.school,
+                entry.detail || "—",
+              ]),
+              summaryLines: [[t("totalEntries"), String(entries.length)]],
             })
           }
         >{t("downloadLog")}</ActionButton>
       }
     >
       <ReportDownloadModal open={!!report} onClose={() => setReport(null)} report={report} />
-      <SectionCard title={t("activityLog")}>
-        <ol className="relative space-y-5">
-          {items.length === 0 ? (
-            <li className="text-sm text-mute">{t("noActivityRecordedYet")}</li>
-          ) : null}
-          {items.map((item, index) => (
-            <li key={item.title} className="relative flex gap-3">
-              {index < items.length - 1 ? (
-                <span aria-hidden="true" className="absolute left-[19px] top-10 h-[calc(100%+4px)] w-px bg-line" />
-              ) : null}
-              <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-brand">
-                <Icon name="mega" className="h-[18px] w-[18px]" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold leading-snug">{item.title}</p>
-                <p className="mt-0.5 truncate text-xs text-mute">{item.detail}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute/80">{item.time}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <SectionCard
+        title={t("activityLog")}
+        description={t("activityLogDesc")}
+        bodyClassName="p-0"
+      >
+        <Toolbar
+          placeholder={t("searchActivity")}
+          value={search}
+          onChange={(e: any) => setSearch(e.target.value)}
+        >
+          <select
+            value={schoolFilter}
+            onChange={(e: any) => setSchoolFilter(e.target.value)}
+            className="h-9 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-brand/30"
+          >
+            <option value="all">{t("allSchools")}</option>
+            <option value="platform">{t("platform")}</option>
+            {schools.map((school) => (
+              <option key={school.id} value={school.id}>{school.name}</option>
+            ))}
+          </select>
+          <select
+            value={roleFilter}
+            onChange={(e: any) => setRoleFilter(e.target.value)}
+            className="h-9 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-brand/30"
+          >
+            <option value="all">{t("allRoles")}</option>
+            <option value="superadmin">{t("roleSuperadmin")}</option>
+            <option value="admin">{t("roleAdmin")}</option>
+          </select>
+        </Toolbar>
+        {loading ? (
+          <div className="p-5"><PageLoadingSkeleton cards={1} /></div>
+        ) : entries.length === 0 ? (
+          <p className="px-5 py-10 text-center text-sm text-mute">
+            {loadError
+              ? t("activityLoadFailed")
+              : logs.length > 0
+                ? t("noMatchingActivity")
+                : t("noActivityRecordedYet")}
+          </p>
+        ) : (
+          <TableShell minWidth={860}>
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
+                <th className="px-5 py-3 font-bold">{t("time")}</th>
+                <th className="px-3 py-3 font-bold">{t("actor")}</th>
+                <th className="px-3 py-3 font-bold">{t("action")}</th>
+                <th className="px-3 py-3 font-bold">{t("target")}</th>
+                <th className="px-5 py-3 font-bold">{t("detail")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {entries.map((entry) => (
+                <tr key={entry.id}>
+                  <td className="whitespace-nowrap px-5 py-3 text-xs text-mute">{entry.time}</td>
+                  <td className="px-3 py-3">
+                    <p className="text-sm font-semibold">{entry.actorName}</p>
+                    <p className="text-[11px] uppercase tracking-wide text-mute">{entry.actorRole}</p>
+                  </td>
+                  <td className="px-3 py-3">
+                    <Badge
+                      tone={
+                        entry.action === "CREATE"
+                          ? "green"
+                          : entry.action === "DELETE"
+                            ? "red"
+                            : entry.action === "RESTORE"
+                              ? "violet"
+                              : "sun"
+                      }
+                    >
+                      {entry.actionText}
+                    </Badge>
+                    <p className="mt-1 text-[11px] text-mute">{entry.entity}</p>
+                  </td>
+                  <td className="px-3 py-3">
+                    <p className="text-sm font-semibold">{entry.target || "—"}</p>
+                    <p className="text-[11px] text-mute">{entry.school}</p>
+                  </td>
+                  <td className="max-w-[320px] px-5 py-3 text-xs text-mute">
+                    <span className="line-clamp-2 break-words">{entry.detail || "—"}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </TableShell>
+        )}
+        {!loading && logs.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
+            <p className="text-xs text-mute">
+              {t("showingCount", { shown: entries.length, total: logsTotal })}
+            </p>
+            {logs.length < logsTotal ? (
+              <ActionButton
+                icon="download"
+                variant="outline"
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? t("loadingMore") : t("loadMore")}
+              </ActionButton>
+            ) : null}
+          </div>
+        ) : null}
       </SectionCard>
     </RoleDashboardPage>
   );

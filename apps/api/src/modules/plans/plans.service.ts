@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { AuditService } from "../audit/audit.service.js";
 import type { CreatePlanDto } from "./dto/create-plan.dto.js";
 
 export type PlanSummary = {
@@ -29,7 +30,10 @@ export type PlanSummary = {
 
 @Injectable()
 export class PlansService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async list(publicOnly = true): Promise<PlanSummary[]> {
     const plans = await this.prisma.plan.findMany({
@@ -74,6 +78,20 @@ export class PlansService {
       );
     }
     const created = await this.prisma.plan.create({ data: dto, include: { _count: { select: { subscriptions: true } } } });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: null,
+      action: "CREATE",
+      entity: "plan",
+      entityId: created.id,
+      after: {
+        name: created.name,
+        pricePerStudent: created.pricePerStudent,
+        maxStudents: created.maxStudents,
+        isPublic: created.isPublic,
+      },
+      metadata: { source: "plans.create" },
+    });
     return {
       id: created.id,
       name: created.name,
@@ -97,12 +115,32 @@ export class PlansService {
     if (actor.role !== "SUPERADMIN") {
       throw new ForbiddenException("Only superadmin can update plans");
     }
-    const existing = await this.prisma.plan.findUnique({ where: { id }, select: { id: true } });
+    const existing = await this.prisma.plan.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException("Plan not found");
     const updated = await this.prisma.plan.update({
       where: { id },
       data: dto,
       include: { _count: { select: { subscriptions: true } } },
+    });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: null,
+      action: "UPDATE",
+      entity: "plan",
+      entityId: updated.id,
+      before: {
+        name: existing.name,
+        pricePerStudent: existing.pricePerStudent,
+        maxStudents: existing.maxStudents,
+        isPublic: existing.isPublic,
+      },
+      after: {
+        name: updated.name,
+        pricePerStudent: updated.pricePerStudent,
+        maxStudents: updated.maxStudents,
+        isPublic: updated.isPublic,
+      },
+      metadata: { source: "plans.update" },
     });
     return {
       id: updated.id,
@@ -130,6 +168,15 @@ export class PlansService {
     const existing = await this.prisma.plan.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException("Plan not found");
     await this.prisma.plan.delete({ where: { id } });
+    await this.audit.record({
+      actorId: actor.id,
+      schoolId: null,
+      action: "DELETE",
+      entity: "plan",
+      entityId: id,
+      before: { name: existing.name, pricePerStudent: existing.pricePerStudent },
+      metadata: { source: "plans.remove" },
+    });
     return { id };
   }
 }

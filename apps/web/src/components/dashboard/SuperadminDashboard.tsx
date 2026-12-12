@@ -649,6 +649,12 @@ export function SuperadminDashboard() {
           className="xl:col-span-2"
           title={t("platformActivity")}
           description={t("recentEventsAcrossAllSchools")}
+          action={
+            <Link
+              href="/sys-admin/activity"
+              className="text-xs font-bold text-brand hover:underline"
+            >{t("all")}</Link>
+          }
           bodyClassName="p-5"
         >
           <ol className="relative space-y-5">
