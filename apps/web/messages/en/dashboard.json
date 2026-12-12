@@ -1046,6 +1046,7 @@
     "duration": "Duration",
     "noVisitorsData": "No visitor requests recorded yet.",
     "loadMore": "Load more",
+    "loadingMore": "Loading…",
     "showingCount": "Showing {shown} of {total}",
     "logTab": "Log",
     "logNoSource": "No log file found",

@@ -1046,6 +1046,7 @@
     "duration": "Durasi",
     "noVisitorsData": "Belum ada permintaan pengunjung yang tercatat.",
     "loadMore": "Muat lagi",
+    "loadingMore": "Memuat…",
     "showingCount": "Menampilkan {shown} dari {total}",
     "logTab": "Log",
     "logNoSource": "File log tidak ditemukan",
