@@ -431,9 +431,11 @@
     "studentProfileUpdated": "Profil siswa diperbarui.",
     "suspended": "Ditangguhkan",
     "thisImageCouldNotBeProcessed": "Gambar ini tidak dapat diproses.",
-    "uploadPhoto": "Unggah foto"
+    "uploadPhoto": "Unggah foto",
+    "studentIdLabel": "ID siswa: {code}"
   },
   "adminStudentsPage": {
+    "quotaReached": "Kuota siswa sudah penuh: {used} dari {limit}. Tingkatkan paket untuk menambah siswa.",
     "aVerificationOrCredentialsEmailWill": "Email verifikasi atau kredensial akan dikirim ke",
     "actions": "Aksi",
     "active": "Aktif",
@@ -492,7 +494,7 @@
     "suspendingRevokesTheStudentSActive": "Menangguhkan langsung mencabut sesi aktif siswa.",
     "theTeacherOrStudentSignsIn": "Guru atau siswa masuk memakai alamat ini.",
     "thisStudentHasNotSignedIn": "Siswa ini belum pernah masuk. Akun menjadi Aktif otomatis saat pertama kali masuk.",
-    "updateTheNameEmailOrClass": "Perbarui nama, email, atau kelas, atau tangguhkan aksesnya. Memindahkan siswa ke kelas lain akan menerbitkan ID siswa baru.",
+    "updateTheNameEmailOrClass": "Perbarui profil, foto, status, dan kelas siswa.",
     "uploadAnExcelCsvOrText": "Unggah berkas Excel, CSV, atau teks. Gunakan kolom Nama dan Email, atau satu nama|email per baris.",
     "useAnEmailTheStudentCan": "Gunakan email yang dapat diakses siswa. Kredensial dan reset kata sandi dikirim ke sini setelah pengiriman email dikonfigurasi.",
     "waitingForAClass": "menunggu kelas",
@@ -524,9 +526,11 @@
     "notGenerated": "Belum dibuat",
     "inactive": "(nonaktif)",
     "createStudent": "Buat siswa",
-    "importStudents": "Impor siswa"
+    "importStudents": "Impor siswa",
+    "studentIdHint": "ID siswa mengikuti kode kelas, misalnya std-KELAS-001. Mengganti nama kelas atau memindahkan siswa ini akan memperbarui ID secara otomatis."
   },
   "adminTeachersPage": {
+    "quotaReached": "Kuota guru sudah penuh: {used} dari {limit}. Tingkatkan paket untuk menambah guru.",
     "actions": "Aksi",
     "active": "Aktif",
     "addTeacher": "Tambah guru",
@@ -572,7 +576,7 @@
     "theTeacherSignsInWithThis": "Guru masuk memakai alamat ini.",
     "theUserChoosesTheirOwnNew": ". Pengguna memilih sendiri kata sandi barunya; kata sandi tidak pernah ditampilkan kepada admin.",
     "thisTeacherHasNotSignedIn": "Guru ini belum pernah masuk. Akun menjadi Aktif otomatis saat pertama kali masuk.",
-    "updateTheTeacherSNameOr": "Perbarui nama atau email guru, atau tangguhkan aksesnya. Gunakan Tetapkan kelas untuk mengubah wali kelasnya.",
+    "updateTheTeacherSNameOr": "Perbarui profil, foto, status, dan kelas wali guru.",
     "useAnEmailTheTeacherCan": "Gunakan email yang dapat diakses guru. Kredensial dan reset kata sandi dikirim ke sini setelah pengiriman email dikonfigurasi.",
     "waitingForAClass": "menunggu kelas",
     "withAtLeastOneClass": "dengan minimal satu kelas",
@@ -1819,7 +1823,27 @@
     "deleteUser": "Hapus pengguna",
     "deletePlan": "Hapus paket",
     "deletePayment": "Hapus pembayaran",
-    "deleteActivity": "Hapus aktivitas"
+    "deleteActivity": "Hapus aktivitas",
+    "phone": "Telepon",
+    "address": "Alamat",
+    "bio": "Bio",
+    "parentName": "Nama orang tua / wali",
+    "previousSchool": "Sekolah sebelumnya",
+    "entryYear": "Tahun masuk",
+    "entryYearHint": "Empat digit tahun, misalnya 2024.",
+    "entryYearInvalid": "Tahun masuk harus berupa tahun yang valid.",
+    "uploadPhoto": "Unggah foto",
+    "removePhoto": "Hapus foto",
+    "photoHint": "PNG, JPG, atau WebP maksimal 512 KB — disimpan sebagai WebP ringkas.",
+    "photoAlt": "Foto profil",
+    "interfaceLanguage": "Bahasa antarmuka",
+    "languageId": "Bahasa Indonesia",
+    "languageEn": "Bahasa Inggris",
+    "homeroomClasses": "Kelas wali",
+    "homeroomClassesHint": "Centang setiap kelas yang menjadi wali guru ini.",
+    "imageCouldNotBeProcessed": "Gambar ini tidak dapat diproses.",
+    "saving": "Menyimpan…",
+    "saveProfile": "Simpan profil"
   },
   "audit": {
     "activityLog": "Log aktivitas",

@@ -3,7 +3,13 @@
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
-import { authApi, classesApi, getCsrfToken, usersApi } from "@/lib/api";
+import {
+  authApi,
+  classesApi,
+  getCsrfToken,
+  subscriptionsApi,
+  usersApi,
+} from "@/lib/api";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -17,12 +23,14 @@ import { useEffect, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
 import { useFormDraft } from "@/hooks/useFormDraft";
+import { ImageCompressionError, compressImageToWebp } from "@/lib/image";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import {
   ActionButton,
   EmptyHint,
   FormField,
   FormSelect,
+  FormTextarea,
   Pager,
   RowActions,
   TableShell,
@@ -54,6 +62,8 @@ export function AdminStudentsPage() {
   const ts = useTranslations("dashboard.shared");
   const { accessToken: token, user } = useAuth();
   const [students, setStudents] = useState<SchoolUser[] | null>(null);
+  const [studentTotal, setStudentTotal] = useState(0);
+  const [maxStudents, setMaxStudents] = useState<number | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
@@ -66,10 +76,21 @@ export function AdminStudentsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [assigningId, setAssigningId] = useState<string | null>(null);
   const [editing, setEditing] = useState<SchoolUser | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
-  const [editClassId, setEditClassId] = useState("");
-  const [editStatus, setEditStatus] = useState("ACTIVE");
+  const [editForm, setEditForm] = useState({
+    name: "",
+    email: "",
+    classId: "",
+    status: "ACTIVE",
+    preferredLocale: "id",
+    avatarUrl: "",
+    phone: "",
+    bio: "",
+    address: "",
+    parentName: "",
+    previousSchool: "",
+    entryYear: "",
+  });
+  const editFileRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SchoolUser | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -99,11 +120,16 @@ export function AdminStudentsPage() {
 
   async function refresh() {
     if (!token) return;
-    const [studentsRes, classesRes]: any = await Promise.all([
+    const [studentsRes, classesRes, subscription]: any = await Promise.all([
       usersApi.list(token, { role: "STUDENT", limit: 100 }),
       classesApi.list(token, { limit: 100 }),
+      subscriptionsApi.current(token).catch(() => null),
     ]);
     if (Array.isArray(studentsRes?.items)) setStudents(studentsRes.items);
+    if (typeof studentsRes?.total === "number") {
+      setStudentTotal(studentsRes.total);
+    }
+    setMaxStudents(subscription?.plan?.maxStudents ?? null);
     if (Array.isArray(classesRes?.items)) setClasses(classesRes.items);
   }
 
@@ -113,6 +139,10 @@ export function AdminStudentsPage() {
   }, [token]);
 
   const list = students ?? [];
+  // No subscription means no limit here, the same rule the API uses.
+  const studentLimit = maxStudents;
+  const studentQuotaFull =
+    studentLimit !== null && studentTotal >= studentLimit;
   const filtered = list.filter((student) => {
     const term = search.trim().toLowerCase();
     const matchesSearch =
@@ -141,13 +171,44 @@ export function AdminStudentsPage() {
 
   function openEdit(student: SchoolUser) {
     setEditing(student);
-    setEditName(student.name);
-    setEditEmail(student.email);
-    setEditClassId(student.classId ?? "");
-    // Accounts start as INVITED and become ACTIVE on their first sign-in, so
-    // the form only offers the two states an admin can set explicitly.
-    setEditStatus(student.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE");
+    setEditForm({
+      name: student.name ?? "",
+      email: student.email ?? "",
+      classId: student.classId ?? "",
+      status: student.status || "INVITED",
+      preferredLocale: student.preferredLocale || "id",
+      avatarUrl: student.avatarUrl ?? "",
+      phone: student.phone ?? "",
+      bio: student.bio ?? "",
+      address: student.address ?? "",
+      parentName: student.parentName ?? "",
+      previousSchool: student.previousSchool ?? "",
+      entryYear: student.entryYear != null ? String(student.entryYear) : "",
+    });
     setError(null);
+  }
+
+  function setEdit<K extends keyof typeof editForm>(
+    key: K,
+    value: (typeof editForm)[K],
+  ) {
+    setEditForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function onEditPhotoChange(file?: File | null) {
+    if (!file) return;
+    try {
+      const result = await compressImageToWebp(file);
+      setEdit("avatarUrl", result.dataUrl);
+    } catch (photoError) {
+      toast.error(
+        photoError instanceof ImageCompressionError
+          ? photoError.message
+          : ts("imageCouldNotBeProcessed"),
+      );
+    } finally {
+      if (editFileRef.current) editFileRef.current.value = "";
+    }
   }
 
   function openBulk() {
@@ -271,12 +332,41 @@ export function AdminStudentsPage() {
       subtitle={t("createStudentAccountsOneByOne")}
       actions={
         <div className="flex flex-wrap gap-2">
-          <ActionButton icon="upload" variant="outline" onClick={openBulk}>{t("bulkImport")}</ActionButton>
-          <ActionButton icon="plus" onClick={openCreate}>{t("addStudent")}</ActionButton>
+          <ActionButton
+            icon="upload"
+            variant="outline"
+            onClick={openBulk}
+            disabled={studentQuotaFull}
+            title={
+              studentQuotaFull
+                ? t("quotaReached", { used: studentTotal, limit: studentLimit })
+                : undefined
+            }
+          >
+            {t("bulkImport")}
+          </ActionButton>
+          <ActionButton
+            icon="plus"
+            onClick={openCreate}
+            disabled={studentQuotaFull}
+            title={
+              studentQuotaFull
+                ? t("quotaReached", { used: studentTotal, limit: studentLimit })
+                : undefined
+            }
+          >
+            {t("addStudent")}
+          </ActionButton>
         </div>
       }
     >
 
+
+      {studentQuotaFull ? (
+        <EmptyHint>
+          {t("quotaReached", { used: studentTotal, limit: studentLimit })}
+        </EmptyHint>
+      ) : null}
 
       <EmptyHint>
         {t("newStudentAccountsTemporaryPassword")}
@@ -677,26 +767,49 @@ export function AdminStudentsPage() {
         submitting={saving}
         onSubmit={async () => {
           if (!token || !editing) return;
-          if (editName.trim().length < 2) {
+          if (editForm.name.trim().length < 2) {
             setError(t("studentNameMustBeAtLeast"));
             return;
           }
-          if (!editEmail.trim()) {
+          if (!editForm.email.trim()) {
             setError(t("studentEmailIsRequired"));
             return;
           }
-          if (!isValidEmail(editEmail)) {
+          if (!isValidEmail(editForm.email)) {
             setError(t("enterAValidEmailAddress"));
+            return;
+          }
+          const entryYear = editForm.entryYear.trim()
+            ? Number(editForm.entryYear.trim())
+            : null;
+          if (
+            entryYear !== null &&
+            (!Number.isInteger(entryYear) || entryYear < 1900 || entryYear > 2100)
+          ) {
+            setError(ts("entryYearInvalid"));
             return;
           }
           setSaving(true);
           setError(null);
           try {
+            const selectedClassId = classes.some(
+              (classroom) => classroom.id === editForm.classId,
+            )
+              ? editForm.classId
+              : "";
             const updated: any = await usersApi.update(token, editing.id, {
-              name: editName.trim(),
-              email: editEmail.trim(),
-              status: editStatus,
-              classId: editClassId || null,
+              name: editForm.name.trim(),
+              email: editForm.email.trim(),
+              status: editForm.status,
+              preferredLocale: editForm.preferredLocale,
+              classId: selectedClassId || null,
+              avatarUrl: editForm.avatarUrl || null,
+              phone: editForm.phone.trim() || null,
+              bio: editForm.bio.trim() || null,
+              address: editForm.address.trim() || null,
+              parentName: editForm.parentName.trim() || null,
+              previousSchool: editForm.previousSchool.trim() || null,
+              entryYear,
             });
             await refresh();
             setEditing(null);
@@ -719,20 +832,62 @@ export function AdminStudentsPage() {
         }}
       >
         <div className="grid gap-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full border border-line bg-alt text-xl font-bold text-mute">
+              {editForm.avatarUrl ? (
+                <img
+                  src={editForm.avatarUrl}
+                  alt={ts("photoAlt")}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                (editForm.name || "S").trim().charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-o px-3 py-2 text-xs"
+                onClick={() => editFileRef.current?.click()}
+              >
+                <Icon name="upload" className="h-3.5 w-3.5" />
+                {ts("uploadPhoto")}
+              </button>
+              {editForm.avatarUrl ? (
+                <button
+                  type="button"
+                  className="btn btn-o px-3 py-2 text-xs"
+                  onClick={() => setEdit("avatarUrl", "")}
+                >
+                  {ts("removePhoto")}
+                </button>
+              ) : null}
+              <input
+                ref={editFileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => void onEditPhotoChange(event.target.files?.[0])}
+              />
+              <p className="w-full text-[11px] text-mute">{ts("photoHint")}</p>
+            </div>
+          </div>
+
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField
               label={t("fullName")}
-              value={editName}
-              onChange={(event: any) => setEditName(event.target.value)}
+              value={editForm.name}
+              onChange={(event: any) => setEdit("name", event.target.value)}
             />
             <FormField
               label={t("email")}
               type="email"
-              value={editEmail}
-              onChange={(event: any) => setEditEmail(event.target.value)}
+              value={editForm.email}
+              onChange={(event: any) => setEdit("email", event.target.value)}
               hint={t("theTeacherOrStudentSignsIn")}
             />
           </div>
+
           <div className="grid gap-5 sm:grid-cols-2">
             <FormSelect
               label={t("class")}
@@ -744,27 +899,85 @@ export function AdminStudentsPage() {
                   value: classroom.id,
                 })),
               ]}
-              value={editClassId}
-              onChange={(event: any) => setEditClassId(event.target.value)}
+              value={editForm.classId}
+              onChange={(event: any) => setEdit("classId", event.target.value)}
             />
             <FormSelect
               label={t("status")}
               hint={
-                editing?.status === "INVITED"
-                  ? t("thisStudentHasNotSignedIn")
-                  : t("suspendingRevokesTheStudentSActive")
+                editForm.status === "SUSPENDED"
+                  ? t("suspendingRevokesTheStudentSActive")
+                  : editForm.status === "INVITED"
+                    ? t("thisStudentHasNotSignedIn")
+                    : undefined
               }
               options={[
-                { label: t("active"), value: "ACTIVE" },
-                { label: t("suspended"), value: "SUSPENDED" },
+                { label: ts("statusInvited"), value: "INVITED" },
+                { label: ts("statusActive"), value: "ACTIVE" },
+                { label: ts("statusSuspended"), value: "SUSPENDED" },
               ]}
-              value={editStatus}
-              onChange={(event: any) => setEditStatus(event.target.value)}
+              value={editForm.status}
+              onChange={(event: any) => setEdit("status", event.target.value)}
             />
           </div>
-          <EmptyHint>
-            Student IDs follow the class code, for example{" "}
-            <strong>std-{"<class-code>"}-001</strong>{t("renamingAClassOrMovingThis")}</EmptyHint>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <FormField
+              label={ts("phone")}
+              value={editForm.phone}
+              onChange={(event: any) => setEdit("phone", event.target.value)}
+            />
+            <FormField
+              label={ts("entryYear")}
+              type="number"
+              min={1900}
+              max={2100}
+              hint={ts("entryYearHint")}
+              value={editForm.entryYear}
+              onChange={(event: any) => setEdit("entryYear", event.target.value)}
+            />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <FormField
+              label={ts("parentName")}
+              value={editForm.parentName}
+              onChange={(event: any) => setEdit("parentName", event.target.value)}
+            />
+            <FormField
+              label={ts("previousSchool")}
+              value={editForm.previousSchool}
+              onChange={(event: any) =>
+                setEdit("previousSchool", event.target.value)
+              }
+            />
+          </div>
+
+          <FormField
+            label={ts("address")}
+            value={editForm.address}
+            onChange={(event: any) => setEdit("address", event.target.value)}
+          />
+
+          <FormSelect
+            label={ts("interfaceLanguage")}
+            options={[
+              { label: ts("languageId"), value: "id" },
+              { label: ts("languageEn"), value: "en" },
+            ]}
+            value={editForm.preferredLocale}
+            onChange={(event: any) =>
+              setEdit("preferredLocale", event.target.value)
+            }
+          />
+
+          <FormTextarea
+            label={ts("bio")}
+            value={editForm.bio}
+            onChange={(event: any) => setEdit("bio", event.target.value)}
+          />
+
+          <EmptyHint>{t("studentIdHint")}</EmptyHint>
         </div>
         {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
       </FormModal>

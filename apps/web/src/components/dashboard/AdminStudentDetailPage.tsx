@@ -36,6 +36,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
     email: "",
     classId: "",
     status: "ACTIVE",
+    preferredLocale: "id",
     phone: "",
     bio: "",
     address: "",
@@ -63,6 +64,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
         email: user.email ?? "",
         classId: user.classId ?? "",
         status: user.status ?? "ACTIVE",
+        preferredLocale: user.preferredLocale ?? "id",
         phone: user.phone ?? "",
         bio: user.bio ?? "",
         address: user.address ?? "",
@@ -123,6 +125,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
         name: form.name.trim(),
         email: form.email.trim(),
         status: form.status,
+        preferredLocale: form.preferredLocale,
         classId: form.classId || null,
         avatarUrl: form.avatarUrl || null,
         phone: form.phone || null,
@@ -139,6 +142,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
         email: updated.email ?? prev.email,
         classId: updated.classId ?? "",
         status: updated.status ?? prev.status,
+        preferredLocale: updated.preferredLocale ?? prev.preferredLocale,
         avatarUrl: updated.avatarUrl ?? "",
         phone: updated.phone ?? "",
         bio: updated.bio ?? "",
@@ -158,8 +162,12 @@ export function AdminStudentDetailPage({ studentId }: Props) {
   return (
     <RoleDashboardPage
       role={ADMIN_ROLE}
-      title={student?.name ?? "Student profile"}
-      subtitle={student?.studentCode ? `Student ID: ${student.studentCode}` : t("studentProfileDetails")}
+      title={student?.name ?? t("studentProfileDetails")}
+      subtitle={
+        student?.studentCode
+          ? t("studentIdLabel", { code: student.studentCode })
+          : t("studentProfileDetails")
+      }
       actions={
         <Link href="/app/students" className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
           <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToStudents")}</Link>
@@ -174,8 +182,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border border-line bg-alt text-2xl font-bold text-mute">
                 {form.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={form.avatarUrl} alt={form.name || "Student photo"} className="h-full w-full object-cover" />
+                  <img src={form.avatarUrl} alt={ts("photoAlt")} className="h-full w-full object-cover" />
                 ) : (
                   (form.name || "S").trim().charAt(0).toUpperCase()
                 )}
@@ -288,18 +295,28 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 <FormSelect
                   label={t("status")}
                   options={[
+                    { label: t("invited"), value: "INVITED" },
                     { label: t("active"), value: "ACTIVE" },
                     { label: t("suspended"), value: "SUSPENDED" },
-                    ...(student.status === "INVITED" ? [{ label: t("invited"), value: "INVITED" }] : []),
                   ]}
                   value={form.status}
                   onChange={(e: any) => set("status", e.target.value)}
                 />
               </div>
 
+              <FormSelect
+                label={ts("interfaceLanguage")}
+                options={[
+                  { label: ts("languageId"), value: "id" },
+                  { label: ts("languageEn"), value: "en" },
+                ]}
+                value={form.preferredLocale}
+                onChange={(e: any) => set("preferredLocale", e.target.value)}
+              />
+
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
                 <button type="button" className="btn btn-p px-4 py-2.5 text-sm" onClick={() => void save()} disabled={saving}>
-                  {saving ? "Saving…" : "Save profile"}
+                  {saving ? ts("saving") : ts("saveProfile")}
                 </button>
               </div>
             </div>

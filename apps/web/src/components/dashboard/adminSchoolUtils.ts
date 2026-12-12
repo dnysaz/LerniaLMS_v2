@@ -4,6 +4,7 @@ export type SchoolUser = {
   email: string;
   role: string;
   status: string;
+  preferredLocale?: string | null;
   schoolName?: string | null;
   classId?: string | null;
   className?: string | null;

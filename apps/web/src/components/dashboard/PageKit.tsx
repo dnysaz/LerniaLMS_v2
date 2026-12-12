@@ -10,6 +10,7 @@ export interface ActionButtonProps {
   onClick: () => void;
   variant?: "outline" | "default";
   disabled?: boolean;
+  title?: string;
   className?: string;
   children?: React.ReactNode;
 }
@@ -19,6 +20,7 @@ export function ActionButton({
   onClick,
   variant = "default",
   disabled = false,
+  title,
   className = "",
   children,
 }: ActionButtonProps) {
@@ -27,6 +29,7 @@ export function ActionButton({
     <button
       type="button"
       onClick={onClick}
+      title={title}
       className={`btn ${variantClass} inline-flex items-center gap-2 px-4 py-2.5 text-sm disabled:opacity-60 ${className}`}
       disabled={disabled}
     >

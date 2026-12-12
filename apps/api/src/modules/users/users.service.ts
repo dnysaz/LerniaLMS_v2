@@ -341,6 +341,9 @@ export class UsersService {
     if (dto.parentName !== undefined) data.parentName = normalize(dto.parentName);
     if (dto.previousSchool !== undefined) data.previousSchool = normalize(dto.previousSchool);
     if (dto.entryYear !== undefined) data.entryYear = dto.entryYear;
+    if (dto.preferredLocale !== undefined) {
+      data.preferredLocale = dto.preferredLocale;
+    }
 
     const user = await this.prisma.user.update({
       where: { id: target.id },

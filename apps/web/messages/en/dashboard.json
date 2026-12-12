@@ -431,9 +431,11 @@
     "studentProfileUpdated": "Student profile updated.",
     "suspended": "Suspended",
     "thisImageCouldNotBeProcessed": "This image could not be processed.",
-    "uploadPhoto": "Upload photo"
+    "uploadPhoto": "Upload photo",
+    "studentIdLabel": "Student ID: {code}"
   },
   "adminStudentsPage": {
+    "quotaReached": "Student limit reached: {used} of {limit}. Upgrade your plan to add more students.",
     "aVerificationOrCredentialsEmailWill": "A verification or credentials email will be sent to",
     "actions": "Actions",
     "active": "Active",
@@ -492,7 +494,7 @@
     "suspendingRevokesTheStudentSActive": "Suspending revokes the student's active sessions immediately.",
     "theTeacherOrStudentSignsIn": "The teacher or student signs in with this address.",
     "thisStudentHasNotSignedIn": "This student has not signed in yet. The account becomes Active automatically on first sign-in.",
-    "updateTheNameEmailOrClass": "Update the name, email or class, or suspend access. Moving a student to another class issues a new student ID.",
+    "updateTheNameEmailOrClass": "Update the student's profile, photo, status, and class.",
     "uploadAnExcelCsvOrText": "Upload an Excel, CSV, or text file. Use Name and Email columns, or one name|email per line.",
     "useAnEmailTheStudentCan": "Use an email the student can access. Credentials and password resets are sent here once email delivery is configured.",
     "waitingForAClass": "waiting for a class",
@@ -524,9 +526,11 @@
     "notGenerated": "Not generated",
     "inactive": "(inactive)",
     "createStudent": "Create student",
-    "importStudents": "Import students"
+    "importStudents": "Import students",
+    "studentIdHint": "Student IDs follow the class code, for example std-CLASS-001. Renaming a class or moving this student refreshes the ID automatically."
   },
   "adminTeachersPage": {
+    "quotaReached": "Teacher limit reached: {used} of {limit}. Upgrade your plan to add more teachers.",
     "actions": "Actions",
     "active": "Active",
     "addTeacher": "Add teacher",
@@ -572,7 +576,7 @@
     "theTeacherSignsInWithThis": "The teacher signs in with this address.",
     "theUserChoosesTheirOwnNew": ". The user chooses their own new password; passwords are never shown to admins.",
     "thisTeacherHasNotSignedIn": "This teacher has not signed in yet. The account becomes Active automatically on first sign-in.",
-    "updateTheTeacherSNameOr": "Update the teacher's name or email, or suspend access. Use Assign classes to change their homeroom classes.",
+    "updateTheTeacherSNameOr": "Update the teacher's profile, photo, status, and homeroom classes.",
     "useAnEmailTheTeacherCan": "Use an email the teacher can access. Credentials and password resets are sent here once email delivery is configured.",
     "waitingForAClass": "waiting for a class",
     "withAtLeastOneClass": "with at least one class",
@@ -1819,7 +1823,27 @@
     "deleteUser": "Delete user",
     "deletePlan": "Delete plan",
     "deletePayment": "Delete payment",
-    "deleteActivity": "Delete activity"
+    "deleteActivity": "Delete activity",
+    "phone": "Phone",
+    "address": "Address",
+    "bio": "Bio",
+    "parentName": "Parent / guardian name",
+    "previousSchool": "Previous school",
+    "entryYear": "Entry year",
+    "entryYearHint": "Four-digit year, for example 2024.",
+    "entryYearInvalid": "Entry year must be a valid year.",
+    "uploadPhoto": "Upload photo",
+    "removePhoto": "Remove photo",
+    "photoHint": "PNG, JPG or WebP up to 512 KB — saved as a compact WebP.",
+    "photoAlt": "Profile photo",
+    "interfaceLanguage": "Interface language",
+    "languageId": "Indonesian",
+    "languageEn": "English",
+    "homeroomClasses": "Homeroom classes",
+    "homeroomClassesHint": "Check each class this teacher leads.",
+    "imageCouldNotBeProcessed": "This image could not be processed.",
+    "saving": "Saving…",
+    "saveProfile": "Save profile"
   },
   "audit": {
     "activityLog": "Activity log",

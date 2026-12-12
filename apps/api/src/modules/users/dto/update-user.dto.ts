@@ -14,7 +14,9 @@ import {
 
 import { SAFE_AVATAR_URL_PATTERN } from "../../../common/safe-url.js";
 
-const EDITABLE_STATUS = ["ACTIVE", "SUSPENDED"] as const;
+// An admin can set any state the database knows: INVITED keeps the account
+// waiting for a first sign-in, ACTIVE lets it in, SUSPENDED blocks it.
+const EDITABLE_STATUS = ["INVITED", "ACTIVE", "SUSPENDED"] as const;
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ example: "Jordan Lee" })
@@ -90,4 +92,9 @@ export class UpdateUserDto {
   @Min(1900)
   @Max(2100)
   entryYear?: number | null;
+
+  @ApiPropertyOptional({ enum: ["id", "en"], description: "Interface language of the account" })
+  @IsOptional()
+  @IsIn(["id", "en"])
+  preferredLocale?: "id" | "en";
 }

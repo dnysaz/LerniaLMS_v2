@@ -3,20 +3,22 @@
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
-import { classesApi, usersApi } from "@/lib/api";
-import { useEffect, useState } from "react";
+import { classesApi, subscriptionsApi, usersApi } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
 import { useFormDraft } from "@/hooks/useFormDraft";
+import { ImageCompressionError, compressImageToWebp } from "@/lib/image";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import {
   ActionButton,
   EmptyHint,
   FormField,
   FormSelect,
+  FormTextarea,
   Pager,
   RowActions,
   TableShell,
@@ -39,6 +41,8 @@ export function AdminTeachersPage() {
   const ts = useTranslations("dashboard.shared");
   const { accessToken: token, user } = useAuth();
   const [teachers, setTeachers] = useState<SchoolUser[] | null>(null);
+  const [teacherTotal, setTeacherTotal] = useState(0);
+  const [maxTeachers, setMaxTeachers] = useState<number | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
@@ -49,9 +53,20 @@ export function AdminTeachersPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [editing, setEditing] = useState<SchoolUser | null>(null);
-  const [editName, setEditName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
-  const [editStatus, setEditStatus] = useState("ACTIVE");
+  const [editForm, setEditForm] = useState({
+    name: "",
+    email: "",
+    status: "ACTIVE",
+    preferredLocale: "id",
+    avatarUrl: "",
+    phone: "",
+    bio: "",
+    address: "",
+    previousSchool: "",
+    entryYear: "",
+    classIds: [] as string[],
+  });
+  const editFileRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [assignTarget, setAssignTarget] = useState<SchoolUser | null>(null);
   const [assigningClassId, setAssigningClassId] = useState<string | null>(null);
@@ -74,11 +89,16 @@ export function AdminTeachersPage() {
 
   async function refresh() {
     if (!token) return;
-    const [teachersRes, classesRes]: any = await Promise.all([
+    const [teachersRes, classesRes, subscription]: any = await Promise.all([
       usersApi.list(token, { role: "TEACHER", limit: 100 }),
       classesApi.list(token, { limit: 100 }),
+      subscriptionsApi.current(token).catch(() => null),
     ]);
     if (Array.isArray(teachersRes?.items)) setTeachers(teachersRes.items);
+    if (typeof teachersRes?.total === "number") {
+      setTeacherTotal(teachersRes.total);
+    }
+    setMaxTeachers(subscription?.plan?.maxTeachers ?? null);
     if (Array.isArray(classesRes?.items)) setClasses(classesRes.items);
   }
 
@@ -88,6 +108,10 @@ export function AdminTeachersPage() {
   }, [token]);
 
   const list = teachers ?? [];
+  // No subscription means no limit here, the same rule the API uses.
+  const teacherLimit = maxTeachers;
+  const teacherQuotaFull =
+    teacherLimit !== null && teacherTotal >= teacherLimit;
   const filtered = list.filter((teacher) => {
     const term = search.trim().toLowerCase();
     if (!term) return true;
@@ -117,12 +141,54 @@ export function AdminTeachersPage() {
 
   function openEdit(teacher: SchoolUser) {
     setEditing(teacher);
-    setEditName(teacher.name);
-    setEditEmail(teacher.email);
-    // Accounts start as INVITED and become ACTIVE on their first sign-in, so
-    // the form only offers the two states an admin can set explicitly.
-    setEditStatus(teacher.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE");
+    setEditForm({
+      name: teacher.name ?? "",
+      email: teacher.email ?? "",
+      status: teacher.status || "INVITED",
+      preferredLocale: teacher.preferredLocale || "id",
+      avatarUrl: teacher.avatarUrl ?? "",
+      phone: teacher.phone ?? "",
+      bio: teacher.bio ?? "",
+      address: teacher.address ?? "",
+      previousSchool: teacher.previousSchool ?? "",
+      entryYear: teacher.entryYear != null ? String(teacher.entryYear) : "",
+      classIds: classes
+        .filter((classroom) => classroom.homeroomTeacherId === teacher.id)
+        .map((classroom) => classroom.id),
+    });
     setError(null);
+  }
+
+  function setEdit<K extends keyof typeof editForm>(
+    key: K,
+    value: (typeof editForm)[K],
+  ) {
+    setEditForm((current) => ({ ...current, [key]: value }));
+  }
+
+  function toggleEditClass(classId: string, checked: boolean) {
+    setEditForm((current) => ({
+      ...current,
+      classIds: checked
+        ? [...current.classIds, classId]
+        : current.classIds.filter((id) => id !== classId),
+    }));
+  }
+
+  async function onEditPhotoChange(file?: File | null) {
+    if (!file) return;
+    try {
+      const result = await compressImageToWebp(file);
+      setEdit("avatarUrl", result.dataUrl);
+    } catch (photoError) {
+      toast.error(
+        photoError instanceof ImageCompressionError
+          ? photoError.message
+          : ts("imageCouldNotBeProcessed"),
+      );
+    } finally {
+      if (editFileRef.current) editFileRef.current.value = "";
+    }
   }
 
   function toggleCreateClass(classId: string, checked: boolean) {
@@ -170,11 +236,28 @@ export function AdminTeachersPage() {
       title={t("teachers")}
       subtitle={t("createTeacherAccountsAndAssignThem")}
       actions={
-        <ActionButton icon="plus" onClick={openCreate}>{t("addTeacher")}</ActionButton>
+        <ActionButton
+          icon="plus"
+          onClick={openCreate}
+          disabled={teacherQuotaFull}
+          title={
+            teacherQuotaFull
+              ? t("quotaReached", { used: teacherTotal, limit: teacherLimit })
+              : undefined
+          }
+        >
+          {t("addTeacher")}
+        </ActionButton>
       }
     >
       {error && !assignTarget && !createOpen && editing === null ? (
         <p className="text-sm text-red-500">{error}</p>
+      ) : null}
+
+      {teacherQuotaFull ? (
+        <EmptyHint>
+          {t("quotaReached", { used: teacherTotal, limit: teacherLimit })}
+        </EmptyHint>
       ) : null}
 
       <EmptyHint>
@@ -529,7 +612,7 @@ export function AdminTeachersPage() {
 
       <FormModal
         open={editing !== null}
-        title={`Edit ${editing?.name ?? "teacher"}`}
+        title={ts("editName", { name: editing?.name ?? t("teacher") })}
         description={t("updateTheTeacherSNameOr")}
         onClose={() => setEditing(null)}
         size="lg"
@@ -537,26 +620,58 @@ export function AdminTeachersPage() {
         submitting={saving}
         onSubmit={async () => {
           if (!token || !editing) return;
-          if (editName.trim().length < 2) {
+          if (editForm.name.trim().length < 2) {
             setError(t("teacherNameMustBeAtLeast"));
             return;
           }
-          if (!editEmail.trim()) {
+          if (!editForm.email.trim()) {
             setError(t("teacherEmailIsRequired"));
             return;
           }
-          if (!isValidEmail(editEmail)) {
+          if (!isValidEmail(editForm.email)) {
             setError(t("enterAValidEmailAddress"));
+            return;
+          }
+          const entryYear = editForm.entryYear.trim()
+            ? Number(editForm.entryYear.trim())
+            : null;
+          if (
+            entryYear !== null &&
+            (!Number.isInteger(entryYear) || entryYear < 1900 || entryYear > 2100)
+          ) {
+            setError(ts("entryYearInvalid"));
             return;
           }
           setSaving(true);
           setError(null);
           try {
             await usersApi.update(token, editing.id, {
-              name: editName.trim(),
-              email: editEmail.trim(),
-              status: editStatus,
+              name: editForm.name.trim(),
+              email: editForm.email.trim(),
+              status: editForm.status,
+              preferredLocale: editForm.preferredLocale,
+              avatarUrl: editForm.avatarUrl || null,
+              phone: editForm.phone.trim() || null,
+              bio: editForm.bio.trim() || null,
+              address: editForm.address.trim() || null,
+              previousSchool: editForm.previousSchool.trim() || null,
+              entryYear,
             });
+            // Homeroom classes: assign the checked ones and clear the rest
+            // that this teacher used to lead.
+            for (const classroom of classes) {
+              const checked = editForm.classIds.includes(classroom.id);
+              const held = classroom.homeroomTeacherId === editing.id;
+              if (checked && !held) {
+                await classesApi.update(token, classroom.id, {
+                  homeroomTeacherId: editing.id,
+                });
+              } else if (!checked && held) {
+                await classesApi.update(token, classroom.id, {
+                  homeroomTeacherId: null,
+                });
+              }
+            }
             await refresh();
             setEditing(null);
             toast.success(t("teacherUpdated"));
@@ -567,35 +682,183 @@ export function AdminTeachersPage() {
           }
         }}
       >
-        <div className="grid gap-4">
+        <div className="grid gap-5">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full border border-line bg-alt text-xl font-bold text-mute">
+              {editForm.avatarUrl ? (
+                <img
+                  src={editForm.avatarUrl}
+                  alt={ts("photoAlt")}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                (editForm.name || "T").trim().charAt(0).toUpperCase()
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-o px-3 py-2 text-xs"
+                onClick={() => editFileRef.current?.click()}
+              >
+                <Icon name="upload" className="h-3.5 w-3.5" />
+                {ts("uploadPhoto")}
+              </button>
+              {editForm.avatarUrl ? (
+                <button
+                  type="button"
+                  className="btn btn-o px-3 py-2 text-xs"
+                  onClick={() => setEdit("avatarUrl", "")}
+                >
+                  {ts("removePhoto")}
+                </button>
+              ) : null}
+              <input
+                ref={editFileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(event) => void onEditPhotoChange(event.target.files?.[0])}
+              />
+              <p className="w-full text-[11px] text-mute">{ts("photoHint")}</p>
+            </div>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               label={t("fullName")}
-              value={editName}
-              onChange={(event: any) => setEditName(event.target.value)}
+              value={editForm.name}
+              onChange={(event: any) => setEdit("name", event.target.value)}
             />
             <FormField
               label={t("email")}
               type="email"
-              value={editEmail}
-              onChange={(event: any) => setEditEmail(event.target.value)}
+              value={editForm.email}
+              onChange={(event: any) => setEdit("email", event.target.value)}
               hint={t("theTeacherSignsInWithThis")}
             />
           </div>
-          <FormSelect
-            label={t("status")}
-            hint={
-              editing?.status === "INVITED"
-                ? t("thisTeacherHasNotSignedIn")
-                : t("suspendingRevokesTheTeacherSActive")
-            }
-            options={[
-              { label: t("active"), value: "ACTIVE" },
-              { label: t("suspended"), value: "SUSPENDED" },
-            ]}
-            value={editStatus}
-            onChange={(event: any) => setEditStatus(event.target.value)}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormSelect
+              label={t("status")}
+              hint={
+                editForm.status === "SUSPENDED"
+                  ? t("suspendingRevokesTheTeacherSActive")
+                  : editForm.status === "INVITED"
+                    ? t("thisTeacherHasNotSignedIn")
+                    : undefined
+              }
+              options={[
+                { label: ts("statusInvited"), value: "INVITED" },
+                { label: ts("statusActive"), value: "ACTIVE" },
+                { label: ts("statusSuspended"), value: "SUSPENDED" },
+              ]}
+              value={editForm.status}
+              onChange={(event: any) => setEdit("status", event.target.value)}
+            />
+            <FormSelect
+              label={ts("interfaceLanguage")}
+              options={[
+                { label: ts("languageId"), value: "id" },
+                { label: ts("languageEn"), value: "en" },
+              ]}
+              value={editForm.preferredLocale}
+              onChange={(event: any) =>
+                setEdit("preferredLocale", event.target.value)
+              }
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={ts("phone")}
+              value={editForm.phone}
+              onChange={(event: any) => setEdit("phone", event.target.value)}
+            />
+            <FormField
+              label={ts("address")}
+              value={editForm.address}
+              onChange={(event: any) => setEdit("address", event.target.value)}
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={ts("previousSchool")}
+              value={editForm.previousSchool}
+              onChange={(event: any) =>
+                setEdit("previousSchool", event.target.value)
+              }
+            />
+            <FormField
+              label={ts("entryYear")}
+              type="number"
+              min={1900}
+              max={2100}
+              hint={ts("entryYearHint")}
+              value={editForm.entryYear}
+              onChange={(event: any) =>
+                setEdit("entryYear", event.target.value)
+              }
+            />
+          </div>
+
+          <FormTextarea
+            label={ts("bio")}
+            value={editForm.bio}
+            onChange={(event: any) => setEdit("bio", event.target.value)}
           />
+
+          <div>
+            <span className="mb-1.5 block text-sm font-bold">
+              {ts("homeroomClasses")}
+            </span>
+            <p className="mb-2 text-xs text-mute">{ts("homeroomClassesHint")}</p>
+            {classes.length === 0 ? (
+              <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {classes.map((classroom) => (
+                  <label
+                    key={classroom.id}
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">
+                        {classroom.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-mute">
+                        {t("studentCountLabel", {
+                          count: classroom.studentCount,
+                        })}{" "}
+                        {classroom.homeroomTeacherId &&
+                        classroom.homeroomTeacherId !== editing?.id
+                          ? ` · ${t("currentlyHeldBy", {
+                              name:
+                                classroom.homeroomTeacherName ??
+                                t("anotherTeacher"),
+                            })}`
+                          : ""}
+                      </span>
+                    </span>
+                    <span className="relative shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={editForm.classIds.includes(classroom.id)}
+                        onChange={(event) =>
+                          toggleEditClass(classroom.id, event.target.checked)
+                        }
+                        className="peer sr-only"
+                      />
+                      <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
+                      <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
         {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
       </FormModal>
