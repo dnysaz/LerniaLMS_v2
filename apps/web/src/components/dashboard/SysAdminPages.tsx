@@ -39,7 +39,6 @@ import {
   Donut,
   InitialsAvatar,
   Legend,
-  LineChart,
   Progress,
   SectionCard,
   StatCard,
@@ -55,13 +54,6 @@ import type { Tone } from "@/data/dashboard";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const SYSADMIN_ROLE = "SUPERADMIN" as const;
-
-const PLAN_LINE_COLORS = [
-  "#6366f1",
-  "#22c55e",
-  "#f59e0b",
-  "#ef4444",
-];
 
 const ROLE_LABEL: Record<string, string> = {
   SUPERADMIN: "Superadmin",
@@ -1139,13 +1131,14 @@ function PlanDetailModal({
           <div className="min-w-0">
             <h3 className="font-bold">{plan.name}</h3>
             <p className="mt-1 text-xs text-mute">
-              {plan.price} / student · {plan.cycle} months
+              {plan.price} {t("studentMonth")} ·{" "}
+              {t("billingCycle", { count: Number(plan.cycle) || 0 })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-o px-3 py-1.5 text-xs"
+            className="btn btn-o grid h-8 w-8 place-items-center p-0 text-sm"
             aria-label={t("close")}
           >
             ×
@@ -1160,10 +1153,12 @@ function PlanDetailModal({
             <Badge tone="brand">{t("recommended")}</Badge>
           ) : null}
           {plan.discount ? (
-            <Badge tone="neutral">{plan.discount}% discount</Badge>
+            <Badge tone="neutral">
+              {t("discountBadge", { value: plan.discount })}
+            </Badge>
           ) : null}
           {plan.tax ? (
-            <Badge tone="neutral">Tax {plan.tax}%</Badge>
+            <Badge tone="neutral">{t("taxBadge", { value: plan.tax })}</Badge>
           ) : null}
         </div>
 
@@ -1171,7 +1166,7 @@ function PlanDetailModal({
           {[
             { label: t("students"), value: plan.students, icon: "users" as const },
             { label: t("teachers"), value: plan.teachers, icon: "cap" as const },
-            { label: "Admins", value: plan.admins, icon: "shield" as const },
+            { label: t("admins"), value: plan.admins, icon: "shield" as const },
           ].map((limit) => (
             <div
               key={limit.label}
@@ -1221,21 +1216,21 @@ function PlanDetailModal({
               {plan.schoolCount}
             </p>
             <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-mute">
-              School{plan.schoolCount === 1 ? "" : "s"} subscribed
+              {t("schoolsSubscribedLabel", { count: plan.schoolCount })}
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onEdit(plan)}
-              className="btn btn-o px-2.5 py-1.5 text-xs"
+              className="btn btn-o px-3.5 py-2 text-xs font-bold"
             >
               {t("edit")}
             </button>
             <button
               type="button"
               onClick={() => onDelete(plan)}
-              className="btn btn-o px-2 py-1.5 text-xs text-mute hover:bg-alt hover:text-ink"
+              className="btn btn-o px-3.5 py-2 text-xs font-bold text-red-500"
             >
               {t("deletePlan")}
             </button>
@@ -1374,7 +1369,7 @@ export function SysAdminPlansPage() {
           icon="plus"
           onClick={() => (showForm ? setShowForm(false) : openCreate())}
         >
-          {showForm ? t("close") : "Add plan"}
+          {showForm ? t("close") : t("addPlan")}
         </ActionButton>
       }
     >
@@ -1541,7 +1536,7 @@ export function SysAdminPlansPage() {
           stat={{
             label: t("publicPlans"),
             value: String(publicPlans.length),
-            caption: "visible on the pricing page",
+            caption: t("visibleOnThePricingPage"),
             icon: "file",
             tone: "brand",
           }}
@@ -1550,7 +1545,7 @@ export function SysAdminPlansPage() {
           stat={{
             label: t("subscribedSchools"),
             value: String(subscribedSchools),
-            caption: "across all plans",
+            caption: t("acrossAllPlans"),
             icon: "school",
             tone: "brand",
           }}
@@ -1564,7 +1559,7 @@ export function SysAdminPlansPage() {
             <p className="mt-0.5 text-xs text-mute">{t("plansShownOnTheHomepageAnd")}</p>
           </div>
           <Badge tone="brand">
-            {publicPlans.length} plan{publicPlans.length === 1 ? "" : "s"} live
+            {t("plansLive", { count: publicPlans.length })}
           </Badge>
         </div>
         {publicPlans.length === 0 ? (
@@ -1577,26 +1572,86 @@ export function SysAdminPlansPage() {
             <ActionButton icon="plus" className="mt-4" onClick={openCreate}>{t("createPublicPlan")}</ActionButton>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {publicPlans.map((plan) => (
-              <div
+              <article
                 key={plan.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4"
+                className="flex flex-col rounded-2xl border border-line bg-surface p-5 transition-shadow hover:shadow-sm"
               >
-                <div className="min-w-0">
-                  <p className="font-bold">{plan.name}</p>
-                  <p className="mt-0.5 text-xs text-mute">
-                    {plan.price} / student · {plan.cycle} months
-                  </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold">{plan.name}</p>
+                    <p className="mt-2 flex flex-wrap items-baseline gap-x-1">
+                      <span className="f text-xl font-extrabold leading-none">
+                        {plan.price}
+                      </span>
+                      <span className="text-[11px] font-semibold text-mute">
+                        {t("studentMonth")}
+                      </span>
+                    </p>
+                    <p className="mt-1 text-[11px] text-mute">
+                      {t("billingCycle", { count: Number(plan.cycle) || 0 })}
+                    </p>
+                  </div>
+                  {plan.recommended ? (
+                    <Badge tone="brand">{t("recommended")}</Badge>
+                  ) : null}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDetailTarget(plan)}
-                  className="btn btn-o px-4 py-2.5 text-sm whitespace-nowrap"
-                >
-                  {t("detail")}
-                </button>
-              </div>
+
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  {[
+                    { label: t("students"), value: plan.students, icon: "users" as const },
+                    { label: t("teachers"), value: plan.teachers, icon: "cap" as const },
+                    { label: t("admins"), value: plan.admins, icon: "shield" as const },
+                  ].map((limit) => (
+                    <div
+                      key={limit.label}
+                      className="rounded-xl bg-alt/60 px-2 py-2 text-center"
+                    >
+                      <Icon
+                        name={limit.icon}
+                        className="mx-auto h-3.5 w-3.5 text-mute"
+                      />
+                      <p className="mt-1 text-sm font-bold leading-none">
+                        {limit.value}
+                      </p>
+                      <p className="mt-1 truncate text-[9px] font-semibold uppercase tracking-wide text-mute">
+                        {limit.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {plan.discount || plan.tax ? (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {plan.discount ? (
+                      <Badge tone="neutral">
+                        {t("discountBadge", { value: plan.discount })}
+                      </Badge>
+                    ) : null}
+                    {plan.tax ? (
+                      <Badge tone="neutral">
+                        {t("taxBadge", { value: plan.tax })}
+                      </Badge>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <div className="flex-1" />
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+                  <span className="text-[11px] font-semibold text-mute">
+                    {t("schoolsSubscribedCount", { count: plan.schoolCount })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDetailTarget(plan)}
+                    className="btn btn-o inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold whitespace-nowrap"
+                  >
+                    {t("detail")}
+                    <Icon name="arrow-right" className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
         )}
@@ -1606,25 +1661,29 @@ export function SysAdminPlansPage() {
         title={t("planDistribution")}
         description={t("schoolsSubscribedToEachPlan")}
       >
-        <LineChart
-          series={publicPlans.map((plan, index) => ({
-            label: plan.name,
-            color:
-              PLAN_LINE_COLORS[index % PLAN_LINE_COLORS.length] ??
-              "#6366f1",
-            values: [plan.schoolCount],
-          }))}
-        />
+        {plans.length === 0 || subscribedSchools === 0 ? (
+          <EmptyHint>{t("noSchoolsSubscribedYet")}</EmptyHint>
+        ) : (
+          <BarChart
+            bars={plans.map((plan) => ({
+              label: plan.name,
+              value: plan.schoolCount,
+              display: String(plan.schoolCount),
+            }))}
+          />
+        )}
       </SectionCard>
 
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.name ?? "plan"} plan?`}
+        title={t("deletePlanTitle", { name: deleteTarget?.name ?? "" })}
         description={
           <>
-            This will permanently remove the{" "}
-            <strong>{deleteTarget?.name ?? "selected"}</strong>{t("planSchoolsUsingItWillLose")}</>
+            {t("deletePlanWarningPrefix")}{" "}
+            <strong>{deleteTarget?.name ?? ""}</strong>{" "}
+            {t("deletePlanWarningSuffix")}
+          </>
         }
         confirmLabel={t("deletePlan")}
         loading={deleting}

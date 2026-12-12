@@ -1126,7 +1126,7 @@
   "plans": {
     "allRequiredFieldsAreRequired": "Semua kolom wajib harus diisi.",
     "approvedCustomPricingRequestsWillAppear": "Permintaan harga khusus yang disetujui akan muncul di sini sebagai paket privat.",
-    "barHeightRepresentsTheNumberOf": "Tinggi batang menunjukkan jumlah sekolah yang berlangganan tiap paket.",
+    "barHeightRepresentsTheNumberOf": "Tinggi batang menunjukkan jumlah sekolah yang memakai tiap paket.",
     "close": "Tutup",
     "configuredOnThePlatform": "dikonfigurasi di platform",
     "createANewSubscriptionPlanWith": "Buat paket langganan baru dengan harga dinamis.",
@@ -1186,7 +1186,20 @@
     "createPlan": "Buat paket",
     "totalPlans": "Total paket",
     "subscribedSchools": "Sekolah berlangganan",
-    "deletePlan": "Hapus paket"
+    "deletePlan": "Hapus paket",
+    "deletePlanTitle": "Hapus paket {name}?",
+    "deletePlanWarningPrefix": "Tindakan ini menghapus permanen paket",
+    "deletePlanWarningSuffix": ". Sekolah yang memakainya kehilangan akses ke opsi harga ini. Tindakan ini tidak dapat dibatalkan.",
+    "visibleOnThePricingPage": "tampil di halaman harga",
+    "acrossAllPlans": "di semua paket",
+    "plansLive": "{count, plural, one {# paket aktif} other {# paket aktif}}",
+    "billingCycle": "{count, plural, one {Ditagih setiap # bulan} other {Ditagih setiap # bulan}}",
+    "admins": "Admin",
+    "discountBadge": "Diskon {value}%",
+    "taxBadge": "Pajak {value}%",
+    "schoolsSubscribedCount": "{count, plural, one {# sekolah} other {# sekolah}}",
+    "schoolsSubscribedLabel": "{count, plural, one {Sekolah berlangganan} other {Sekolah berlangganan}}",
+    "noSchoolsSubscribedYet": "Belum ada sekolah yang berlangganan paket."
   },
   "preview": {
     "backToEditor": "Kembali ke editor",

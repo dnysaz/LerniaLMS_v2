@@ -1126,7 +1126,7 @@
   "plans": {
     "allRequiredFieldsAreRequired": "All required fields are required.",
     "approvedCustomPricingRequestsWillAppear": "Approved custom pricing requests will appear here as private plans.",
-    "barHeightRepresentsTheNumberOf": "Bar height represents the number of schools subscribed to each plan.",
+    "barHeightRepresentsTheNumberOf": "Bar height shows how many schools use each plan.",
     "close": "Close",
     "configuredOnThePlatform": "configured on the platform",
     "createANewSubscriptionPlanWith": "Create a new subscription plan with dynamic pricing.",
@@ -1186,7 +1186,20 @@
     "createPlan": "Create plan",
     "totalPlans": "Total plans",
     "subscribedSchools": "Subscribed schools",
-    "deletePlan": "Delete plan"
+    "deletePlan": "Delete plan",
+    "deletePlanTitle": "Delete {name} plan?",
+    "deletePlanWarningPrefix": "This permanently removes",
+    "deletePlanWarningSuffix": "plan. Schools using it lose access to this pricing option. This action cannot be undone.",
+    "visibleOnThePricingPage": "visible on the pricing page",
+    "acrossAllPlans": "across all plans",
+    "plansLive": "{count, plural, one {# plan live} other {# plans live}}",
+    "billingCycle": "{count, plural, one {Billed every # month} other {Billed every # months}}",
+    "admins": "Admins",
+    "discountBadge": "{value}% discount",
+    "taxBadge": "Tax {value}%",
+    "schoolsSubscribedCount": "{count, plural, one {# school} other {# schools}}",
+    "schoolsSubscribedLabel": "{count, plural, one {School subscribed} other {Schools subscribed}}",
+    "noSchoolsSubscribedYet": "No schools have subscribed to a plan yet."
   },
   "preview": {
     "backToEditor": "Back to editor",
