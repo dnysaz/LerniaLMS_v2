@@ -1493,7 +1493,7 @@ export function SysAdminPlansPage() {
           {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
         </FormModal>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           stat={{
             label: t("totalPlans"),
@@ -1543,7 +1543,7 @@ export function SysAdminPlansPage() {
             <ActionButton icon="plus" className="mt-4" onClick={openCreate}>{t("createPublicPlan")}</ActionButton>
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {publicPlans.map(renderPlanCard)}
           </div>
         )}

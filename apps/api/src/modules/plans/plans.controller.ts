@@ -6,7 +6,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -21,7 +20,6 @@ import { Public } from "../../common/decorators/public.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { CreatePlanDto } from "./dto/create-plan.dto.js";
-import { QueryPlansDto } from "./dto/query-plans.dto.js";
 import { PlansService } from "./plans.service.js";
 
 @ApiTags("plans")
@@ -33,10 +31,10 @@ export class PlansController {
   @Get()
   @Public()
   @ApiOperation({ summary: "List public plans" })
-  list(@Query() query: QueryPlansDto) {
+  list() {
     // Publicly exposed listing always returns public plans only. Authenticated
     // superadmins that need private/custom plans use GET /plans/all.
-    return this.plans.list(query.public !== true);
+    return this.plans.list(true);
   }
 
   @Get("all")
