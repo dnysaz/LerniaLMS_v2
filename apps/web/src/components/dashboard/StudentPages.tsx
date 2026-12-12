@@ -2092,7 +2092,7 @@ export function StudentQuizTakePage({ quizId }: { quizId: string }) {
           ) : null}
         </SectionCard>
       ) : pastDue ? (
-        <EmptyHint>{t("thisQuizIsPastItsDue")}</EmptyHint>
+        <EmptyHint tone="warning">{t("thisQuizIsPastItsDue")}</EmptyHint>
       ) : null}
 
       {error ? <p className="text-sm text-red-500">{error}</p> : null}

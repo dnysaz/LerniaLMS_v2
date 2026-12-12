@@ -255,7 +255,7 @@ export function AdminTeachersPage() {
       ) : null}
 
       {teacherQuotaFull ? (
-        <EmptyHint>
+        <EmptyHint tone="danger">
           {t("quotaReached", { used: teacherTotal, limit: teacherLimit })}
         </EmptyHint>
       ) : null}

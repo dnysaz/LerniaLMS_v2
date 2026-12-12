@@ -363,7 +363,7 @@ export function AdminStudentsPage() {
 
 
       {studentQuotaFull ? (
-        <EmptyHint>
+        <EmptyHint tone="danger">
           {t("quotaReached", { used: studentTotal, limit: studentLimit })}
         </EmptyHint>
       ) : null}

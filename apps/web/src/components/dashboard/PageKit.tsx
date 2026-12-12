@@ -39,14 +39,52 @@ export function ActionButton({
   );
 }
 
-export function EmptyHint({ children }: { children?: React.ReactNode }) {
+/**
+ * info: neutral information, warning: something needs attention, danger: the
+ * action is blocked (for example a full quota) or the state is an error.
+ */
+export type HintTone = "info" | "warning" | "danger";
+
+const HINT_TONES: Record<
+  HintTone,
+  { box: string; icon: string; name: "inbox" | "alert" }
+> = {
+  info: {
+    box: "border-blue-500/20 bg-blue-500/5",
+    icon: "text-blue-600 dark:text-blue-400",
+    name: "inbox",
+  },
+  warning: {
+    box: "border-amber-500/30 bg-amber-500/10",
+    icon: "text-amber-600 dark:text-amber-400",
+    name: "alert",
+  },
+  danger: {
+    box: "border-red-500/30 bg-red-500/10",
+    icon: "text-red-600 dark:text-red-400",
+    name: "alert",
+  },
+};
+
+export function EmptyHint({
+  children,
+  tone = "info",
+}: {
+  children?: React.ReactNode;
+  tone?: HintTone;
+}) {
   if (!children) return null;
+  const style = HINT_TONES[tone];
+
   return (
     <div
-      role="note"
-      className="flex items-start gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-sm text-foreground/90"
+      role={tone === "info" ? "note" : "alert"}
+      className={`flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm text-foreground/90 ${style.box}`}
     >
-      <Icon name="inbox" className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+      <Icon
+        name={style.name}
+        className={`mt-0.5 h-4 w-4 shrink-0 ${style.icon}`}
+      />
       <p className="leading-5">{children}</p>
     </div>
   );
