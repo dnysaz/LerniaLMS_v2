@@ -6,9 +6,16 @@ import { NextResponse } from "next/server";
 
 // Help articles are read from src/help-docs on every request, so editing
 // a .md file needs no rebuild. The folder is never served as a static
-// file. A signed-in session is required: the Bearer token must be a
-// valid access token signed by the API (HS256, same JWT_SECRET).
+// file. A signed-in session is required. The token is checked in two
+// ways: first locally with the shared JWT_SECRET when the web server
+// has it, then by asking the API (GET /auth/me) with the same token.
+// The API check is the fallback that keeps help working when the web
+// server has no (or a different) JWT_SECRET.
 export const dynamic = "force-dynamic";
+
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1"
+).replace(/\/$/, "");
 
 const AREAS = ["app", "teacher", "student", "sys-admin", "notifications"] as const;
 const LOCALES = ["id", "en"] as const;
@@ -46,7 +53,7 @@ function base64UrlDecode(segment: string): Buffer | null {
  * Mirrors the API's JwtStrategy: signature and expiry are checked,
  * and the payload must carry a subject and role.
  */
-function hasValidAccessToken(authHeader: string): boolean {
+function hasVerifiedLocalSignature(authHeader: string): boolean {
   const secret = process.env.JWT_SECRET;
   if (!secret) return false;
 
@@ -88,6 +95,30 @@ function hasValidAccessToken(authHeader: string): boolean {
   return true;
 }
 
+/**
+ * Ask the API whether this access token belongs to a signed-in,
+ * non-suspended user. Uses the same guard as every dashboard page
+ * (GET /auth/me), so the answer matches the rest of the app.
+ */
+async function tokenAcceptedByApi(authHeader: string): Promise<boolean> {
+  const match = authHeader.match(/^Bearer\s+(\S+)$/i);
+  if (!match) return false;
+  try {
+    const res = await fetch(`${API_URL}/auth/me`, {
+      headers: { Authorization: `Bearer ${match[1]!}`, Accept: "application/json" },
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function hasValidAccessToken(authHeader: string): Promise<boolean> {
+  if (hasVerifiedLocalSignature(authHeader)) return true;
+  return tokenAcceptedByApi(authHeader);
+}
+
 async function readArticle(locale: Locale, area: Area, page: string): Promise<string | null> {
   const file = path.join(process.cwd(), "src", "help-docs", locale, area, `${page}.md`);
   try {
@@ -101,7 +132,7 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ area: string; page: string[] }> },
 ) {
-  if (!hasValidAccessToken(request.headers.get("authorization") ?? "")) {
+  if (!(await hasValidAccessToken(request.headers.get("authorization") ?? ""))) {
     return NextResponse.json({ message: "Sign in required." }, { status: 401 });
   }
 
