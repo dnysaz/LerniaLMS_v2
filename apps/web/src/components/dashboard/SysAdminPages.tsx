@@ -1192,7 +1192,6 @@ export function SysAdminPlansPage() {
   }));
 
   const publicPlans = plans.filter((plan) => plan.isPublic);
-  const customPlans = plans.filter((plan) => !plan.isPublic);
   const subscribedSchools = plans.reduce(
     (sum, plan) => sum + plan.schoolCount,
     0,
@@ -1515,15 +1514,6 @@ export function SysAdminPlansPage() {
         />
         <StatCard
           stat={{
-            label: t("customPlans"),
-            value: String(customPlans.length),
-            caption: "private negotiated pricing",
-            icon: "chart",
-            tone: "brand",
-          }}
-        />
-        <StatCard
-          stat={{
             label: t("subscribedSchools"),
             value: String(subscribedSchools),
             caption: "across all plans",
@@ -1559,31 +1549,6 @@ export function SysAdminPlansPage() {
         )}
       </section>
 
-      <section className="grid gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="f text-lg font-bold">{t("customPricingPlans")}</h2>
-            <p className="mt-0.5 text-xs text-mute">{t("privatePlansCreatedFromApprovedCustom")}</p>
-          </div>
-          <Badge tone="neutral">
-            {customPlans.length} plan{customPlans.length === 1 ? "" : "s"}
-          </Badge>
-        </div>
-        {customPlans.length === 0 ? (
-          <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-alt/30 px-6 py-12 text-center">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-brand">
-              <Icon name="chart" className="h-6 w-6" />
-            </span>
-            <p className="mt-3 text-sm font-bold">{t("noCustomPlansYet")}</p>
-            <p className="mt-1 max-w-sm text-xs text-mute">{t("approvedCustomPricingRequestsWillAppear")}</p>
-          </div>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {customPlans.map(renderPlanCard)}
-          </div>
-        )}
-      </section>
-
       <SectionCard
         title={t("planDistribution")}
         description={t("schoolsSubscribedToEachPlan")}
@@ -1599,24 +1564,6 @@ export function SysAdminPlansPage() {
             ) : (
               <BarChart
                 bars={publicPlans.map((plan) => ({
-                  label: plan.name,
-                  value: plan.schoolCount,
-                  display: String(plan.schoolCount),
-                }))}
-                tone="brand"
-              />
-            )}
-          </div>
-          <div className="rounded-xl border border-line bg-alt/30 p-4">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("customPlans")}</p>
-              <Badge tone="neutral">{customPlans.length}</Badge>
-            </div>
-            {customPlans.length === 0 ? (
-              <p className="py-6 text-center text-xs text-mute">{t("noCustomPlansYet2")}</p>
-            ) : (
-              <BarChart
-                bars={customPlans.map((plan) => ({
                   label: plan.name,
                   value: plan.schoolCount,
                   display: String(plan.schoolCount),
