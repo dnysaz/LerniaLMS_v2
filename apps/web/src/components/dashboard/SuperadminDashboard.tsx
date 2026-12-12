@@ -19,8 +19,15 @@ import {
 } from "@/components/dashboard/Primitives";
 import type { BarDatum, DashboardStat, Tone } from "@/data/dashboard";
 import { superadminNav } from "@/data/dashboard";
-import { analyticsApi, type PlatformAnalytics } from "@/lib/api";
+import {
+  analyticsApi,
+  healthApi,
+  usersApi,
+  type PlatformAnalytics,
+  type SystemHealth,
+} from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { formatBytes } from "@/lib/format";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 type SchoolStatus = "Active" | "Trial" | "Pending" | "Expired";
@@ -90,6 +97,10 @@ export function SuperadminDashboard() {
   const { user, accessToken: token, ready } = useAuth();
   const [data, setData] = useState<PlatformAnalytics | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [apiHealth, setApiHealth] = useState<{ status: string; uptime: number } | null>(null);
+  const [sys, setSys] = useState<SystemHealth | null>(null);
+  const [sysError, setSysError] = useState<string | null>(null);
+  const [email, setEmail] = useState<{ configured: boolean; provider: string | null } | null>(null);
   const [showRevenue, setShowRevenue] = useState(true);
   const [revenuePreferenceReady, setRevenuePreferenceReady] = useState(false);
 
@@ -129,6 +140,48 @@ export function SuperadminDashboard() {
       active = false;
     };
   }, [ready, token]);
+
+  useEffect(() => {
+    let active = true;
+    healthApi
+      .check()
+      .then((result) => {
+        if (active) setApiHealth({ status: result.status, uptime: result.uptime });
+      })
+      .catch(() => {
+        if (active) setApiHealth(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    analyticsApi
+      .systemHealth(token)
+      .then((snapshot) => {
+        if (active) {
+          setSys(snapshot);
+          setSysError(null);
+        }
+      })
+      .catch((err: any) => {
+        if (active) setSysError(err?.message ?? t("healthCheckRequestFailed"));
+      });
+    usersApi
+      .emailStatus(token)
+      .then((result) => {
+        if (active) setEmail(result);
+      })
+      .catch(() => {
+        if (active) setEmail(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, t]);
 
   const totals = data?.totals;
   const mrr = data?.mrr ?? 0;
@@ -264,9 +317,101 @@ export function SuperadminDashboard() {
   }
 
   const health = [
-    { label: t("apiGateway"), value: t("operational"), status: "ok" as const },
-    { label: "PostgreSQL", value: t("connected"), status: "ok" as const },
+    {
+      key: "api",
+      label: t("apiGateway"),
+      value: apiHealth
+        ? t("operationalWithUptime", {
+            minutes: Math.floor(Number(apiHealth.uptime ?? 0) / 60),
+          })
+        : sysError
+          ? t("unreachable")
+          : t("checking"),
+      detail: apiHealth ? t("apiStatus", { status: apiHealth.status }) : undefined,
+      tone: (apiHealth ? "green" : sysError ? "red" : "neutral") as Tone | "neutral",
+      status: apiHealth ? t("normal") : sysError ? t("down") : t("checking"),
+    },
+    {
+      key: "db",
+      label: "PostgreSQL",
+      value: sys?.database?.connected
+        ? `${sys.database.version ?? t("connected")} · ${sys.database.name ?? ""}`
+        : sys
+          ? t("unreachable")
+          : t("checking"),
+      detail:
+        sys?.database?.sizeBytes != null
+          ? t("sizeAndConnections", {
+              size: formatBytes(sys.database.sizeBytes),
+              count: sys.database.connections?.total ?? 0,
+            })
+          : (sys?.database?.error ?? undefined),
+      tone: (sys?.database?.connected ? "green" : sys ? "red" : "neutral") as Tone | "neutral",
+      status: sys?.database?.connected ? t("normal") : sys ? t("down") : t("checking"),
+    },
+    {
+      key: "email",
+      label: t("emailDelivery"),
+      value: email
+        ? email.configured
+          ? t("configuredWithProvider", { provider: email.provider ?? "—" })
+          : t("notConfigured")
+        : t("checking"),
+      detail: undefined,
+      tone: (email?.configured ? "green" : email ? "red" : "neutral") as Tone | "neutral",
+      status: email?.configured ? t("normal") : email ? t("down") : t("checking"),
+    },
+    {
+      key: "ssl",
+      label: "SSL",
+      value: sys?.ssl?.primary?.active
+        ? t("sslDaysLeft", {
+            domain: sys.ssl.primary.domain,
+            days: sys.ssl.primary.daysRemaining ?? 0,
+          })
+        : sys
+          ? (sys?.ssl?.primary?.error ?? t("unreachable"))
+          : t("checking"),
+      detail: sys?.ssl?.primary?.issuer
+        ? t("issuerLabel", { issuer: sys.ssl.primary.issuer })
+        : undefined,
+      tone: (
+        sys?.ssl?.primary?.active
+          ? Number(sys.ssl.primary.daysRemaining ?? 99) < 14
+          ? "sun"
+          : "green"
+          : sys
+            ? "red"
+            : "neutral"
+      ) as Tone | "neutral",
+      status: sys?.ssl?.primary?.active
+        ? Number(sys.ssl.primary.daysRemaining ?? 99) < 14
+          ? t("degraded")
+          : t("normal")
+        : sys
+          ? t("down")
+          : t("checking"),
+    },
+    {
+      key: "cloudflare",
+      label: "Cloudflare",
+      value: sys?.cloudflare?.connected
+        ? t("connectedAtColo", {
+            colo: sys.cloudflare.trace?.colo ?? "edge",
+            loc: sys.cloudflare.trace?.loc ?? "—",
+          })
+        : sys
+          ? t("unreachable")
+          : t("checking"),
+      detail: sys?.cloudflare?.trace?.ip
+        ? t("edgeSeesIp", { ip: sys.cloudflare.trace.ip })
+        : (sys?.cloudflare?.error ?? undefined),
+      tone: (sys?.cloudflare?.connected ? "green" : sys ? "red" : "neutral") as Tone | "neutral",
+      status: sys?.cloudflare?.connected ? t("normal") : sys ? t("down") : t("checking"),
+    },
   ];
+  const healthOk = health.every((item) => item.tone === "green");
+  const healthLoading = health.every((item) => item.tone === "neutral");
 
   return (
     <DashboardShell
@@ -555,39 +700,73 @@ export function SuperadminDashboard() {
           title={t("platformHealth")}
           description={t("currentServiceStatus")}
           action={
-            <Badge tone={error ? "red" : "green"}>
+            <Badge tone={healthLoading ? "neutral" : healthOk ? "green" : "red"}>
               <span
                 className={cx(
                   "h-1.5 w-1.5 rounded-full",
-                  error ? "bg-red-500" : "bg-emerald-500",
+                  healthLoading
+                    ? "bg-mute/50"
+                    : healthOk
+                      ? "bg-emerald-500"
+                      : "bg-red-500",
                 )}
               />
-              {error ? "Degraded" : t("normal")}
+              {healthLoading
+                ? t("checking")
+                : healthOk
+                  ? t("normal")
+                  : t("degraded")}
             </Badge>
           }
         >
           <ul className="divide-y divide-line">
             {health.map((item) => (
               <li
-                key={item.label}
-                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                key={item.key}
+                className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
               >
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
+                <span
+                  className={cx(
+                    "mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full",
+                    item.tone === "green"
+                      ? "bg-emerald-500"
+                      : item.tone === "sun"
+                        ? "bg-amber-500"
+                        : item.tone === "red"
+                          ? "bg-red-500"
+                          : "bg-mute/40",
+                  )}
+                />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold">{item.label}</p>
-                  <p className="text-[11px] text-mute">{item.value}</p>
+                  <p className="break-words text-[11px] text-mute">
+                    {item.value}
+                  </p>
+                  {item.detail ? (
+                    <p className="mt-0.5 break-words text-[10px] text-mute/80">
+                      {item.detail}
+                    </p>
+                  ) : null}
                 </div>
-                <Badge tone="green">{t("normal")}</Badge>
+                <Badge tone={item.tone}>{item.status}</Badge>
               </li>
             ))}
           </ul>
-          <p className="mt-4 rounded-lg bg-alt px-3 py-2 text-[11px] leading-relaxed text-mute">
-            {data
-              ? t("lastCheckedJustNow")
-              : error
-                ? t("healthCheckRequestFailed")
-                : t("checkingServiceStatus")}
-          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-alt px-3 py-2">
+            <p className="text-[11px] leading-relaxed text-mute">
+              {sys
+                ? t("lastCheckedJustNow")
+                : sysError
+                  ? t("healthCheckRequestFailed")
+                  : t("checkingServiceStatus")}
+            </p>
+            <Link
+              href="/sys-admin/health"
+              className="text-[11px] font-bold text-brand hover:underline"
+            >
+              {t("openHealthPage")}
+            </Link>
+          </div>
         </SectionCard>
       </div>
     </DashboardShell>
