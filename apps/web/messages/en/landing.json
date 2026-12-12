@@ -1528,7 +1528,16 @@
       "backToPlans": "Back to plans",
       "applyCode": "Apply code",
       "pendingNote": "Your request is pending review. This page will stay locked here until the request is approved and applied by the superadmin.",
-      "approvedNote": "Your request has been approved. Redeem the code in Plans & billing to activate your custom plan."
+      "approvedNote": "Your request has been approved. Redeem the code in Plans & billing to activate your custom plan.",
+      "activeTitle": "Package is active",
+      "activeBody": "Your custom package has been approved and is now active.",
+      "activePriceLabel": "Accepted price",
+      "activePlanLabel": "Plan",
+      "activeCodeNote": "Copy the code for your records.",
+      "rejectedTitle": "Package declined",
+      "rejectedBody": "Your request for {institution} could not be approved.",
+      "rejectedReason": "Reason: {reason}",
+      "rejectedNote": "You can submit a new request or choose a standard plan."
     },
     "errors": {
       "institutionRequired": "Institution name is required.",

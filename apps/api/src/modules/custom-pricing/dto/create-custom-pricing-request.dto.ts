@@ -57,3 +57,11 @@ export class RedeemCustomPricingCodeDto {
   @Matches(/^\d{6}$/)
   code!: string;
 }
+
+export class RejectCustomPricingRequestDto {
+  @ApiPropertyOptional({ description: "Optional reason for the rejection" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}

@@ -30,6 +30,7 @@ export type CustomPricingSummary = {
   proposedPrice: number | null;
   counterPrice: number | null;
   finalPrice: number | null;
+  rejectedReason: string | null;
   planId: string | null;
   planName: string | null;
   planPrice: number | null;
@@ -192,8 +193,8 @@ export class CustomPricingService {
         actorId: actor.id,
         type: "custom_pricing_countered",
         title: "Counter-offer from superadmin",
-        body: `Superadmin offered Rp${counterPrice.toLocaleString("id-ID")} per student for code ${existing.code}. Review the offer in Plans & billing.`,
-        link: "/app/plans",
+        body: `Superadmin offered Rp${counterPrice.toLocaleString("id-ID")} per student for code ${existing.code}. Review the offer on the custom pricing page.`,
+        link: "/app/plans/custom-pricing",
       });
     }
     await this.audit.record({
@@ -402,8 +403,8 @@ export class CustomPricingService {
         actorId: actor.id,
         type: "custom_pricing_approved",
         title: "Custom pricing approved",
-        body: `Your request (code ${existing.code}) was approved at Rp${finalPrice.toLocaleString("id-ID")} per student. Use the code in Plans & billing to activate the package.`,
-        link: "/app/plans",
+        body: `Your request (code ${existing.code}) was approved at Rp${finalPrice.toLocaleString("id-ID")} per student. See the package status on the custom pricing page.`,
+        link: "/app/plans/custom-pricing",
       });
     }
     await this.audit.record({
@@ -419,7 +420,7 @@ export class CustomPricingService {
     return this.withRelations(row);
   }
 
-  async reject(actor: AuthenticatedUser, id: string) {
+  async reject(actor: AuthenticatedUser, id: string, reason?: string) {
     if (actor.role !== "SUPERADMIN") {
       throw new ForbiddenException("Only superadmin can reject custom pricing requests");
     }
@@ -428,9 +429,10 @@ export class CustomPricingService {
     if (existing.status === "REDEEMED") {
       throw new ForbiddenException("This request has already been redeemed.");
     }
+    const normalizedReason = reason?.trim() ? reason.trim() : null;
     const row = await this.prisma.customPricingRequest.update({
       where: { id },
-      data: { status: "REJECTED" },
+      data: { status: "REJECTED", rejectedReason: normalizedReason },
       include: { plan: true, school: true },
     });
     if (existing.schoolId) {
@@ -438,8 +440,13 @@ export class CustomPricingService {
         actorId: actor.id,
         type: "custom_pricing_rejected",
         title: "Custom pricing request declined",
-        body: `Your request for ${existing.institution} (code ${existing.code}) was not approved. You can submit new requirements or choose a standard plan.`,
-        link: "/app/plans",
+        body: [
+          `Your request for ${existing.institution} (code ${existing.code}) was not approved.`,
+          normalizedReason ? `Reason: ${normalizedReason}` : null,
+        ]
+          .filter(Boolean)
+          .join(" "),
+        link: "/app/plans/custom-pricing",
       });
     }
     await this.audit.record({
@@ -558,6 +565,7 @@ export class CustomPricingService {
       proposedPrice: row.proposedPrice,
       counterPrice: row.counterPrice,
       finalPrice: row.finalPrice,
+      rejectedReason: row.rejectedReason ?? null,
       planId: row.planId,
       planName: row.plan?.name ?? null,
       planPrice: row.plan?.pricePerStudent ?? null,

@@ -835,6 +835,7 @@
     "customPricingPage": {
       "customPricing": "Custom pricing",
       "decline": "Decline",
+      "cancel": "Cancel",
       "declineRequest": "Decline request",
       "deleteRequest": "Delete request",
       "estTotal": "Est. total",
@@ -889,7 +890,9 @@
       "approving": "Approving…",
       "acceptThisPrice": "Accept this price",
       "sending": "Sending…",
-      "notCreatedYet": "Not created yet"
+      "notCreatedYet": "Not created yet",
+      "rejectReasonLabel": "Rejection reason (optional)",
+      "rejectReasonPlaceholder": "Explain why the request was declined"
     }
   },
   "esPage": {

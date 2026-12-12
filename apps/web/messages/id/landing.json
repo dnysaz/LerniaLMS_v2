@@ -1528,7 +1528,16 @@
       "backToPlans": "Kembali ke paket",
       "applyCode": "Terapkan kode",
       "pendingNote": "Permintaan Anda sedang menunggu peninjauan. Halaman ini akan tetap terkunci di sini sampai permintaan disetujui dan diterapkan oleh superadmin.",
-      "approvedNote": "Permintaan Anda telah disetujui. Tukarkan kode di Paket & tagihan untuk mengaktifkan paket khusus Anda."
+      "approvedNote": "Permintaan Anda telah disetujui. Tukarkan kode di Paket & tagihan untuk mengaktifkan paket khusus Anda.",
+      "activeTitle": "Paket Telah Aktif",
+      "activeBody": "Paket khusus Anda telah disetujui dan aktif.",
+      "activePriceLabel": "Harga yang diterima",
+      "activePlanLabel": "Paket",
+      "activeCodeNote": "Simpan kode ini untuk referensi.",
+      "rejectedTitle": "Paket Ditolak",
+      "rejectedBody": "Permintaan Anda untuk {institution} tidak dapat disetujui.",
+      "rejectedReason": "Alasan: {reason}",
+      "rejectedNote": "Anda dapat mengirim permintaan baru atau memilih paket standar."
     },
     "errors": {
       "institutionRequired": "Nama institusi wajib diisi.",

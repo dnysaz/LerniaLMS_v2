@@ -835,6 +835,7 @@
     "customPricingPage": {
       "customPricing": "Harga khusus",
       "decline": "Tolak",
+      "cancel": "Batal",
       "declineRequest": "Tolak permintaan",
       "deleteRequest": "Hapus permintaan",
       "estTotal": "Estimasi total",
@@ -889,7 +890,9 @@
       "approving": "Menyetujui…",
       "acceptThisPrice": "Terima harga ini",
       "sending": "Mengirim…",
-      "notCreatedYet": "Belum dibuat"
+      "notCreatedYet": "Belum dibuat",
+      "rejectReasonLabel": "Alasan penolakan (opsional)",
+      "rejectReasonPlaceholder": "Jelaskan alasan permintaan ditolak"
     }
   },
   "esPage": {

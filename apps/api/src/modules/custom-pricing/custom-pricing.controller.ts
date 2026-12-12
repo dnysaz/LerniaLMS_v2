@@ -20,10 +20,12 @@ import type { AuthenticatedUser } from "../../common/types/authenticated-user.js
 import type {
   CreateCustomPricingRequestDto,
   RedeemCustomPricingCodeDto,
+  RejectCustomPricingRequestDto,
 } from "./dto/create-custom-pricing-request.dto.js";
 import {
   CreateCustomPricingRequestDto as CreateCustomPricingRequestDtoClass,
   RedeemCustomPricingCodeDto as RedeemCustomPricingCodeDtoClass,
+  RejectCustomPricingRequestDto as RejectCustomPricingRequestDtoClass,
 } from "./dto/create-custom-pricing-request.dto.js";
 import { CustomPricingService } from "./custom-pricing.service.js";
 
@@ -134,8 +136,12 @@ export class CustomPricingController {
   @Roles("SUPERADMIN")
   @ApiOperation({ summary: "Reject a custom pricing request" })
   @ApiOkResponse({ description: "Request rejected" })
-  reject(@CurrentUser() actor: AuthenticatedUser, @Param("id") id: string) {
-    return this.requests.reject(actor, id);
+  reject(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param("id") id: string,
+    @Body() body: RejectCustomPricingRequestDtoClass,
+  ) {
+    return this.requests.reject(actor, id, body?.reason?.trim() || undefined);
   }
 
   @Delete(":id")

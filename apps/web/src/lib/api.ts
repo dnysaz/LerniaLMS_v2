@@ -1057,6 +1057,7 @@ export type CustomPricingRequestSummary = {
   proposedPrice: number | null;
   counterPrice: number | null;
   finalPrice: number | null;
+  rejectedReason: string | null;
   planId: string | null;
   planName: string | null;
   planPrice: number | null;
@@ -1199,10 +1200,10 @@ export const customPricingApi = {
       { method: "POST", body, token },
     );
   },
-  reject(token: string | null, id: string) {
+  reject(token: string | null, id: string, reason?: string) {
     return request<CustomPricingRequestSummary>(
       `/custom-pricing/${id}/reject`,
-      { method: "POST", body: {}, token },
+      { method: "POST", body: reason ? { reason } : {}, token },
     );
   },
   remove(token: string | null, id: string) {

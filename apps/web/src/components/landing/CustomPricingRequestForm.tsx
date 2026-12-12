@@ -1,6 +1,7 @@
 "use client";
 
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { CopyValueButton } from "@/components/ui/CopyValueButton";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
@@ -50,7 +51,7 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
       try {
         const rows = await customPricingApi.mine(token);
         if (cancelled) return;
-        const pending = (rows || []).find((r: any) => r.status === "PENDING" || r.status === "APPROVED");
+        const pending = (rows || []).find((r: any) => r.status !== "REDEEMED");
         setExisting(pending ?? null);
       } catch {
         if (!cancelled) setExisting(null);
@@ -119,30 +120,84 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
       variant === "dashboard"
         ? "rounded-2xl border border-line bg-surface p-7 text-center"
         : "panel mt-10 rounded-3xl p-7 text-center";
-    const isApproved = (locked as any).status === "APPROVED";
+    const status = (locked as any).status;
+    const isApproved = status === "APPROVED";
+    const isRejected = status === "REJECTED";
     return (
       <section className={successClassName}>
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
-          <Icon name={isApproved ? "ok" : "clock"} className="h-6 w-6" />
-        </span>
-        <h2 className="mt-4 text-2xl font-bold">{t("success.title")}</h2>
-        <p className="mt-2 text-sm text-mute">
-          {t("success.bodyPrefix")} <strong>{(locked as any).institution}</strong>{" "}
-          {t("success.bodySuffix")}
-        </p>
-        <p className="mt-6 text-xs font-bold uppercase tracking-wide text-mute">
-          {t("success.codeLabel")}
-        </p>
-        <p className="f mt-2 text-5xl font-bold tracking-[0.3em]">
-          {(locked as any).code}
-        </p>
-        <p className="mt-4 text-sm text-mute">
-          {t("success.keepPrefix")} <strong>{t("success.keepStrong")}</strong>{" "}
-          {t("success.keepSuffix")}
-        </p>
-        {variant === "dashboard" ? (
-          <p className="mt-3 text-sm text-mute">{isApproved ? t("success.approvedNote") : t("success.pendingNote")}</p>
-        ) : null}
+        {isRejected ? (
+          <>
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-red-500/10 text-red-600">
+              <Icon name="shield" className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 text-2xl font-bold">{t("success.rejectedTitle")}</h2>
+            <p className="mt-2 text-sm text-mute">
+              {t("success.rejectedBody", {
+                institution: (locked as any).institution,
+              })}
+            </p>
+            {(locked as any).rejectedReason ? (
+              <p className="mt-2 text-sm text-mute">
+                {t("success.rejectedReason", {
+                  reason: (locked as any).rejectedReason,
+                })}
+              </p>
+            ) : null}
+            <p className="mt-2 text-sm text-mute">{t("success.rejectedNote")}</p>
+          </>
+        ) : isApproved ? (
+          <>
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
+              <Icon name="ok" className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 text-2xl font-bold">{t("success.activeTitle")}</h2>
+            <p className="mt-2 text-sm text-mute">{t("success.activeBody")}</p>
+            {(locked as any).finalPrice != null ? (
+              <p className="mt-2 text-sm text-mute">
+                {t("success.activePriceLabel")}: Rp {(locked as any).finalPrice}
+              </p>
+            ) : null}
+            {(locked as any).planName ? (
+              <p className="mt-1 text-sm text-mute">
+                {t("success.activePlanLabel")}: {(locked as any).planName}
+              </p>
+            ) : null}
+            <p className="mt-6 text-xs font-bold uppercase tracking-wide text-mute">
+              {t("success.codeLabel")}
+            </p>
+            <div className="mt-2 flex items-center justify-center gap-2">
+              <p className="f text-5xl font-bold tracking-[0.3em]">
+                {(locked as any).code}
+              </p>
+              <CopyValueButton value={(locked as any).code} />
+            </div>
+            <p className="mt-4 text-sm text-mute">{t("success.activeCodeNote")}</p>
+          </>
+        ) : (
+          <>
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
+              <Icon name="clock" className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 text-2xl font-bold">{t("success.title")}</h2>
+            <p className="mt-2 text-sm text-mute">
+              {t("success.bodyPrefix")} <strong>{(locked as any).institution}</strong>{" "}
+              {t("success.bodySuffix")}
+            </p>
+            <p className="mt-6 text-xs font-bold uppercase tracking-wide text-mute">
+              {t("success.codeLabel")}
+            </p>
+            <p className="f mt-2 text-5xl font-bold tracking-[0.3em]">
+              {(locked as any).code}
+            </p>
+            <p className="mt-4 text-sm text-mute">
+              {t("success.keepPrefix")} <strong>{t("success.keepStrong")}</strong>{" "}
+              {t("success.keepSuffix")}
+            </p>
+            {variant === "dashboard" ? (
+              <p className="mt-3 text-sm text-mute">{t("success.pendingNote")}</p>
+            ) : null}
+          </>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {variant === "dashboard" ? (
             <>

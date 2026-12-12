@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { FormModal } from "@/components/ui/FormModal";
+import { TextField } from "@/components/auth/Fields";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import {
   ApiError,
@@ -164,6 +166,7 @@ export function SysAdminCustomPricingPage() {
   const [error, setError] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] =
     useState<CustomPricingRequestSummary | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
   const [deleteTarget, setDeleteTarget] =
     useState<CustomPricingRequestSummary | null>(null);
   const [working, setWorking] = useState(false);
@@ -208,7 +211,11 @@ export function SysAdminCustomPricingPage() {
     setWorking(true);
     setError(null);
     try {
-      await customPricingApi.reject(token, rejectTarget.id);
+      await customPricingApi.reject(
+        token,
+        rejectTarget.id,
+        rejectReason.trim() || undefined,
+      );
       await load();
       setNotice(
         t("requestDeclinedNotice", { code: rejectTarget.code }),
@@ -485,20 +492,28 @@ export function SysAdminCustomPricingPage() {
         )}
       </section>
 
-      <ConfirmModal
+      <FormModal
         open={rejectTarget !== null}
-        variant="warning"
         title={`Decline ${rejectTarget?.code ?? "request"}?`}
-        description={
-          <>{t("theSchoolAdminWillBeNotified")}</>
-        }
-        confirmLabel={t("declineRequest")}
-        loading={working}
+        description={t("theSchoolAdminWillBeNotified")}
+        cancelLabel={t("cancel")}
+        submitLabel={t("declineRequest")}
+        submitting={working}
         onClose={() => {
           if (!working) setRejectTarget(null);
         }}
-        onConfirm={rejectRequest}
-      />
+        onSubmit={() => {
+          void rejectRequest();
+        }}
+      >
+        <TextField
+          id="rejectReason"
+          label={t("rejectReasonLabel")}
+          value={rejectReason}
+          onChange={(event) => setRejectReason(event.target.value)}
+          placeholder={t("rejectReasonPlaceholder")}
+        />
+      </FormModal>
 
       <ConfirmModal
         open={deleteTarget !== null}
@@ -528,6 +543,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
   const [editMode, setEditMode] = useState<"terms" | null>(null);
   const [editPrice, setEditPrice] = useState("");
   const [editTax, setEditTax] = useState("");
@@ -642,7 +658,11 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
     setError(null);
     setNotice(null);
     try {
-      const updated = await customPricingApi.reject(token, request.id);
+      const updated = await customPricingApi.reject(
+        token,
+        request.id,
+        rejectReason.trim() || undefined,
+      );
       setRequest(updated);
       setNotice(t("requestDeclinedTheSchoolAdminHas"));
       setRejectOpen(false);
@@ -1495,6 +1515,9 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                 </span>
                 <p className="text-sm font-bold">{t("requestDeclined")}</p>
                 <p className="text-xs leading-5 text-mute">{t("theSchoolAdminHasBeenNotified")}</p>
+                {request.rejectedReason ? (
+                  <p className="text-xs leading-5 text-mute">{request.rejectedReason}</p>
+                ) : null}
               </div>
             ) : null}
 
@@ -1551,18 +1574,28 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
             </dl>
           </SectionCard>
         </div>
-      </div>          <ConfirmModal
+      </div>          <FormModal
         open={rejectOpen}
-        variant="warning"
         title={`Decline ${request.code}?`}
         description={t("theSchoolAdminWillBeNotified")}
-        confirmLabel={t("declineRequest")}
-        loading={working !== null}
+        cancelLabel={t("cancel")}
+        submitLabel={t("declineRequest")}
+        submitting={working !== null}
         onClose={() => {
           if (working === null) setRejectOpen(false);
         }}
-        onConfirm={rejectRequest}
-      />
+        onSubmit={() => {
+          void rejectRequest();
+        }}
+      >
+        <TextField
+          id="rejectReason"
+          label={t("rejectReasonLabel")}
+          value={rejectReason}
+          onChange={(event) => setRejectReason(event.target.value)}
+          placeholder={t("rejectReasonPlaceholder")}
+        />
+      </FormModal>
     </RoleDashboardPage>
   );
 }

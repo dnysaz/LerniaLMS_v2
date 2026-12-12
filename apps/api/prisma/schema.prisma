@@ -553,6 +553,7 @@ model CustomPricingRequest {
   proposedPrice Int? // Admin's proposed price per student
   counterPrice  Int? // Sysadmin's counter price per student
   finalPrice    Int? // Agreed price per student
+  rejectedReason String? // Optional reason given by the sysadmin when rejected
   planId        String?
   schoolId      String?
   createdAt     DateTime            @default(now())
