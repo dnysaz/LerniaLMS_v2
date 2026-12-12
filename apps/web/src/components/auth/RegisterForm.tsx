@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -153,11 +154,14 @@ export function RegisterForm() {
             <Icon name="check" className="h-4 w-4" />
             {t("created")}
           </p>
-          <p className="mt-1 break-all font-normal">
-            {verificationPending
-              ? t("createdPending", { email: createdEmail })
-              : t("createdSent", { email: createdEmail })}
-          </p>
+          <div className="mt-1 flex items-center gap-1">
+            <p className="break-all font-normal">
+              {verificationPending
+                ? t("createdPending", { email: createdEmail })
+                : t("createdSent", { email: createdEmail })}
+            </p>
+            <CopyEmailButton email={createdEmail} />
+          </div>
           {user?.schoolSlug ? (
             <p className="mt-2 break-all font-bold text-brand">
               {t("portalReady", {

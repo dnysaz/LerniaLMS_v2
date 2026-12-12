@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -392,9 +393,12 @@ export function TeacherClassesPage() {
                                 <p className="truncate text-sm font-semibold">
                                   {student.name}
                                 </p>
-                                <p className="truncate text-[11px] text-mute">
-                                  {student.email}
-                                </p>
+                                <div className="flex items-center gap-1">
+                                  <p className="truncate text-[11px] text-mute">
+                                    {student.email}
+                                  </p>
+                                  <CopyEmailButton email={student.email} />
+                                </div>
                               </div>
                             </div>
                           </td>

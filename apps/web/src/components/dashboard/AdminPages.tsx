@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useLocale, useTranslations } from "next-intl";
 import { PlanCarousel, type ApiPlan } from "@/components/landing/Pricing";
 import { CustomPricingRequestForm } from "@/components/landing/CustomPricingRequestForm";
@@ -922,6 +923,7 @@ export function AdminProfilePage() {
                     <dt className="text-mute">{t("contact")}</dt>
                     <dd className="text-right font-semibold">
                       {form.email || form.phone || "—"}
+                      {form.email ? <CopyEmailButton email={form.email} /> : null}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
@@ -1203,7 +1205,10 @@ export function AdminSettingsPage() {
               </div>
               <div className="pb-1">
                 <h2 className="f text-xl font-bold">{name || "Your account"}</h2>
-                <p className="mt-0.5 text-sm text-mute">{user?.email}</p>
+                <div className="mt-0.5 flex items-center gap-1">
+                  <p className="text-sm text-mute">{user?.email}</p>
+                  <CopyEmailButton email={user?.email ?? undefined} />
+                </div>
                 <div className="mt-2 flex items-center gap-2">
                   <Badge tone="brand">{user?.role ?? "ADMIN"}</Badge>
                   <span className="text-[11px] text-mute">
@@ -1398,7 +1403,10 @@ export function AdminSettingsPage() {
                           <span className="ml-2 text-[11px] font-medium text-mute">({t("you")})</span>
                         ) : null}
                       </p>
-                      <p className="truncate text-xs text-mute">{admin.email}</p>
+                      <div className="flex items-center gap-1">
+                        <p className="truncate text-xs text-mute">{admin.email}</p>
+                        <CopyEmailButton email={admin.email} />
+                      </div>
                     </div>
                     <Badge tone="brand">{t("adminRoleLabel")}</Badge>
                   </div>

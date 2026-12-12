@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { classesApi, usersApi } from "@/lib/api";
@@ -252,7 +253,10 @@ export function AdminTeachersPage() {
                 <tr key={teacher.id}>
                   <td className="px-5 py-3">
                     <p className="font-semibold">{teacher.name}</p>
-                    <p className="text-[11px] text-mute">{teacher.email}</p>
+                    <div className="flex items-center gap-1">
+                      <p className="text-[11px] text-mute">{teacher.email}</p>
+                      <CopyEmailButton email={teacher.email} />
+                    </div>
                   </td>
                   <td className="px-3 py-3">
                     {assignedClasses.length === 0 ? (
@@ -589,7 +593,9 @@ export function AdminTeachersPage() {
         description={
           <>
             {t("singleUseResetLink")}{" "}
-            <strong>{resetTarget?.email}</strong>{t("theUserChoosesTheirOwnNew")}</>
+            <strong>{resetTarget?.email}</strong>
+            <CopyEmailButton email={resetTarget?.email ?? undefined} />
+            {t("theUserChoosesTheirOwnNew")}</>
         }
         confirmLabel={t("resetPassword")}
         loading={resetting}

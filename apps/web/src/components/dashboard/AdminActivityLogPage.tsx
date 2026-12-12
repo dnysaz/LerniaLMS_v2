@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -245,6 +246,7 @@ export function AdminActivityLogPage() {
                         <span>
                           <span className="block font-semibold text-ink">{info.actorName}</span>
                           <span className="block text-xs text-mute">{info.actorEmail}</span>
+                          <CopyEmailButton email={info.actorEmail || undefined} />
                         </span>
                       </div>
                     </td>

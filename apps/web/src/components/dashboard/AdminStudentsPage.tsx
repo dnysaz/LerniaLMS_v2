@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
 import { authApi, classesApi, getCsrfToken, usersApi } from "@/lib/api";
@@ -370,7 +371,10 @@ export function AdminStudentsPage() {
                   >
                     {student.name}
                   </Link>
-                  <p className="text-[11px] text-mute">{student.email}</p>
+                  <div className="flex items-center gap-1">
+                    <p className="text-[11px] text-mute">{student.email}</p>
+                    <CopyEmailButton email={student.email} />
+                  </div>
                 </td>
                 <td className="px-3 py-3">
                   {isPendingStudentCode(student.studentCode) ? (
@@ -593,7 +597,14 @@ export function AdminStudentsPage() {
                       <tr key={`${row.line}-${row.email}`}>
                         <td className="px-3 py-2 text-mute">{row.line}</td>
                         <td className="px-3 py-2">{row.name || "—"}</td>
-                        <td className="px-3 py-2">{row.email || "—"}</td>
+                        <td className="px-3 py-2">
+                          {row.email ? (
+                            <span className="break-all">{row.email}</span>
+                          ) : (
+                            "—"
+                          )}
+                          <CopyEmailButton email={row.email || undefined} />
+                        </td>
                         <td className="px-3 py-2">
                           {row.error ? (
                             <span className="text-xs text-red-500">{row.error}</span>
@@ -746,9 +757,13 @@ export function AdminStudentsPage() {
         variant="info"
         title={ts("resendEmailTo", { email: resendTarget?.email ?? "" })}
         description={
-          <>{t("aVerificationOrCredentialsEmailWill")}<strong>
+          <>
+            {t("aVerificationOrCredentialsEmailWill")}<strong>
               {resendTarget?.email ?? ""}
-            </strong>{t("ifEmailDeliveryIsPausedThe")}</>
+            </strong>
+            <CopyEmailButton email={resendTarget?.email ?? undefined} />
+            {t("ifEmailDeliveryIsPausedThe")}
+          </>
         }
         confirmLabel={ts("resendEmail")}
         loading={resending}

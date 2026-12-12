@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
@@ -206,7 +207,10 @@ export function CustomPricingRequestForm({ variant = "public" }: Props) {
             <p className="mt-0.5 truncate text-sm font-bold">
               {user?.name ?? t("account.fallbackName")}
             </p>
-            <p className="truncate text-xs text-mute">{user?.email ?? ""}</p>
+            <div className="flex items-center gap-1">
+              <p className="truncate text-xs text-mute">{user?.email ?? ""}</p>
+              <CopyEmailButton email={user?.email ?? undefined} />
+            </div>
             <p className="mt-1 text-[11px] text-mute">{t("account.locked")}</p>
           </div>
         </div>

@@ -44,5 +44,8 @@
   "closeDialog": "Tutup dialog",
   "progress": "Kemajuan",
   "showPassword": "Tampilkan kata sandi",
-  "hidePassword": "Sembunyikan kata sandi"
+  "hidePassword": "Sembunyikan kata sandi",
+  "copy": "Salin",
+  "copied": "Tersalin",
+  "copyEmail": "Salin email"
 }

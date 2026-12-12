@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -181,7 +182,10 @@ export function AdminStudentDetailPage({ studentId }: Props) {
               </div>
               <div>
                 <p className="font-semibold">{student.name}</p>
-                <p className="text-xs text-mute">{student.email}</p>
+                <div className="flex items-center gap-1">
+                  <p className="text-xs text-mute">{student.email}</p>
+                  <CopyEmailButton email={student.email} />
+                </div>
                 <div className="mt-2">
                   <Badge tone={statusTone(student.status)}>
                     {statusLabel(ts, student.status)}

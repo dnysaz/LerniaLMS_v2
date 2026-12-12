@@ -44,5 +44,8 @@
   "closeDialog": "Close dialog",
   "progress": "Progress",
   "showPassword": "Show password",
-  "hidePassword": "Hide password"
+  "hidePassword": "Hide password",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copyEmail": "Copy email"
 }

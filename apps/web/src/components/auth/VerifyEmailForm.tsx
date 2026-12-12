@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -85,9 +86,12 @@ export function VerifyEmailForm() {
             <Icon name="check" className="h-4 w-4" />
             {t("confirmed")}
           </p>
-          <p className="mt-1 break-all font-normal">
-            {t("nowVerified", { email: state.email })}
-          </p>
+          <div className="mt-1 flex items-center gap-1">
+            <p className="break-all font-normal">
+              {t("nowVerified", { email: state.email })}
+            </p>
+            <CopyEmailButton email={state.email} />
+          </div>
         </div>
         <Link href="/login" className="btn btn-p w-full">
           {tc("signIn")} <Icon name="arrow" className="h-5 w-5" />

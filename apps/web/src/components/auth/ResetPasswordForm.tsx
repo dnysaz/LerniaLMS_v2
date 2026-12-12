@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -74,9 +75,12 @@ export function ResetPasswordForm() {
             <Icon name="check" className="h-4 w-4" />
             {t("updated")}
           </p>
-          <p className="mt-1 break-all font-normal">
-            {t("updatedFor", { email: completedEmail })}
-          </p>
+          <div className="mt-1 flex items-center gap-1">
+            <p className="break-all font-normal">
+              {t("updatedFor", { email: completedEmail })}
+            </p>
+            <CopyEmailButton email={completedEmail} />
+          </div>
         </div>
         <Link href="/login?reset=1" className="btn btn-p w-full">
           {tc("signIn")} <Icon name="arrow" className="h-5 w-5" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -478,6 +479,9 @@ export function ClassDayView({
                           <p className="text-[11px] text-mute">
                             {student.studentCode ?? student.email}
                           </p>
+                          {student.email ? (
+                            <CopyEmailButton email={student.email} />
+                          ) : null}
                         </td>
                         <td className="px-3 py-2.5 text-xs text-mute">
                           {lastSeen(t, student.lastLoginAt)}

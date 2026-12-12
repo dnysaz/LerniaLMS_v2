@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { EmailDeliveryBanner } from "./EmailDeliveryBanner";
@@ -387,6 +388,9 @@ export function SysAdminSchoolsPage() {
                       <dt className="text-mute">{label}</dt>
                       <dd className="max-w-[60%] text-right font-semibold">
                         {value || "—"}
+                        {typeof value === "string" && value.includes("@") ? (
+                          <CopyEmailButton email={value} />
+                        ) : null}
                       </dd>
                     </div>
                   ))}
@@ -548,7 +552,10 @@ export function SysAdminSchoolsPage() {
                             {admin.status}
                           </Badge>
                         </div>
-                        <p className="text-xs text-mute">{admin.email}</p>
+                        <div className="flex items-center gap-1">
+                          <p className="text-xs text-mute">{admin.email}</p>
+                          <CopyEmailButton email={admin.email} />
+                        </div>
                         <p className="mt-0.5 text-[11px] text-mute">
                           {admin.phone || t("noPhoneNumber")} · {t("lastLogin")}:{" "}
                           {admin.lastLoginAt
@@ -842,7 +849,10 @@ export function SysAdminUsersPage() {
                       >
                         {u.name}
                       </button>
-                      <p className="truncate text-[11px] text-mute">{u.email}</p>
+                      <div className="flex items-center gap-1">
+                        <p className="truncate text-[11px] text-mute">{u.email}</p>
+                        <CopyEmailButton email={u.email} />
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -912,7 +922,10 @@ export function SysAdminUsersPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="f text-xl font-bold">{userDetail.name}</h3>
-                <p className="mt-0.5 text-sm text-mute">{userDetail.email}</p>
+                <div className="mt-0.5 flex items-center gap-1">
+                  <p className="text-sm text-mute">{userDetail.email}</p>
+                  <CopyEmailButton email={userDetail.email} />
+                </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <Badge tone="brand">
                     {ROLE_LABEL[userDetail.role] ?? userDetail.role}
