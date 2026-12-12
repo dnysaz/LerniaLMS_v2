@@ -747,6 +747,7 @@
       "enterAValidCounterOfferPrice": "Masukkan harga penawaran balik per siswa yang valid.",
       "enterAValidFinalPricePer": "Masukkan harga akhir per siswa yang valid terlebih dahulu.",
       "estimatedTotal": "Estimasi total",
+      "pricePerStudentAfterTaxAmpDiscount": "Harga per siswa setelah pajak & diskon:",
       "finalPrice": "Harga akhir",
       "finalPriceStudent": "Harga akhir / siswa",
       "inPlansAmpBilling": "di Paket & tagihan.",
@@ -830,7 +831,10 @@
       "approving": "Menyetujui…",
       "acceptThisPrice": "Terima harga ini",
       "sending": "Mengirim…",
-      "notCreatedYet": "Belum dibuat"
+      "notCreatedYet": "Belum dibuat",
+      "needs": "Kebutuhan",
+      "reviewDetails": "Periksa semua detail",
+      "agreeAndActivate": "Setuju dan Aktifkan"
     },
     "customPricingPage": {
       "customPricing": "Harga khusus",

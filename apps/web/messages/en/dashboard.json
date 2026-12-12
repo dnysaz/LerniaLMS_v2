@@ -747,6 +747,7 @@
       "enterAValidCounterOfferPrice": "Enter a valid counter-offer price per student.",
       "enterAValidFinalPricePer": "Enter a valid final price per student first.",
       "estimatedTotal": "Estimated total",
+      "pricePerStudentAfterTaxAmpDiscount": "Price / student after tax & discount:",
       "finalPrice": "Final price",
       "finalPriceStudent": "Final price / student",
       "inPlansAmpBilling": "in Plans &amp; billing.",
@@ -830,7 +831,10 @@
       "approving": "Approving…",
       "acceptThisPrice": "Accept this price",
       "sending": "Sending…",
-      "notCreatedYet": "Not created yet"
+      "notCreatedYet": "Not created yet",
+      "needs": "Needs",
+      "reviewDetails": "Review all details",
+      "agreeAndActivate": "Agree and Activated"
     },
     "customPricingPage": {
       "customPricing": "Custom pricing",

@@ -544,6 +544,7 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [editMode, setEditMode] = useState<"terms" | null>(null);
   const [editPrice, setEditPrice] = useState("");
   const [editTax, setEditTax] = useState("");
@@ -986,7 +987,17 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
             ) : null}
           </div>
         </div>
-      </section>        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(340px,0.55fr)]">
+      </section>
+      <div className="mt-5 flex justify-end">
+        <button
+          type="button"
+          onClick={() => setReviewOpen(true)}
+          className="btn btn-o px-4 py-2.5 text-sm"
+        >
+          {t("reviewDetails")}
+        </button>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(340px,0.55fr)]">
         <div className="space-y-5">
           <SectionCard title={t("whatTheSchoolRequested")}>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1475,8 +1486,8 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                   className="btn btn-p w-full px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {working === "approve"
-                    ? "Approving…"
-                    : "Approve & notify school"}
+                    ? t("approving")
+                    : t("agreeAndActivate")}
                 </button>
                 <p className="text-[11px] text-mute">{t("thisFinalizesThePackageAndSends")}</p>
               </div>
@@ -1596,6 +1607,107 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
           placeholder={t("rejectReasonPlaceholder")}
         />
       </FormModal>
+          <FormModal
+            open={reviewOpen}
+            title={t("reviewDetails")}
+            description={t("reviewDetails")}
+            cancelLabel={t("cancel")}
+            onClose={() => setReviewOpen(false)}
+          >
+            <dl className="space-y-2 text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("institution")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {request.institution}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("school")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {request.schoolName ?? "—"}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("students")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {request.students}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("teachers")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {request.teachers}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("billingCycle")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {request.cycle} months
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("needs")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {request.needs ?? t("notSet")}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("requestedPrice")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {rupiah(requestedPrice)}
+                  {" / student"}
+                  {hasTerms && requestedPrice != null
+                    ? ` · base ${rupiah(requestedPrice)}`
+                    : ""}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("yourOffer")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {rupiah(offeredPrice)}
+                  {" / student"}
+                  {hasTerms && offeredPrice != null
+                    ? ` · base ${rupiah(offeredPrice)}`
+                    : ""}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("finalPrice")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {rupiah(finalPrice)}
+                  {" / student"}
+                  {hasTerms && finalPrice != null
+                    ? ` · base ${rupiah(finalPrice)}`
+                    : ""}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("tax")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {taxPct}%
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("discount")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {discountPct}%
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("pricePerStudentAfterTaxAmpDiscount")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {rupiah(netFinalPrice)}
+                  {hasTerms ? ` · base ${rupiah(finalPrice)}` : ""}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-mute">{t("estimatedTotal")}</dt>
+                <dd className="max-w-[70%] text-right font-semibold">
+                  {rupiah(netFinalTotal ?? total)}
+                </dd>
+              </div>
+            </dl>
+          </FormModal>
     </RoleDashboardPage>
   );
 }
