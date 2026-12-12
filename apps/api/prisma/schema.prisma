@@ -122,6 +122,7 @@ model User {
   schoolId        String?
   classId         String?
   studentCode     String?    @unique
+  teacherCode     String?    @unique
   emailVerifiedAt DateTime?
   lastLoginAt     DateTime?
   phone           String?

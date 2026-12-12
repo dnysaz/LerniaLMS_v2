@@ -122,6 +122,7 @@ export function AdminTeachersPage() {
     return (
       teacher.name.toLowerCase().includes(term) ||
       teacher.email.toLowerCase().includes(term) ||
+      (teacher.teacherCode ?? "").toLowerCase().includes(term) ||
       assignedNames.toLowerCase().includes(term)
     );
   });
@@ -344,6 +345,11 @@ export function AdminTeachersPage() {
                       <p className="text-[11px] text-mute">{teacher.email}</p>
                       <CopyEmailButton email={teacher.email} />
                     </div>
+                    {teacher.teacherCode ? (
+                      <code className="mt-1 inline-block rounded-lg bg-alt px-2 py-1 text-[11px] font-semibold">
+                        {teacher.teacherCode}
+                      </code>
+                    ) : null}
                   </td>
                   <td className="px-3 py-3">
                     {assignedClasses.length === 0 ? (

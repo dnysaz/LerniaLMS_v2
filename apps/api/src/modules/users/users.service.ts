@@ -9,7 +9,6 @@ import { ConfigService } from "@nestjs/config";
 import type { Paginated, UserProfile } from "@lernialms/shared";
 import { Prisma, type User } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { randomBytes } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { normalizeAvatarUrl } from "../../common/safe-url.js";
@@ -18,6 +17,7 @@ import { PrismaService } from "../../prisma/prisma.service.js";
 import { toUserProfile, type UserWithSchool } from "../auth/auth.mapper.js";
 import { AuthService } from "../auth/auth.service.js";
 import { AuditService } from "../audit/audit.service.js";
+import { IdCodeService } from "../id-codes/id-codes.service.js";
 import { MailService, type EmailDeliveryStatus } from "../mail/mail.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { BulkCreateStudentsDto } from "./dto/bulk-create-students.dto.js";
@@ -48,6 +48,7 @@ export class UsersService {
     private readonly mail: MailService,
     private readonly auth: AuthService,
     private readonly audit: AuditService,
+    private readonly idCodes: IdCodeService,
     private readonly config: ConfigService,
   ) {}
 
@@ -82,6 +83,7 @@ export class UsersService {
       OR: [
         { id: idOrCode },
         { studentCode: idOrCode },
+        { teacherCode: idOrCode },
       ],
     };
 
@@ -310,7 +312,7 @@ export class UsersService {
         if (!nextClassId) {
           data.class = { disconnect: true };
           if (!isPendingStudentCode(target.studentCode)) {
-            data.studentCode = await this.generatePendingStudentCode();
+            data.studentCode = this.idCodes.pendingStudentCode();
           }
         } else {
           const classroom = await this.resolveStudentClass(
@@ -319,10 +321,11 @@ export class UsersService {
             nextClassId,
           );
           data.class = { connect: { id: classroom.id } };
-          data.studentCode = await this.generateStudentCode(
-            classroom.id,
-            classroom.code,
-          );
+          data.studentCode = await this.idCodes.generateStudentCode({
+            schoolId: classroom.schoolId,
+            classroom: { id: classroom.id, code: classroom.code },
+            entryYear: target.entryYear,
+          });
         }
       }
     }
@@ -415,7 +418,7 @@ export class UsersService {
           class: { disconnect: true },
           studentCode: isPendingStudentCode(target.studentCode)
             ? target.studentCode
-            : await this.generatePendingStudentCode(),
+            : this.idCodes.pendingStudentCode(),
         },
         include: USER_INCLUDE,
       });
@@ -444,7 +447,11 @@ export class UsersService {
       where: { id: target.id },
       data: {
         class: { connect: { id: classroom.id } },
-        studentCode: await this.generateStudentCode(classroom.id, classroom.code),
+        studentCode: await this.idCodes.generateStudentCode({
+          schoolId: classroom.schoolId,
+          classroom: { id: classroom.id, code: classroom.code },
+          entryYear: target.entryYear,
+        }),
       },
       include: USER_INCLUDE,
     });
@@ -663,12 +670,20 @@ export class UsersService {
 
     const nextStudentCode = async (): Promise<string | null> =>
       input.role === "STUDENT"
-        ? classroom
-          ? await this.generateStudentCode(classroom.id, classroom.code)
-          : await this.generatePendingStudentCode()
+        ? await this.idCodes.generateStudentCode({
+            schoolId,
+            classroom: classroom
+              ? { id: classroom.id, code: classroom.code }
+              : null,
+          })
         : null;
 
-    const createUser = (studentCode: string | null) =>
+    const nextTeacherCode = async (): Promise<string | null> =>
+      input.role === "TEACHER"
+        ? await this.idCodes.generateTeacherCode({ schoolId })
+        : null;
+
+    const createUser = (studentCode: string | null, teacherCode: string | null) =>
       this.prisma.user.create({
         data: {
           email,
@@ -679,6 +694,7 @@ export class UsersService {
           schoolId,
           classId: classroom?.id ?? null,
           studentCode,
+          teacherCode,
         },
         include: USER_INCLUDE,
       });
@@ -686,16 +702,22 @@ export class UsersService {
     let user: Prisma.UserGetPayload<{ include: typeof USER_INCLUDE }> | null =
       null;
     let studentCode = await nextStudentCode();
+    let teacherCode = await nextTeacherCode();
 
-    // Concurrent creates can compute the same student code. Retry with a
-    // freshly generated code instead of surfacing a 500 to the admin.
+    // Concurrent creates can compute the same ID. Retry with a freshly
+    // generated code instead of surfacing a 500 to the admin.
     for (let attempt = 0; attempt < 5; attempt += 1) {
       try {
-        user = await createUser(studentCode);
+        user = await createUser(studentCode, teacherCode);
         break;
       } catch (error) {
-        if (this.isUniqueViolation(error, "studentCode") && attempt < 4) {
+        if (
+          (this.isUniqueViolation(error, "studentCode") ||
+            this.isUniqueViolation(error, "teacherCode")) &&
+          attempt < 4
+        ) {
           studentCode = await nextStudentCode();
+          teacherCode = await nextTeacherCode();
           continue;
         }
 
@@ -709,7 +731,7 @@ export class UsersService {
 
     if (!user) {
       throw new ConflictException(
-        "Could not allocate a unique student code. Please try again.",
+        "Could not allocate a unique ID. Please try again.",
       );
     }
 
@@ -855,44 +877,6 @@ export class UsersService {
     return Array.isArray(target)
       ? target.includes(field)
       : target === field;
-  }
-
-  private async generateStudentCode(
-    classId: string,
-    classCode: string,
-  ): Promise<string> {
-    const prefix = `std-${classCode}-`;
-    const rows = await this.prisma.user.findMany({
-      where: {
-        classId,
-        studentCode: { startsWith: prefix },
-      },
-      select: { studentCode: true },
-    });
-
-    let highest = 0;
-    for (const row of rows) {
-      const suffix = row.studentCode?.slice(prefix.length) ?? "";
-      const value = Number.parseInt(suffix, 10);
-      if (Number.isFinite(value) && value > highest) highest = value;
-    }
-
-    return `${prefix}${String(highest + 1).padStart(3, "0")}`;
-  }
-
-  private async generatePendingStudentCode(): Promise<string> {
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      const code = `${PENDING_CODE_PREFIX}${randomBytes(4).toString("hex")}`;
-      const exists = await this.prisma.user.findUnique({
-        where: { studentCode: code },
-        select: { id: true },
-      });
-      if (!exists) return code;
-    }
-
-    throw new ConflictException(
-      "Could not generate a unique student identifier. Please try again.",
-    );
   }
 
   private assertCanDelete(actor: AuthenticatedUser, target: User): void {

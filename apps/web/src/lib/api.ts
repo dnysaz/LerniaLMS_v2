@@ -1426,6 +1426,33 @@ export const settingsApi = {
   },
 };
 
+export type IdCodeRole = "student" | "teacher";
+
+export type IdCodePatterns = {
+  student: string | null;
+  teacher: string | null;
+};
+
+export const idCodesApi = {
+  patterns(token: string | null) {
+    return request<IdCodePatterns>("/id-codes", { token });
+  },
+  savePattern(token: string | null, role: IdCodeRole, pattern: string | null) {
+    return request<IdCodePatterns>(`/id-codes/${role}`, {
+      method: "PUT",
+      body: { pattern },
+      token,
+    });
+  },
+  apply(token: string | null, role: IdCodeRole) {
+    return request<number>(`/id-codes/${role}/apply`, {
+      method: "POST",
+      body: {},
+      token,
+    });
+  },
+};
+
 export const invoicesApi = {
   list(token: string | null, schoolId?: string) {
     const qs = schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : "";

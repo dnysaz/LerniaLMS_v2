@@ -10,7 +10,12 @@ import { randomBytes } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import {
+  formatIdPattern,
+  nextIdSequence,
+} from "../../common/utils/id-pattern.js";
 import { AuditService } from "../audit/audit.service.js";
+import { IdCodeService } from "../id-codes/id-codes.service.js";
 import { signDocumentUrl } from "../../common/utils/file-url.js";
 import type { CreateClassDto } from "./dto/create-class.dto.js";
 import type { QueryClassesDto } from "./dto/query-classes.dto.js";
@@ -126,6 +131,7 @@ export class ClassesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly idCodes: IdCodeService,
   ) {}
 
   async list(
@@ -298,7 +304,7 @@ export class ClassesService {
       });
 
       if (nextCode !== existing.code) {
-        await this.regenerateStudentCodes(tx, id, nextCode);
+        await this.regenerateStudentCodes(tx, id, nextCode, existing.schoolId);
       }
 
       return row;
@@ -700,22 +706,33 @@ export class ClassesService {
     tx: Prisma.TransactionClient,
     classId: string,
     classCode: string,
+    schoolId: string,
   ): Promise<void> {
+    const pattern = (await this.idCodes.getPatterns(schoolId)).student;
     const students = await tx.user.findMany({
       where: { classId },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true },
+      select: { id: true, entryYear: true, createdAt: true },
     });
 
+    const used: string[] = [];
     let sequence = 1;
     for (const student of students) {
+      const year = student.entryYear ?? student.createdAt.getFullYear();
+      const values = { classCode, year };
+      const studentCode = pattern
+        ? (formatIdPattern(pattern, {
+            ...values,
+            seq: nextIdSequence(pattern, used, values),
+          }) ?? `std-${classCode}-${String(sequence).padStart(3, "0")}`)
+        : `std-${classCode}-${String(sequence).padStart(3, "0")}`;
+
+      used.push(studentCode);
+      sequence += 1;
       await tx.user.update({
         where: { id: student.id },
-        data: {
-          studentCode: `std-${classCode}-${String(sequence).padStart(3, "0")}`,
-        },
+        data: { studentCode },
       });
-      sequence += 1;
     }
   }
 

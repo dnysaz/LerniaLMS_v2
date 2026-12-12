@@ -23,6 +23,7 @@ export function toUserProfile(user: UserWithSchool): UserProfile {
     classId: user.classId,
     className: user.class?.name ?? null,
     studentCode: user.studentCode,
+    teacherCode: (user as any).teacherCode ?? null,
     emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
     phone: (user as any).phone ?? null,
     bio: (user as any).bio ?? null,

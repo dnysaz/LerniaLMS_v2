@@ -33,6 +33,7 @@ import { ClassesModule } from "./modules/classes/classes.module.js";
 import { ClassSessionsModule } from "./modules/class-sessions/class-sessions.module.js";
 import { BoardModule } from "./modules/board/board.module.js";
 import { UsersModule } from "./modules/users/users.module.js";
+import { IdCodesModule } from "./modules/id-codes/id-codes.module.js";
 import { CustomPricingModule } from "./modules/custom-pricing/custom-pricing.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { NotificationsModule } from "./modules/notifications/notifications.module.js";
@@ -73,6 +74,7 @@ import { ContactModule } from "./modules/contact/contact.module.js";
     ClassSessionsModule,
     BoardModule,
     UsersModule,
+    IdCodesModule,
     SchoolsModule,
     CustomPricingModule,
     SubscriptionsModule,

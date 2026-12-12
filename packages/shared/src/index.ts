@@ -35,6 +35,7 @@ export type UserProfile = {
   classId?: string | null;
   className?: string | null;
   studentCode?: string | null;
+  teacherCode?: string | null;
   /** ISO timestamp of email confirmation, null when still unverified. */
   emailVerifiedAt?: string | null;
   phone?: string | null;

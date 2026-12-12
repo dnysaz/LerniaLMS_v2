@@ -9,6 +9,7 @@ export type SchoolUser = {
   classId?: string | null;
   className?: string | null;
   studentCode?: string | null;
+  teacherCode?: string | null;
   avatarUrl?: string | null;
   phone?: string | null;
   bio?: string | null;
