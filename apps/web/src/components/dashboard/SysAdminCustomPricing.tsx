@@ -579,17 +579,23 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
       setError(t("enterAValidFinalPricePer"));
       return;
     }
+    const tax = Number(editTax);
+    const discount = Number(editDiscount);
+    if (!Number.isFinite(tax) || tax < 0 || tax > 100 || !Number.isFinite(discount) || discount < 0 || discount > 100) {
+      setError(t("taxAndDiscountRange"));
+      return;
+    }
     setWorking("approve");
     setError(null);
     setNotice(null);
     try {
       const updated = await customPricingApi.approve(token, request.id, {
-        price,
+        price: Math.round(price),
+        taxPercentage: Math.round(tax),
+        discountPercentage: Math.round(discount),
       });
       setRequest(updated);
-      setNotice(
-        t("requestApprovedNotice"),
-      );
+      setNotice(t("requestApprovedNotice"));
     } catch (caught) {
       setError(
         caught instanceof ApiError
@@ -1291,6 +1297,37 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                       / student
                     </span>
                   </p>
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <label className="text-xs font-bold">{t("tax")}
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        inputMode="numeric"
+                        value={editTax}
+                        onChange={(event) => setEditTax(event.target.value)}
+                        className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm font-semibold outline-none focus:border-brand"
+                        placeholder="0"
+                      />
+                    </label>
+                    <label className="text-xs font-bold">{t("discount")}
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        inputMode="numeric"
+                        value={editDiscount}
+                        onChange={(event) => setEditDiscount(event.target.value)}
+                        className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm font-semibold outline-none focus:border-brand"
+                        placeholder="0"
+                      />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-[11px] text-mute">
+                    {t("pricePerStudentAfterTaxLabel")}{" "}
+                    <strong className="text-ink">{rupiah(netUnitPrice(requestedPrice, Number(editTax) || 0, Number(editDiscount) || 0))}</strong>
+                    {" · "}{t("estimatedTotal")}: <strong className="text-ink">{rupiah(totalWithTerms(requestedPrice, Number(editTax) || 0, Number(editDiscount) || 0))}</strong>
+                  </p>
                   <button
                     type="button"
                     disabled={requestedPrice == null || working !== null}
@@ -1399,6 +1436,18 @@ export function SysAdminCustomPricingDetailPage({ id }: { id: string }) {
                     </span>
                   </p>
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-bold">{t("tax")}
+                    <input type="number" min={0} max={100} inputMode="numeric" value={editTax} onChange={(event) => setEditTax(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm font-semibold outline-none focus:border-brand" placeholder="0" />
+                  </label>
+                  <label className="text-xs font-bold">{t("discount")}
+                    <input type="number" min={0} max={100} inputMode="numeric" value={editDiscount} onChange={(event) => setEditDiscount(event.target.value)} className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm font-semibold outline-none focus:border-brand" placeholder="0" />
+                  </label>
+                </div>
+                <p className="text-[11px] text-mute">
+                  {t("pricePerStudentAfterTaxLabel")} <strong className="text-ink">{rupiah(netUnitPrice(approvePrice, Number(editTax) || 0, Number(editDiscount) || 0))}</strong>
+                  {" · "}{t("estimatedTotal")}: <strong className="text-ink">{rupiah(totalWithTerms(approvePrice, Number(editTax) || 0, Number(editDiscount) || 0))}</strong>
+                </p>
                 <button
                   type="button"
                   disabled={working !== null}
