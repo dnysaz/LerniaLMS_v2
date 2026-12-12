@@ -196,6 +196,7 @@ export class ClassesService {
       actor.schoolId,
       dto.homeroomTeacherId ?? null,
     );
+    await this.assertPlanStudentLimit(actor.schoolId, dto.maxStudents);
 
     const name = dto.name.trim();
     const code = await this.uniqueClassCode(actor.schoolId, name);
@@ -261,6 +262,8 @@ export class ClassesService {
         dto.homeroomTeacherId,
       );
     }
+
+    await this.assertPlanStudentLimit(existing.schoolId, dto.maxStudents);
 
     const name = dto.name?.trim();
     const nextCode =
@@ -714,6 +717,28 @@ export class ClassesService {
       });
       sequence += 1;
     }
+  }
+
+  /**
+   * The active package sets how many students a school may hold, so a class
+   * can never promise more seats than that package allows.
+   */
+  private async assertPlanStudentLimit(
+    schoolId: string,
+    maxStudents: number | null | undefined,
+  ): Promise<void> {
+    if (maxStudents === null || maxStudents === undefined) return;
+
+    const subscription = await this.prisma.subscription.findUnique({
+      where: { schoolId },
+      include: { plan: true },
+    });
+    if (!subscription) return;
+    if (maxStudents <= subscription.plan.maxStudents) return;
+
+    throw new BadRequestException(
+      `Your ${subscription.plan.name} plan allows up to ${subscription.plan.maxStudents} students in a class.`,
+    );
   }
 
   private async assertHomeroomTeacher(

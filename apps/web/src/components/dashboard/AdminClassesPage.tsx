@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useAuth } from "@/lib/auth";
-import { classesApi, usersApi } from "@/lib/api";
+import { classesApi, subscriptionsApi, usersApi } from "@/lib/api";
 import {
   compressImageToWebp,
   formatBytes,
@@ -63,6 +63,12 @@ export function AdminClassesPage() {
   const { accessToken: token } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[] | null>(null);
   const [teachers, setTeachers] = useState<SchoolUser[]>([]);
+  // The active package is the real limit for students, so the class capacity
+  // field and the seats card follow the package, not the class inputs.
+  const [planLimit, setPlanLimit] = useState<{
+    planName: string;
+    limit: number;
+  } | null>(null);
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -85,12 +91,21 @@ export function AdminClassesPage() {
 
   async function refreshClasses() {
     if (!token) return;
-    const [classesRes, teachersRes]: any = await Promise.all([
+    const [classesRes, teachersRes, subscription]: any = await Promise.all([
       classesApi.list(token, { limit: 100 }),
       usersApi.list(token, { role: "TEACHER", limit: 100 }),
+      subscriptionsApi.current(token).catch(() => null),
     ]);
     if (Array.isArray(classesRes?.items)) setClasses(classesRes.items);
     if (Array.isArray(teachersRes?.items)) setTeachers(teachersRes.items);
+    setPlanLimit(
+      subscription?.plan?.maxStudents != null
+        ? {
+            planName: subscription.plan.name,
+            limit: subscription.plan.maxStudents,
+          }
+        : null,
+    );
   }
 
   useEffect(() => {
@@ -121,6 +136,10 @@ export function AdminClassesPage() {
     (total, c) => total + (c.maxStudents ?? c.studentCount),
     0,
   );
+  const seatsAvailable = planLimit
+    ? Math.max(0, planLimit.limit - totalStudents)
+    : Math.max(0, totalCapacity - totalStudents);
+  const planQuotaFull = planLimit !== null && totalStudents >= planLimit.limit;
 
   function resetForm() {
     setForm(EMPTY_FORM);
@@ -188,6 +207,16 @@ export function AdminClassesPage() {
 
     if (maxStudents !== null && (!Number.isFinite(maxStudents) || maxStudents < 1)) {
       setError(t("maximumStudentsMustBeAPositive"));
+      return;
+    }
+
+    if (planLimit && maxStudents !== null && maxStudents > planLimit.limit) {
+      setError(
+        t("planStudentLimit", {
+          plan: planLimit.planName,
+          limit: planLimit.limit,
+        }),
+      );
       return;
     }
 
@@ -266,10 +295,12 @@ export function AdminClassesPage() {
         <StatCard
           stat={{
             label: t("seatsAvailable"),
-            value: String(Math.max(0, totalCapacity - totalStudents)),
-            caption: t("basedOnClassLimits"),
+            value: String(seatsAvailable),
+            caption: planLimit
+              ? t("basedOnPlanLimit", { plan: planLimit.planName })
+              : t("basedOnClassLimits"),
             icon: "inbox",
-            tone: "green",
+            tone: planQuotaFull ? "red" : "green",
           }}
         />
         <StatCard
@@ -282,6 +313,16 @@ export function AdminClassesPage() {
           }}
         />
       </div>
+
+      {planQuotaFull && planLimit ? (
+        <EmptyHint tone="danger">
+          {t("planQuotaFull", {
+            plan: planLimit.planName,
+            used: totalStudents,
+            limit: planLimit.limit,
+          })}
+        </EmptyHint>
+      ) : null}
 
       <EmptyHint>
         {t("classesMustBeCreatedHint")}{" "}
@@ -425,9 +466,17 @@ export function AdminClassesPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               label={t("maximumStudents")}
-              hint={t("leaveEmptyForNoLimit")}
+              hint={
+                planLimit
+                  ? t("planStudentLimit", {
+                      plan: planLimit.planName,
+                      limit: planLimit.limit,
+                    })
+                  : t("leaveEmptyForNoLimit")
+              }
               type="number"
-              placeholder="32"
+              placeholder={planLimit ? String(planLimit.limit) : "32"}
+              max={planLimit ? planLimit.limit : 1000}
               value={form.maxStudents}
               onChange={(event: any) =>
                 setForm({ ...form, maxStudents: event.target.value })
