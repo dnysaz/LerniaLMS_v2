@@ -2,7 +2,8 @@
  * A school can build its own student and teacher ID from tokens, for example
  * `{year}{seq:4}` or `{seq:3}.01.001.{year}`. `{class}` reads the class code,
  * `{year}` the four digit year, and `{seq}` a running number (3 digits unless
- * a width is given, as in `{seq:4}`).
+ * a width is given, as in `{seq:4}`). A pattern may use `{seq}` more than
+ * once; every use gets the same running number.
  */
 const TOKEN_PATTERN = /\{(class|year|seq(?::(\d{1,2}))?)\}/g;
 const ALLOWED_TOKEN_PATTERN = /^\{(class|year|seq(?::(\d{1,2}))?)\}$/;
@@ -28,16 +29,12 @@ export function validateIdPattern(pattern: string): string | null {
     }
   }
 
-  const seqWidth = value.match(/\{seq:(\d{1,2})\}/)?.[1];
-  if (seqWidth !== undefined) {
-    const width = Number(seqWidth);
+  const seqWidths = [...value.matchAll(/\{seq:(\d{1,2})\}/g)];
+  for (const match of seqWidths) {
+    const width = Number(match[1]);
     if (width < 1 || width > 6) {
       return "Sequence width must be between 1 and 6";
     }
-  }
-
-  if (!/[a-z0-9]/i.test(value.replace(TOKEN_PATTERN, ""))) {
-    return "ID pattern needs text or a token besides the separator";
   }
 
   return null;
@@ -59,7 +56,9 @@ export function formatIdPattern(
 
 /**
  * Builds a matcher for the pattern so the next number can be read from the
- * IDs that already exist. The `{seq}` token becomes the only capture group.
+ * IDs that already exist. Every `{seq}` token becomes a capture group; when
+ * a pattern uses `{seq}` more than once, all captured numbers must be the
+ * same running number.
  */
 function patternToRegExp(
   pattern: string,
@@ -104,7 +103,10 @@ export function nextIdSequence(
     if (!code) continue;
     const found = code.match(matcher);
     if (!found) continue;
-    const value = Number.parseInt(found[1], 10);
+    const groups = found.slice(1).map((group) => Number.parseInt(group, 10));
+    if (groups.length === 0) continue;
+    const value = groups[0];
+    if (!groups.every((group) => group === value)) continue;
     if (Number.isFinite(value) && value > highest) highest = value;
   }
 

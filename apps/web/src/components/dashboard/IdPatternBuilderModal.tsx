@@ -161,7 +161,6 @@ export function IdPatternBuilderModal({
   }
 
   function addPart(kind: IdPartKind, text = "") {
-    if (kind === "seq" && hasSeq) return;
     setActiveParts([...activeParts, makePart(kind, text)]);
     setBuilderError("");
   }
@@ -194,7 +193,7 @@ export function IdPatternBuilderModal({
       [teacherParts, patternFromParts(teacherParts)],
     ];
     for (const [parts, pattern] of pairs) {
-      if (pattern && countSeq(parts) !== 1) {
+      if (pattern && countSeq(parts) === 0) {
         setBuilderError(t("seqRequired"));
         return false;
       }
@@ -321,8 +320,6 @@ export function IdPatternBuilderModal({
                 type="button"
                 className={pillClass}
                 onClick={() => addPart("seq")}
-                disabled={hasSeq}
-                title={hasSeq ? t("seqRequired") : undefined}
               >
                 + {t("partNumber")}
               </button>
