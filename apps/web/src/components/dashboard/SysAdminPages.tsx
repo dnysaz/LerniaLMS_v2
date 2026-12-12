@@ -1292,10 +1292,11 @@ export function SysAdminUsersPage() {
               value={editForm.phone}
               onChange={(e: any) => setEdit("phone", e.target.value)}
             />
-            <FormField
+            <FormTextarea
               label={ts("address")}
               value={editForm.address}
               onChange={(e: any) => setEdit("address", e.target.value)}
+              rows={3}
             />
           </div>
 

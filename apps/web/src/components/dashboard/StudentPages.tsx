@@ -1899,10 +1899,11 @@ export function StudentProfilePage() {
             />
           </div>
           <div className="mt-4 grid gap-4">
-            <FormField
+            <FormTextarea
               label={t("address")}
               value={form.address}
               onChange={(event: any) => set("address", event.target.value)}
+              rows={3}
             />
             <FormField
               label={t("previousSchool")}

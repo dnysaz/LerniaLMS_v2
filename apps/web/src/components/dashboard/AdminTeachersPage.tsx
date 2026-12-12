@@ -776,10 +776,11 @@ export function AdminTeachersPage() {
               value={editForm.phone}
               onChange={(event: any) => setEdit("phone", event.target.value)}
             />
-            <FormField
+            <FormTextarea
               label={ts("address")}
               value={editForm.address}
               onChange={(event: any) => setEdit("address", event.target.value)}
+              rows={3}
             />
           </div>
 

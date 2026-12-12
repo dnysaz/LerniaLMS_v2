@@ -953,10 +953,11 @@ export function AdminStudentsPage() {
             />
           </div>
 
-          <FormField
+          <FormTextarea
             label={ts("address")}
             value={editForm.address}
             onChange={(event: any) => setEdit("address", event.target.value)}
+            rows={3}
           />
 
           <FormSelect

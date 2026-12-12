@@ -266,11 +266,12 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 />
               </div>
 
-              <FormField
+              <FormTextarea
                 label={t("address")}
                 value={form.address}
                 onChange={(e: any) => set("address", e.target.value)}
                 placeholder={t("studentAddress")}
+                rows={3}
               />
 
               <FormTextarea

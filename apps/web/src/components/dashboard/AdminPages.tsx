@@ -872,16 +872,18 @@ export function AdminProfilePage() {
                     placeholder="+62 21 1234 5678"
                   />
                   <FormField
-                    label={t("address")}
-                    value={form.address}
-                    onChange={(e: any) => setForm({ ...form, address: e.target.value })}
-                    placeholder={t("streetAndNumber")}
-                  />
-                  <FormField
                     label={t("city")}
                     value={form.city}
                     onChange={(e: any) => setForm({ ...form, city: e.target.value })}
                     placeholder={t("city")}
+                  />
+                  <FormTextarea
+                    label={t("address")}
+                    value={form.address}
+                    onChange={(e: any) => setForm({ ...form, address: e.target.value })}
+                    placeholder={t("streetAndNumber")}
+                    rows={3}
+                    className="sm:col-span-2"
                   />
                 </div>
               </SectionCard>
