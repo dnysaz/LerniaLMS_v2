@@ -1572,11 +1572,11 @@ export function SysAdminPlansPage() {
             <ActionButton icon="plus" className="mt-4" onClick={openCreate}>{t("createPublicPlan")}</ActionButton>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {publicPlans.map((plan) => (
               <article
                 key={plan.id}
-                className="flex flex-col rounded-2xl border border-line bg-surface p-5 transition-shadow hover:shadow-sm"
+                className="flex flex-col rounded-2xl border border-line bg-surface px-5 py-6 transition-shadow hover:shadow-sm"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

@@ -60,7 +60,7 @@ export function StatCard({ stat, action, meter }: StatCardProps) {
         : null;
 
   return (
-    <article className="panel rounded-2xl p-5 transition-colors hover:border-brand/30">
+    <article className="panel rounded-2xl px-5 py-6 transition-colors hover:border-brand/30">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-semibold text-mute">{stat.label}</p>
         <div className="flex shrink-0 items-center gap-1">
@@ -193,7 +193,7 @@ export function SectionCard({
       id={id}
       className={cx("panel min-w-0 rounded-2xl  shadow", className)}
     >
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-6 py-5">
         <div>
           <h2 className="f text-base font-bold">{title}</h2>
           {description ? (
@@ -202,7 +202,7 @@ export function SectionCard({
         </div>
         {action}
       </header>
-      <div className={cx("p-5", bodyClassName)}>{children}</div>
+      <div className={cx("px-6 py-6", bodyClassName)}>{children}</div>
     </section>
   );
 }
