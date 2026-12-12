@@ -580,7 +580,7 @@
     "classUnassignedFromTeacher": "{class} is no longer assigned to {name}.",
     "assignClassesToName": "Assign classes to {name}",
     "createTeacher": "Create teacher",
-    "homeroomAssignedNote": " Assigned as homeroom teacher for {count, plural, one {# class}.} other {# classes}.}",
+    "homeroomAssignedNote": " Assigned as homeroom teacher for {count, plural, one {# class} other {# classes}}.",
     "teacherAccountCreated": "Teacher account created for {email}. {classNote} {emailNote}",
     "fullNamePlaceholder": "Jordan Lee",
     "studentCountLabel": "{count, plural, one {# student} other {# students}} ·",

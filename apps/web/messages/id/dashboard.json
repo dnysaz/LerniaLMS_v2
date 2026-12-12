@@ -580,7 +580,7 @@
     "classUnassignedFromTeacher": "{class} tidak lagi ditugaskan ke {name}.",
     "assignClassesToName": "Tetapkan kelas untuk {name}",
     "createTeacher": "Buat guru",
-    "homeroomAssignedNote": " Ditugaskan sebagai wali kelas untuk {count, plural, one {# kelas}.} other {# kelas}.}",
+    "homeroomAssignedNote": " Ditugaskan sebagai wali kelas untuk {count, plural, one {# kelas} other {# kelas}}.",
     "teacherAccountCreated": "Akun guru dibuat untuk {email}. {classNote} {emailNote}",
     "fullNamePlaceholder": "Budi Santoso",
     "studentCountLabel": "{count, plural, one {# siswa} other {# siswa}} ·",
