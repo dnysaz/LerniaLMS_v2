@@ -1035,7 +1035,7 @@
     "yes": "Yes",
     "no": "No",
     "accessAndPorts": "Access & ports",
-    "accessAndPortsDesc": "Recent visitor requests and listening ports on the server.",
+    "accessAndPortsDesc": "Recent visitor requests, listening ports and server log.",
     "visitorsTab": "Visitors",
     "portsTab": "Ports",
     "time": "Time",
@@ -1046,7 +1046,16 @@
     "duration": "Duration",
     "noVisitorsData": "No visitor requests recorded yet.",
     "loadMore": "Load more",
-    "showingCount": "Showing {shown} of {total}"
+    "showingCount": "Showing {shown} of {total}",
+    "logTab": "Log",
+    "logNoSource": "No log file found",
+    "logLevelAll": "All levels",
+    "logLevel": "Level",
+    "logMessage": "Message",
+    "logSearch": "Search log…",
+    "logRefresh": "Refresh",
+    "logEmpty": "No log lines found. Check the log files on the server.",
+    "logLoadError": "Could not read the server log."
   },
   "payments": {
     "actions": "Actions",

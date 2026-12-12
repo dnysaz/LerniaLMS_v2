@@ -1035,7 +1035,7 @@
     "yes": "Ya",
     "no": "Tidak",
     "accessAndPorts": "Akses & port",
-    "accessAndPortsDesc": "Permintaan pengunjung terbaru dan port listening di server.",
+    "accessAndPortsDesc": "Permintaan pengunjung terbaru, port listening, dan log server.",
     "visitorsTab": "Pengunjung",
     "portsTab": "Port",
     "time": "Waktu",
@@ -1046,7 +1046,16 @@
     "duration": "Durasi",
     "noVisitorsData": "Belum ada permintaan pengunjung yang tercatat.",
     "loadMore": "Muat lagi",
-    "showingCount": "Menampilkan {shown} dari {total}"
+    "showingCount": "Menampilkan {shown} dari {total}",
+    "logTab": "Log",
+    "logNoSource": "File log tidak ditemukan",
+    "logLevelAll": "Semua level",
+    "logLevel": "Level",
+    "logMessage": "Pesan",
+    "logSearch": "Cari log…",
+    "logRefresh": "Muat ulang",
+    "logEmpty": "Tidak ada baris log. Periksa file log di server.",
+    "logLoadError": "Gagal membaca log server."
   },
   "payments": {
     "actions": "Aksi",

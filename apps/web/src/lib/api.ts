@@ -1343,6 +1343,28 @@ export type VisitorTrace = {
   role: string | null;
 };
 
+export type ServerLogSource = {
+  id: string;
+  name: string;
+  sizeBytes: number;
+  updatedAt: string;
+};
+
+export type ServerLogEntry = {
+  at: string | null;
+  level: string;
+  message: string;
+  raw: string;
+};
+
+export type ServerLogPage = {
+  items: ServerLogEntry[];
+  total: number;
+  limit: number;
+  offset: number;
+  source: string | null;
+};
+
 export const analyticsApi = {
   overview(token: string | null) {
     return request<Record<string, number>>("/analytics/overview", { token });
@@ -1358,6 +1380,21 @@ export const analyticsApi = {
     q.set("limit", String(params?.limit ?? 50));
     q.set("offset", String(params?.offset ?? 0));
     return request<{ items: VisitorTrace[]; total: number; limit: number; offset: number; hasMore: boolean }>(`/analytics/visitors?${q.toString()}`, { token });
+  },
+  serverLogSources(token: string | null) {
+    return request<ServerLogSource[]>("/analytics/server-logs/sources", { token });
+  },
+  serverLogs(
+    token: string | null,
+    params?: { source?: string; level?: string; q?: string; limit?: number; offset?: number },
+  ) {
+    const q = new URLSearchParams();
+    if (params?.source) q.set("source", params.source);
+    if (params?.level && params.level !== "all") q.set("level", params.level);
+    if (params?.q) q.set("q", params.q);
+    q.set("limit", String(params?.limit ?? 50));
+    q.set("offset", String(params?.offset ?? 0));
+    return request<ServerLogPage>(`/analytics/server-logs?${q.toString()}`, { token });
   },
 };
 

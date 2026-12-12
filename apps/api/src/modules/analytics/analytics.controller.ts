@@ -11,6 +11,7 @@ import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { getRecentRequestTraces } from "../../common/request-trace.js";
 import { AnalyticsService } from "./analytics.service.js";
+import { ServerLogsService } from "./server-logs.service.js";
 import { SystemHealthService } from "./system-health.service.js";
 
 @ApiTags("analytics")
@@ -20,6 +21,7 @@ export class AnalyticsController {
   constructor(
     private readonly analytics: AnalyticsService,
     private readonly systemHealth: SystemHealthService,
+    private readonly serverLogs: ServerLogsService,
   ) {}
 
   @Get("overview")
@@ -44,6 +46,34 @@ export class AnalyticsController {
   @ApiOkResponse({ description: "System health snapshot" })
   systemHealthSnapshot() {
     return this.systemHealth.getSnapshot();
+  }
+
+  @Get("server-logs/sources")
+  @Roles("SUPERADMIN")
+  @ApiOperation({ summary: "Server log files available on this host (superadmin only)" })
+  @ApiOkResponse({ description: "Log sources" })
+  serverLogSources() {
+    return this.serverLogs.sources();
+  }
+
+  @Get("server-logs")
+  @Roles("SUPERADMIN")
+  @ApiOperation({ summary: "Tail a server log file (superadmin only, paginated)" })
+  @ApiOkResponse({ description: "Log entries, newest first" })
+  serverLogEntries(
+    @Query("source") source?: string,
+    @Query("level") level?: string,
+    @Query("q") q?: string,
+    @Query("limit") limit?: string,
+    @Query("offset") offset?: string,
+  ) {
+    return this.serverLogs.read({
+      source,
+      level,
+      q,
+      limit: limit ? Number(limit) : 50,
+      offset: offset ? Number(offset) : 0,
+    });
   }
 
   @Get("visitors")

@@ -18,6 +18,8 @@ import {
   usersApi,
   type AuditLogItem,
   type SchoolDetail,
+  type ServerLogEntry,
+  type ServerLogSource,
   type SystemHealth,
   type VisitorTrace,
 } from "@/lib/api";
@@ -2236,7 +2238,16 @@ export function SysAdminHealthPage() {
   const [visitorsHasMore, setVisitorsHasMore] = useState(false);
   const [visitorsShown, setVisitorsShown] = useState(50);
   const [portsShown, setPortsShown] = useState(50);
-  const [accessTab, setAccessTab] = useState<"visitors" | "ports">("visitors");
+  const [accessTab, setAccessTab] = useState<"visitors" | "ports" | "logs">("visitors");
+  const [logSources, setLogSources] = useState<ServerLogSource[]>([]);
+  const [logSource, setLogSource] = useState("");
+  const [logLevel, setLogLevel] = useState("all");
+  const [logQuery, setLogQuery] = useState("");
+  const [logEntries, setLogEntries] = useState<ServerLogEntry[]>([]);
+  const [logTotal, setLogTotal] = useState(0);
+  const [logLoading, setLogLoading] = useState(false);
+  const [logError, setLogError] = useState(false);
+  const [logRefreshKey, setLogRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -2286,6 +2297,58 @@ export function SysAdminHealthPage() {
     void load();
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [token, visitorsShown]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    analyticsApi
+      .serverLogSources(token)
+      .then((list) => {
+        if (cancelled) return;
+        const items = Array.isArray(list) ? list : [];
+        setLogSources(items);
+        setLogSource((current) => current || items[0]?.id || "");
+      })
+      .catch(() => { if (!cancelled) setLogSources([]); });
+    return () => { cancelled = true; };
+  }, [token]);
+
+  useEffect(() => {
+    if (!token || accessTab !== "logs") return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setLogLoading(true);
+      analyticsApi
+        .serverLogs(token, { source: logSource || undefined, level: logLevel, q: logQuery, limit: 50, offset: 0 })
+        .then((page) => {
+          if (cancelled) return;
+          setLogEntries(page.items ?? []);
+          setLogTotal(page.total ?? 0);
+          setLogError(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setLogEntries([]);
+          setLogTotal(0);
+          setLogError(true);
+        })
+        .finally(() => { if (!cancelled) setLogLoading(false); });
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [token, accessTab, logSource, logLevel, logQuery, logRefreshKey]);
+
+  const loadMoreLogs = () => {
+    if (!token || logLoading) return;
+    setLogLoading(true);
+    analyticsApi
+      .serverLogs(token, { source: logSource || undefined, level: logLevel, q: logQuery, limit: 50, offset: logEntries.length })
+      .then((page) => {
+        setLogEntries((current) => [...current, ...(page.items ?? [])]);
+        setLogTotal(page.total ?? 0);
+      })
+      .catch(() => undefined)
+      .finally(() => setLogLoading(false));
+  };
 
   const services = [
     {
@@ -2581,6 +2644,7 @@ export function SysAdminHealthPage() {
           {([
             { key: "visitors" as const, label: t("visitorsTab"), count: visitorsTotal },
             { key: "ports" as const, label: t("portsTab"), count: sys?.ports?.length ?? 0 },
+            { key: "logs" as const, label: t("logTab"), count: logTotal },
           ]).map((tab) => (
             <button
               key={tab.key}
@@ -2637,7 +2701,7 @@ export function SysAdminHealthPage() {
               ) : null}
             </div>
           </div>
-        ) : (
+        ) : accessTab === "ports" ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
@@ -2662,6 +2726,83 @@ export function SysAdminHealthPage() {
                   {t("loadMore")}
                 </button>
               ) : null}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <select
+                value={logSource}
+                onChange={(e) => setLogSource(e.target.value)}
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
+              >
+                {logSources.length ? null : <option value="">{t("logNoSource")}</option>}
+                {logSources.map((source) => (
+                  <option key={source.id} value={source.id}>{source.name}</option>
+                ))}
+              </select>
+              <select
+                value={logLevel}
+                onChange={(e) => setLogLevel(e.target.value)}
+                className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
+              >
+                <option value="all">{t("logLevelAll")}</option>
+                <option value="error">error</option>
+                <option value="warn">warn</option>
+                <option value="info">info</option>
+                <option value="debug">debug</option>
+              </select>
+              <input
+                value={logQuery}
+                onChange={(e) => setLogQuery(e.target.value)}
+                placeholder={t("logSearch")}
+                className="min-w-[180px] flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink"
+              />
+              <ActionButton
+                icon="refresh"
+                variant="outline"
+                disabled={logLoading}
+                onClick={() => setLogRefreshKey((key) => key + 1)}
+              >
+                {logLoading ? t("loadingMore") : t("logRefresh")}
+              </ActionButton>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead><tr className="border-b border-line text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-mute">
+                  <th className="px-3 py-2">{t("time")}</th>
+                  <th className="px-3 py-2">{t("logLevel")}</th>
+                  <th className="px-3 py-2">{t("logMessage")}</th>
+                </tr></thead>
+                <tbody>
+                  {logEntries.map((entry, i) => (
+                    <tr key={`${entry.at ?? ""}-${i}`} className="border-b border-line/60 last:border-0 align-top">
+                      <td className="px-3 py-2 whitespace-nowrap text-xs text-mute">{entry.at ? new Date(entry.at).toLocaleString() : "—"}</td>
+                      <td className="px-3 py-2">
+                        <span className={cx(
+                          "rounded-full px-2 py-0.5 text-[11px] font-bold",
+                          entry.level === "error" ? "bg-red-500/10 text-red-600" : entry.level === "warn" ? "bg-amber-500/10 text-amber-600" : "bg-alt text-mute",
+                        )}>
+                          {entry.level}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[11px] max-w-[720px] break-words" title={entry.raw}>{entry.message}</td>
+                    </tr>
+                  ))}
+                  {!logEntries.length ? (
+                    <tr><td className="px-3 py-3 text-mute" colSpan={3}>{logError ? t("logLoadError") : logLoading ? t("checking") : t("logEmpty")}</td></tr>
+                  ) : null}
+                </tbody>
+              </table>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="text-xs text-mute">{t("showingCount", { shown: logEntries.length, total: logTotal })}</p>
+                {logEntries.length < logTotal ? (
+                  <button type="button" onClick={loadMoreLogs} disabled={logLoading} className="rounded-lg border border-line bg-alt/40 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-alt disabled:opacity-60">
+                    {logLoading ? t("loadingMore") : t("loadMore")}
+                  </button>
+                ) : null}
+              </div>
             </div>
           </div>
         )}
