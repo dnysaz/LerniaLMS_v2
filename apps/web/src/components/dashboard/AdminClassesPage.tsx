@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useAuth } from "@/lib/auth";
-import { classesApi, subscriptionsApi, usersApi } from "@/lib/api";
+import { classesApi, idCodesApi, subscriptionsApi, usersApi } from "@/lib/api";
 import {
   compressImageToWebp,
   formatBytes,
@@ -17,6 +17,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
 import { useFormDraft } from "@/hooks/useFormDraft";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { previewIdPattern } from "./IdPatternBuilderModal";
 import {
   ActionButton,
   EmptyHint,
@@ -69,6 +70,7 @@ export function AdminClassesPage() {
     planName: string;
     limit: number;
   } | null>(null);
+  const [studentIdPattern, setStudentIdPattern] = useState("");
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -91,13 +93,15 @@ export function AdminClassesPage() {
 
   async function refreshClasses() {
     if (!token) return;
-    const [classesRes, teachersRes, subscription]: any = await Promise.all([
+    const [classesRes, teachersRes, subscription, patternsRes]: any = await Promise.all([
       classesApi.list(token, { limit: 100 }),
       usersApi.list(token, { role: "TEACHER", limit: 100 }),
       subscriptionsApi.current(token).catch(() => null),
+      idCodesApi.patterns(token).catch(() => null),
     ]);
     if (Array.isArray(classesRes?.items)) setClasses(classesRes.items);
     if (Array.isArray(teachersRes?.items)) setTeachers(teachersRes.items);
+    setStudentIdPattern(patternsRes?.student ?? "");
     setPlanLimit(
       subscription?.plan?.maxStudents != null
         ? {
@@ -325,8 +329,17 @@ export function AdminClassesPage() {
       ) : null}
 
       <EmptyHint>
-        {t("classesMustBeCreatedHint")}{" "}
-        <strong>std-{"<class-code>"}-001</strong>.
+        {studentIdPattern && previewIdPattern(studentIdPattern) ? (
+          <>
+            {t("classesMustBeCreatedHintCustom")}{" "}
+            <strong>{previewIdPattern(studentIdPattern)}</strong>.
+          </>
+        ) : (
+          <>
+            {t("classesMustBeCreatedHint")}{" "}
+            <strong>std-{"<class-code>"}-001</strong>.
+          </>
+        )}
       </EmptyHint>
 
       <SectionCard
