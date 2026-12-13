@@ -18,9 +18,17 @@ import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
-type Props = { studentId: string };
+type Props = {
+  studentId: string;
+  readOnly?: boolean;
+  backHref?: string;
+};
 
-export function AdminStudentDetailPage({ studentId }: Props) {
+export function AdminStudentDetailPage({
+  studentId,
+  readOnly = false,
+  backHref,
+}: Props) {
   const t = useTranslations("dashboard.adminStudentDetailPage");
   const ts = useTranslations("dashboard.shared");
   const { accessToken: token } = useAuth();
@@ -161,7 +169,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
 
   return (
     <RoleDashboardPage
-      role={ADMIN_ROLE}
+      role={readOnly ? "TEACHER" : ADMIN_ROLE}
       title={student?.name ?? t("studentProfileDetails")}
       subtitle={
         student?.studentCode
@@ -169,7 +177,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
           : t("studentProfileDetails")
       }
       actions={
-        <Link href="/app/students" className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
+        <Link href={backHref ?? "/app/students"} className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
           <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToStudents")}</Link>
       }
     >
@@ -199,6 +207,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                   </Badge>
                 </div>
               </div>
+              {!readOnly ? (
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-o px-3 py-2 text-xs" onClick={() => fileRef.current?.click()}>
                   <Icon name="upload" className="h-3.5 w-3.5" />{t("uploadPhoto")}</button>
@@ -206,6 +215,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                   <button type="button" className="btn btn-o px-3 py-2 text-xs" onClick={() => set("avatarUrl", "")}>{t("remove")}</button>
                 ) : null}
               </div>
+              ) : null}
               <input
                 ref={fileRef}
                 type="file"
@@ -222,6 +232,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   label={t("fullName")}
+                  readOnly={readOnly}
                   value={form.name}
                   onChange={(e: any) => set("name", e.target.value)}
                   placeholder={t("studentFullName")}
@@ -229,6 +240,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 <FormField
                   label={t("email")}
                   type="email"
+                  readOnly={readOnly}
                   value={form.email}
                   onChange={(e: any) => set("email", e.target.value)}
                   placeholder="student@example.com"
@@ -238,6 +250,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   label={t("phoneNumber")}
+                  readOnly={readOnly}
                   value={form.phone}
                   onChange={(e: any) => set("phone", e.target.value)}
                   placeholder="+62 812-3456-7890"
@@ -245,6 +258,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 <FormField
                   label={t("entryYear")}
                   type="number"
+                  readOnly={readOnly}
                   value={form.entryYear}
                   onChange={(e: any) => set("entryYear", e.target.value)}
                   placeholder="2024"
@@ -254,12 +268,14 @@ export function AdminStudentDetailPage({ studentId }: Props) {
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
                   label={t("parentGuardianName")}
+                  readOnly={readOnly}
                   value={form.parentName}
                   onChange={(e: any) => set("parentName", e.target.value)}
                   placeholder={t("parentOrGuardianName")}
                 />
                 <FormField
                   label={t("previousSchool")}
+                  readOnly={readOnly}
                   value={form.previousSchool}
                   onChange={(e: any) => set("previousSchool", e.target.value)}
                   placeholder={t("previousSchoolName")}
@@ -268,6 +284,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
 
               <FormTextarea
                 label={t("address")}
+                readOnly={readOnly}
                 value={form.address}
                 onChange={(e: any) => set("address", e.target.value)}
                 placeholder={t("studentAddress")}
@@ -276,6 +293,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
 
               <FormTextarea
                 label={t("bio")}
+                readOnly={readOnly}
                 value={form.bio}
                 onChange={(e: any) => set("bio", e.target.value)}
                 placeholder={t("shortBioOrNotesAboutThe")}
@@ -285,6 +303,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormSelect
                   label={t("class")}
+                  disabled={readOnly}
                   hint={t("changingClassMayUpdateTheStudent")}
                   options={[
                     { label: t("notAssigned"), value: "" },
@@ -295,6 +314,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 />
                 <FormSelect
                   label={t("status")}
+                  disabled={readOnly}
                   options={[
                     { label: t("invited"), value: "INVITED" },
                     { label: t("active"), value: "ACTIVE" },
@@ -307,6 +327,7 @@ export function AdminStudentDetailPage({ studentId }: Props) {
 
               <FormSelect
                 label={ts("interfaceLanguage")}
+                disabled={readOnly}
                 options={[
                   { label: ts("languageId"), value: "id" },
                   { label: ts("languageEn"), value: "en" },
@@ -315,11 +336,13 @@ export function AdminStudentDetailPage({ studentId }: Props) {
                 onChange={(e: any) => set("preferredLocale", e.target.value)}
               />
 
+              {!readOnly ? (
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
                 <button type="button" className="btn btn-p px-4 py-2.5 text-sm" onClick={() => void save()} disabled={saving}>
                   {saving ? ts("saving") : ts("saveProfile")}
                 </button>
               </div>
+              ) : null}
             </div>
           </SectionCard>
         </div>

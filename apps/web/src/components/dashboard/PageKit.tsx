@@ -270,6 +270,7 @@ export interface FormTextareaProps {
   rows?: number;
   className?: string;
   disabled?: boolean;
+  readOnly?: boolean;
   required?: boolean;
   name?: string;
   children?: React.ReactNode;
@@ -284,6 +285,7 @@ export function FormTextarea({
   rows = 4,
   className = "",
   disabled,
+  readOnly,
   required,
   name,
   children,
@@ -299,6 +301,7 @@ export function FormTextarea({
           placeholder={placeholder}
           rows={rows}
           disabled={disabled}
+          readOnly={readOnly}
           required={required}
           className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-60"
         />

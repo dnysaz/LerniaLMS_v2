@@ -527,13 +527,16 @@ export function ClassDayView({
               {data.students.length === 0 ? (
                 <p className="py-6 text-center text-xs text-mute">{t("noStudentsInThisClassYet")}</p>
               ) : (
-                <TableShell minWidth={680}>
+                <TableShell minWidth={720}>
                   <thead>
                     <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
                       <th className="px-3 py-2 font-bold">{t("student")}</th>
                       <th className="px-3 py-2 font-bold">{t("lastSignIn")}</th>
-                      <th className="px-3 py-2 font-bold">{t("attendance")}</th>
-                      <th className="px-3 py-2 text-right font-bold">{t("mark")}</th>
+                      {ATTENDANCE_OPTIONS.map((option) => (
+                        <th key={option.value} className="px-3 py-2 text-center font-bold">
+                          {t(option.labelKey)}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -542,66 +545,41 @@ export function ClassDayView({
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-3">
                             <StudentAvatar name={student.name} avatarUrl={student.avatarUrl} />
-                            <div className="min-w-0">
-                              <p className="text-sm font-semibold">{student.name}</p>
-                              <p className="text-[11px] text-mute">
-                                {student.studentCode ?? student.email}
-                              </p>
-                              {student.email ? (
-                                <CopyEmailButton email={student.email} />
-                              ) : null}
-                            </div>
+                            <Link
+                              href={`/app/students/${encodeURIComponent(student.studentCode || student.id)}`}
+                              className="min-w-0 font-semibold text-brand hover:underline"
+                              title={student.name}
+                            >
+                              {student.name}
+                            </Link>
                           </div>
                         </td>
                         <td className="px-3 py-2.5 text-xs text-mute">
                           {lastSeen(t, student.lastLoginAt)}
                         </td>
-                        <td className="px-3 py-2.5">
-                          <Badge
-                            tone={statusTone(adminAttendance[student.id] ?? student.attendanceStatus)}
-                          >
-                            {attendanceLabel(adminAttendance[student.id] ?? student.attendanceStatus, t)}
-                          </Badge>
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <div className="flex justify-end gap-1">
-                            {ATTENDANCE_OPTIONS.map((option) => {
-                              const selected = adminAttendance[student.id] === option.value;
-                              return (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  aria-pressed={selected}
-                                  onClick={() =>
+                        {ATTENDANCE_OPTIONS.map((option) => {
+                          const selected = adminAttendance[student.id] === option.value;
+                          return (
+                            <td key={option.value} className="px-3 py-2.5 text-center">
+                              <label className="inline-flex cursor-pointer items-center justify-center">
+                                <input
+                                  type="radio"
+                                  name={`admin-attendance-${student.id}`}
+                                  value={option.value}
+                                  checked={selected}
+                                  aria-label={`${student.name}: ${t(option.labelKey)}`}
+                                  onChange={() =>
                                     setAdminAttendance({
                                       ...adminAttendance,
                                       [student.id]: option.value,
                                     })
                                   }
-                                  className={cx(
-                                    "inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold",
-                                    selected
-                                      ? "border-transparent bg-brand text-white"
-                                      : "border-line hover:bg-alt",
-                                  )}
-                                >
-                                  <span
-                                    aria-hidden="true"
-                                    className={cx(
-                                      "flex h-3.5 w-3.5 items-center justify-center rounded-sm border text-[9px] leading-none",
-                                      selected
-                                        ? "border-white bg-white text-brand"
-                                        : "border-current bg-transparent text-transparent",
-                                    )}
-                                  >
-                                    ✓
-                                  </span>
-                                  {t(option.labelKey)}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </td>
+                                  className="h-5 w-5 cursor-pointer accent-[#2563eb]"
+                                />
+                              </label>
+                            </td>
+                          );
+                        })}
                       </tr>
                     ))}
                   </tbody>

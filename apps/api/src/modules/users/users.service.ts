@@ -99,6 +99,23 @@ export class UsersService {
     // Apply authorization scope upfront to prevent IDOR
     if (actor.role === "ADMIN" && actor.schoolId) {
       where.schoolId = actor.schoolId;
+    } else if (actor.role === "TEACHER") {
+      if (!actor.schoolId) {
+        throw new ForbiddenException("Account not linked to a school");
+      }
+      where.schoolId = actor.schoolId;
+      where.role = "STUDENT";
+      const classes = await this.prisma.class.findMany({
+        where: {
+          schoolId: actor.schoolId,
+          OR: [
+            { homeroomTeacherId: actor.id },
+            { courses: { some: { teacherId: actor.id } } },
+          ],
+        },
+        select: { id: true },
+      });
+      where.classId = { in: classes.map((classroom) => classroom.id) };
     } else if (actor.role !== "SUPERADMIN") {
       throw new ForbiddenException("You do not have access to this user");
     }

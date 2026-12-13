@@ -56,7 +56,7 @@ export class UsersController {
   }
 
   @Get(":id")
-  @Roles("ADMIN", "SUPERADMIN")
+  @Roles("ADMIN", "TEACHER", "SUPERADMIN")
   @ApiOperation({ summary: "Get a user profile by id" })
   @ApiOkResponse({ description: "User profile" })
   findOne(@CurrentUser() actor: AuthenticatedUser, @Param("id") id: string) {
