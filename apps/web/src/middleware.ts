@@ -9,15 +9,22 @@ const MAIN_HOSTS = new Set(["", "www", "api", "app"]);
 // Tenant areas that are allowed on a school subdomain.
 const TENANT_ALLOWED_PREFIXES = ["/teacher", "/student"];
 
-// Main-site areas that must never be served on a school subdomain.
-const TENANT_BLOCKED_PREFIXES = [
-  "/app",
-  "/sys-admin",
+// Account pages a school subdomain needs: teachers and students sign in
+// from the school site, and need the password reset pages too. Without
+// this, /login bounced straight back to the school home page.
+const TENANT_AUTH_PATHS = new Set([
   "/login",
-  "/register",
   "/forgot-password",
   "/reset-password",
   "/verify-email",
+]);
+
+// Main-site areas that must never be served on a school subdomain.
+// Login and password pages are not listed here: see TENANT_AUTH_PATHS.
+const TENANT_BLOCKED_PREFIXES = [
+  "/app",
+  "/sys-admin",
+  "/register",
   "/custom-pricing",
 ];
 
@@ -59,16 +66,19 @@ export function middleware(request: NextRequest) {
     request.headers.get("host") ??
     "";
   const slug = getSubdomain(host);
-  const { pathname } = request.nextUrl;
+  // `/login/` must be treated like `/login`.
+  const pathname = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
 
   if (!slug) {
     const response = NextResponse.next();
     return isRscRequest ? noStore(response) : response;
   }
 
-  const isAllowed = TENANT_ALLOWED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  const isAllowed =
+    TENANT_AUTH_PATHS.has(pathname) ||
+    TENANT_ALLOWED_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
 
   if (!isAllowed) {
     const blocked = TENANT_BLOCKED_PREFIXES.some(
