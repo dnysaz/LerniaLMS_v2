@@ -22,6 +22,26 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 /**
+ * Shared first password for teacher/student accounts created by a school
+ * admin: `Lernia` + the current year. Users must replace it after sign-in.
+ */
+export function defaultAccountPassword(now = new Date()): string {
+  return `Lernia${now.getFullYear()}`;
+}
+
+/** Local part of a generated school account: `John Doe` -> `johndoe`. */
+export function accountEmailLocalPart(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "")
+      .slice(0, 40) || "user"
+  );
+}
+
+/**
  * Generates a sufficiently strong initial password for a new account.
  * Karakter ambigu (0, O, 1, l, I) sengaja dihilangkan.
  */

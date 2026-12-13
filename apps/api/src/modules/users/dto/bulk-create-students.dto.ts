@@ -4,7 +4,6 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
-  IsEmail,
   IsString,
   MaxLength,
   MinLength,
@@ -18,10 +17,6 @@ export class BulkStudentRowDto {
   @MaxLength(120)
   name!: string;
 
-  @ApiProperty({ example: "ayu@example.com" })
-  @IsEmail()
-  @MaxLength(160)
-  email!: string;
 }
 
 export class BulkCreateStudentsDto {

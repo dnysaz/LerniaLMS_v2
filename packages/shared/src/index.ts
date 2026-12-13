@@ -38,6 +38,10 @@ export type UserProfile = {
   teacherCode?: string | null;
   /** ISO timestamp of email confirmation, null when still unverified. */
   emailVerifiedAt?: string | null;
+  /** True while the account still uses the shared first password. */
+  mustChangePassword?: boolean;
+  /** ISO timestamp when the account was created. */
+  createdAt?: string;
   phone?: string | null;
   bio?: string | null;
   address?: string | null;

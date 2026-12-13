@@ -653,6 +653,25 @@
       "notMarked": "Not marked"
     }
   },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Your account details and password security.",
+    "account": "Account details",
+    "name": "Name",
+    "email": "Email",
+    "school": "School",
+    "teacherId": "Teacher ID",
+    "security": "Security",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "atLeast10": "At least 10 characters with letters and numbers.",
+    "changePassword": "Change password",
+    "changed": "Password changed.",
+    "failed": "Failed to change the password.",
+    "minPassword": "The new password must have at least 10 characters with letters and numbers.",
+    "mismatch": "The password confirmation does not match."
+  },
   "recap": {
     "allCourses": "All courses",
     "allQuizzes": "All quizzes",

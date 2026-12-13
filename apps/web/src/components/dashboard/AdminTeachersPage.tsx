@@ -11,6 +11,12 @@ import { useToast } from "@/components/ui/Toast";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
 import { useFormDraft } from "@/hooks/useFormDraft";
+import {
+  downloadAccountSheetPdf,
+  firstPasswordFor,
+  loadAllSchoolAccounts,
+  schoolPortalUrl,
+} from "@/lib/accountSheetPdf";
 import { ImageCompressionError, compressImageToWebp } from "@/lib/image";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import {
@@ -26,7 +32,6 @@ import {
 } from "./PageKit";
 import { Badge, SectionCard, StatCard } from "./Primitives";
 import {
-  emailFailureNote,
   isValidEmail,
   statusLabel,
   statusTone,
@@ -48,10 +53,10 @@ export function AdminTeachersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
     name: "",
-    email: "",
     classIds: [] as string[],
   });
   const [submitting, setSubmitting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [editing, setEditing] = useState<SchoolUser | null>(null);
   const [editForm, setEditForm] = useState({
     name: "",
@@ -107,6 +112,48 @@ export function AdminTeachersPage() {
     refresh().catch(() => setTeachers(null));
   }, [token]);
 
+  async function exportAccountsPdf() {
+    if (!token) return;
+    setExporting(true);
+    try {
+      const accounts = await loadAllSchoolAccounts(token, "TEACHER");
+      if (accounts.length === 0) {
+        toast.error(ts("noAccountsToExport"));
+        return;
+      }
+
+      await downloadAccountSheetPdf({
+        token,
+        user,
+        title: ts("pdfTitleTeachers"),
+        filename: `akun-guru-${new Date().toISOString().slice(0, 10)}.pdf`,
+        portalUrl: schoolPortalUrl(user?.schoolSlug, "teacher"),
+        labels: {
+          no: ts("pdfNo"),
+          name: t("fullName"),
+          email: t("email"),
+          firstPassword: ts("pdfFirstPassword"),
+          status: t("status"),
+          loginAt: ts("pdfLoginAt"),
+          passwordChanged: ts("pdfPasswordChanged"),
+        },
+        rows: accounts.map((account) => ({
+          name: account.name,
+          email: account.email,
+          firstPassword: account.mustChangePassword
+            ? firstPasswordFor(account.createdAt)
+            : "",
+          status: statusLabel(ts, account.status),
+        })),
+      });
+      toast.success(ts("exportPdfDone"));
+    } catch (exportError: any) {
+      toast.error(exportError?.message ?? ts("exportPdfFailed"));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const list = teachers ?? [];
   // No subscription means no limit here, the same rule the API uses.
   const teacherLimit = maxTeachers;
@@ -135,7 +182,7 @@ export function AdminTeachersPage() {
   ).length;
 
   function openCreate() {
-    setCreateForm({ name: "", email: "", classIds: [] });
+    setCreateForm({ name: "", classIds: [] });
     setError(null);
     setCreateOpen(true);
   }
@@ -237,6 +284,15 @@ export function AdminTeachersPage() {
       title={t("teachers")}
       subtitle={t("createTeacherAccountsAndAssignThem")}
       actions={
+        <>
+        <ActionButton
+          icon="download"
+          variant="outline"
+          onClick={() => void exportAccountsPdf()}
+          disabled={exporting || list.length === 0}
+        >
+          {exporting ? ts("exportingPdf") : ts("exportPdf")}
+        </ActionButton>
         <ActionButton
           icon="plus"
           onClick={openCreate}
@@ -249,6 +305,7 @@ export function AdminTeachersPage() {
         >
           {t("addTeacher")}
         </ActionButton>
+        </>
       }
     >
       {error && !assignTarget && !createOpen && editing === null ? (
@@ -421,14 +478,6 @@ export function AdminTeachersPage() {
             setError(t("teacherNameIsRequired"));
             return;
           }
-          if (!createForm.email.trim()) {
-            setError(t("teacherEmailIsRequired"));
-            return;
-          }
-          if (!isValidEmail(createForm.email)) {
-            setError(t("enterAValidEmailAddress"));
-            return;
-          }
           setSubmitting(true);
           setError(null);
           // Keep only classes that still exist in this school. A restored
@@ -446,12 +495,11 @@ export function AdminTeachersPage() {
           try {
             const created: any = await usersApi.createTeacher(token, {
               name: createForm.name.trim(),
-              email: createForm.email.trim(),
               classIds: selectedClassIds,
             });
             await refresh();
             clearDraft();
-            setCreateForm({ name: "", email: "", classIds: [] });
+            setCreateForm({ name: "", classIds: [] });
             setCreateOpen(false);
             const classNote =
               selectedClassIds.length > 0
@@ -459,20 +507,12 @@ export function AdminTeachersPage() {
                     count: selectedClassIds.length,
                   })
                 : t("assignClassesFromTheTeacherList");
-            const emailNote =
-              created?.credentialsEmailPending === false
-                ? t("credentialsWereEmailedToThatAddress")
-                : emailFailureNote(ts, created?.emailError);
             const createdMessage = t("teacherAccountCreated", {
-              email: createForm.email.trim(),
+              email: created?.user?.email ?? "",
               classNote: classNote.trim(),
-              emailNote: emailNote.trim(),
+              emailNote: t("defaultPasswordNote"),
             });
-            if (created?.credentialsEmailPending === false) {
-              toast.success(createdMessage);
-            } else {
-              toast.warning(createdMessage);
-            }
+            toast.success(createdMessage);
           } catch (createError: any) {
             setError(createError?.message ?? t("failedToCreateTheTeacher"));
           } finally {
@@ -489,16 +529,7 @@ export function AdminTeachersPage() {
               setCreateForm({ ...createForm, name: event.target.value })
             }
           />
-          <FormField
-            label={t("email")}
-            type="email"
-            placeholder="jordan@example.com"
-            hint={t("useAnEmailTheTeacherCan")}
-            value={createForm.email}
-            onChange={(event: any) =>
-              setCreateForm({ ...createForm, email: event.target.value })
-            }
-          />
+          <EmptyHint>{t("emailIsGeneratedFromTheName")}</EmptyHint>
 
           <div>
             <span className="mb-1.5 block text-sm font-bold">{t("homeroomClassesOptional")}</span>
@@ -738,10 +769,9 @@ export function AdminTeachersPage() {
             />
             <FormField
               label={t("email")}
-              type="email"
               value={editForm.email}
-              onChange={(event: any) => setEdit("email", event.target.value)}
-              hint={t("theTeacherSignsInWithThis")}
+              readOnly
+              hint={t("emailIsGeneratedFromTheName")}
             />
           </div>
 
@@ -878,10 +908,10 @@ export function AdminTeachersPage() {
         })}
         description={
           <>
-            {t("singleUseResetLink")}{" "}
+            {t("resetSetsSharedPassword")}{" "}
             <strong>{resetTarget?.email}</strong>
             <CopyEmailButton email={resetTarget?.email ?? undefined} />
-            {t("theUserChoosesTheirOwnNew")}</>
+            {t("theUserMustChangeItAfterSignIn")}</>
         }
         confirmLabel={t("resetPassword")}
         loading={resetting}
@@ -893,21 +923,16 @@ export function AdminTeachersPage() {
           setResetting(true);
           setError(null);
           try {
-            const reset = await usersApi.resetPassword(token, resetTarget.id);
-            if (reset.resetLinkEmailPending === false) {
-              toast.success(
-                t("resetLinkEmailedTo", { email: resetTarget.email }),
-              );
-            } else {
-              toast.error(
-                t("resetLinkFailedFor", { email: resetTarget.email }) +
-                  " " +
-                  emailFailureNote(ts, reset.emailError),
-              );
-            }
+            await usersApi.resetPassword(token, resetTarget.id);
+            toast.success(
+              t("passwordResetToDefault", { email: resetTarget.email }),
+            );
             setResetTarget(null);
           } catch (resetError: any) {
-            setError(resetError?.message ?? t("failedToResetThePassword"));
+            toast.error(
+              resetError?.message ?? t("failedToResetThePassword"),
+            );
+            setResetTarget(null);
           } finally {
             setResetting(false);
           }

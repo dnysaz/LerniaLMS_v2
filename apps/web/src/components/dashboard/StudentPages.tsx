@@ -1786,6 +1786,7 @@ export function StudentProfilePage() {
         confirmPassword: passwords.confirmPassword,
       });
       setPasswords({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      if (user) updateUser({ ...user, mustChangePassword: false });
       toast.success(t("passwordChanged"));
     } catch (caught: any) {
       toast.error(caught?.message ?? t("failedToChangePassword"));

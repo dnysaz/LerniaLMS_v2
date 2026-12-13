@@ -159,5 +159,9 @@
     "loading": "Loading the guide…",
     "failed": "The guide could not be loaded. Please try again.",
     "notYet": "A guide for this page does not exist yet. Please contact your school admin for help."
+  },
+  "defaultPassword": {
+    "message": "You are still using the first password. Change it now to keep your account safe.",
+    "action": "Change password"
   }
 }

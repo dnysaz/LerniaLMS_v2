@@ -25,6 +25,8 @@ export function toUserProfile(user: UserWithSchool): UserProfile {
     studentCode: user.studentCode,
     teacherCode: (user as any).teacherCode ?? null,
     emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
+    mustChangePassword: user.mustChangePassword,
+    createdAt: user.createdAt.toISOString(),
     phone: (user as any).phone ?? null,
     bio: (user as any).bio ?? null,
     address: (user as any).address ?? null,

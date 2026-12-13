@@ -9,7 +9,7 @@ This page shows your data as a student and your account settings. The school use
 1. Check your name, class, and student ID. Report anything wrong to the school.
 2. Update the data you may change, such as phone and address. The address uses a text box because it is long.
 3. Change the display language when another language suits you better.
-4. Change your password when you think someone else knows the old one.
+4. Change your password. New accounts start with the first password `Lernia2026`, so change it after your first sign-in.
 5. Sign out after you use a shared device.
 
 ## Things to keep in mind
@@ -22,7 +22,7 @@ This page shows your data as a student and your account settings. The school use
 ## When something is wrong
 
 - The name or class is wrong: report it to the homeroom teacher or the school admin.
-- You cannot sign in: use the forgot password link on the sign-in page, then check your email.
+- You cannot sign in or forgot your password: contact your school admin. The admin resets it from the Students page, then you sign in with the first password `Lernia2026` and change it here.
 - A change is not saved: check the required fields, then save again.
 
 ## Related pages

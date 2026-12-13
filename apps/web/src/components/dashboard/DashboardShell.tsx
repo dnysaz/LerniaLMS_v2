@@ -424,6 +424,21 @@ function ShellContent({
         </header>
 
         <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {user?.mustChangePassword &&
+          (role === "TEACHER" || role === "STUDENT") ? (
+            <div
+              role="status"
+              className="mb-5 flex flex-col gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="font-semibold">{t("defaultPassword.message")}</p>
+              <Link
+                href={role === "TEACHER" ? "/teacher/profile" : "/student/profile"}
+                className="btn btn-p shrink-0 px-3 py-2 text-xs"
+              >
+                {t("defaultPassword.action")}
+              </Link>
+            </div>
+          ) : null}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">

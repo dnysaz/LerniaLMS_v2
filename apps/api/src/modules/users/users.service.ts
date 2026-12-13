@@ -12,10 +12,13 @@ import bcrypt from "bcryptjs";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { normalizeAvatarUrl } from "../../common/safe-url.js";
-import { generateInitialPassword } from "../../common/utils/password.js";
+import {
+  accountEmailLocalPart,
+  defaultAccountPassword,
+  generateInitialPassword,
+} from "../../common/utils/password.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { toUserProfile, type UserWithSchool } from "../auth/auth.mapper.js";
-import { AuthService } from "../auth/auth.service.js";
 import { AuditService } from "../audit/audit.service.js";
 import { IdCodeService } from "../id-codes/id-codes.service.js";
 import { MailService, type EmailDeliveryStatus } from "../mail/mail.service.js";
@@ -46,7 +49,6 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly mail: MailService,
-    private readonly auth: AuthService,
     private readonly audit: AuditService,
     private readonly idCodes: IdCodeService,
     private readonly config: ConfigService,
@@ -141,7 +143,6 @@ export class UsersService {
   }> {
     return this.createSchoolAccount(actor, {
       name: dto.name,
-      email: dto.email,
       role: "STUDENT",
       classId: dto.classId,
     });
@@ -178,7 +179,6 @@ export class UsersService {
 
     const result = await this.createSchoolAccount(actor, {
       name: dto.name,
-      email: dto.email,
       role: "TEACHER",
     });
 
@@ -211,7 +211,6 @@ export class UsersService {
       try {
         const result = await this.createSchoolAccount(actor, {
           name: row.name,
-          email: row.email,
           role: "STUDENT",
         });
         created.push(result.user);
@@ -220,7 +219,7 @@ export class UsersService {
       } catch (error) {
         failed.push({
           name: row.name,
-          email: row.email,
+          email: "",
           error:
             error instanceof Error ? error.message : "Failed to create student",
         });
@@ -478,6 +477,7 @@ export class UsersService {
   ): Promise<{
     id: string;
     email: string;
+    temporaryPassword: string;
     resetLinkEmailPending: boolean;
     emailError: string | null;
   }> {
@@ -505,9 +505,28 @@ export class UsersService {
       );
     }
 
-    // The admin never sees or sets the password: the user receives a
-    // single-use link and chooses a new one themselves.
-    const delivery = await this.auth.sendPasswordResetLink(target.id);
+    // The account address is generated, so a reset link has no inbox to
+    // reach. The admin resets the account back to the shared first password
+    // and hands it to the teacher or student; they must change it again.
+    const temporaryPassword = defaultAccountPassword();
+    const passwordHash = await bcrypt.hash(temporaryPassword, PASSWORD_ROUNDS);
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: target.id },
+        data: {
+          passwordHash,
+          mustChangePassword: true,
+          failedLoginAttempts: 0,
+          lockedUntil: null,
+          lastFailedLogin: null,
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: target.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
 
     if (actor.role === "ADMIN") {
       await this.audit.record({
@@ -524,8 +543,9 @@ export class UsersService {
     return {
       id: target.id,
       email: target.email,
-      resetLinkEmailPending: !delivery.sent,
-      emailError: delivery.error,
+      temporaryPassword,
+      resetLinkEmailPending: false,
+      emailError: null,
     };
   }
 
@@ -574,7 +594,7 @@ export class UsersService {
     actor: AuthenticatedUser,
     input: {
       name: string;
-      email: string;
+      email?: string;
       role: "ADMIN" | "TEACHER" | "STUDENT";
       classId?: string;
     },
@@ -608,24 +628,30 @@ export class UsersService {
 
     await this.assertPlanCapacity(schoolId, input.role);
 
-    const email = input.email.trim().toLowerCase();
-    // Admin addresses stay globally unique for main-site login. A teacher or
-    // student may share the admin's address (free plan: one admin, one
-    // teacher), so those only need to be unique per school and role.
-    const existing = await this.prisma.user.findFirst({
-      where:
-        input.role === "ADMIN"
-          ? { email, role: { in: ["ADMIN", "SUPERADMIN"] } }
-          : { email, schoolId, role: input.role },
-      select: { id: true },
-    });
+    const name = input.name.trim();
+    if (name.length < 2) {
+      throw new BadRequestException("Name must be at least 2 characters");
+    }
 
-    if (existing) {
-      throw new ConflictException(
-        input.role === "ADMIN"
-          ? "Email is already registered as an admin"
-          : "This email is already used by another account with the same role",
-      );
+    // Teachers and students sign in on the school portal, so they get a
+    // Lernia address built from their name. The school never has to collect
+    // their personal email. Admin accounts keep a real address for main-site
+    // login and stay globally unique.
+    const managedAccount =
+      input.role === "TEACHER" || input.role === "STUDENT";
+    let email = managedAccount
+      ? await this.generateSchoolEmail(name, schoolId, input.role)
+      : (input.email ?? "").trim().toLowerCase();
+
+    if (!managedAccount) {
+      const existing = await this.prisma.user.findFirst({
+        where: { email, role: { in: ["ADMIN", "SUPERADMIN"] } },
+        select: { id: true },
+      });
+
+      if (existing) {
+        throw new ConflictException("Email is already registered as an admin");
+      }
     }
 
     let classroom:
@@ -660,12 +686,9 @@ export class UsersService {
       }
     }
 
-    const name = input.name.trim();
-    if (name.length < 2) {
-      throw new BadRequestException("Name must be at least 2 characters");
-    }
-
-    const password = generateInitialPassword();
+    const password = managedAccount
+      ? defaultAccountPassword()
+      : generateInitialPassword();
     const passwordHash = await bcrypt.hash(password, PASSWORD_ROUNDS);
 
     const nextStudentCode = async (): Promise<string | null> =>
@@ -683,7 +706,11 @@ export class UsersService {
         ? await this.idCodes.generateTeacherCode({ schoolId })
         : null;
 
-    const createUser = (studentCode: string | null, teacherCode: string | null) =>
+    const createUser = (
+      email: string,
+      studentCode: string | null,
+      teacherCode: string | null,
+    ) =>
       this.prisma.user.create({
         data: {
           email,
@@ -695,6 +722,10 @@ export class UsersService {
           classId: classroom?.id ?? null,
           studentCode,
           teacherCode,
+          // Generated addresses cannot receive a confirmation mail, and the
+          // shared first password must be replaced after sign-in.
+          emailVerifiedAt: managedAccount ? new Date() : undefined,
+          mustChangePassword: managedAccount,
         },
         include: USER_INCLUDE,
       });
@@ -708,16 +739,27 @@ export class UsersService {
     // generated code instead of surfacing a 500 to the admin.
     for (let attempt = 0; attempt < 5; attempt += 1) {
       try {
-        user = await createUser(studentCode, teacherCode);
+        user = await createUser(email, studentCode, teacherCode);
         break;
       } catch (error) {
         if (
-          (this.isUniqueViolation(error, "studentCode") ||
-            this.isUniqueViolation(error, "teacherCode")) &&
-          attempt < 4
+          this.isUniqueViolation(error, "studentCode") ||
+          this.isUniqueViolation(error, "teacherCode")
         ) {
+          if (attempt >= 4) {
+            throw new ConflictException(
+              "Could not allocate a unique ID. Please try again.",
+            );
+          }
           studentCode = await nextStudentCode();
           teacherCode = await nextTeacherCode();
+          continue;
+        }
+
+        // A concurrent create can take the generated address between the
+        // availability check and the insert. Try the next number instead.
+        if (this.isUniqueViolation(error, "email") && managedAccount && attempt < 4) {
+          email = await this.generateSchoolEmail(name, schoolId, input.role);
           continue;
         }
 
@@ -768,13 +810,17 @@ export class UsersService {
           }
         : {};
 
-    const delivery = await this.mail.sendAccountCredentials({
-      to: email,
-      name: user.name,
-      role: input.role,
-      password,
-      ...portalLoginUrl,
-    });
+    // Generated addresses have no inbox. The school admin hands the shared
+    // first password to the teacher or student directly.
+    const delivery = managedAccount
+      ? { sent: false, error: null }
+      : await this.mail.sendAccountCredentials({
+          to: email,
+          name: user.name,
+          role: input.role,
+          password,
+          ...portalLoginUrl,
+        });
 
     if (actor.role === "ADMIN") {
       await this.audit.record({
@@ -793,6 +839,40 @@ export class UsersService {
       credentialsEmailPending: !delivery.sent,
       emailError: delivery.error ?? null,
     };
+  }
+
+  /**
+   * `johndoe@lernialms.com` from the name, then `johndoe2@...`, `johndoe3@...`
+   * until the address is free within this school and role.
+   */
+  private async generateSchoolEmail(
+    name: string,
+    schoolId: string,
+    role: "ADMIN" | "TEACHER" | "STUDENT",
+  ): Promise<string> {
+    const domain =
+      this.config.get<string>("SCHOOL_ACCOUNT_EMAIL_DOMAIN") ?? "lernialms.com";
+    const base = accountEmailLocalPart(name);
+    const candidates = [base];
+    for (let suffix = 2; suffix <= 99; suffix += 1) {
+      candidates.push(`${base}${suffix}`);
+    }
+
+    const taken = await this.prisma.user.findMany({
+      where: {
+        schoolId,
+        role,
+        email: { in: candidates.map((local) => `${local}@${domain}`) },
+      },
+      select: { email: true },
+    });
+    const takenEmails = new Set(taken.map((user) => user.email));
+
+    const free = candidates.find(
+      (local) => !takenEmails.has(`${local}@${domain}`),
+    );
+
+    return `${free ?? `${base}${Date.now()}`}@${domain}`;
   }
 
   private async assertPlanCapacity(

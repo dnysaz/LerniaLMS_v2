@@ -543,7 +543,7 @@ export const usersApi = {
   createStudent(token: string | null, body: unknown) {
     return request("/users/students", { method: "POST", body, token });
   },
-  bulkCreateStudents(token: string | null, students: Array<{ name: string; email: string }>) {
+  bulkCreateStudents(token: string | null, students: Array<{ name: string }>) {
     return request("/users/students/bulk", {
       method: "POST",
       body: { students },
@@ -564,6 +564,7 @@ export const usersApi = {
     return request<{
       id: string;
       email: string;
+      temporaryPassword: string;
       resetLinkEmailPending: boolean;
       emailError: string | null;
     }>(`/users/${id}/reset-password`, { method: "POST", token });

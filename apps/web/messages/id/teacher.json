@@ -653,6 +653,25 @@
       "notMarked": "Belum ditandai"
     }
   },
+  "profile": {
+    "title": "Profil saya",
+    "subtitle": "Data akun dan keamanan kata sandi Anda.",
+    "account": "Data akun",
+    "name": "Nama",
+    "email": "Email",
+    "school": "Sekolah",
+    "teacherId": "ID guru",
+    "security": "Keamanan",
+    "currentPassword": "Kata sandi saat ini",
+    "newPassword": "Kata sandi baru",
+    "confirmNewPassword": "Ulangi kata sandi baru",
+    "atLeast10": "Minimal 10 karakter, berisi huruf dan angka.",
+    "changePassword": "Ganti kata sandi",
+    "changed": "Kata sandi berhasil diganti.",
+    "failed": "Gagal mengganti kata sandi.",
+    "minPassword": "Kata sandi baru minimal 10 karakter dan harus berisi huruf serta angka.",
+    "mismatch": "Ulangi kata sandi tidak sama."
+  },
   "recap": {
     "allCourses": "Semua kursus",
     "allQuizzes": "Semua kuis",

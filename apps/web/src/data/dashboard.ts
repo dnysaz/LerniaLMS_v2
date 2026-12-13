@@ -269,6 +269,7 @@ export const teacherNav: DashboardNavSection[] = [
     items: [
       { label: "students", icon: "users", href: "/teacher/students" },
       { label: "analytics", icon: "chart", href: "/teacher/analytics" },
+      { label: "profile", icon: "user", href: "/teacher/profile" },
     ],
   },
 ];

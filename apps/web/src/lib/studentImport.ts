@@ -3,11 +3,8 @@
 export type StudentImportRow = {
   line: number;
   name: string;
-  email: string;
   error: string | null;
 };
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function normalizeCell(value: unknown): string {
   return String(value ?? "").trim();
@@ -74,12 +71,15 @@ async function readRawRows(file: File): Promise<string[][]> {
   return parseDelimitedText(await file.text());
 }
 
+/**
+ * The import only needs names: the account address is generated from the
+ * name and the first password is shared by every new account.
+ */
 export async function parseStudentImportFile(
   file: File,
 ): Promise<StudentImportRow[]> {
   const rawRows = await readRawRows(file);
 
-  const knownEmails = new Set<string>();
   const parsed: StudentImportRow[] = [];
 
   rawRows.forEach((rawRow, index) => {
@@ -88,35 +88,14 @@ export async function parseStudentImportFile(
     );
     if (!cells.some(Boolean)) return;
 
-    let name: string;
-    let email: string;
+    const name = cells[0] ?? "";
 
-    if (cells.length === 1 || !cells[1]) {
-      const [namePart = "", emailPart = ""] = cells[0]!.split("|");
-      name = namePart.trim();
-      email = emailPart.trim();
-    } else {
-      name = cells[0] ?? "";
-      email = cells[1] ?? "";
-    }
+    if (name.toLowerCase() === "name") return;
 
-    if (name.toLowerCase() === "name" && email.toLowerCase() === "email") {
-      return;
-    }
+    const error =
+      name.length < 2 ? "Name must be at least 2 characters." : null;
 
-    let error: string | null = null;
-
-    if (name.length < 2) {
-      error = "Name must be at least 2 characters.";
-    } else if (!EMAIL_PATTERN.test(email)) {
-      error = "Invalid email address.";
-    } else if (knownEmails.has(email.toLowerCase())) {
-      error = "Duplicate email in this file.";
-    }
-
-    if (!error) knownEmails.add(email.toLowerCase());
-
-    parsed.push({ line: index + 1, name, email, error });
+    parsed.push({ line: index + 1, name, error });
   });
 
   return parsed;
@@ -125,12 +104,8 @@ export async function parseStudentImportFile(
 export async function downloadStudentTemplate(): Promise<void> {
   const { buildXlsxBlob } = await import("@/lib/xlsx");
   const blob = await buildXlsxBlob(
-    [
-      ["Name", "Email"],
-      ["Ayu Putri", "ayu@example.com"],
-      ["Bima Pratama", "bima@example.com"],
-    ],
-    { sheetName: "Students", columnWidths: [24, 32] },
+    [["Name"], ["Ayu Putri"], ["Bima Pratama"]],
+    { sheetName: "Students", columnWidths: [32] },
   );
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");

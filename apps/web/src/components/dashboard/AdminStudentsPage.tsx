@@ -3,13 +3,7 @@
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
-import {
-  authApi,
-  classesApi,
-  getCsrfToken,
-  subscriptionsApi,
-  usersApi,
-} from "@/lib/api";
+import { classesApi, subscriptionsApi, usersApi } from "@/lib/api";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
@@ -23,6 +17,12 @@ import { useEffect, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
 import { useFormDraft } from "@/hooks/useFormDraft";
+import {
+  downloadAccountSheetPdf,
+  firstPasswordFor,
+  loadAllSchoolAccounts,
+  schoolPortalUrl,
+} from "@/lib/accountSheetPdf";
 import { ImageCompressionError, compressImageToWebp } from "@/lib/image";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import {
@@ -38,7 +38,6 @@ import {
 } from "./PageKit";
 import { Badge, SectionCard, StatCard } from "./Primitives";
 import {
-  emailFailureNote,
   isPendingStudentCode,
   isValidEmail,
   statusLabel,
@@ -70,10 +69,10 @@ export function AdminStudentsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
     name: "",
-    email: "",
     classId: "",
   });
   const [submitting, setSubmitting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [assigningId, setAssigningId] = useState<string | null>(null);
   const [editing, setEditing] = useState<SchoolUser | null>(null);
   const [editForm, setEditForm] = useState({
@@ -95,8 +94,6 @@ export function AdminStudentsPage() {
   const [deleteTarget, setDeleteTarget] = useState<SchoolUser | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [resetTarget, setResetTarget] = useState<SchoolUser | null>(null);
-  const [resendTarget, setResendTarget] = useState<SchoolUser | null>(null);
-  const [resending, setResending] = useState(false);
   const [resetting, setResetting] = useState(false);
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -138,6 +135,50 @@ export function AdminStudentsPage() {
     refresh().catch(() => setStudents(null));
   }, [token]);
 
+  async function exportAccountsPdf() {
+    if (!token) return;
+    setExporting(true);
+    try {
+      const accounts = await loadAllSchoolAccounts(token, "STUDENT");
+      if (accounts.length === 0) {
+        toast.error(ts("noAccountsToExport"));
+        return;
+      }
+
+      await downloadAccountSheetPdf({
+        token,
+        user,
+        title: ts("pdfTitleStudents"),
+        filename: `akun-siswa-${new Date().toISOString().slice(0, 10)}.pdf`,
+        portalUrl: schoolPortalUrl(user?.schoolSlug, "student"),
+        extraColumn: t("class"),
+        labels: {
+          no: ts("pdfNo"),
+          name: t("name"),
+          email: t("email"),
+          firstPassword: ts("pdfFirstPassword"),
+          status: t("status"),
+          loginAt: ts("pdfLoginAt"),
+          passwordChanged: ts("pdfPasswordChanged"),
+        },
+        rows: accounts.map((account) => ({
+          name: account.name,
+          email: account.email,
+          firstPassword: account.mustChangePassword
+            ? firstPasswordFor(account.createdAt)
+            : "",
+          extra: account.className ?? t("notAssigned"),
+          status: statusLabel(ts, account.status),
+        })),
+      });
+      toast.success(ts("exportPdfDone"));
+    } catch (exportError: any) {
+      toast.error(exportError?.message ?? ts("exportPdfFailed"));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const list = students ?? [];
   // No subscription means no limit here, the same rule the API uses.
   const studentLimit = maxStudents;
@@ -164,7 +205,7 @@ export function AdminStudentsPage() {
   ).length;
 
   function openCreate() {
-    setCreateForm({ name: "", email: "", classId: "" });
+    setCreateForm({ name: "", classId: "" });
     setError(null);
     setCreateOpen(true);
   }
@@ -280,40 +321,28 @@ export function AdminStudentsPage() {
     try {
       const response: any = await usersApi.bulkCreateStudents(
         token,
-        validRows.map((row) => ({ name: row.name, email: row.email })),
+        validRows.map((row) => ({ name: row.name })),
       );
       const createdCount = Array.isArray(response?.created)
         ? response.created.length
         : 0;
       const failedRows = Array.isArray(response?.failed) ? response.failed : [];
 
-      const emailed = response?.credentialsEmailPending === false;
-
       setBulkResult({
         created: createdCount,
         failed: failedRows.length,
         errors: failedRows.map(
-          (row: any) => `${row.email || row.name}: ${row.error}`,
+          (row: any) => `${row.name || row.email}: ${row.error}`,
         ),
-        emailed,
-        emailError: response?.emailError ?? null,
+        emailed: false,
+        emailError: null,
       });
       setBulkRows([]);
       setBulkFileName("");
       await refresh();
 
       if (createdCount > 0) {
-        if (emailed) {
-          toast.success(
-            t("bulkCreatedEmailed", { count: createdCount }),
-          );
-        } else {
-          toast.warning(
-            t("bulkCreatedEmailFailed", { count: createdCount }) +
-              " " +
-              emailFailureNote(ts, response?.emailError),
-          );
-        }
+        toast.success(t("bulkCreated", { count: createdCount }));
       }
     } catch (importError: any) {
       setBulkError(importError?.message ?? t("failedToImportStudents"));
@@ -344,6 +373,14 @@ export function AdminStudentsPage() {
             }
           >
             {t("bulkImport")}
+          </ActionButton>
+          <ActionButton
+            icon="download"
+            variant="outline"
+            onClick={() => void exportAccountsPdf()}
+            disabled={exporting || list.length === 0}
+          >
+            {exporting ? ts("exportingPdf") : ts("exportPdf")}
           </ActionButton>
           <ActionButton
             icon="plus"
@@ -510,15 +547,6 @@ export function AdminStudentsPage() {
                     onResetClick={() => setResetTarget(student)}
                     onEditClick={() => openEdit(student)}
                     onDeleteClick={() => setDeleteTarget(student)}
-                    extraActions={<button
-                      type="button"
-                      className="btn btn-o px-2 py-1.5 text-xs"
-                      title={t("resendEmailToThisStudent")}
-                      aria-label={t("resendEmailToThisStudent")}
-                      onClick={() => setResendTarget(student)}
-                    >
-                      <Icon name="inbox" className="h-3.5 w-3.5" />
-                    </button>}
                   />
                 </td>
               </tr>
@@ -536,7 +564,7 @@ export function AdminStudentsPage() {
       <FormModal
         open={createOpen}
         title={t("addStudent")}
-        description={t("createOneStudentAccountThePassword")}
+        description={t("createOneStudentAccountWithDefaultPassword")}
         onClose={() => setCreateOpen(false)}
         size="lg"
         submitLabel={t("createStudent")}
@@ -546,14 +574,6 @@ export function AdminStudentsPage() {
           if (!token) return;
           if (createForm.name.trim().length < 2) {
             setError(t("studentNameIsRequired"));
-            return;
-          }
-          if (!createForm.email.trim()) {
-            setError(t("studentEmailIsRequired"));
-            return;
-          }
-          if (!isValidEmail(createForm.email)) {
-            setError(t("enterAValidEmailAddress"));
             return;
           }
           setSubmitting(true);
@@ -574,28 +594,17 @@ export function AdminStudentsPage() {
                 try {
             const created: any = await usersApi.createStudent(token, {
               name: createForm.name.trim(),
-              email: createForm.email.trim(),
               classId: selectedClassId || undefined,
             });
             await refresh();
             clearDraft();
-            setCreateForm({ name: "", email: "", classId: "" });
+            setCreateForm({ name: "", classId: "" });
             setCreateOpen(false);
-            if (created?.credentialsEmailPending === false) {
-              toast.success(
-                t("studentAccountCreatedEmailed", {
-                  email: createForm.email.trim(),
-                }),
-              );
-            } else {
-              toast.warning(
-                t("studentAccountCreatedEmailFailed", {
-                  email: createForm.email.trim(),
-                }) +
-                  " " +
-                  emailFailureNote(ts, created?.emailError),
-              );
-            }
+            toast.success(
+              t("studentAccountCreated", {
+                email: created?.user?.email ?? "",
+              }),
+            );
           } catch (createError: any) {
             setError(createError?.message ?? t("failedToCreateTheStudent"));
           } finally {
@@ -612,16 +621,7 @@ export function AdminStudentsPage() {
               setCreateForm({ ...createForm, name: event.target.value })
             }
           />
-          <FormField
-            label={t("email")}
-            type="email"
-            placeholder="ayu@example.com"
-            hint={t("useAnEmailTheStudentCan")}
-            value={createForm.email}
-            onChange={(event: any) =>
-              setCreateForm({ ...createForm, email: event.target.value })
-            }
-          />
+          <EmptyHint>{t("emailIsGeneratedFromTheName")}</EmptyHint>
           <FormSelect
             label={t("classOptional")}
             hint={t("youCanAlsoCreateTheStudent")}
@@ -695,23 +695,16 @@ export function AdminStudentsPage() {
                     <tr>
                       <th className="px-3 py-2 font-bold">{t("line")}</th>
                       <th className="px-3 py-2 font-bold">{t("name")}</th>
-                      <th className="px-3 py-2 font-bold">{t("email")}</th>
+                      <th className="px-3 py-2 font-bold">{t("generatedAccount")}</th>
                       <th className="px-3 py-2 font-bold">{t("status")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
                     {bulkRows.map((row) => (
-                      <tr key={`${row.line}-${row.email}`}>
+                      <tr key={row.line}>
                         <td className="px-3 py-2 text-mute">{row.line}</td>
                         <td className="px-3 py-2">{row.name || "—"}</td>
-                        <td className="px-3 py-2">
-                          {row.email ? (
-                            <span className="break-all">{row.email}</span>
-                          ) : (
-                            "—"
-                          )}
-                          <CopyEmailButton email={row.email || undefined} />
-                        </td>
+                        <td className="px-3 py-2">{t("fromNameAtCreation")}</td>
                         <td className="px-3 py-2">
                           {row.error ? (
                             <span className="text-xs text-red-500">{row.error}</span>
@@ -744,9 +737,7 @@ export function AdminStudentsPage() {
                 </ul>
               ) : null}
               <p className="mt-2 text-xs text-mute">
-                {bulkResult.emailed
-                  ? t("credentialsWereEmailedToEachAddress")
-                  : emailFailureNote(ts, bulkResult.emailError)}
+                {t("defaultPasswordNote")}
               </p>
             </div>
           ) : null}
@@ -881,10 +872,9 @@ export function AdminStudentsPage() {
             />
             <FormField
               label={t("email")}
-              type="email"
               value={editForm.email}
-              onChange={(event: any) => setEdit("email", event.target.value)}
-              hint={t("theTeacherOrStudentSignsIn")}
+              readOnly
+              hint={t("emailIsGeneratedFromTheName")}
             />
           </div>
 
@@ -984,50 +974,40 @@ export function AdminStudentsPage() {
       </FormModal>
 
       <ConfirmModal
-        open={resendTarget !== null}
+        open={resetTarget !== null}
         variant="info"
-        title={ts("resendEmailTo", { email: resendTarget?.email ?? "" })}
+        title={t("resetPasswordTitle", {
+          name: resetTarget?.name ?? t("student"),
+        })}
         description={
           <>
-            {t("aVerificationOrCredentialsEmailWill")}<strong>
-              {resendTarget?.email ?? ""}
-            </strong>
-            <CopyEmailButton email={resendTarget?.email ?? undefined} />
-            {t("ifEmailDeliveryIsPausedThe")}
-          </>
+            {t("resetSetsSharedPassword")}{" "}
+            <strong>{resetTarget?.email}</strong>
+            <CopyEmailButton email={resetTarget?.email ?? undefined} />
+            {t("theUserMustChangeItAfterSignIn")}</>
         }
-        confirmLabel={ts("resendEmail")}
-        loading={resending}
+        confirmLabel={t("resetPassword")}
+        loading={resetting}
         onClose={() => {
-          if (!resending) setResendTarget(null);
+          if (!resetting) setResetTarget(null);
         }}
         onConfirm={async () => {
-          if (!token || !resendTarget) return;
-          setResending(true);
+          if (!token || !resetTarget) return;
+          setResetting(true);
+          setError(null);
           try {
-            const csrf = (await getCsrfToken()) ?? undefined;
-            const response: any = await authApi.resendVerification(token, resendTarget.id, csrf);
-            const delivered = response?.sent === true;
-            if (delivered) {
-              toast.success(
-                t("verificationEmailSentTo", { email: resendTarget.email }),
-              );
-            } else {
-              toast.error(
-                t("verificationEmailFailed") +
-                  " " +
-                  emailFailureNote(
-                    ts,
-                    response?.emailError ?? response?.message ?? null,
-                  ),
-              );
-            }
-            setResendTarget(null);
-          } catch (resendError: any) {
-            toast.error(resendError?.message ?? t("failedToResendTheEmail"));
-            setResendTarget(null);
+            await usersApi.resetPassword(token, resetTarget.id);
+            toast.success(
+              t("passwordResetToDefault", { email: resetTarget.email }),
+            );
+            setResetTarget(null);
+          } catch (resetError: any) {
+            toast.error(
+              resetError?.message ?? t("failedToResetThePassword"),
+            );
+            setResetTarget(null);
           } finally {
-            setResending(false);
+            setResetting(false);
           }
         }}
       />

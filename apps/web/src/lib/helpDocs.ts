@@ -50,6 +50,7 @@ const ROUTES: Record<string, HelpDocRef> = {
   "/teacher/announcements": { area: "teacher", page: "announcements" },
   "/teacher/students": { area: "teacher", page: "students" },
   "/teacher/analytics": { area: "teacher", page: "analytics" },
+  "/teacher/profile": { area: "teacher", page: "profile" },
 
   // Student (/student)
   "/student": { area: "student", page: "overview" },

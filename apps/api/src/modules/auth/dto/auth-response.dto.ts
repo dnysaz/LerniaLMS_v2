@@ -49,6 +49,14 @@ export class UserProfileDto implements UserProfile {
     description: "When the account email was confirmed",
   })
   emailVerifiedAt?: string | null;
+
+  @ApiPropertyOptional({
+    description: "True while the account still uses the shared first password",
+  })
+  mustChangePassword?: boolean;
+
+  @ApiPropertyOptional({ description: "When the account was created" })
+  createdAt?: string;
 }
 
 export class AuthResponseDto {

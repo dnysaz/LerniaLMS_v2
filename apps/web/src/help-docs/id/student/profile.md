@@ -9,7 +9,7 @@ Halaman ini menampilkan data diri Anda sebagai siswa dan pengaturan akun Anda. D
 1. Periksa nama, kelas, dan ID siswa Anda. Bila ada yang keliru, laporkan ke sekolah.
 2. Perbarui data yang boleh Anda ubah, seperti nomor telepon dan alamat. Alamat memakai kotak teks karena isinya panjang.
 3. Ganti bahasa tampilan bila Anda lebih nyaman memakai bahasa lain.
-4. Ganti kata sandi bila Anda merasa kata sandi lama diketahui orang lain.
+4. Ganti kata sandi. Akun baru memakai kata sandi awal `Lernia2026`, jadi ganti setelah masuk pertama kali.
 5. Keluar dari akun setelah selesai memakai perangkat bersama.
 
 ## Hal yang perlu diperhatikan
@@ -22,7 +22,7 @@ Halaman ini menampilkan data diri Anda sebagai siswa dan pengaturan akun Anda. D
 ## Kalau ada masalah
 
 - Nama atau kelas salah: laporkan ke wali kelas atau admin sekolah.
-- Tidak bisa masuk: gunakan lupa kata sandi di halaman masuk, lalu periksa email Anda.
+- Tidak bisa masuk atau lupa kata sandi: hubungi admin sekolah. Admin mereset kata sandi dari halaman Siswa, lalu Anda masuk dengan kata sandi awal `Lernia2026` dan menggantinya di sini.
 - Perubahan tidak tersimpan: periksa kolom wajib, lalu simpan lagi.
 
 ## Halaman terkait

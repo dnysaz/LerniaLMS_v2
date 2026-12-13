@@ -159,5 +159,9 @@
     "loading": "Memuat panduan…",
     "failed": "Panduan tidak bisa dimuat. Silakan coba lagi.",
     "notYet": "Panduan untuk halaman ini belum ada. Silakan hubungi admin sekolah Anda untuk bantuan."
+  },
+  "defaultPassword": {
+    "message": "Kata sandi Anda masih kata sandi awal. Ganti sekarang agar akun Anda aman.",
+    "action": "Ganti kata sandi"
   }
 }

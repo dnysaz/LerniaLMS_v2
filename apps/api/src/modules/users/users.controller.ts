@@ -141,11 +141,11 @@ export class UsersController {
   @Roles("ADMIN")
   @UseGuards(CsrfGuard)
   @ApiOperation({
-    summary: "Email a password reset link to a student or teacher",
+    summary: "Reset a student or teacher password to the shared first password",
   })
   @ApiOkResponse({
     description:
-      "Reset link sent. The user chooses the new password from the link; it is never returned to the admin.",
+      "Password reset to the shared first password. Give it to the user; they must change it after sign-in.",
   })
   resetPassword(
     @CurrentUser() actor: AuthenticatedUser,
