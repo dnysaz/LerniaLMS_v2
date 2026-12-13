@@ -23,6 +23,24 @@ const values = [
   { key: "innovation", icon: "trending-up", tone: "bg-pink-500/10 text-pink-600" },
 ] as const;
 
+/**
+ * Founders. The photo is the public LinkedIn photo, fetched through
+ * unavatar.io at request time by the browser, so when either founder
+ * changes the photo on LinkedIn the About page shows the new one.
+ */
+const founders = [
+  {
+    key: "diantari",
+    photo: "https://unavatar.io/linkedin/diantarikd",
+    linkedin: "https://www.linkedin.com/in/diantarikd/",
+  },
+  {
+    key: "dana",
+    photo: "https://unavatar.io/linkedin/ketut-dana",
+    linkedin: "https://www.linkedin.com/in/ketut-dana/",
+  },
+] as const;
+
 const numbers = [
   { label: "institutions", value: "institutionsValue" },
   { label: "learners", value: "learnersValue" },
@@ -69,6 +87,52 @@ export default async function AboutPage() {
                     {t(`story.${year}.body`)}
                   </p>
                 </div>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold">{t("founders.title")}</h2>
+            <p className="mt-6 text-lg leading-relaxed text-mute">
+              {t("founders.subtitle")}
+            </p>
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              {founders.map((founder) => (
+                <article
+                  key={founder.key}
+                  className="flex flex-col rounded-2xl border border-line bg-surface p-8"
+                >
+                  <img
+                    src={founder.photo}
+                    alt={t(`founders.${founder.key}.name`)}
+                    width={96}
+                    height={96}
+                    loading="lazy"
+                    className="h-24 w-24 rounded-full object-cover ring-2 ring-brand/20"
+                  />
+                  <h3 className="mt-5 text-xl font-bold">
+                    {t(`founders.${founder.key}.name`)}
+                  </h3>
+                  <p className="mt-1 text-sm font-bold text-brand">
+                    {t(`founders.${founder.key}.role`)}
+                  </p>
+                  <p className="mt-4 text-sm leading-relaxed text-mute">
+                    {t(`founders.${founder.key}.bio`)}
+                  </p>
+                  <ul className="mt-4 space-y-2 text-sm leading-relaxed text-mute">
+                    <li>- {t(`founders.${founder.key}.point1`)}</li>
+                    <li>- {t(`founders.${founder.key}.point2`)}</li>
+                  </ul>
+                  <a
+                    href={founder.linkedin}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
+                  >
+                    {t("founders.linkedin")}
+                    <Icon name="arrow" className="h-4 w-4" />
+                  </a>
+                </article>
               ))}
             </div>
           </section>

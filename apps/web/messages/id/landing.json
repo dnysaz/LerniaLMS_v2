@@ -403,6 +403,25 @@
         "body": "Platform ini kini mendukung beragam institusi dan pelajar. Data contoh kami mencerminkan 120+ institusi dan lebih dari 18.000 pelajar aktif. Kami menambahkan fitur seperti pembuatan sertifikat, pengalaman ramah seluler, dan alat produktivitas sambil menjaga janji inti kami: teknologi pendidikan harus sederhana dan mudah diakses."
       }
     },
+    "founders": {
+      "title": "Pendiri",
+      "subtitle": "LerniaLMS dibangun oleh dua orang yang bekerja di dua sisi pendidikan: ruang kelas dan ruang kode.",
+      "linkedin": "Lihat profil LinkedIn",
+      "diantari": {
+        "name": "Luh Putu Diantari Kusuma Dewi, S.Pd., M.Pd.",
+        "role": "Pendiri — Pendidikan",
+        "bio": "Dian adalah pendidik yang aktif mengajar di kampus swasta di Bali. Ia menyelesaikan S.Pd Pendidikan Bahasa Inggris di Universitas Mahasaraswati Denpasar dengan IPK 3,82, lalu melanjutkan M.Pd di Universitas Pendidikan Ganesha. Pengalaman enam tahun di industri perhotelan ia bawa ke ruang kelas dan ia pakai untuk menyusun materi bahasa Inggris yang sesuai kebutuhan kerja nyata.",
+        "point1": "Menyusun materi ajar dan penilaian yang dipakai guru setiap hari.",
+        "point2": "Menjaga agar setiap fitur LerniaLMS benar-benar membantu pekerjaan guru di kelas."
+      },
+      "dana": {
+        "name": "I Ketut Dana Yasa, S.T.",
+        "role": "Pendiri — Teknologi",
+        "bio": "Dana menulis kode sejak 2017 dan bekerja sebagai pengembang web lepas. Ia menangani web modern, basis data, dan integrasi AI untuk membangun aplikasi yang cepat dan mudah dipakai. Di LerniaLMS ia membangun platform dari awal, dari basis data sampai tampilan yang dipakai sekolah setiap hari.",
+        "point1": "Merancang dan membangun seluruh platform, termasuk dasbor sekolah, guru, dan siswa.",
+        "point2": "Menjaga keamanan, kecepatan, dan kestabilan layanan untuk semua sekolah."
+      }
+    },
     "values": {
       "title": "Nilai-Nilai Kami",
       "education": {

@@ -403,6 +403,25 @@
         "body": "The platform now supports a broad range of institutions and learners. Our sample data reflects 120+ institutions and more than 18,000 active learners. We've added features like certificate generation, mobile-friendly experiences, and productivity tools while keeping our core promise: education technology should be simple and accessible."
       }
     },
+    "founders": {
+      "title": "Founders",
+      "subtitle": "LerniaLMS is built by two people who work on two sides of education: the classroom and the code.",
+      "linkedin": "View LinkedIn profile",
+      "diantari": {
+        "name": "Luh Putu Diantari Kusuma Dewi, S.Pd., M.Pd.",
+        "role": "Founder — Education",
+        "bio": "Dian is an educator who teaches actively at a private university in Bali. She earned her S.Pd in English Education at Universitas Mahasaraswati Denpasar with a 3.82 GPA, then her M.Pd at Universitas Pendidikan Ganesha. She brings six years of hospitality experience into the classroom and uses it to build English material that fits real work needs.",
+        "point1": "Writes the learning material and assessments that teachers use every day.",
+        "point2": "Makes sure every LerniaLMS feature really helps a teacher in the classroom."
+      },
+      "dana": {
+        "name": "I Ketut Dana Yasa, S.T.",
+        "role": "Founder — Technology",
+        "bio": "Dana has written code since 2017 and works as a freelance web developer. He handles modern web, databases, and AI integration to build apps that are fast and easy to use. At LerniaLMS he built the platform from the ground up, from the database to the screens schools use every day.",
+        "point1": "Designs and builds the whole platform, including the school, teacher, and student dashboards.",
+        "point2": "Keeps the service secure, fast, and stable for every school."
+      }
+    },
     "values": {
       "title": "Our Values",
       "education": {
