@@ -11,6 +11,8 @@ export default async function Page() {
   const t = await getTranslations("dashboard.pageHeaders");
   return (
     <AdminQuizzesPage
+      role="TEACHER"
+      basePath="/teacher/quizzes"
       title={t("teacherQuizzesTitle")}
       subtitle={t("teacherQuizzesSubtitle")}
     />

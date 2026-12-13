@@ -333,6 +333,7 @@
     "subtitle": "Antrean penilaian tugas dan kuis siswa.",
     "title": "Penilaian"
   },
+  "eyebrow": "Dasbor guru",
   "page": {
     "analytics": {
       "analytics": "Analitik",
@@ -726,6 +727,7 @@
     "title": "Rekap hasil siswa",
     "to": "Sampai"
   },
+  "roleLabel": "Guru",
   "schedule": {
     "classDaysSetByAdmin": "Hari kelas ditentukan oleh admin sekolah Anda.",
     "homeroom": "Wali kelas",

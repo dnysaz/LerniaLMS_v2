@@ -150,9 +150,9 @@ export function TeacherDashboard() {
   return (
     <DashboardShell
       role="TEACHER"
-      roleLabel={t("dashboard.welcome")}
+      roleLabel={t("roleLabel")}
       nav={teacherNav}
-      eyebrow={t("dashboard.welcome")}
+      eyebrow={t("eyebrow")}
       title={t("dashboardHome.welcomeBack", {
         name: user?.name ?? t("dashboardHome.teacherFallback"),
       })}

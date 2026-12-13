@@ -333,6 +333,7 @@
     "subtitle": "Grading queue for student assignments and quizzes.",
     "title": "Grading"
   },
+  "eyebrow": "Teacher dashboard",
   "page": {
     "analytics": {
       "analytics": "Analytics",
@@ -726,6 +727,7 @@
     "title": "Student results recap",
     "to": "To"
   },
+  "roleLabel": "Teacher",
   "schedule": {
     "classDaysSetByAdmin": "Class days are set by your school admin.",
     "homeroom": "Homeroom",
