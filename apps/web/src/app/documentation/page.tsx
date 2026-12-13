@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/documentation" },
   title: "Dokumentasi",
   description:
-    "Dokumentasi LerniaLMS: panduan penyiapan, panduan peran, pengelolaan kursus, asesmen, kehadiran, dan administrasi.",
+    "Dokumentasi LerniaLMS: panduan penyiapan, panduan peran, pengelolaan materi, asesmen, kehadiran, dan administrasi.",
 };
 
 const sections: { key: string; icon: IconName }[] = [

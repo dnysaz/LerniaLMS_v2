@@ -4,7 +4,7 @@
     "overview": "Ringkasan",
     "totalStudents": "Total siswa",
     "totalTeachers": "Total guru",
-    "totalCourses": "Total kursus",
+    "totalCourses": "Total materi",
     "today": "Hari ini",
     "thisWeek": "Minggu ini",
     "pendingActions": "Tindakan yang menunggu"
@@ -26,9 +26,9 @@
     "actions": "Aksi"
   },
   "courses": {
-    "title": "Kursus",
-    "list": "Daftar kursus",
-    "name": "Nama kursus",
+    "title": "Materi",
+    "list": "Daftar materi",
+    "name": "Nama materi",
     "code": "Kode",
     "level": "Tingkat",
     "status": "Status",
@@ -47,7 +47,7 @@
     "title": "Kuis",
     "list": "Daftar kuis",
     "name": "Nama kuis",
-    "course": "Kursus",
+    "course": "Materi",
     "questions": "Pertanyaan",
     "actions": "Aksi"
   },
@@ -68,7 +68,7 @@
     "title": "Analitik",
     "students": "Siswa",
     "teachers": "Guru",
-    "courses": "Kursus",
+    "courses": "Materi",
     "activity": "Aktivitas"
   },
   "settings": {

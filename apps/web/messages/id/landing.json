@@ -19,7 +19,7 @@
     },
     "items": {
       "courses": {
-        "title": "Kursus dan materi",
+        "title": "Materi dan bahan ajar",
         "description": "Modul, pelajaran, video, dokumen"
       },
       "quizzes": {
@@ -102,7 +102,7 @@
       "productPreview": "Pratinjau produk",
       "students": "Siswa",
       "teachers": "Guru",
-      "courses": "Kursus",
+      "courses": "Materi",
       "attendance": "Kehadiran",
       "enrollmentTrend": "Tren pendaftaran",
       "classProgress": "Progres kelas",
@@ -122,7 +122,7 @@
       "description": "Catat kehadiran per sesi atau massal. Ekspor ke PDF dan Excel."
     },
     "courses": {
-      "title": "Kursus dan materi",
+      "title": "Materi dan bahan ajar",
       "description": "Modul, pelajaran, video YouTube, dan lampiran dokumen. Diterbitkan saat siap."
     },
     "announcements": {
@@ -132,7 +132,7 @@
     },
     "progress": {
       "title": "Progres dan sertifikat",
-      "description": "Pantau progres per pelajaran. Sertifikat PDF terbit otomatis saat kursus selesai."
+      "description": "Pantau progres per pelajaran. Sertifikat PDF terbit otomatis saat materi selesai."
     },
     "bulk": {
       "title": "Akun massal",
@@ -158,7 +158,7 @@
       "teachers": {
         "name": "Guru",
         "perks": {
-          "0": "Membuat kursus, kuis, dan tugas",
+          "0": "Membuat materi, kuis, dan tugas",
           "1": "Menilai jawaban dan mencatat kehadiran",
           "2": "Mengirim pengumuman"
         }
@@ -166,7 +166,7 @@
       "students": {
         "name": "Siswa",
         "perks": {
-          "0": "Mendaftar dan mengikuti kursus",
+          "0": "Mendaftar dan mengikuti materi",
           "1": "Mengerjakan kuis dengan pengatur waktu",
           "2": "Mendapatkan sertifikat PDF"
         }
@@ -251,7 +251,7 @@
     }
   },
   "footer": {
-    "description": "Sistem manajemen pembelajaran serbaguna untuk sekolah, universitas, lembaga pelatihan, dan penyedia kursus. Materi, tugas, nilai, dan kehadiran dalam satu tempat.",
+    "description": "Sistem manajemen pembelajaran serbaguna untuk sekolah, universitas, lembaga pelatihan, dan penyedia pembelajaran. Materi, tugas, nilai, dan kehadiran dalam satu tempat.",
     "needHelp": "Butuh bantuan?",
     "emailUs": "Email kami di",
     "columns": {
@@ -303,7 +303,7 @@
     "studentLogin": "Masuk siswa",
     "features": {
       "courses": {
-        "title": "Kursus dan materi",
+        "title": "Materi dan bahan ajar",
         "text": "Modul, pelajaran, video, dan lampiran dokumen, diterbitkan saat siap."
       },
       "quizzes": {
@@ -321,7 +321,7 @@
     },
     "forTeachers": {
       "title": "Untuk guru",
-      "text": "Kelola kursus, kuis, kehadiran, dan penilaian."
+      "text": "Kelola materi, kuis, kehadiran, dan penilaian."
     },
     "forStudents": {
       "title": "Untuk siswa",
@@ -521,7 +521,7 @@
       "unlimitedPTO": "Cuti Tanpa Batas",
       "unlimitedPTODescription": "Ambil cuti saat Anda membutuhkannya",
       "learningBudget": "Anggaran Pembelajaran",
-      "learningBudgetDescription": "Anggaran tahunan untuk kursus dan konferensi",
+      "learningBudgetDescription": "Anggaran tahunan untuk materi dan konferensi",
       "equipmentBudget": "Anggaran Peralatan",
       "equipmentBudgetDescription": "MacBook Pro, monitor, dan perlengkapan kerja di rumah"
     },
@@ -565,7 +565,7 @@
     "featureIdeas": "Ide Fitur",
     "featureIdeasDesc": "Usulkan perbaikan dan beri suara untuk fitur yang penting bagi pekerjaan Anda.",
     "bestPractices": "Praktik Terbaik",
-    "bestPracticesDesc": "Temukan panduan praktis untuk kursus, kehadiran, penilaian, dan keterlibatan siswa.",
+    "bestPracticesDesc": "Temukan panduan praktis untuk materi, kehadiran, penilaian, dan keterlibatan siswa.",
     "communityGuidelinesTitle": "Pedoman Komunitas",
     "respectful": "Sopan dan konstruktif - kami ada di sini untuk membantu satu sama lain.",
     "practicalContext": "Bagikan konteks praktis saat meminta bantuan (role, goal, yang sudah Anda coba).",
@@ -579,7 +579,7 @@
   "documentation": {
     "meta": {
       "title": "Dokumentasi | LerniaLMS",
-      "description": "Dokumentasi LerniaLMS: panduan penyiapan, panduan peran, pengelolaan kursus, asesmen, kehadiran, dan administrasi."
+      "description": "Dokumentasi LerniaLMS: panduan penyiapan, panduan peran, pengelolaan materi, asesmen, kehadiran, dan administrasi."
     },
     "hero": {
       "title": "Dokumentasi",
@@ -599,7 +599,7 @@
       "teacher": {
         "title": "Panduan Guru",
         "items": {
-          "0": "Membuat kursus, modul, dan pelajaran",
+          "0": "Membuat materi, modul, dan pelajaran",
           "1": "Menambahkan tautan video, file, dan embed",
           "2": "Membangun kuis dan tugas",
           "3": "Menilai kiriman dan memberi umpan balik",
@@ -609,7 +609,7 @@
       "student": {
         "title": "Panduan Siswa",
         "items": {
-          "0": "Bergabung dengan kelas dan melihat kursus yang diikuti",
+          "0": "Bergabung dengan kelas dan melihat materi yang diikuti",
           "1": "Menyelesaikan pelajaran dan melacak progres",
           "2": "Mengumpulkan tugas dan mengerjakan kuis",
           "3": "Melihat nilai dan kehadiran",
@@ -620,7 +620,7 @@
         "title": "Konsep Platform",
         "items": {
           "0": "Peran: Superadmin, Admin, Guru, Siswa",
-          "1": "Struktur kursus: Kursus → Modul → Pelajaran",
+          "1": "Struktur materi: Materi → Modul → Pelajaran",
           "2": "Tipe asesmen dan penilaian otomatis",
           "3": "Sesi kehadiran dan laporan",
           "4": "Sertifikat dan pelacakan progres"
@@ -637,7 +637,7 @@
   "help": {
     "meta": {
       "title": "Pusat Bantuan | LerniaLMS",
-      "description": "Temukan jawaban, panduan, dan sumber dukungan untuk menggunakan LerniaLMS. Dapatkan bantuan untuk akun, kursus, tugas, kehadiran, dan lainnya."
+      "description": "Temukan jawaban, panduan, dan sumber dukungan untuk menggunakan LerniaLMS. Dapatkan bantuan untuk akun, materi, tugas, kehadiran, dan lainnya."
     },
     "hero": {
       "title": "Pusat Bantuan",
@@ -649,8 +649,8 @@
         "description": "Penyiapan akun, login pertama, peran, dan onboarding sekolah Anda."
       },
       "courses": {
-        "title": "Kursus & Pelajaran",
-        "description": "Membuat kursus, modul, pelajaran, dan materi pembelajaran."
+        "title": "Materi & Pelajaran",
+        "description": "Membuat materi, modul, pelajaran, dan bahan pembelajaran."
       },
       "quizzes": {
         "title": "Kuis & Tugas",
@@ -761,7 +761,7 @@
     },
     "overview": {
       "title": "Ringkasan Perusahaan",
-      "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang dibangun untuk sekolah, universitas, lembaga pelatihan, dan penyedia kursus. Platform ini menyatukan materi, tugas, kuis, nilai, kehadiran, pengumuman, dan pelacakan progres dalam satu ruang kerja yang sederhana dan modern.",
+      "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang dibangun untuk sekolah, universitas, lembaga pelatihan, dan penyedia pembelajaran. Platform ini menyatukan materi, tugas, kuis, nilai, kehadiran, pengumuman, dan pelacakan progres dalam satu ruang kerja yang sederhana dan modern.",
       "p2": "Misi kami adalah membuat teknologi pendidikan mudah diakses dan digunakan, sehingga pendidik dapat fokus mengajar dan pelajar dapat fokus belajar."
     },
     "stats": {
@@ -884,7 +884,7 @@
       },
       "s2": {
         "title": "2. Layanan",
-        "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang membantu institusi menyampaikan kursus, materi, tugas, kuis, nilai, kehadiran, pengumuman, dan pelacakan progres dalam satu ruang kerja.",
+        "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang membantu institusi menyampaikan materi, bahan, tugas, kuis, nilai, kehadiran, pengumuman, dan pelacakan progres dalam satu ruang kerja.",
         "p2": "Kami dapat memperbarui, meningkatkan, atau mengubah fitur dari waktu ke waktu. Kami berupaya menghindari pengurangan fungsi yang material selama langganan berbayar aktif, tetapi kami tidak menjamin setiap fitur akan tetap tersedia tanpa batas waktu."
       },
       "s3": {
@@ -911,8 +911,8 @@
         "p3": "Institusi harus mengonfigurasi peran dan izin dengan tepat dan tidak boleh menggunakan Layanan untuk mengumpulkan data pribadi melebihi yang diperlukan untuk tujuan pendidikan mereka."
       },
       "s6": {
-        "title": "6. Kursus, konten, dan kekayaan intelektual",
-        "p1": "Anda tetap memiliki konten yang Anda buat atau unggah ke Layanan, termasuk materi kursus, tugas, dan umpan balik. Anda memberikan LerniaLMS lisensi terbatas dan non-eksklusif untuk meng-host, menyimpan, memproses, dan menampilkan konten tersebut semata-mata untuk menyediakan dan meningkatkan Layanan.",
+        "title": "6. Materi, konten, dan kekayaan intelektual",
+        "p1": "Anda tetap memiliki konten yang Anda buat atau unggah ke Layanan, termasuk materi, tugas, dan umpan balik. Anda memberikan LerniaLMS lisensi terbatas dan non-eksklusif untuk meng-host, menyimpan, memproses, dan menampilkan konten tersebut semata-mata untuk menyediakan dan meningkatkan Layanan.",
         "p2": "Layanan itu sendiri, termasuk perangkat lunak, desain, merek dagang, dan dokumentasinya, dimiliki oleh LerniaLMS atau pemberi lisensinya dan dilindungi oleh hukum kekayaan intelektual. Ketentuan ini tidak memberikan hak apa pun kepada Anda untuk menggunakan branding kami tanpa izin tertulis sebelumnya.",
         "p3": "Anda bertanggung jawab memastikan bahwa konten yang Anda unggah tidak melanggar hak cipta, privasi, atau hak lainnya. Kami dapat menghapus konten yang secara wajar kami yakini melanggar Ketentuan ini atau hukum yang berlaku."
       },
@@ -985,14 +985,14 @@
         "p1": "Kami mengumpulkan kategori informasi berikut:",
         "p2": "• Data akun: nama, alamat email, peran, institusi, dan detail autentikasi.",
         "p3": "• Data profil: informasi profil opsional seperti nomor telepon, foto, kelas, atau identitas siswa yang disediakan oleh institusi Anda.",
-        "p4": "• Data pendidikan: kursus, pendaftaran, pelajaran, tugas, jawaban kuis, nilai, catatan kehadiran, sertifikat, dan informasi progres.",
+        "p4": "• Data pendidikan: materi, pendaftaran, pelajaran, tugas, jawaban kuis, nilai, catatan kehadiran, sertifikat, dan informasi progres.",
         "p5": "• Data komunikasi: pengumuman, pesan, umpan balik, dan permintaan dukungan yang Anda kirimkan kepada kami.",
         "p6": "• Data teknis: alamat IP, jenis peramban, informasi perangkat, perkiraan lokasi yang berasal dari IP, dan peristiwa penggunaan yang diperlukan untuk mengoperasikan dan mengamankan Layanan.",
         "p7": "• Data penagihan: paket, status langganan, riwayat faktur, dan detail pembayaran terbatas yang diproses oleh penyedia pembayaran kami. Kami tidak menyimpan nomor kartu lengkap."
       },
       "s3": {
         "title": "3. Bagaimana kami menggunakan data pribadi",
-        "p1": "Kami menggunakan data pribadi untuk menyediakan dan mengoperasikan Layanan, termasuk membuat akun, mengautentikasi pengguna, menyampaikan kursus, mencatat kehadiran, menghitung nilai, menerbitkan sertifikat, dan menampilkan informasi yang relevan kepada peran yang tepat.",
+        "p1": "Kami menggunakan data pribadi untuk menyediakan dan mengoperasikan Layanan, termasuk membuat akun, mengautentikasi pengguna, menyampaikan materi, mencatat kehadiran, menghitung nilai, menerbitkan sertifikat, dan menampilkan informasi yang relevan kepada peran yang tepat.",
         "p2": "Kami juga menggunakan data untuk menjaga keamanan, mendeteksi penipuan dan penyalahgunaan, menegakkan pembatasan laju, memecahkan masalah, memberikan dukungan, mengirim notifikasi terkait layanan, dan meningkatkan produk.",
         "p3": "Jika diizinkan dan dengan kontrol yang tepat, kami dapat menggunakan informasi teragregasi atau terdeidentifikasi untuk memahami tren penggunaan dan meningkatkan LerniaLMS. Kami tidak menjual data pribadi."
       },
@@ -1270,7 +1270,7 @@
         },
         "certificates": {
           "title": "Pembuatan Sertifikat",
-          "description": "Buat dan terbitkan sertifikat penyelesaian kursus secara otomatis dengan nomor seri unik dan verifikasi."
+          "description": "Buat dan terbitkan sertifikat penyelesaian materi secara otomatis dengan nomor seri unik dan verifikasi."
         }
       }
     },
@@ -1333,11 +1333,11 @@
         },
         "forums": {
           "title": "Forum Diskusi",
-          "description": "Papan diskusi khusus per kursus dengan percakapan bertingkat, alat moderasi, dan pembelajaran antarteman."
+          "description": "Papan diskusi khusus per materi dengan percakapan bertingkat, alat moderasi, dan pembelajaran antarteman."
         },
         "marketplace": {
           "title": "Pasar Konten",
-          "description": "Perpustakaan templat kursus siap pakai, rencana pelajaran, dan sumber belajar yang dibuat oleh para pendidik."
+          "description": "Perpustakaan templat materi siap pakai, rencana pelajaran, dan sumber belajar yang dibuat oleh para pendidik."
         },
         "blockchain": {
           "title": "Sertifikat Blockchain",
@@ -1359,7 +1359,7 @@
   "whatIs": {
     "meta": {
       "title": "Apa itu LerniaLMS? | Sistem Manajemen Pembelajaran",
-      "description": "LerniaLMS adalah sistem manajemen pembelajaran lengkap untuk sekolah, universitas, dan lembaga pelatihan dalam mengelola kursus, tugas, nilai, dan kehadiran."
+      "description": "LerniaLMS adalah sistem manajemen pembelajaran lengkap untuk sekolah, universitas, dan lembaga pelatihan dalam mengelola materi, tugas, nilai, dan kehadiran."
     },
     "hero": {
       "title": "Apa itu LerniaLMS?",
@@ -1367,15 +1367,15 @@
     },
     "overview": {
       "title": "Ringkasan",
-      "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang dirancang untuk merampingkan operasional pendidikan bagi sekolah, universitas, lembaga pelatihan, dan penyelenggara kursus. Semua materi kursus, tugas, penilaian, pencatatan kehadiran, dan alat komunikasi tersedia dalam satu platform terpadu.",
+      "p1": "LerniaLMS adalah sistem manajemen pembelajaran serbaguna yang dirancang untuk merampingkan operasional pendidikan bagi sekolah, universitas, lembaga pelatihan, dan penyelenggara pembelajaran. Semua materi, tugas, penilaian, pencatatan kehadiran, dan alat komunikasi tersedia dalam satu platform terpadu.",
       "p2": "Dibangun dengan teknologi web modern, LerniaLMS menghadirkan antarmuka yang responsif dan mudah dipahami yang bekerja mulus di semua perangkat, sehingga pendidik dan siswa tetap terhubung baik di kelas maupun saat belajar jarak jauh."
     },
     "features": {
       "title": "Fitur Utama",
       "items": {
         "courses": {
-          "title": "Manajemen Kursus",
-          "description": "Buat dan atur kursus dengan pelajaran, video, dokumen, dan konten multimedia. Susun silabus berdasarkan kelas dan jadwal."
+          "title": "Manajemen Materi",
+          "description": "Buat dan atur materi dengan pelajaran, video, dokumen, dan konten multimedia. Susun silabus berdasarkan kelas dan jadwal."
         },
         "assessments": {
           "title": "Tugas & Kuis",
@@ -1395,7 +1395,7 @@
         },
         "analytics": {
           "title": "Analitik & Laporan",
-          "description": "Pantau performa siswa, tingkat penyelesaian kursus, tren kehadiran, dan buat laporan mendetail untuk pemangku kepentingan."
+          "description": "Pantau performa siswa, tingkat penyelesaian materi, tren kehadiran, dan buat laporan mendetail untuk pemangku kepentingan."
         }
       }
     },
@@ -1408,15 +1408,15 @@
         },
         "universities": {
           "title": "Universitas & Perguruan Tinggi",
-          "description": "Institusi pendidikan tinggi memanfaatkan LerniaLMS untuk penyampaian kursus, pengelolaan jumlah mahasiswa besar, dan administrasi akademik."
+          "description": "Institusi pendidikan tinggi memanfaatkan LerniaLMS untuk penyampaian materi, pengelolaan jumlah mahasiswa besar, dan administrasi akademik."
         },
         "training": {
           "title": "Pusat Pelatihan",
-          "description": "Lembaga pengembangan profesional dan pelatihan vokasi menggunakan LerniaLMS untuk kursus berbasis keterampilan dan program sertifikasi."
+          "description": "Lembaga pengembangan profesional dan pelatihan vokasi menggunakan LerniaLMS untuk materi berbasis keterampilan dan program sertifikasi."
         },
         "online": {
-          "title": "Penyelenggara Kursus Online",
-          "description": "Bisnis e-learning dan pendidik perorangan menyelenggarakan kursus online dengan alat manajemen siswa yang lengkap."
+          "title": "Penyelenggara Materi Online",
+          "description": "Bisnis e-learning dan pendidik perorangan menyelenggarakan materi online dengan alat manajemen siswa yang lengkap."
         }
       }
     },
@@ -1450,7 +1450,7 @@
         },
         "complete": {
           "title": "Solusi Lengkap",
-          "description": "Semua yang Anda butuhkan dalam satu platform: kursus, tugas, nilai, kehadiran, komunikasi, dan analitik. Tidak perlu banyak alat atau integrasi."
+          "description": "Semua yang Anda butuhkan dalam satu platform: materi, tugas, nilai, kehadiran, komunikasi, dan analitik. Tidak perlu banyak alat atau integrasi."
         },
         "affordable": {
           "title": "Harga Terjangkau",

@@ -319,16 +319,16 @@ export function AdminQuizzesPage({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="inline-flex items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:pointer-events-none"
+              className="btn btn-p px-4 py-2.5 text-sm"
               onClick={openCreate}
             >
-              <Icon name="plus" className="h-4 w-4 me-2" />{t("addQuiz")}</button>
+              <Icon name="plus" className="h-4 w-4" />{t("addQuiz")}</button>
             <button
               type="button"
-              className="btn btn-o px-4 py-2.5 text-sm"
+              className="btn btn-p px-4 py-2.5 text-sm"
               onClick={openCreateAssignment}
             >
-              <Icon name="plus" className="h-4 w-4 me-2" />{t("addAssignment")}</button>
+              <Icon name="plus" className="h-4 w-4" />{t("addAssignment")}</button>
           </div>
         )
       }

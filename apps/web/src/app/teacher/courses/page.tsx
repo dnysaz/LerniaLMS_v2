@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AdminCoursesPage } from "@/components/dashboard/AdminCoursesPage";
 
 export const metadata: Metadata = {
-  title: "Kursus saya",
+  title: "Materi saya",
 };
 
 export default async function Page() {

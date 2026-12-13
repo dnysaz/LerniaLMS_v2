@@ -7,7 +7,7 @@ Halaman ini menampilkan jadwal pelajaran Anda minggu ini: jam, mata pelajaran, g
 ## Langkah memakai
 
 1. Periksa jadwal hari ini setiap pagi.
-2. Siapkan buku dan materi untuk pelajaran berikutnya dari [Kursus saya](/student/courses).
+2. Siapkan buku dan materi untuk pelajaran berikutnya dari [Materi saya](/student/courses).
 3. Catat perubahan jadwal dari [Pengumuman](/student/announcements).
 4. Gunakan jadwal ini untuk merencanakan waktu belajar di rumah.
 5. Cocokkan dengan batas waktu tugas di [Tugas saya](/student/assignments) agar tidak bentrok.
@@ -27,6 +27,6 @@ Halaman ini menampilkan jadwal pelajaran Anda minggu ini: jam, mata pelajaran, g
 ## Halaman terkait
 
 - [Kelas saya](/student/classes)
-- [Kursus saya](/student/courses)
+- [Materi saya](/student/courses)
 - [Pengumuman](/student/announcements)
 - [Tugas saya](/student/assignments)

@@ -6,9 +6,9 @@ Halaman ini menampilkan nilai Anda dari kuis dan tugas yang sudah diterbitkan gu
 
 ## Langkah memakai
 
-1. Periksa nilai per mata pelajaran atau per kursus.
+1. Periksa nilai per mata pelajaran atau per materi.
 2. Bandingkan nilai antar kuis untuk melihat perkembangan Anda.
-3. Catat mata pelajaran dengan nilai rendah, lalu belajar lebih banyak dari [Kursus saya](/student/courses).
+3. Catat mata pelajaran dengan nilai rendah, lalu belajar lebih banyak dari [Materi saya](/student/courses).
 4. Baca umpan balik guru pada setiap nilai.
 5. Tanyakan kepada guru bila ada nilai yang menurut Anda keliru.
 
@@ -28,5 +28,5 @@ Halaman ini menampilkan nilai Anda dari kuis dan tugas yang sudah diterbitkan gu
 
 - [Tugas saya](/student/assignments)
 - [Kuis saya](/student/quizzes)
-- [Kursus saya](/student/courses)
+- [Materi saya](/student/courses)
 - [Sertifikat saya](/student/certificates)

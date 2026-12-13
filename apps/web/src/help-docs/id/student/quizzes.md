@@ -28,5 +28,5 @@ Halaman ini menampilkan kuis yang harus Anda kerjakan dan hasil kuis yang sudah 
 
 - [Nilai saya](/student/grades)
 - [Tugas saya](/student/assignments)
-- [Kursus saya](/student/courses)
+- [Materi saya](/student/courses)
 - [Pengumuman](/student/announcements)

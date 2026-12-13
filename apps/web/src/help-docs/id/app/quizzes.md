@@ -6,7 +6,7 @@ Halaman ini menampilkan semua kuis dan tugas dari seluruh guru. Admin memakai ha
 
 ## Sebelum mulai
 
-- Pastikan guru sudah punya kelas dan kursus. Lihat [Guru](/app/teachers) dan [Silabus](/app/syllabus).
+- Pastikan guru sudah punya kelas dan materi. Lihat [Guru](/app/teachers) dan [Silabus](/app/syllabus).
 - Minta guru membuat kuis dari akun guru mereka.
 
 ## Langkah memantau

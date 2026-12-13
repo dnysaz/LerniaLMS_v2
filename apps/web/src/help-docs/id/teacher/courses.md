@@ -2,20 +2,20 @@
 
 ## Untuk apa halaman ini
 
-Halaman ini menampilkan kursus yang Anda ajar dan materi di dalamnya. Di sini Anda menyusun bab dan materi yang dilihat siswa.
+Halaman ini menampilkan materi yang Anda ajar beserta isinya. Di sini Anda menyusun bab dan materi yang dilihat siswa.
 
 ## Sebelum mulai
 
-- Kursus dan kelas Anda ditentukan admin sekolah. Bila kursus belum ada, minta admin membuatnya.
+- Materi dan kelas Anda ditentukan admin sekolah. Bila materi belum ada, minta admin membuatnya.
 - Siapkan materi: teks, tautan video, atau tautan bacaan.
 
 ## Langkah menyusun materi
 
-1. Buka kursus yang Anda ajar.
+1. Buka materi yang Anda ajar.
 2. Tambah bab, lalu beri nama sesuai pertemuan.
 3. Isi bab dengan materi: teks, video, atau tautan.
 4. Urutkan materi mengikuti alur pertemuan Anda.
-5. Simpan, lalu buka kursus sebagai siswa untuk memeriksa hasilnya.
+5. Simpan, lalu buka materi sebagai siswa untuk memeriksa hasilnya.
 6. Sampaikan ke siswa lewat [Pengumuman](/teacher/announcements) bila ada materi baru yang wajib dibaca.
 
 ## Hal yang perlu diperhatikan
@@ -26,7 +26,7 @@ Halaman ini menampilkan kursus yang Anda ajar dan materi di dalamnya. Di sini An
 
 ## Kalau ada masalah
 
-- Siswa tidak melihat materi: periksa apakah kursus dipakai kelas siswa. Bila ragu, tanyakan admin sekolah.
+- Siswa tidak melihat materi: periksa apakah materi dipakai kelas siswa. Bila ragu, tanyakan admin sekolah.
 - Materi video tidak tampil: pastikan tautan bisa dibuka tanpa login.
 - Urutan bab berubah sendiri: periksa lagi setelah menyimpan, lalu urutkan ulang.
 

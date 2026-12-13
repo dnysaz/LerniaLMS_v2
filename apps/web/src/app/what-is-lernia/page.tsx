@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/what-is-lernia" },
   title: { absolute: "Apa itu LerniaLMS? | Sistem Manajemen Pembelajaran" },
   description:
-    "LerniaLMS adalah sistem manajemen pembelajaran lengkap untuk sekolah, universitas, dan lembaga pelatihan dalam mengelola kursus, tugas, nilai, dan kehadiran.",
+    "LerniaLMS adalah sistem manajemen pembelajaran lengkap untuk sekolah, universitas, dan lembaga pelatihan dalam mengelola materi, tugas, nilai, dan kehadiran.",
 };
 
 const features = [

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/help" },
   title: "Pusat Bantuan",
   description:
-    "Temukan jawaban, panduan, dan sumber dukungan untuk menggunakan LerniaLMS. Dapatkan bantuan untuk akun, kursus, tugas, kehadiran, dan lainnya.",
+    "Temukan jawaban, panduan, dan sumber dukungan untuk menggunakan LerniaLMS. Dapatkan bantuan untuk akun, materi, tugas, kehadiran, dan lainnya.",
 };
 
 const categories: { key: string; icon: IconName; href: string }[] = [

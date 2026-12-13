@@ -17,7 +17,7 @@ Halaman ini menampilkan semua tugas yang harus Anda kumpulkan, lengkap dengan ba
 - Tugas yang lewat batas waktu tidak bisa dikumpulkan dari halaman ini.
 - Pengumpulan tidak bisa dibatalkan sendiri. Bila salah kirim, segera hubungi guru.
 - Tugas tanpa batas waktu tetap perlu dikumpulkan.
-- Materi pendukung biasanya ada di [Kursus saya](/student/courses).
+- Materi pendukung biasanya ada di [Materi saya](/student/courses).
 
 ## Kalau ada masalah
 
@@ -28,6 +28,6 @@ Halaman ini menampilkan semua tugas yang harus Anda kumpulkan, lengkap dengan ba
 ## Halaman terkait
 
 - [Kuis saya](/student/quizzes)
-- [Kursus saya](/student/courses)
+- [Materi saya](/student/courses)
 - [Nilai saya](/student/grades)
 - [Jadwal saya](/student/schedule)
