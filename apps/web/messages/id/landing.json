@@ -183,7 +183,7 @@
     "needDifferent": "Butuh yang berbeda?",
     "requestCustomCta": "Ajukan harga khusus",
     "custom": {
-      "name": "Harga Khusus",
+      "name": "Custom",
       "price": "Khusus",
       "period": "per siswa / bulan",
       "billed": "Ditagih per siklus yang disepakati",
@@ -242,7 +242,7 @@
       },
       "q4": {
         "question": "Apakah ada uji coba gratis?",
-        "answer": "Ada. Paket Gratis mencakup 10 siswa, 1 guru, dan 1 admin tanpa perlu kartu kredit."
+        "answer": "Ada. Paket Free mencakup 10 siswa, 1 guru, dan 1 admin tanpa perlu kartu kredit."
       },
       "q5": {
         "question": "Apakah bisa digunakan di ponsel?",
@@ -919,7 +919,7 @@
       "s7": {
         "title": "7. Penagihan, paket, dan langganan",
         "p1": "Paket berbayar ditagih per siswa aktif per bulan kecuali disepakati lain secara tertulis. Tarif yang berlaku bergantung pada paket dan jumlah siswa aktif di ruang kerja Anda. Harga terkini dipublikasikan di halaman Harga kami.",
-        "p2": "Paket Gratis tersedia untuk 10 siswa pertama dan tunduk pada batas penggunaan wajar yang dijelaskan di halaman Harga kami. Kami dapat mengubah batas paket atau harga dengan pemberitahuan yang wajar.",
+        "p2": "Paket Free tersedia untuk 10 siswa pertama dan tunduk pada batas penggunaan wajar yang dijelaskan di halaman Harga kami. Kami dapat mengubah batas paket atau harga dengan pemberitahuan yang wajar.",
         "p3": "Langganan diperbarui secara otomatis pada akhir setiap periode penagihan kecuali dibatalkan sebelum perpanjangan. Dengan berlangganan, Anda memberi kami dan penyedia pembayaran kami wewenang untuk menagih biaya, pajak, dan add-on yang disepakati.",
         "p4": "Faktur jatuh tempo sesuai ketentuan yang ditampilkan saat checkout. Pembayaran yang terlambat atau gagal dapat mengakibatkan penangguhan fitur berbayar setelah pemberitahuan yang wajar."
       },

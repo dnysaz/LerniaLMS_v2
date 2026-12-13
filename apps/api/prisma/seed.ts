@@ -122,8 +122,8 @@ async function main(): Promise<void> {
   // dan diatur sys admin lewat menu Sys Admin > Paket.
   const defaultPlans = [
     {
-      name: "Paket Mini",
-      legacyName: "Mini Package",
+      name: "Starter",
+      legacyName: "Paket Mini",
       pricePerStudent: 9900, // Rp 9.900 per siswa per bulan
       maxStudents: 50,
       maxTeachers: 5,
@@ -135,8 +135,8 @@ async function main(): Promise<void> {
         "Dukungan lewat email\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
     },
     {
-      name: "Paket Normal",
-      legacyName: "Normal Package",
+      name: "Pro",
+      legacyName: "Paket Normal",
       pricePerStudent: 7900, // Rp 7.900 per siswa per bulan
       maxStudents: 150,
       maxTeachers: 15,
@@ -148,8 +148,8 @@ async function main(): Promise<void> {
         "Dukungan lewat email\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
     },
     {
-      name: "Paket Pro",
-      legacyName: "Pro Package",
+      name: "Enterprise",
+      legacyName: "Paket Pro",
       pricePerStudent: 5900, // Rp 5.900 per siswa per bulan
       maxStudents: 350,
       maxTeachers: 35,
@@ -161,8 +161,8 @@ async function main(): Promise<void> {
         "Dukungan prioritas\nPelatihan gratis via Zoom\nPembayaran 6 atau 12 bulan",
     },
     {
-      name: "Paket Gratis",
-      legacyName: "Free Package",
+      name: "Free",
+      legacyName: "Paket Gratis",
       pricePerStudent: 0, // Rp 0 per siswa per bulan
       maxStudents: 10,
       maxTeachers: 1,

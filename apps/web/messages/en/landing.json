@@ -183,7 +183,7 @@
     "needDifferent": "Need something different?",
     "requestCustomCta": "Request custom pricing",
     "custom": {
-      "name": "Custom Pricing",
+      "name": "Custom",
       "price": "Custom",
       "period": "per student / month",
       "billed": "Billed per agreed cycle",
