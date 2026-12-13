@@ -63,7 +63,7 @@
     "title": "Pengumuman"
   },
   "classWorkspace": {
-    "absent": "Tidak hadir",
+    "absent": "Tanpa Keterangan",
     "activitySaved": "Aktivitas tersimpan",
     "attachToClass": "Lampirkan ke kelas",
     "attached": "Terlampir",
@@ -251,7 +251,8 @@
     "uploadMaterial": "Unggah materi",
     "uploadMaterialHint": "PDF, video, tautan",
     "viewSchedule": "Lihat jadwal",
-    "welcome": "Selamat datang kembali, {name}"
+    "welcome": "Selamat datang kembali, {name}",
+    "sick": "Sakit"
   },
   "dashboardHome": {
     "absent": "Tidak hadir",
@@ -298,7 +299,8 @@
     "teacherFallback": "Guru",
     "viewSchedule": "Lihat jadwal",
     "viewScheduleArrow": "Lihat jadwal →",
-    "welcomeBack": "Selamat datang kembali, {name}"
+    "welcomeBack": "Selamat datang kembali, {name}",
+    "sick": "Sakit"
   },
   "grading": {
     "assignment": "Tugas",
@@ -594,7 +596,7 @@
       "tabCourses": "Materi",
       "tabQuizzes": "Kuis & ujian",
       "present": "Hadir",
-      "absent": "Tidak hadir",
+      "absent": "Tanpa Keterangan",
       "attendanceSaved": "Kehadiran disimpan untuk {count, plural, one {# siswa.} other {# siswa.}}",
       "failedToSaveAttendance": "Gagal menyimpan kehadiran.",
       "courseAttached": "{course} ditautkan ke kelas ini.",
@@ -616,7 +618,16 @@
       "attachToClass": "Tautkan ke kelas",
       "attachQuizHint": "Tautkan salah satunya ke {date}.",
       "deleteActivityWarning": "Aktivitas pada {date} akan dihapus. Kehadiran dan materi tidak ikut terhapus.",
-      "deleteActivity": "Hapus aktivitas"
+      "deleteActivity": "Hapus aktivitas",
+      "sick": "Sakit",
+      "excused": "Izin",
+      "markedSick": "ditandai sakit",
+      "markedExcused": "ditandai izin",
+      "teachersOnlyToday": "Guru hanya bisa absen untuk hari ini. Untuk hari lain, hubungi admin sekolah agar admin yang mengabsen siswa sesuai keterangan Anda.",
+      "activityNoteTitle": "Keterangan aktivitas kelas hari ini",
+      "activityNotePlaceholder": "Contoh: Hari ini belajar pecahan, tanya jawab, lalu latihan di papan…",
+      "activityNoteHint": "Keterangan ini tersimpan bersama absensi hari ini.",
+      "neverSignedIn": "Belum pernah masuk"
     },
     "teacherClassesPage": {
       "active": "Aktif",

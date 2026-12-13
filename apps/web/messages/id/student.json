@@ -238,7 +238,9 @@
       "notStarted": "Belum dimulai",
       "overdue": "Lewat tenggat",
       "present": "Hadir",
-      "submitted": "Dikirim"
+      "submitted": "Dikirim",
+      "sick": "Sakit",
+      "excused": "Izin"
     },
     "subtitle": "Selamat datang di {school} — kelas, tenggat waktu, dan kabar sekolah Anda ada di satu tempat.",
     "typeAssignment": "Tugas",
@@ -432,8 +434,10 @@
     "recordedDays": "{count} hari tercatat",
     "present": "Hadir",
     "late": "Terlambat",
-    "absent": "Tidak hadir",
-    "daysCaption": "hari"
+    "absent": "Tanpa Keterangan",
+    "daysCaption": "hari",
+    "sick": "Sakit",
+    "excused": "Izin"
   },
   "statuses": {
     "notStarted": "Belum dimulai"

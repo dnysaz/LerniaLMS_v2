@@ -2,6 +2,12 @@ import { Injectable } from "@nestjs/common";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { sortNaturallyBy } from "../../common/utils/natural-sort.js";
+
+// Search shows only a few hits, so order every match naturally
+// ("Demo 2" before "Demo 10"), then cut it down.
+const SEARCH_LIMIT = 6;
+const SEARCH_WIDE_LIMIT = 8;
 
 export type SearchResultItem = {
   id: string;
@@ -96,12 +102,10 @@ export class SearchService {
       userWhere.schoolId = schoolId;
     }
 
-    const users = await this.prisma.user.findMany({
+    const users = sortNaturallyBy(await this.prisma.user.findMany({
       where: userWhere,
       select: { id: true, name: true, email: true, role: true },
-      orderBy: { name: "asc" },
-      take: 6,
-    });
+    }), (u) => u.name).slice(0, SEARCH_LIMIT);
     result.users = users.map((u) => ({
       id: u.id,
       title: u.name,
@@ -114,14 +118,12 @@ export class SearchService {
     }));
 
     if (isSuper) {
-      const schools = await this.prisma.school.findMany({
+      const schools = sortNaturallyBy(await this.prisma.school.findMany({
         where: {
           OR: [{ name: contains(query) }, { slug: contains(query) }],
         },
         select: { id: true, name: true, slug: true },
-        orderBy: { name: "asc" },
-        take: 6,
-      });
+      }), (s) => s.name).slice(0, SEARCH_LIMIT);
       result.schools = schools.map((s) => ({
         id: s.id,
         title: s.name,
@@ -129,14 +131,12 @@ export class SearchService {
         link: "/sys-admin/schools",
       }));
 
-      const plans = await this.prisma.plan.findMany({
+      const plans = sortNaturallyBy(await this.prisma.plan.findMany({
         where: {
           OR: [{ name: contains(query) }],
         },
         select: { id: true, name: true, pricePerStudent: true },
-        orderBy: { name: "asc" },
-        take: 6,
-      });
+      }), (p) => p.name).slice(0, SEARCH_LIMIT);
       result.plans = plans.map((p) => ({
       id: p.id,
         title: p.name,
@@ -146,15 +146,13 @@ export class SearchService {
     }
 
     if (!isSuper && schoolId) {
-      const classes = await this.prisma.class.findMany({
+      const classes = sortNaturallyBy(await this.prisma.class.findMany({
         where: {
           schoolId,
           name: contains(query),
         },
         select: { id: true, name: true },
-        orderBy: { name: "asc" },
-        take: 6,
-      });
+      }), (c) => c.name).slice(0, SEARCH_LIMIT);
       result.classes = classes.map((c) => ({
         id: c.id,
         title: c.name,
@@ -162,7 +160,7 @@ export class SearchService {
         link: actor.role === "TEACHER" ? "/teacher/courses" : "/app/classes",
       }));
 
-      const courses = await this.prisma.course.findMany({
+      const courses = sortNaturallyBy(await this.prisma.course.findMany({
         where: {
           schoolId,
           ...(actor.role === "STUDENT"
@@ -199,9 +197,7 @@ export class SearchService {
               }),
         },
         select: { id: true, title: true, teacher: { select: { name: true } }, class: { select: { name: true } } },
-        orderBy: { title: "asc" },
-        take: 8,
-      });
+      }), (c) => c.title).slice(0, SEARCH_WIDE_LIMIT);
       result.courses = courses.map((c) => ({
         id: c.id,
         title: c.title,
@@ -209,7 +205,7 @@ export class SearchService {
         link: base === "/app" ? "/app/syllabus" : base === "/teacher" ? "/teacher/courses" : "/student/courses",
       }));
 
-      const lessons = await this.prisma.lesson.findMany({
+      const lessons = sortNaturallyBy(await this.prisma.lesson.findMany({
         where: {
           OR: [
             { title: contains(query) },
@@ -230,9 +226,7 @@ export class SearchService {
                 },
         },
         select: { id: true, title: true, type: true, course: { select: { title: true } } },
-        orderBy: { title: "asc" },
-        take: 8,
-      });
+      }), (l) => l.title).slice(0, SEARCH_WIDE_LIMIT);
       result.lessons = lessons.map((l) => ({
         id: l.id,
         title: l.title,
@@ -240,7 +234,7 @@ export class SearchService {
         link: base === "/app" ? "/app/syllabus" : base === "/teacher" ? "/teacher/courses" : "/student/courses",
       }));
 
-      const quizzes = await this.prisma.quiz.findMany({
+      const quizzes = sortNaturallyBy(await this.prisma.quiz.findMany({
         where: {
           OR: [
             { title: contains(query) },
@@ -265,9 +259,7 @@ export class SearchService {
               }),
         },
         select: { id: true, title: true, course: { select: { title: true } } },
-        orderBy: { title: "asc" },
-        take: 8,
-      });
+      }), (qz) => qz.title).slice(0, SEARCH_WIDE_LIMIT);
       result.quizzes = quizzes.map((qz) => ({
         id: qz.id,
         title: qz.title,
@@ -275,7 +267,7 @@ export class SearchService {
         link: base === "/app" ? "/app/quizzes" : base === "/teacher" ? "/teacher/courses" : "/student/quizzes",
       }));
 
-      const assignments = await this.prisma.assignment.findMany({
+      const assignments = sortNaturallyBy(await this.prisma.assignment.findMany({
         where: {
           OR: [
             { title: contains(query) },
@@ -300,9 +292,7 @@ export class SearchService {
               }),
         },
         select: { id: true, title: true, course: { select: { title: true } } },
-        orderBy: { title: "asc" },
-        take: 8,
-      });
+      }), (a) => a.title).slice(0, SEARCH_WIDE_LIMIT);
       result.assignments = assignments.map((a) => ({
         id: a.id,
         title: a.title,

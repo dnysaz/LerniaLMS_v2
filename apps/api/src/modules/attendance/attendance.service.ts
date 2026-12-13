@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { sortNaturallyBy } from "../../common/utils/natural-sort.js";
 import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { BulkAttendanceDto } from "./dto/bulk-attendance.dto.js";
@@ -25,6 +26,18 @@ export type AttendanceSummary = {
   date: Date;
   status: string;
 };
+
+const TEACHER_ONLY_TODAY_MESSAGE =
+  "Teachers can only take attendance for today. Please contact your school admin to record attendance for another day.";
+
+function attendanceDateKey(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return date.toISOString().slice(0, 10);
+}
+
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 @Injectable()
 export class AttendanceService {
@@ -117,6 +130,9 @@ export class AttendanceService {
     }
 
     if (actor.role === "TEACHER") {
+      if (attendanceDateKey(dto.date) !== todayKey()) {
+        throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
+      }
       const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(classroom.id)) {
         throw new ForbiddenException(
@@ -188,6 +204,9 @@ export class AttendanceService {
       throw new ForbiddenException("Access denied");
     }
     if (actor.role === "TEACHER") {
+      if (attendanceDateKey(dto.date) !== todayKey()) {
+        throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
+      }
       const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(classroom.id)) {
         throw new ForbiddenException(
@@ -210,31 +229,56 @@ export class AttendanceService {
     }
 
     const date = new Date(dto.date);
-    await this.prisma.$transaction(
-      dto.records.map((record) =>
-        this.prisma.attendance.upsert({
-          where: {
-            classId_studentId_date: {
+    const activityNote = dto.activityNote?.trim() || null;
+    await this.prisma.$transaction(async (tx) => {
+      await Promise.all(
+        dto.records.map((record) =>
+          tx.attendance.upsert({
+            where: {
+              classId_studentId_date: {
+                classId: classroom.id,
+                studentId: record.studentId,
+                date,
+              },
+            },
+            update: {
+              status: record.status,
+              classId: classroom.id,
+              schoolId,
+            },
+            create: {
+              schoolId,
               classId: classroom.id,
               studentId: record.studentId,
               date,
+              status: record.status,
             },
-          },
-          update: {
-            status: record.status,
-            classId: classroom.id,
-            schoolId,
-          },
-          create: {
-            schoolId,
-            classId: classroom.id,
-            studentId: record.studentId,
-            date,
-            status: record.status,
-          },
-        }),
-      ),
-    );
+          }),
+        ),
+      );
+      if (activityNote !== null) {
+        const existingSession = await tx.classSession.findUnique({
+          where: { classId_date: { classId: classroom.id, date } },
+          select: { id: true },
+        });
+        if (existingSession) {
+          await tx.classSession.update({
+            where: { id: existingSession.id },
+            data: { notes: activityNote, createdById: actor.id },
+          });
+        } else {
+          await tx.classSession.create({
+            data: {
+              classId: classroom.id,
+              date,
+              topic: "Class activity",
+              notes: activityNote,
+              createdById: actor.id,
+            },
+          });
+        }
+      }
+    });
 
     await this.notifications.notifyAdmins(schoolId, {
       actorId: actor.id,
@@ -244,11 +288,11 @@ export class AttendanceService {
       link: "/app/attendance",
     });
 
-    const saved = await this.prisma.attendance.findMany({
+    const savedRows = await this.prisma.attendance.findMany({
       where: { classId: classroom.id, date },
       include: { student: { select: { name: true } } },
-      orderBy: { student: { name: "asc" } },
     });
+    const saved = sortNaturallyBy(savedRows, (record) => record.student?.name);
 
     if (actor.role === "ADMIN") {
       await this.audit.record({ actorId: actor.id, schoolId, action: "UPDATE", entity: "attendance_bulk", entityId: classroom.id, after: { classId: classroom.id, className: classroom.name, date: dto.date, count: saved.length }, metadata: { source: "attendance.bulk" } });
@@ -284,6 +328,9 @@ export class AttendanceService {
       throw new ForbiddenException("Access denied");
     }
     if (actor.role === "TEACHER") {
+      if (attendanceDateKey(existing.date) !== todayKey()) {
+        throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
+      }
       const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(existing.classId)) {
         throw new ForbiddenException(
@@ -333,6 +380,9 @@ export class AttendanceService {
       throw new ForbiddenException("Access denied");
     }
     if (actor.role === "TEACHER") {
+      if (attendanceDateKey(existing.date) !== todayKey()) {
+        throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
+      }
       const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(existing.classId)) {
         throw new ForbiddenException(

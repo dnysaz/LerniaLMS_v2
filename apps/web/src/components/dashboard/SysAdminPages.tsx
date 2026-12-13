@@ -2298,7 +2298,7 @@ export function SysAdminActivityPage() {
         setSchools(
           (result.items ?? [])
             .map((item: any) => ({ id: String(item.id), name: String(item.name) }))
-            .sort((a, b) => a.name.localeCompare(b.name)),
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })),
         );
       })
       .catch(() => undefined);

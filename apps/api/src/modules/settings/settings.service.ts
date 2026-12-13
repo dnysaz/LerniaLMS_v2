@@ -7,6 +7,7 @@ import {
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { AuditService } from "../audit/audit.service.js";
+import { sortNaturallyBy } from "../../common/utils/natural-sort.js";
 import type { UpsertSettingDto } from "./dto/upsert-setting.dto.js";
 import { PlatformConfigService } from "./platform-config.service.js";
 
@@ -123,7 +124,10 @@ export class SettingsService {
       throw new ForbiddenException("Only superadmin can manage platform settings");
     }
 
-    return this.prisma.platformSetting.findMany({ orderBy: { key: "asc" } });
+    return sortNaturallyBy(
+      await this.prisma.platformSetting.findMany(),
+      (setting) => setting.key,
+    );
   }
 
   /** Platform settings that may be read without authentication. */
@@ -139,10 +143,9 @@ export class SettingsService {
       "noticeBannerTextId",
     ];
 
-    return this.prisma.platformSetting.findMany({
+    return sortNaturallyBy(await this.prisma.platformSetting.findMany({
       where: { key: { in: keys } },
-      orderBy: { key: "asc" },
-    });
+    }), (setting) => setting.key);
   }
 
   async upsertPlatform(actor: AuthenticatedUser, dto: UpsertSettingDto) {

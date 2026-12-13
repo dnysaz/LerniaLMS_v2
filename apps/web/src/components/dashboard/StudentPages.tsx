@@ -153,11 +153,15 @@ function percentLabel(value: number | null): string {
 
 function attendanceTone(status: string) {
   if (status === "PRESENT") return "green" as const;
-  if (status === "LATE") return "sun" as const;
+  if (status === "SICK") return "sun" as const;
+  if (status === "EXCUSED") return "violet" as const;
   return "red" as const;
 }
 
 function attendanceLabel(status: string) {
+  if (status === "SICK") return "Sick";
+  if (status === "EXCUSED") return "Excused";
+  if (status === "ABSENT") return "Absent (unexcused)";
   return status.charAt(0) + status.slice(1).toLowerCase();
 }
 
@@ -1130,7 +1134,10 @@ export function StudentSchedulePage() {
   const present = (attendance ?? []).filter(
     (entry) => entry.status === "PRESENT",
   ).length;
-  const late = (attendance ?? []).filter((entry) => entry.status === "LATE").length;
+  const sick = (attendance ?? []).filter((entry) => entry.status === "SICK").length;
+  const excused = (attendance ?? []).filter(
+    (entry) => entry.status === "EXCUSED",
+  ).length;
   const absent = (attendance ?? []).filter(
     (entry) => entry.status === "ABSENT",
   ).length;
@@ -1164,7 +1171,7 @@ export function StudentSchedulePage() {
         >{t("downloadAttendance")}</ActionButton>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           stat={{
             label: t("attendanceRate"),
@@ -1185,11 +1192,20 @@ export function StudentSchedulePage() {
         />
         <StatCard
           stat={{
-            label: t("late"),
-            value: String(late),
+            label: t("sick"),
+            value: String(sick),
             caption: t("daysCaption"),
             icon: "clock",
             tone: "sun",
+          }}
+        />
+        <StatCard
+          stat={{
+            label: t("excused"),
+            value: String(excused),
+            caption: t("daysCaption"),
+            icon: "file",
+            tone: "violet",
           }}
         />
         <StatCard

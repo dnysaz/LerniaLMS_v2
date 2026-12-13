@@ -143,7 +143,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
           />
           <FormSelect
             label={t("status")}
-            options={["PRESENT", "LATE", "ABSENT", "EXCUSED"].map((v) => ({ label: v, value: v }))}
+            options={["PRESENT", "SICK", "EXCUSED", "ABSENT"].map((v) => ({ label: v, value: v }))}
             value={status}
             onChange={(e: any) => setStatus(e.target.value)}
           />
@@ -217,7 +217,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
                 <td className="px-5 py-3 font-semibold">{studentNameById.get(r.studentId) ?? r.studentId}</td>
                 <td className="px-3 py-3 text-mute">{classNameById.get(r.classId) ?? r.classId}</td>
                 <td className="px-3 py-3">
-                  <Badge tone={r.status === "PRESENT" ? "green" : r.status === "LATE" ? "sun" : r.status === "ABSENT" ? "red" : "neutral"}>
+                  <Badge tone={r.status === "PRESENT" ? "green" : r.status === "SICK" ? "sun" : r.status === "EXCUSED" ? "violet" : r.status === "ABSENT" ? "red" : "neutral"}>
                     {r.status}
                   </Badge>
                 </td>
@@ -292,7 +292,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
             </p>
             <FormSelect
               label={t("status")}
-              options={["PRESENT", "LATE", "ABSENT", "EXCUSED"].map((value) => ({
+              options={["PRESENT", "SICK", "EXCUSED", "ABSENT"].map((value) => ({
                 label: value,
                 value,
               }))}

@@ -63,7 +63,7 @@
     "title": "Announcements"
   },
   "classWorkspace": {
-    "absent": "Absent",
+    "absent": "Absent (unexcused)",
     "activitySaved": "Activity saved",
     "attachToClass": "Attach to class",
     "attached": "Attached",
@@ -251,7 +251,8 @@
     "uploadMaterial": "Upload material",
     "uploadMaterialHint": "PDF, video, links",
     "viewSchedule": "View schedule",
-    "welcome": "Welcome back, {name}"
+    "welcome": "Welcome back, {name}",
+    "sick": "Sick"
   },
   "dashboardHome": {
     "absent": "Absent",
@@ -298,7 +299,8 @@
     "teacherFallback": "teacher",
     "viewSchedule": "View schedule",
     "viewScheduleArrow": "View schedule →",
-    "welcomeBack": "Welcome back, {name}"
+    "welcomeBack": "Welcome back, {name}",
+    "sick": "Sick"
   },
   "grading": {
     "assignment": "Assignment",
@@ -594,7 +596,7 @@
       "tabCourses": "Courses",
       "tabQuizzes": "Quizzes & exams",
       "present": "Present",
-      "absent": "Absent",
+      "absent": "Absent (unexcused)",
       "attendanceSaved": "Attendance saved for {count, plural, one {# student.} other {# students.}}",
       "failedToSaveAttendance": "Failed to save attendance.",
       "courseAttached": "{course} attached to this class.",
@@ -616,7 +618,16 @@
       "attachToClass": "Attach to class",
       "attachQuizHint": "Attach one to {date}.",
       "deleteActivityWarning": "The activity saved for {date} will be removed. Attendance and course materials will not be deleted.",
-      "deleteActivity": "Delete activity"
+      "deleteActivity": "Delete activity",
+      "sick": "Sick",
+      "excused": "Excused",
+      "markedSick": "marked sick",
+      "markedExcused": "marked excused",
+      "teachersOnlyToday": "Teachers can only take attendance for today. For another day, contact your school admin so the admin can record attendance from your information.",
+      "activityNoteTitle": "Classroom activity note for today",
+      "activityNotePlaceholder": "Example: Today we learned fractions, did Q&A, then practiced on the board…",
+      "activityNoteHint": "This note is saved together with today's attendance.",
+      "neverSignedIn": "Never signed in"
     },
     "teacherClassesPage": {
       "active": "Active",

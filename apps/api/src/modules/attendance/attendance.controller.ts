@@ -50,7 +50,7 @@ export class AttendanceController {
   }
 
   @Post()
-  @Roles("TEACHER")
+  @Roles("TEACHER", "ADMIN", "SUPERADMIN")
   @ApiOperation({ summary: "Record attendance" })
   @ApiCreatedResponse({ description: "Attendance recorded" })
   create(@CurrentUser() actor: AuthenticatedUser, @Body() dto: CreateAttendanceDto) {

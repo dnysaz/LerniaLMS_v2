@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { compareNaturally } from "../../common/utils/natural-sort.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import type { SendTeacherRecapDto } from "./dto/send-teacher-recap.dto.js";
 import type { TeacherRecapQueryDto } from "./dto/teacher-recap-query.dto.js";
@@ -194,7 +195,7 @@ export class ReportsService {
           byAssignment.get(assignment.id) ?? [],
         ),
       ),
-    ].sort((a, b) => a.title.localeCompare(b.title));
+    ].sort((a, b) => compareNaturally(a.title, b.title));
 
     const weeks = this.buildWeeks(submissions);
     const graded = submissions.filter((submission) => submission.score !== null);

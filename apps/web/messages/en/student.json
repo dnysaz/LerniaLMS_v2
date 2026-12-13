@@ -238,7 +238,9 @@
       "notStarted": "Not started",
       "overdue": "Overdue",
       "present": "Present",
-      "submitted": "Submitted"
+      "submitted": "Submitted",
+      "sick": "Sick",
+      "excused": "Excused"
     },
     "subtitle": "Welcome to {school} — your classes, deadlines, and school updates in one place.",
     "typeAssignment": "Assignment",
@@ -432,8 +434,10 @@
     "recordedDays": "{count} recorded days",
     "present": "Present",
     "late": "Late",
-    "absent": "Absent",
-    "daysCaption": "days"
+    "absent": "Absent (unexcused)",
+    "daysCaption": "days",
+    "sick": "Sick",
+    "excused": "Excused"
   },
   "statuses": {
     "notStarted": "Not started"

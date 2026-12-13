@@ -283,15 +283,17 @@ export function StudentClassWorkspace({
                 tone={
                   day.myAttendance?.status === "PRESENT"
                     ? "green"
-                    : day.myAttendance?.status === "LATE"
+                    : day.myAttendance?.status === "SICK"
                       ? "sun"
-                      : day.myAttendance?.status === "ABSENT"
+                      : day.myAttendance?.status === "EXCUSED"
+                        ? "violet"
+                        : day.myAttendance?.status === "ABSENT"
                         ? "red"
                         : "neutral"
                 }
               >
                 {day.myAttendance
-                  ? `Today: ${day.myAttendance.status.toLowerCase()}`
+                  ? `Today: ${day.myAttendance.status === "SICK" ? "sick" : day.myAttendance.status === "EXCUSED" ? "excused" : day.myAttendance.status === "ABSENT" ? "absent (unexcused)" : day.myAttendance.status.toLowerCase()}`
                   : t("attendanceNotMarkedToday")}
               </Badge>
             </div>
@@ -378,7 +380,10 @@ export function StudentClassWorkspace({
                         {day.attendanceSummary.present} present
                       </Badge>
                       <Badge tone="sun">
-                        {day.attendanceSummary.late} late
+                        {day.attendanceSummary.sick} sick
+                      </Badge>
+                      <Badge tone="violet">
+                        {day.attendanceSummary.excused} excused
                       </Badge>
                       <Badge tone="red">
                         {day.attendanceSummary.absent} absent

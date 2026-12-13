@@ -44,7 +44,8 @@ enum QuizQuestionType {
 
 enum AttendanceStatus {
   PRESENT
-  LATE
+  SICK
+  EXCUSED
   ABSENT
 }
 

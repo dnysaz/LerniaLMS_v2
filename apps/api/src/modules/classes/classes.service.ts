@@ -14,10 +14,12 @@ import {
   formatIdPattern,
   nextIdSequence,
 } from "../../common/utils/id-pattern.js";
+import { compareNaturally, sortNaturallyBy } from "../../common/utils/natural-sort.js";
 import { AuditService } from "../audit/audit.service.js";
 import { IdCodeService } from "../id-codes/id-codes.service.js";
 import { signDocumentUrl } from "../../common/utils/file-url.js";
 import type { CreateClassDto } from "./dto/create-class.dto.js";
+
 import type { QueryClassesDto } from "./dto/query-classes.dto.js";
 import type { UpdateClassDto } from "./dto/update-class.dto.js";
 
@@ -109,7 +111,8 @@ export type ClassDay = {
   quizzes: ClassDayQuiz[];
   attendanceSummary: {
     present: number;
-    late: number;
+    sick: number;
+    excused: number;
     absent: number;
     unrecorded: number;
     total: number;
@@ -171,19 +174,25 @@ export class ClassesService {
 
     if (filters.length > 0) where.AND = filters;
 
-    const [classes, total] = await this.prisma.$transaction([
+    const [all, total] = await this.prisma.$transaction([
       this.prisma.class.findMany({
         where,
         include: CLASS_INCLUDE,
-        orderBy: [{ isActive: "desc" }, { name: "asc" }],
-        skip: query.skip,
-        take: query.limit,
       }),
       this.prisma.class.count({ where }),
     ]);
 
+    // Active classes first, then natural name order, so "7A" and "7B" come
+    // before "10A" (a plain text order puts "10A" before "7A"). Sort every
+    // matching row first, then take this page.
+    const ordered = [...all].sort((a, b) => {
+      if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+      return compareNaturally(a.name, b.name);
+    });
+    const page = ordered.slice(query.skip, query.skip + query.limit);
+
     return {
-      items: classes.map((c) => this.toSummary(c)),
+      items: page.map((c) => this.toSummary(c)),
       total,
       page: query.page,
       limit: query.limit,
@@ -385,14 +394,13 @@ export class ClassesService {
       courseWhere.classId = classroom.id;
     }
 
-    const courseRows = await this.prisma.course.findMany({
+    const courseRows = sortNaturallyBy(await this.prisma.course.findMany({
       where: courseWhere,
       include: {
         class: { select: { id: true, name: true } },
         _count: { select: { lessons: true } },
       },
-      orderBy: { title: "asc" },
-    });
+    }), (course) => course.title);
     const courseIds = courseRows.map((course) => course.id);
 
     const lessonWhere: Prisma.LessonWhereInput =
@@ -413,7 +421,7 @@ export class ClassesService {
             ...(actor.role === "STUDENT" ? { status: "PUBLISHED" as const } : {}),
           };
 
-    const studentRows = await this.prisma.user.findMany({
+    const studentRows = sortNaturallyBy(await this.prisma.user.findMany({
       where: { classId: classroom.id, role: "STUDENT" },
       select: {
         id: true,
@@ -423,8 +431,7 @@ export class ClassesService {
         status: true,
         lastLoginAt: true,
       },
-      orderBy: { name: "asc" },
-    });
+    }), (student) => student.name);
 
     const [attendance, session, recent, lessonRows, quizRows] =
       await Promise.all([
@@ -492,7 +499,8 @@ export class ClassesService {
     }));
 
     const present = attendance.filter((a) => a.status === "PRESENT").length;
-    const late = attendance.filter((a) => a.status === "LATE").length;
+    const sick = attendance.filter((a) => a.status === "SICK").length;
+    const excused = attendance.filter((a) => a.status === "EXCUSED").length;
     const absent = attendance.filter((a) => a.status === "ABSENT").length;
     const total = classroom._count.students;
 
@@ -553,9 +561,10 @@ export class ClassesService {
       })),
       attendanceSummary: {
         present,
-        late,
+        sick,
+        excused,
         absent,
-        unrecorded: Math.max(0, total - present - late - absent),
+        unrecorded: Math.max(0, total - present - sick - excused - absent),
         total,
       },
       myAttendance:

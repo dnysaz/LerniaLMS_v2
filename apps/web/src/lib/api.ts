@@ -461,7 +461,8 @@ export type ClassDay = {
   quizzes: ClassDayQuiz[];
   attendanceSummary: {
     present: number;
-    late: number;
+    sick: number;
+    excused: number;
     absent: number;
     unrecorded: number;
     total: number;
@@ -856,6 +857,7 @@ export const attendanceApi = {
       classId: string;
       date: string;
       records: Array<{ studentId: string; status: string }>;
+      activityNote?: string;
     },
   ) {
     return request<{ items: unknown[]; total: number }>("/attendance/bulk", {

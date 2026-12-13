@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { classesApi, type ClassDay } from "@/lib/api";
+import { attendanceApi, classesApi, type ClassDay } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { safeExternalUrl } from "@/lib/safe-url";
 
@@ -25,11 +25,20 @@ const WEEKDAYS = [
   "daySat",
   "daySun",
 ];
-const ATTENDANCE_LABEL: Record<string, string> = {
-  PRESENT: "Present",
-  LATE: "Late",
-  ABSENT: "Absent",
-};
+const ATTENDANCE_OPTIONS = [
+  { value: "PRESENT", labelKey: "present" },
+  { value: "SICK", labelKey: "sick" },
+  { value: "EXCUSED", labelKey: "excused" },
+  { value: "ABSENT", labelKey: "absent" },
+] as const;
+
+function attendanceLabel(status: string | null, t: (key: string) => string): string {
+  if (status === "PRESENT") return t("present");
+  if (status === "SICK") return t("sick");
+  if (status === "EXCUSED") return t("excused");
+  if (status === "ABSENT") return t("absent");
+  return t("notMarked");
+}
 
 function todayISO(): string {
   const now = new Date();
@@ -80,9 +89,10 @@ function prettyDate(value: string): string {
   });
 }
 
-function statusTone(status: string | null): "green" | "sun" | "red" | "neutral" {
+function statusTone(status: string | null): "green" | "sun" | "violet" | "red" | "neutral" {
   if (status === "PRESENT") return "green";
-  if (status === "LATE") return "sun";
+  if (status === "SICK") return "sun";
+  if (status === "EXCUSED") return "violet";
   if (status === "ABSENT") return "red";
   return "neutral";
 }
@@ -116,6 +126,10 @@ export function ClassDayView({
   const [data, setData] = useState<ClassDay | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [adminAttendance, setAdminAttendance] = useState<Record<string, string>>({});
+  const [adminActivityNote, setAdminActivityNote] = useState("");
+  const [savingAdminAttendance, setSavingAdminAttendance] = useState(false);
+  const [adminNotice, setAdminNotice] = useState<string | null>(null);
 
   const resolvedClassId = classId ?? user?.classId ?? "";
 
@@ -135,6 +149,15 @@ export function ClassDayView({
           return;
         }
         setData(result);
+        setAdminAttendance(
+          Object.fromEntries(
+            result.students.map((student) => [
+              student.id,
+              student.attendanceStatus ?? "",
+            ]),
+          ),
+        );
+        setAdminActivityNote(result.session?.notes ?? "");
       } catch (cause) {
         setError(
           cause instanceof Error ? cause.message : t("failedToLoadThisClass"),
@@ -159,6 +182,39 @@ export function ClassDayView({
   const changeDate = (value: string) => {
     if (!value) return;
     setDate(forwardScheduled(value, scheduleDays));
+  };
+
+  const saveAdminAttendance = async () => {
+    if (!token || !data || role !== "ADMIN") return;
+    const records = data.students.flatMap((student) => {
+      const status = adminAttendance[student.id];
+      return status ? [{ studentId: student.id, status }] : [];
+    });
+    if (records.length === 0 && !adminActivityNote.trim()) {
+      setAdminNotice(t("markAtLeastOneStudentBefore"));
+      return;
+    }
+    setSavingAdminAttendance(true);
+    setError(null);
+    setAdminNotice(null);
+    try {
+      if (records.length > 0) {
+        await attendanceApi.bulk(token, {
+          classId: resolvedClassId,
+          date,
+          records,
+          activityNote: adminActivityNote.trim() || undefined,
+        });
+      }
+      setAdminNotice(t("attendanceSavedAdmin"));
+      await load(date);
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : t("failedToSaveAttendance"),
+      );
+    } finally {
+      setSavingAdminAttendance(false);
+    }
   };
 
   const quizHref = (id: string) =>
@@ -267,7 +323,7 @@ export function ClassDayView({
             </p>
           </article>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard
               stat={{
                 label: t("present"),
@@ -281,11 +337,20 @@ export function ClassDayView({
             />
             <StatCard
               stat={{
-                label: t("late"),
-                value: String(data.attendanceSummary.late),
-                caption: t("arrivedLate"),
+                label: t("sick"),
+                value: String(data.attendanceSummary.sick),
+                caption: t("markedSick"),
                 icon: "calendar",
                 tone: "sun",
+              }}
+            />
+            <StatCard
+              stat={{
+                label: t("excused"),
+                value: String(data.attendanceSummary.excused),
+                caption: t("markedExcused"),
+                icon: "file",
+                tone: "violet",
               }}
             />
             <StatCard
@@ -316,8 +381,7 @@ export function ClassDayView({
               <div className="flex flex-wrap items-center gap-3">
                 <Badge tone={statusTone(data.myAttendance?.status ?? null)}>
                   {data.myAttendance
-                    ? (ATTENDANCE_LABEL[data.myAttendance.status] ??
-                      data.myAttendance.status)
+                    ? attendanceLabel(data.myAttendance.status, t)
                     : t("notMarkedYet")}
                 </Badge>
                 <span className="text-xs text-mute">
@@ -469,6 +533,7 @@ export function ClassDayView({
                       <th className="px-3 py-2 font-bold">{t("student")}</th>
                       <th className="px-3 py-2 font-bold">{t("lastSignIn")}</th>
                       <th className="px-3 py-2 font-bold">{t("attendance")}</th>
+                      <th className="px-3 py-2 text-right font-bold">{t("mark")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -488,19 +553,89 @@ export function ClassDayView({
                         </td>
                         <td className="px-3 py-2.5">
                           <Badge
-                            tone={statusTone(student.attendanceStatus)}
+                            tone={statusTone(adminAttendance[student.id] ?? student.attendanceStatus)}
                           >
-                            {student.attendanceStatus
-                              ? (ATTENDANCE_LABEL[student.attendanceStatus] ??
-                                student.attendanceStatus)
-                              : "Not marked"}
+                            {attendanceLabel(adminAttendance[student.id] ?? student.attendanceStatus, t)}
                           </Badge>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex justify-end gap-1">
+                            {ATTENDANCE_OPTIONS.map((option) => {
+                              const selected = adminAttendance[student.id] === option.value;
+                              return (
+                                <button
+                                  key={option.value}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  onClick={() =>
+                                    setAdminAttendance({
+                                      ...adminAttendance,
+                                      [student.id]: option.value,
+                                    })
+                                  }
+                                  className={cx(
+                                    "inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold",
+                                    selected
+                                      ? "border-transparent bg-brand text-white"
+                                      : "border-line hover:bg-alt",
+                                  )}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className={cx(
+                                      "flex h-3.5 w-3.5 items-center justify-center rounded-sm border text-[9px] leading-none",
+                                      selected
+                                        ? "border-white bg-white text-brand"
+                                        : "border-current bg-transparent text-transparent",
+                                    )}
+                                  >
+                                    ✓
+                                  </span>
+                                  {t(option.labelKey)}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </TableShell>
               )}
+
+              <div className="mt-5 border-t border-line pt-4">
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold">
+                    {t("activityNoteTitle")}
+                  </span>
+                  <textarea
+                    value={adminActivityNote}
+                    onChange={(event) => setAdminActivityNote(event.target.value)}
+                    rows={3}
+                    maxLength={1000}
+                    placeholder={t("activityNotePlaceholder")}
+                    className="w-full resize-y rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <p className="mt-1.5 text-[11px] text-mute">
+                  {t("activityNoteHint")}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void saveAdminAttendance()}
+                    disabled={savingAdminAttendance}
+                    className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"
+                  >
+                    {savingAdminAttendance ? t("saving") : t("saveAttendance")}
+                  </button>
+                  {adminNotice ? (
+                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      {adminNotice}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
             </SectionCard>
           ) : null}
         </>

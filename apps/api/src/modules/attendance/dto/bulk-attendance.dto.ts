@@ -1,11 +1,13 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
   ArrayMinSize,
   IsArray,
   IsDateString,
   IsEnum,
+  IsOptional,
   IsString,
+  MaxLength,
   ValidateNested,
 } from "class-validator";
 import { AttendanceStatus } from "@prisma/client";
@@ -35,4 +37,10 @@ export class BulkAttendanceDto {
   @ValidateNested({ each: true })
   @Type(() => BulkAttendanceRecordDto)
   records!: BulkAttendanceRecordDto[];
+
+  @ApiPropertyOptional({ description: "Short note about the classroom activity for this day." })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  activityNote?: string;
 }

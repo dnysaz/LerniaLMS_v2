@@ -114,10 +114,10 @@ export function TeacherDashboard() {
     : null;
 
   const present = attendance.filter((item) => item.status === "PRESENT").length;
-  const late = attendance.filter((item) => item.status === "LATE").length;
+  const sick = attendance.filter((item) => item.status === "SICK").length;
   const absent = attendance.filter((item) => item.status === "ABSENT").length;
   const excused = attendance.filter((item) => item.status === "EXCUSED").length;
-  const attendanceTotal = present + late + absent + excused;
+  const attendanceTotal = present + sick + absent + excused;
   const attendanceSegments: { label: string; value: number; tone: Tone }[] =
     attendanceTotal === 0
       ? []
@@ -128,8 +128,8 @@ export function TeacherDashboard() {
             tone: "green" as const,
           },
           {
-            label: t("dashboardHome.late"),
-            value: Math.round((late / attendanceTotal) * 100),
+            label: t("dashboardHome.sick"),
+            value: Math.round((sick / attendanceTotal) * 100),
             tone: "sun" as const,
           },
           {

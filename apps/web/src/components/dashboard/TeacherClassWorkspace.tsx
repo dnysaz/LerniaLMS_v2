@@ -44,9 +44,10 @@ const TABS: Array<{ id: Tab; labelKey: string }> = [
 ];
 
 const ATTENDANCE_OPTIONS = [
-  { value: "PRESENT", labelKey: "present", tone: "green" },
-  { value: "LATE", labelKey: "late", tone: "sun" },
-  { value: "ABSENT", labelKey: "absent", tone: "red" },
+  { value: "PRESENT", labelKey: "present" },
+  { value: "SICK", labelKey: "sick" },
+  { value: "EXCUSED", labelKey: "excused" },
+  { value: "ABSENT", labelKey: "absent" },
 ] as const;
 
 function todayISO(): string {
@@ -116,16 +117,18 @@ function attendanceLabel(
   t: (key: string) => string,
 ): string {
   if (status === "PRESENT") return t("present");
-  if (status === "LATE") return t("late");
+  if (status === "SICK") return t("sick");
+  if (status === "EXCUSED") return t("excused");
   if (status === "ABSENT") return t("absent");
   return t("notMarked");
 }
 
 function attendanceTone(
   status: string | null,
-): "green" | "sun" | "red" | "neutral" {
+): "green" | "sun" | "violet" | "red" | "neutral" {
   if (status === "PRESENT") return "green";
-  if (status === "LATE") return "sun";
+  if (status === "SICK") return "sun";
+  if (status === "EXCUSED") return "violet";
   if (status === "ABSENT") return "red";
   return "neutral";
 }
@@ -147,6 +150,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
     lessonIds: [],
   });
   const [attendance, setAttendance] = useState<Record<string, string>>({});
+  const [activityNote, setActivityNote] = useState("");
   const [savingSession, setSavingSession] = useState(false);
   const [deletingSession, setDeletingSession] = useState(false);
   const [confirmDeleteSession, setConfirmDeleteSession] = useState(false);
@@ -187,6 +191,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
             ]),
           ),
         );
+        setActivityNote(result.session?.notes ?? "");
       } catch (cause) {
         setError(
           cause instanceof Error ? cause.message : t("failedToLoadThisClass"),
@@ -276,6 +281,10 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
   const saveAttendance = async () => {
     if (!token || !data) return;
+    if (date !== todayISO()) {
+      setError(t("teachersOnlyToday"));
+      return;
+    }
     const records = data.students.flatMap((student) => {
       const status = attendance[student.id];
       return status ? [{ studentId: student.id, status }] : [];
@@ -288,7 +297,12 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
     setError(null);
     setNotice(null);
     try {
-      await attendanceApi.bulk(token, { classId, date, records });
+      await attendanceApi.bulk(token, {
+        classId,
+        date,
+        records,
+        activityNote: activityNote.trim() || undefined,
+      });
       setNotice(t("attendanceSaved", { count: records.length }));
       await load(date);
     } catch (cause) {
@@ -704,7 +718,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
           {tab === "attendance" ? (
             <div className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <StatCard
                   stat={{
                     label: t("present"),
@@ -718,11 +732,20 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 />
                 <StatCard
                   stat={{
-                    label: t("late"),
-                    value: String(data.attendanceSummary.late),
-                    caption: t("arrivedLate"),
+                    label: t("sick"),
+                    value: String(data.attendanceSummary.sick),
+                    caption: t("markedSick"),
                     icon: "calendar",
                     tone: "sun",
+                  }}
+                />
+                <StatCard
+                  stat={{
+                    label: t("excused"),
+                    value: String(data.attendanceSummary.excused),
+                    caption: t("markedExcused"),
+                    icon: "file",
+                    tone: "violet",
                   }}
                 />
                 <StatCard
@@ -745,6 +768,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 />
               </div>
 
+              {!isToday ? (
+                <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-700 dark:text-amber-300">
+                  {t("teachersOnlyToday")}
+                </div>
+              ) : null}
               <SectionCard
                 title={t("attendance")}
                 description={t("studentsJoinHint", { date: prettyDate(date) })}
@@ -753,12 +781,13 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   <button
                     type="button"
                     onClick={() => markAll("PRESENT")}
-                    className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
+                    disabled={!isToday}
+                    className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt disabled:opacity-50"
                   >{t("markAllPresent")}</button>
                   <button
                     type="button"
                     onClick={() => void saveAttendance()}
-                    disabled={savingAttendance}
+                    disabled={savingAttendance || !isToday}
                     className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"
                   >
                     {savingAttendance ? "Saving…" : "Save attendance"}
@@ -800,26 +829,43 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                           </td>
                           <td className="px-3 py-2.5">
                             <div className="flex justify-end gap-1">
-                              {ATTENDANCE_OPTIONS.map((option) => (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  onClick={() =>
-                                    setAttendance({
-                                      ...attendance,
-                                      [student.id]: option.value,
-                                    })
-                                  }
-                                  className={cx(
-                                    "rounded-lg border px-2 py-1 text-[11px] font-bold",
-                                    attendance[student.id] === option.value
-                                      ? "border-transparent bg-brand text-white"
-                                      : "border-line hover:bg-alt",
-                                  )}
-                                >
-                                  {t(option.labelKey)}
-                                </button>
-                              ))}
+                              {ATTENDANCE_OPTIONS.map((option) => {
+                                const selected =
+                                  attendance[student.id] === option.value;
+                                return (
+                                  <button
+                                    key={option.value}
+                                    type="button"
+                                    disabled={!isToday}
+                                    aria-pressed={selected}
+                                    onClick={() =>
+                                      setAttendance({
+                                        ...attendance,
+                                        [student.id]: option.value,
+                                      })
+                                    }
+                                    className={cx(
+                                      "inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold disabled:opacity-50",
+                                      selected
+                                        ? "border-transparent bg-brand text-white"
+                                        : "border-line hover:bg-alt",
+                                    )}
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className={cx(
+                                        "flex h-3.5 w-3.5 items-center justify-center rounded-sm border text-[9px] leading-none",
+                                        selected
+                                          ? "border-white bg-white text-brand"
+                                          : "border-current bg-transparent text-transparent",
+                                      )}
+                                    >
+                                      ✓
+                                    </span>
+                                    {t(option.labelKey)}
+                                  </button>
+                                );
+                              })}
                             </div>
                           </td>
                         </tr>
@@ -827,6 +873,26 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     </tbody>
                   </TableShell>
                 )}
+
+                <div className="mt-5 border-t border-line pt-4">
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-bold">
+                      {t("activityNoteTitle")}
+                    </span>
+                    <textarea
+                      value={activityNote}
+                      disabled={!isToday}
+                      onChange={(event) => setActivityNote(event.target.value)}
+                      rows={3}
+                      maxLength={1000}
+                      placeholder={t("activityNotePlaceholder")}
+                      className="w-full resize-y rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-brand disabled:opacity-60"
+                    />
+                  </label>
+                  <p className="mt-1.5 text-[11px] text-mute">
+                    {t("activityNoteHint")}
+                  </p>
+                </div>
               </SectionCard>
             </div>
           ) : null}

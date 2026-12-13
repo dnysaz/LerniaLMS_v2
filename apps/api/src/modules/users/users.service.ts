@@ -17,6 +17,7 @@ import {
   defaultAccountPassword,
   generateInitialPassword,
 } from "../../common/utils/password.js";
+import { compareNaturally, sortNaturallyBy } from "../../common/utils/natural-sort.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { toUserProfile, type UserWithSchool } from "../auth/auth.mapper.js";
 import { AuditService } from "../audit/audit.service.js";
@@ -36,6 +37,7 @@ const PENDING_CODE_PREFIX = "std-pending-";
 function isPendingStudentCode(code: string | null | undefined): boolean {
   return Boolean(code?.startsWith(PENDING_CODE_PREFIX));
 }
+
 const USER_INCLUDE = {
   school: true,
   class: { select: { id: true, name: true } },
@@ -64,15 +66,20 @@ export class UsersService {
       this.prisma.user.findMany({
         where,
         include: USER_INCLUDE,
-        orderBy: [{ role: "asc" }, { name: "asc" }],
-        skip: query.skip,
-        take: query.limit,
       }),
       this.prisma.user.count({ where }),
     ]);
 
+    // Sort every matching account first, then take this page. A plain text
+    // order puts "Demo 10" before "Demo 2".
+    const sorted = [...users].sort(
+      (a, b) =>
+        a.role.localeCompare(b.role) || compareNaturally(a.name, b.name),
+    );
+    const page = sorted.slice(query.skip, query.skip + query.limit);
+
     return {
-      items: users.map(toUserProfile),
+      items: page.map(toUserProfile),
       total,
       page: query.page,
       limit: query.limit,
