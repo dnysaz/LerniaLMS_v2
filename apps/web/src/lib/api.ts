@@ -623,7 +623,7 @@ export const uploadsApi = {
   uploadDocument(
     token: string | null,
     dataUrl: string,
-    folder: "curriculum" | "misc" = "curriculum",
+    folder: "syllabus" | "misc" = "syllabus",
   ) {
     return request<UploadedImage>("/storage/documents", {
       method: "POST",
@@ -635,7 +635,7 @@ export const uploadsApi = {
   async uploadFile(
     token: string | null,
     file: File,
-    folder: "curriculum" | "avatar" | "logo" | "cover" | "misc" = "misc",
+    folder: "syllabus" | "avatar" | "logo" | "cover" | "misc" = "misc",
   ): Promise<PresignedUpload> {
     const presigned = await request<PresignedUpload>("/storage/presign", {
       method: "POST",

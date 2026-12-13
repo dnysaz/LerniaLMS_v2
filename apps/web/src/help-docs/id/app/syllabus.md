@@ -1,4 +1,4 @@
-# Kurikulum
+# Silabus
 
 ## Untuk apa halaman ini
 

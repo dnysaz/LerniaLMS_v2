@@ -725,7 +725,7 @@
       },
       "education": {
         "title": "Mitra Pendidikan",
-        "description": "Berkolaborasi dalam penyampaian kurikulum, pelatihan guru, atau penerapan institusional. Ideal untuk konsultan pendidikan, yayasan, dan jaringan."
+        "description": "Berkolaborasi dalam penyampaian silabus, pelatihan guru, atau penerapan institusional. Ideal untuk konsultan pendidikan, yayasan, dan jaringan."
       },
       "strategic": {
         "title": "Mitra Strategis",
@@ -1375,7 +1375,7 @@
       "items": {
         "courses": {
           "title": "Manajemen Kursus",
-          "description": "Buat dan atur kursus dengan pelajaran, video, dokumen, dan konten multimedia. Susun kurikulum berdasarkan kelas dan jadwal."
+          "description": "Buat dan atur kursus dengan pelajaran, video, dokumen, dan konten multimedia. Susun silabus berdasarkan kelas dan jadwal."
         },
         "assessments": {
           "title": "Tugas & Kuis",

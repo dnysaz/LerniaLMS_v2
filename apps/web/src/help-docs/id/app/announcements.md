@@ -7,7 +7,7 @@ Halaman ini untuk mengirim pengumuman resmi sekolah ke guru dan siswa. Pengumuma
 ## Sebelum mulai
 
 - Tentukan penerima lebih dulu. Bila penerima satu kelas, pastikan kelas itu sudah ada di [Kelas](/app/classes).
-- Bila penerima satu mata pelajaran, pastikan kursusnya ada di [Kurikulum](/app/curriculum).
+- Bila penerima satu mata pelajaran, pastikan kursusnya ada di [Silabus](/app/syllabus).
 
 ## Langkah mengirim
 

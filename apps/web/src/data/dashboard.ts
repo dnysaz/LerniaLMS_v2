@@ -215,7 +215,7 @@ export const adminNav: DashboardNavSection[] = [
   {
     label: "academic",
     items: [
-      { label: "curriculum", icon: "book", href: "/app/curriculum" },
+      { label: "syllabus", icon: "book", href: "/app/syllabus" },
       { label: "quizzes", icon: "quiz", href: "/app/quizzes" },
       { label: "attendanceMonitoring", icon: "calendar", href: "/app/attendance" },
     ],

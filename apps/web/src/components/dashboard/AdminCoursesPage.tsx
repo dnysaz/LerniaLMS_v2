@@ -42,7 +42,7 @@ const ADMIN_ROLE = "ADMIN" as const;
 
 /** Matches the documented upload rule: bigger files belong on Google Drive. */
 const MAX_PDF_BYTES = 2 * 1024 * 1024;
-const MAX_CURRICULUM_BYTES = 5 * 1024 * 1024;
+const MAX_SYLLABUS_BYTES = 5 * 1024 * 1024;
 
 type CoursePageRole = "ADMIN" | "TEACHER";
 
@@ -59,8 +59,8 @@ type AdminCourse = {
   title: string;
   description: string | null;
   imageUrl: string | null;
-  curriculumUrl: string | null;
-  curriculumName: string | null;
+  syllabusUrl: string | null;
+  syllabusName: string | null;
   classId: string | null;
   className: string | null;
   teacherId: string | null;
@@ -117,25 +117,25 @@ export function AdminCoursesPage({
   const router = useRouter();
   const isAdmin = role === "ADMIN";
   const isFormPage = mode !== "list" && (isAdmin || role === "TEACHER");
-  const coursesHref = isAdmin ? "/app/curriculum" : "/teacher/courses";
+  const coursesHref = isAdmin ? "/app/syllabus" : "/teacher/courses";
   const pageTitle =
     mode === "create"
       ? isAdmin
-        ? t("addCurriculum")
+        ? t("addSyllabus")
         : t("addCourse")
       : mode === "edit"
         ? isAdmin
-          ? t("editCurriculum")
+          ? t("editSyllabus")
           : t("editCourse")
         : title;
   const pageSubtitle =
     mode === "create"
       ? isAdmin
-        ? t("setTheCurriculumOutlineUploadThe")
+        ? t("setTheSyllabusOutlineUploadThe")
         : t("setUpTheCourseShellThen")
       : mode === "edit"
         ? isAdmin
-          ? t("updateTheCurriculumOutlinePdfAnd")
+          ? t("updateTheSyllabusOutlinePdfAnd")
           : t("updateTheCourseShellAndThe")
         : subtitle;
   const [courses, setCourses] = useState<AdminCourse[] | null>(null);
@@ -147,10 +147,10 @@ export function AdminCoursesPage({
   const [form, setForm] = useState(EMPTY_FORM);
   const [coverImage, setCoverImage] = useState<string | null>(null);
   const [coverInfo, setCoverInfo] = useState("");
-  const [curriculumUrl, setCurriculumUrl] = useState<string | null>(null);
-  const [curriculumName, setCurriculumName] = useState("");
-  const [curriculumInfo, setCurriculumInfo] = useState("");
-  const [uploadingCurriculum, setUploadingCurriculum] = useState(false);
+  const [syllabusUrl, setSyllabusUrl] = useState<string | null>(null);
+  const [syllabusName, setSyllabusName] = useState("");
+  const [syllabusInfo, setSyllabusInfo] = useState("");
+  const [uploadingSyllabus, setUploadingSyllabus] = useState(false);
   const [materials, setMaterials] = useState<DraftMaterial[]>([]);
   const [materialType, setMaterialType] = useState<MaterialType>("CANVA");
   const [materialTitle, setMaterialTitle] = useState("");
@@ -165,7 +165,7 @@ export function AdminCoursesPage({
   const [deleting, setDeleting] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
-  const curriculumInputRef = useRef<HTMLInputElement>(null);
+  const syllabusInputRef = useRef<HTMLInputElement>(null);
   const draftId = useRef(0);
 
   async function refreshCourses() {
@@ -235,9 +235,9 @@ export function AdminCoursesPage({
     setForm(EMPTY_FORM);
     setCoverImage(null);
     setCoverInfo("");
-    setCurriculumUrl(null);
-    setCurriculumName("");
-    setCurriculumInfo("");
+    setSyllabusUrl(null);
+    setSyllabusName("");
+    setSyllabusInfo("");
     setMaterials([]);
     setMaterialType("CANVA");
     resetMaterialEditor();
@@ -267,14 +267,14 @@ export function AdminCoursesPage({
         teacherId: detail.teacherId ?? course.teacherId ?? "",
       });
       setCoverImage(detail.imageUrl ?? course.imageUrl ?? null);
-      setCurriculumUrl(
-        detail.curriculumUrl ?? course.curriculumUrl ?? null,
+      setSyllabusUrl(
+        detail.syllabusUrl ?? course.syllabusUrl ?? null,
       );
-      setCurriculumName(
-        detail.curriculumName ?? course.curriculumName ?? "",
+      setSyllabusName(
+        detail.syllabusName ?? course.syllabusName ?? "",
       );
-      setCurriculumInfo(
-        detail.curriculumName ?? course.curriculumName ?? "",
+      setSyllabusInfo(
+        detail.syllabusName ?? course.syllabusName ?? "",
       );
       setMaterials(
         Array.isArray(detail.materials)
@@ -312,31 +312,31 @@ export function AdminCoursesPage({
     }
   }
 
-  async function handleCurriculumFile(file: File | undefined) {
+  async function handleSyllabusFile(file: File | undefined) {
     if (!file || !token) return;
     const isPdf =
       file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
-      setError(t("curriculumDocumentMustBeAPdf"));
+      setError(t("syllabusDocumentMustBeAPdf"));
       return;
     }
-    if (file.size > MAX_CURRICULUM_BYTES) {
-      setError(t("curriculumPdfMustBe5Mb"));
+    if (file.size > MAX_SYLLABUS_BYTES) {
+      setError(t("syllabusPdfMustBe5Mb"));
       return;
     }
 
-    setUploadingCurriculum(true);
+    setUploadingSyllabus(true);
     setError(null);
     try {
-      const uploaded = await uploadsApi.uploadFile(token, file, "curriculum");
-      setCurriculumUrl(uploaded.url);
-      setCurriculumName(file.name);
-      setCurriculumInfo(`${file.name} · ${formatBytes(file.size)}`);
+      const uploaded = await uploadsApi.uploadFile(token, file, "syllabus");
+      setSyllabusUrl(uploaded.url);
+      setSyllabusName(file.name);
+      setSyllabusInfo(`${file.name} · ${formatBytes(file.size)}`);
     } catch (uploadError: any) {
-      setError(uploadError?.message ?? t("failedToUploadTheCurriculumPdf"));
+      setError(uploadError?.message ?? t("failedToUploadTheSyllabusPdf"));
     } finally {
-      setUploadingCurriculum(false);
-      if (curriculumInputRef.current) curriculumInputRef.current.value = "";
+      setUploadingSyllabus(false);
+      if (syllabusInputRef.current) syllabusInputRef.current.value = "";
     }
   }
 
@@ -361,7 +361,7 @@ export function AdminCoursesPage({
         return;
       }
 
-      const uploaded = await uploadsApi.uploadFile(token, file, "curriculum");
+      const uploaded = await uploadsApi.uploadFile(token, file, "syllabus");
 
       // Attach the uploaded PDF immediately so it cannot be lost when the
       // teacher saves the course without pressing "Add material" first.
@@ -422,7 +422,7 @@ export function AdminCoursesPage({
     if (form.title.trim().length < 2) {
       setError(
         isAdmin
-          ? t("curriculumTitleIsRequired")
+          ? t("syllabusTitleIsRequired")
           : t("courseTitleIsRequired"),
       );
       return;
@@ -439,8 +439,8 @@ export function AdminCoursesPage({
         classId: form.classId || null,
         teacherId: isAdmin ? (form.teacherId || null) : undefined,
         imageUrl: coverImage ?? null,
-        curriculumUrl: curriculumUrl ?? null,
-        curriculumName: curriculumName || null,
+        syllabusUrl: syllabusUrl ?? null,
+        syllabusName: syllabusName || null,
         materials: materials.map((material) => ({
           id: material.id,
           title: material.title,
@@ -451,12 +451,12 @@ export function AdminCoursesPage({
 
       if (editingCourseId) {
         await coursesApi.update(token, editingCourseId, payload);
-        setNotice(isAdmin ? t("curriculumUpdated") : t("courseUpdated"));
+        setNotice(isAdmin ? t("syllabusUpdated") : t("courseUpdated"));
       } else {
         await coursesApi.create(token, payload);
         setNotice(
           isAdmin
-            ? t("curriculumCreatedWithItsReferenceMaterials")
+            ? t("syllabusCreatedWithItsReferenceMaterials")
             : t("courseCreatedWithItsMaterials"),
         );
       }
@@ -482,14 +482,14 @@ export function AdminCoursesPage({
         isFormPage ? (
           <Link href={coursesHref} className="btn btn-o px-4 py-2.5 text-sm">
             <Icon name="chev" className="h-4 w-4 me-2 rotate-90" />
-            {isAdmin ? t("backToCurriculum") : t("backToMyCourses")}
+            {isAdmin ? t("backToSyllabus") : t("backToMyCourses")}
           </Link>
         ) : isAdmin ? (
           <Link
-            href="/app/curriculum/create"
+            href="/app/syllabus/create"
             className="btn btn-p px-4 py-2.5 text-sm"
           >
-            <Icon name="plus" className="h-4 w-4 me-2" />{t("addCurriculum")}</Link>
+            <Icon name="plus" className="h-4 w-4 me-2" />{t("addSyllabus")}</Link>
         ) : (
           <Link
             href="/teacher/courses/create"
@@ -506,15 +506,15 @@ export function AdminCoursesPage({
 
       <EmptyHint>
         {isAdmin
-          ? t("curriculumIsTheReferenceForTeachers")
-          : t("yourAdminSetsTheCurriculumOpen")}
+          ? t("syllabusIsTheReferenceForTeachers")
+          : t("yourAdminSetsTheSyllabusOpen")}
       </EmptyHint>
 
       <SectionCard
-        title={isAdmin ? "Curriculum outlines" : "All courses"}
+        title={isAdmin ? "Syllabus outlines" : "All courses"}
         description={
           isAdmin
-            ? t("curriculumCoverStatusAssignedClassAnd")
+            ? t("syllabusCoverStatusAssignedClassAnd")
             : t("courseCoverStatusAssignedClassAnd")
         }
         bodyClassName="p-0"
@@ -522,7 +522,7 @@ export function AdminCoursesPage({
         <Toolbar
           placeholder={
             isAdmin
-              ? t("searchCurriculumClassOrTeacher")
+              ? t("searchSyllabusClassOrTeacher")
               : t("searchCourseClassOrTeacher")
           }
           value={search}
@@ -532,7 +532,7 @@ export function AdminCoursesPage({
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
               <th className="px-5 py-3 font-bold">
-                {isAdmin ? "Curriculum" : t("course")}
+                {isAdmin ? "Syllabus" : t("course")}
               </th>
               <th className="px-3 py-3 font-bold">{t("class")}</th>
               <th className="px-3 py-3 font-bold">{t("teacher")}</th>
@@ -549,8 +549,8 @@ export function AdminCoursesPage({
                 <td colSpan={6} className="px-5 py-8 text-center text-mute">
                   {list.length === 0
                     ? isAdmin
-                      ? t("noCurriculumYetCreateTheFirst")
-                      : t("noCurriculumAssignedYetYourAdmin")
+                      ? t("noSyllabusYetCreateTheFirst")
+                      : t("noSyllabusAssignedYetYourAdmin")
                     : t("noCoursesMatchYourSearch")}
                 </td>
               </tr>
@@ -591,16 +591,16 @@ export function AdminCoursesPage({
                       {course.lessonCount === 1 ? "" : "s"}
                     </Badge>
                     {(() => {
-                      const href = safeExternalUrl(course.curriculumUrl);
+                      const href = safeExternalUrl(course.syllabusUrl);
                       return href ? (
                         <a
                           href={href}
                           target="_blank"
                           rel="noreferrer"
-                          title={course.curriculumName ?? t("curriculumPdf")}
+                          title={course.syllabusName ?? t("syllabusPdf")}
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"
                         >
-                          <Icon name="file" className="h-3.5 w-3.5" />{t("curriculumPdf")}</a>
+                          <Icon name="file" className="h-3.5 w-3.5" />{t("syllabusPdf")}</a>
                       ) : null;
                     })()}
                   </div>
@@ -614,7 +614,7 @@ export function AdminCoursesPage({
                   <RowActions
                     onEditClick={() => {
                       if (isAdmin) {
-                        router.push(`/app/curriculum/${course.id}/edit`);
+                        router.push(`/app/syllabus/${course.id}/edit`);
                         return;
                       }
                       void openEdit(course);
@@ -629,7 +629,7 @@ export function AdminCoursesPage({
         </TableShell>
         <Pager
           range={`${filtered.length} of ${list.length} ${
-            isAdmin ? "curriculum items" : "courses"
+            isAdmin ? "syllabus items" : "courses"
           }`}
         />
       </SectionCard>
@@ -642,14 +642,14 @@ export function AdminCoursesPage({
         title={
           isFormPage
             ? isAdmin
-              ? t("curriculumDetails")
+              ? t("syllabusDetails")
               : t("courseDetails")
             : editingCourseId
               ? isAdmin
-                ? t("editCurriculum")
+                ? t("editSyllabus")
                 : t("editCourseMaterials")
               : isAdmin
-                ? t("addCurriculum")
+                ? t("addSyllabus")
                 : t("addCourse")
         }
         description={
@@ -659,10 +659,10 @@ export function AdminCoursesPage({
               : t("setUpTheCourseShellThen")
             : editingCourseId
               ? isAdmin
-                ? t("updateTheCurriculumOutlineAndReference")
+                ? t("updateTheSyllabusOutlineAndReference")
                 : t("updateTheCourseAndYourTeaching")
               : isAdmin
-                ? t("setTheCurriculumOutlineThenAttach")
+                ? t("setTheSyllabusOutlineThenAttach")
                 : t("setUpTheCourseShellThen")
         }
         onClose={() => {
@@ -676,7 +676,7 @@ export function AdminCoursesPage({
         cancelLabel={
           isFormPage
             ? isAdmin
-              ? t("backToCurriculum")
+              ? t("backToSyllabus")
               : t("backToMyCourses")
             : t("cancel")
         }
@@ -684,10 +684,10 @@ export function AdminCoursesPage({
         submitLabel={
           editingCourseId
             ? isAdmin
-              ? t("saveCurriculum")
+              ? t("saveSyllabus")
               : t("saveCourse")
             : isAdmin
-              ? t("createCurriculum")
+              ? t("createSyllabus")
               : t("createCourse")
         }
         submitting={submitting}
@@ -698,7 +698,7 @@ export function AdminCoursesPage({
             {coverImage ? (
               <img
                 src={coverImage}
-                alt={isAdmin ? t("curriculumCoverPreview") : t("courseCoverPreview")}
+                alt={isAdmin ? t("syllabusCoverPreview") : t("courseCoverPreview")}
                 className="h-16 w-24 rounded-xl object-cover"
               />
             ) : (
@@ -716,7 +716,7 @@ export function AdminCoursesPage({
                 {compressing
                   ? t("compressing")
                   : isAdmin
-                    ? t("uploadCurriculumCover")
+                    ? t("uploadSyllabusCover")
                     : "Upload cover"}
               </button>
               {coverImage ? (
@@ -745,24 +745,24 @@ export function AdminCoursesPage({
           <section className="rounded-2xl border border-line bg-alt/30 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold">{t("curriculumDocumentPdf")}</h3>
+                <h3 className="text-sm font-bold">{t("syllabusDocumentPdf")}</h3>
                 <p className="mt-0.5 text-xs text-mute">
-                  {t("uploadCurriculumDocument")}
+                  {t("uploadSyllabusDocument")}
                 </p>
               </div>
-              <Badge tone={curriculumUrl ? "green" : "neutral"}>
-                {curriculumUrl ? "PDF attached" : "No file"}
+              <Badge tone={syllabusUrl ? "green" : "neutral"}>
+                {syllabusUrl ? "PDF attached" : "No file"}
               </Badge>
             </div>
 
-            {curriculumUrl ? (
+            {syllabusUrl ? (
               <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
                   <Icon name="file" className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   {(() => {
-                    const href = safeExternalUrl(curriculumUrl);
+                    const href = safeExternalUrl(syllabusUrl);
                     return href ? (
                       <a
                         href={href}
@@ -770,24 +770,24 @@ export function AdminCoursesPage({
                         rel="noreferrer"
                         className="truncate text-sm font-semibold hover:text-brand hover:underline"
                       >
-                        {curriculumName || t("curriculumFileName")}
+                        {syllabusName || t("syllabusFileName")}
                       </a>
                     ) : (
                       <span className="truncate text-sm font-semibold">
-                        {curriculumName || t("curriculumFileName")}
+                        {syllabusName || t("syllabusFileName")}
                       </span>
                     );
                   })()}
                   <p className="text-[11px] text-mute">
-                    {curriculumInfo || "PDF stored securely"}
+                    {syllabusInfo || "PDF stored securely"}
                   </p>
                 </div>
                 {isAdmin ? (
                   <button type="button"
                     onClick={() => {
-                      setCurriculumUrl(null);
-                      setCurriculumName("");
-                      setCurriculumInfo("");
+                      setSyllabusUrl(null);
+                      setSyllabusName("");
+                      setSyllabusInfo("");
                     }}
                     className="btn btn-o px-3 py-2 text-xs"
                   >{t("remove")}</button>
@@ -796,42 +796,42 @@ export function AdminCoursesPage({
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
                 {isAdmin
-                  ? t("noCurriculumDocumentAttachedYetUpload")
-                  : t("noCurriculumDocumentHasBeenAttached")}
+                  ? t("noSyllabusDocumentAttachedYetUpload")
+                  : t("noSyllabusDocumentHasBeenAttached")}
               </p>
             )}
 
             {isAdmin ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button type="button"
-                  onClick={() => curriculumInputRef.current?.click()}
-                  disabled={uploadingCurriculum}
+                  onClick={() => syllabusInputRef.current?.click()}
+                  disabled={uploadingSyllabus}
                   className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
                 >
                   <Icon name="upload" className="h-3.5 w-3.5" />
-                  {uploadingCurriculum
+                  {uploadingSyllabus
                     ? t("uploading")
-                    : curriculumUrl
+                    : syllabusUrl
                       ? t("replacePdf")
-                      : t("uploadCurriculumPdf")}
+                      : t("uploadSyllabusPdf")}
                 </button>
                 <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
               </div>
             ) : null}
             <input
-              ref={curriculumInputRef}
+              ref={syllabusInputRef}
               type="file"
               accept="application/pdf,.pdf"
               className="hidden"
               onChange={(event) =>
-                void handleCurriculumFile(event.target.files?.[0])
+                void handleSyllabusFile(event.target.files?.[0])
               }
             />
           </section>
 
           <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <FormField
-              label={isAdmin ? "Curriculum title" : "Course title"}
+              label={isAdmin ? "Syllabus title" : "Course title"}
               placeholder={
                 isAdmin
                   ? t("grade10Mathematics20262027")
@@ -846,7 +846,7 @@ export function AdminCoursesPage({
               label={t("status")}
               hint={
                 isAdmin
-                  ? t("publishedCurriculumIsVisibleToAssigned")
+                  ? t("publishedSyllabusIsVisibleToAssigned")
                   : t("publishedCoursesAreVisibleToLearners")
               }
               options={[
@@ -861,7 +861,7 @@ export function AdminCoursesPage({
           </div>
 
           <FormTextarea
-            label={isAdmin ? "Curriculum description" : t("description")}
+            label={isAdmin ? "Syllabus description" : t("description")}
             hint={
               isAdmin
                 ? t("explainTheScopeAndSequenceTeachers")
@@ -879,7 +879,7 @@ export function AdminCoursesPage({
               label={t("class")}
               hint={
                 isAdmin
-                  ? t("leaveEmptyWhenTheCurriculumApplies")
+                  ? t("leaveEmptyWhenTheSyllabusApplies")
                   : t("leaveEmptyWhenTheCourseIs")
               }
               options={[
@@ -897,7 +897,7 @@ export function AdminCoursesPage({
             {isAdmin ? (
               <FormSelect
                 label={t("teacher")}
-                hint={t("theTeacherUsesThisCurriculumAs")}
+                hint={t("theTeacherUsesThisSyllabusAs")}
                 options={[
                   { label: "Assign later", value: "" },
                   ...teachers.map((teacher) => ({
@@ -912,7 +912,7 @@ export function AdminCoursesPage({
               />
             ) : (
               <div className="rounded-xl border border-line bg-alt/40 px-4 py-3 text-sm text-mute">
-                <span className="font-bold text-ink">{t("curriculumOwnerAdmin")}</span>
+                <span className="font-bold text-ink">{t("syllabusOwnerAdmin")}</span>
                 <p className="mt-1 text-xs">{t("useThisOutlineAsYourReference")}</p>
               </div>
             )}
@@ -1169,19 +1169,19 @@ export function AdminCoursesPage({
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
-        title={`Delete ${deleteTarget?.title ?? (isAdmin ? "curriculum" : "course")}?`}
+        title={`Delete ${deleteTarget?.title ?? (isAdmin ? "syllabus" : "course")}?`}
         description={
           <>
             This removes{" "}
             <strong>
-              {deleteTarget?.title ?? (isAdmin ? "the curriculum" : "the course")}
+              {deleteTarget?.title ?? (isAdmin ? "the syllabus" : "the course")}
             </strong>{" "}
             together with its {deleteTarget?.lessonCount ?? 0}{" "}
             {isAdmin ? "reference material(s)" : "material(s)"}. This action
             cannot be undone.
           </>
         }
-        confirmLabel={isAdmin ? "Delete curriculum" : "Delete course"}
+        confirmLabel={isAdmin ? "Delete syllabus" : "Delete course"}
         loading={deleting}
         onClose={() => {
           if (!deleting) setDeleteTarget(null);
@@ -1193,13 +1193,13 @@ export function AdminCoursesPage({
           try {
             await coursesApi.remove(token, deleteTarget.id);
             await refreshCourses();
-            setNotice(isAdmin ? t("curriculumDeleted") : t("courseDeleted"));
+            setNotice(isAdmin ? t("syllabusDeleted") : t("courseDeleted"));
             setDeleteTarget(null);
           } catch (deleteError: any) {
             setError(
               deleteError?.message ??
                 (isAdmin
-                  ? t("failedToDeleteTheCurriculum")
+                  ? t("failedToDeleteTheSyllabus")
                   : t("failedToDeleteTheCourse")),
             );
           } finally {

@@ -69,6 +69,17 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/help/**": ["./src/help-docs/**/*"],
   },
+  // Old bookmarks and links to /app/curriculum still work after the page
+  // moved to /app/syllabus.
+  async redirects() {
+    return [
+      {
+        source: "/app/curriculum/:path*",
+        destination: "/app/syllabus/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

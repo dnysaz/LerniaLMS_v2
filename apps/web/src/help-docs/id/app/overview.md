@@ -14,7 +14,7 @@ Halaman ini adalah beranda admin sekolah. Satu layar ini menunjukkan keadaan sek
 1. Baca kartu ringkasan untuk angka utama hari ini: siswa, guru, kelas, dan kehadiran.
 2. Lihat kartu paket. Bila sisa kuota siswa atau guru hampir habis, siapkan peningkatan paket di halaman [Paket](/app/plans).
 3. Buka aktivitas terbaru untuk melihat perubahan terakhir. Untuk riwayat lengkap, buka [Log aktivitas](/app/activity-log).
-4. Pindah ke halaman kerja dari menu kiri: [Siswa](/app/students), [Guru](/app/teachers), [Kurikulum](/app/curriculum), atau [Pengumuman](/app/announcements).
+4. Pindah ke halaman kerja dari menu kiri: [Siswa](/app/students), [Guru](/app/teachers), [Silabus](/app/syllabus), atau [Pengumuman](/app/announcements).
 
 ## Urutan kerja yang disarankan untuk sekolah baru
 
@@ -23,7 +23,7 @@ Halaman ini adalah beranda admin sekolah. Satu layar ini menunjukkan keadaan sek
 3. Buat kelas di [Kelas](/app/classes).
 4. Tambah guru di [Guru](/app/teachers), lalu tetapkan wali kelas.
 5. Tambah siswa di [Siswa](/app/students), lalu pilih kelasnya.
-6. Susun materi di [Kurikulum](/app/curriculum).
+6. Susun materi di [Silabus](/app/syllabus).
 
 ## Kalau ada masalah
 

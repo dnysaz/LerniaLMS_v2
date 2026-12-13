@@ -4,7 +4,7 @@
  * Keys are URL prefixes. The longest matching prefix wins, so detail
  * pages reuse their parent article:
  *   /app/students/abc123 -> { area: "app", page: "students" }
- *   /app/curriculum/9/edit -> { area: "app", page: "curriculum" }
+ *   /app/syllabus/9/edit -> { area: "app", page: "syllabus" }
  * The article file is src/help-docs/{locale}/{area}/{page}.md.
  * See src/help-docs/helpDocs.md for the full per-area index.
  *
@@ -23,8 +23,8 @@ const ROUTES: Record<string, HelpDocRef> = {
   "/app/classes": { area: "app", page: "classes" },
   "/app/students": { area: "app", page: "students" },
   "/app/teachers": { area: "app", page: "teachers" },
-  "/app/curriculum": { area: "app", page: "curriculum" },
-  "/app/courses": { area: "app", page: "curriculum" },
+  "/app/syllabus": { area: "app", page: "syllabus" },
+  "/app/courses": { area: "app", page: "syllabus" },
   "/app/quizzes": { area: "app", page: "quizzes" },
   "/app/attendance": { area: "app", page: "attendance" },
   "/app/announcements": { area: "app", page: "announcements" },

@@ -8,8 +8,8 @@
 //   translated page title.
 // - The route map in @/lib/helpDocs sends every known route to one
 //   { area, page } pair. Detail pages reuse their parent page
-//   (e.g. /app/students/123 -> students, /app/curriculum/1/edit ->
-//   curriculum), so their help article is the parent article.
+//   (e.g. /app/students/123 -> students, /app/syllabus/1/edit ->
+//   syllabus), so their help article is the parent article.
 // - If the pathname is not in the map, the button is not rendered at all.
 // - If the route is mapped but no .md file exists yet for the active
 //   locale (en is tried next), the modal shows the "not written yet"

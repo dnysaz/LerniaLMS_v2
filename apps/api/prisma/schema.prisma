@@ -111,33 +111,33 @@ model School {
 }
 
 model User {
-  id              String     @id @default(uuid(7))
-  email           String
-  name            String
-  passwordHash    String?
-  avatarUrl       String?
-  role            Role
-  status          UserStatus @default(ACTIVE)
-  preferredLocale UiLocale   @default(id)
-  schoolId        String?
-  classId         String?
-  studentCode     String?    @unique
-  teacherCode     String?    @unique
-  emailVerifiedAt DateTime?
-  lastLoginAt     DateTime?
-  phone           String?
-  bio             String?
-  address         String?
-  parentName      String?
-  previousSchool  String?
-  entryYear       Int?
-  mustChangePassword Boolean @default(false)
-  failedLoginAttempts Int    @default(0)
-  lockedUntil     DateTime?
-  lastFailedLogin DateTime?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  deletedAt       DateTime?
+  id                  String     @id @default(uuid(7))
+  email               String
+  name                String
+  passwordHash        String?
+  avatarUrl           String?
+  role                Role
+  status              UserStatus @default(ACTIVE)
+  preferredLocale     UiLocale   @default(id)
+  schoolId            String?
+  classId             String?
+  studentCode         String?    @unique
+  teacherCode         String?    @unique
+  emailVerifiedAt     DateTime?
+  lastLoginAt         DateTime?
+  phone               String?
+  bio                 String?
+  address             String?
+  parentName          String?
+  previousSchool      String?
+  entryYear           Int?
+  mustChangePassword  Boolean    @default(false)
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  lastFailedLogin     DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  deletedAt           DateTime?
 
   school            School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   class             Class?         @relation("ClassStudents", fields: [classId], references: [id], onDelete: SetNull)
@@ -238,19 +238,19 @@ model Class {
 }
 
 model Course {
-  id             String       @id @default(uuid(7))
-  title          String
-  description    String?
-  schoolId       String
-  teacherId      String?
-  classId        String?
-  status         CourseStatus @default(DRAFT)
-  imageUrl       String?
-  curriculumUrl  String?
-  curriculumName String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  deletedAt      DateTime?
+  id           String       @id @default(uuid(7))
+  title        String
+  description  String?
+  schoolId     String
+  teacherId    String?
+  classId      String?
+  status       CourseStatus @default(DRAFT)
+  imageUrl     String?
+  syllabusUrl  String?
+  syllabusName String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
 
   school       School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   teacher      User?          @relation("CourseTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
@@ -510,7 +510,7 @@ model Plan {
   discountPercentage Int      @default(0) // percentage
   features           String?
   recommended        Boolean  @default(false)
-  isPopular        Boolean  @default(false)
+  isPopular          Boolean  @default(false)
   showDiscount       Boolean  @default(false)
   isPublic           Boolean  @default(true)
   createdAt          DateTime @default(now())
@@ -541,27 +541,27 @@ model Subscription {
 }
 
 model CustomPricingRequest {
-  id            String              @id @default(uuid(7))
-  code          String              @unique
-  status        CustomPricingStatus @default(PENDING)
-  institution   String
-  contactName   String
-  contactEmail  String
-  phone         String?
-  students      Int
-  teachers      Int
-  cycle         String
-  needs         String?
-  proposedPrice Int? // Admin's proposed price per student
-  counterPrice  Int? // Sysadmin's counter price per student
-  finalPrice    Int? // Agreed price per student
+  id             String              @id @default(uuid(7))
+  code           String              @unique
+  status         CustomPricingStatus @default(PENDING)
+  institution    String
+  contactName    String
+  contactEmail   String
+  phone          String?
+  students       Int
+  teachers       Int
+  cycle          String
+  needs          String?
+  proposedPrice  Int? // Admin's proposed price per student
+  counterPrice   Int? // Sysadmin's counter price per student
+  finalPrice     Int? // Agreed price per student
   rejectedReason String? // Optional reason given by the sysadmin when rejected
-  planId        String?
-  schoolId      String?
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
-  approvedAt    DateTime?
-  redeemedAt    DateTime?
+  planId         String?
+  schoolId       String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  approvedAt     DateTime?
+  redeemedAt     DateTime?
 
   plan   Plan?   @relation(fields: [planId], references: [id], onDelete: SetNull)
   school School? @relation(fields: [schoolId], references: [id], onDelete: SetNull)

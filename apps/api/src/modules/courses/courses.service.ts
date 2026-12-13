@@ -36,8 +36,8 @@ export type CourseSummary = {
   title: string;
   description: string | null;
   imageUrl: string | null;
-  curriculumUrl: string | null;
-  curriculumName: string | null;
+  syllabusUrl: string | null;
+  syllabusName: string | null;
   schoolId: string;
   teacherId: string | null;
   teacherName: string | null;
@@ -171,8 +171,8 @@ export class CoursesService {
     await this.assertClassBelongsToSchool(dto.classId, actor.schoolId);
     const teacherId = await this.resolveTeacherId(actor, dto.teacherId, true);
     const materials = this.buildMaterials(dto.materials ?? []);
-    const curriculumUrl = stripDocumentUrlSignature(
-      normalizeHttpUrl(dto.curriculumUrl),
+    const syllabusUrl = stripDocumentUrlSignature(
+      normalizeHttpUrl(dto.syllabusUrl),
     );
 
     const created = await this.prisma.course.create({
@@ -180,8 +180,8 @@ export class CoursesService {
         title: dto.title.trim(),
         description: dto.description,
         imageUrl: dto.imageUrl ?? undefined,
-        curriculumUrl: curriculumUrl ?? undefined,
-        curriculumName: dto.curriculumName?.trim() || null,
+        syllabusUrl: syllabusUrl ?? undefined,
+        syllabusName: dto.syllabusName?.trim() || null,
         schoolId: actor.schoolId,
         teacherId,
         classId: dto.classId,
@@ -208,7 +208,7 @@ export class CoursesService {
         type: "course_created",
         title: "New course",
         body: `${actor.name} created the course "${created.title}".`,
-        link: "/app/curriculum",
+        link: "/app/syllabus",
       });
     }
 
@@ -229,8 +229,8 @@ export class CoursesService {
         teacherId: created.teacherId,
         classId: created.classId,
         imageUrl: created.imageUrl,
-        curriculumUrl: created.curriculumUrl,
-        curriculumName: created.curriculumName,
+        syllabusUrl: created.syllabusUrl,
+        syllabusName: created.syllabusName,
         updatedAt: created.updatedAt,
       },
       metadata: { title: created.title },
@@ -272,9 +272,9 @@ export class CoursesService {
 
     const materials =
       dto.materials !== undefined ? this.buildMaterials(dto.materials) : null;
-    const curriculumUrl =
-      dto.curriculumUrl !== undefined
-        ? stripDocumentUrlSignature(normalizeHttpUrl(dto.curriculumUrl))
+    const syllabusUrl =
+      dto.syllabusUrl !== undefined
+        ? stripDocumentUrlSignature(normalizeHttpUrl(dto.syllabusUrl))
         : undefined;
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -326,9 +326,9 @@ export class CoursesService {
           ...(dto.classId !== undefined ? { classId: dto.classId } : {}),
           ...(teacherId !== existing.teacherId ? { teacherId } : {}),
           ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
-          ...(dto.curriculumUrl !== undefined ? { curriculumUrl } : {}),
-          ...(dto.curriculumName !== undefined
-            ? { curriculumName: dto.curriculumName?.trim() || null }
+          ...(dto.syllabusUrl !== undefined ? { syllabusUrl } : {}),
+          ...(dto.syllabusName !== undefined
+            ? { syllabusName: dto.syllabusName?.trim() || null }
             : {}),
         },
         include: {
@@ -357,8 +357,8 @@ export class CoursesService {
         teacherId: existing.teacherId,
         classId: existing.classId,
         imageUrl: existing.imageUrl,
-        curriculumUrl: existing.curriculumUrl,
-        curriculumName: existing.curriculumName,
+        syllabusUrl: existing.syllabusUrl,
+        syllabusName: existing.syllabusName,
         updatedAt: existing.updatedAt,
       },
       after: {
@@ -368,8 +368,8 @@ export class CoursesService {
         teacherId: updated.teacherId,
         classId: updated.classId,
         imageUrl: updated.imageUrl,
-        curriculumUrl: updated.curriculumUrl,
-        curriculumName: updated.curriculumName,
+        syllabusUrl: updated.syllabusUrl,
+        syllabusName: updated.syllabusName,
         updatedAt: updated.updatedAt,
       },
       metadata: { materials: materials?.length },
@@ -407,8 +407,8 @@ export class CoursesService {
         teacherId: existing.teacherId,
         classId: existing.classId,
         imageUrl: existing.imageUrl,
-        curriculumUrl: existing.curriculumUrl,
-        curriculumName: existing.curriculumName,
+        syllabusUrl: existing.syllabusUrl,
+        syllabusName: existing.syllabusName,
         updatedAt: existing.updatedAt,
       },
     });
@@ -527,8 +527,8 @@ export class CoursesService {
     title: string;
     description: string | null;
     imageUrl: string | null;
-    curriculumUrl: string | null;
-    curriculumName: string | null;
+    syllabusUrl: string | null;
+    syllabusName: string | null;
     schoolId: string;
     teacherId: string | null;
     teacher?: { name: string } | null;
@@ -544,8 +544,8 @@ export class CoursesService {
       title: course.title,
       description: course.description,
       imageUrl: course.imageUrl,
-      curriculumUrl: signDocumentUrl(course.curriculumUrl),
-      curriculumName: course.curriculumName,
+      syllabusUrl: signDocumentUrl(course.syllabusUrl),
+      syllabusName: course.syllabusName,
       schoolId: course.schoolId,
       teacherId: course.teacherId,
       teacherName: course.teacher?.name ?? null,

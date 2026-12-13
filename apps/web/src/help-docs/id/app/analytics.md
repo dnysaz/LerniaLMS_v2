@@ -27,7 +27,7 @@ Halaman ini menampilkan ringkasan kinerja sekolah dalam angka dan grafik: jumlah
 
 - Grafik kosong: belum ada aktivitas pada periode itu, atau guru belum mencatat kehadiran.
 - Angka tidak cocok dengan daftar siswa: periksa siswa tanpa kelas di [Siswa](/app/students).
-- Nilai rendah di satu kelas: periksa kuisnya di [Kuis dan tugas](/app/quizzes), lalu minta guru meninjau materi di [Kurikulum](/app/curriculum).
+- Nilai rendah di satu kelas: periksa kuisnya di [Kuis dan tugas](/app/quizzes), lalu minta guru meninjau materi di [Silabus](/app/syllabus).
 
 ## Halaman terkait
 

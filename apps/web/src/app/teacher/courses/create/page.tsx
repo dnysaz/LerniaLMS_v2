@@ -11,7 +11,7 @@ export default function Page() {
     <AdminCoursesPage
       role="TEACHER"
       title="My courses"
-      subtitle="Add your teaching materials to the curriculum assigned by your admin."
+      subtitle="Add your teaching materials to the syllabus assigned by your admin."
       mode="create"
     />
   );

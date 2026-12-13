@@ -206,7 +206,7 @@ export class SearchService {
         id: c.id,
         title: c.title,
         subtitle: [c.teacher?.name, c.class?.name].filter(Boolean).join(" · ") || "Course",
-        link: base === "/app" ? "/app/curriculum" : base === "/teacher" ? "/teacher/courses" : "/student/courses",
+        link: base === "/app" ? "/app/syllabus" : base === "/teacher" ? "/teacher/courses" : "/student/courses",
       }));
 
       const lessons = await this.prisma.lesson.findMany({
@@ -237,7 +237,7 @@ export class SearchService {
         id: l.id,
         title: l.title,
         subtitle: `${l.course.title} · ${l.type}`,
-        link: base === "/app" ? "/app/curriculum" : base === "/teacher" ? "/teacher/courses" : "/student/courses",
+        link: base === "/app" ? "/app/syllabus" : base === "/teacher" ? "/teacher/courses" : "/student/courses",
       }));
 
       const quizzes = await this.prisma.quiz.findMany({

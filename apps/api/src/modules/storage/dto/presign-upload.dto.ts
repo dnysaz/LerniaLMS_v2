@@ -36,7 +36,7 @@ export class PresignUploadDto {
   size!: number;
 
   @ApiPropertyOptional({
-    description: "Storage folder, e.g. curriculum, avatar, logo or cover.",
+    description: "Storage folder, e.g. syllabus, avatar, logo or cover.",
     default: "misc",
   })
   @IsOptional()

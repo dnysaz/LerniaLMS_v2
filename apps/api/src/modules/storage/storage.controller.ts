@@ -130,7 +130,7 @@ export class StorageController {
   ) {
     const stored = await this.storage.uploadDocumentDataUrl(
       dto.dataUrl,
-      dto.folder || "curriculum",
+      dto.folder || "syllabus",
       actor,
     );
 

@@ -27,7 +27,7 @@ This page shows school performance as numbers and charts: users, learning activi
 
 - Charts are empty: no activity in that period, or teachers have not recorded attendance.
 - Numbers do not match the student list: check students without a class on [Students](/app/students).
-- Low grades in one class: check the quizzes on [Quizzes and assignments](/app/quizzes), then ask the teacher to review the material on [Curriculum](/app/curriculum).
+- Low grades in one class: check the quizzes on [Quizzes and assignments](/app/quizzes), then ask the teacher to review the material on [Syllabus](/app/syllabus).
 
 ## Related pages
 

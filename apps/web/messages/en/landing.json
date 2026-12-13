@@ -725,7 +725,7 @@
       },
       "education": {
         "title": "Education Partners",
-        "description": "Collaborate on curriculum delivery, teacher training, or institutional rollouts. Ideal for education consultants, foundations, and networks."
+        "description": "Collaborate on syllabus delivery, teacher training, or institutional rollouts. Ideal for education consultants, foundations, and networks."
       },
       "strategic": {
         "title": "Strategic Partners",
@@ -1375,7 +1375,7 @@
       "items": {
         "courses": {
           "title": "Course Management",
-          "description": "Create and organize courses with lessons, videos, documents, and multimedia content. Structure curriculum by classes and schedules."
+          "description": "Create and organize courses with lessons, videos, documents, and multimedia content. Structure syllabus by classes and schedules."
         },
         "assessments": {
           "title": "Assignments & Quizzes",

@@ -26,7 +26,7 @@ function response() {
   };
 }
 
-const DOCUMENT_KEY = "documents/school-a/curriculum/1757000000000-abc12345.pdf";
+const DOCUMENT_KEY = "documents/school-a/syllabus/1757000000000-abc12345.pdf";
 const IMAGE_KEY = "images/school-a/avatar/1757000000000-abc12345.png";
 
 describe("StorageController serveFile disposition", () => {

@@ -6,7 +6,7 @@ This page shows every quiz and assignment from all teachers. Admins use it to wa
 
 ## Before you start
 
-- Make sure teachers have classes and courses. See [Teachers](/app/teachers) and [Curriculum](/app/curriculum).
+- Make sure teachers have classes and courses. See [Teachers](/app/teachers) and [Syllabus](/app/syllabus).
 - Ask teachers to create quizzes from their own teacher account.
 
 ## How to follow progress
@@ -30,7 +30,7 @@ This page shows every quiz and assignment from all teachers. Admins use it to wa
 
 ## Related pages
 
-- [Curriculum](/app/curriculum)
+- [Syllabus](/app/syllabus)
 - [Teachers](/app/teachers)
 - [Announcements](/app/announcements)
 - [Analytics](/app/analytics)

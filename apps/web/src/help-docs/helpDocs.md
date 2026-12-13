@@ -25,8 +25,8 @@ lives in a `.md` file here:
   modal; other links open in a new tab.
 - The slug comes only from the pathname, never from a translated
   page title. Detail pages reuse the parent article:
-  `/app/students/[id]` uses `students`, `/app/curriculum/[id]/edit`
-  uses `curriculum`.
+  `/app/students/[id]` uses `students`, `/app/syllabus/[id]/edit`
+  uses `syllabus`.
 - If the pathname is not in the map, no button is shown.
 - If the route is mapped but the `.md` file does not exist yet, the
   modal shows the "not written yet" message:
@@ -63,7 +63,7 @@ page", not only "what is this page". Use these sections in order:
   "create a class first: [Classes](/app/classes)", "set the ID
   pattern: [School profile](/app/profile)", "quota: [Plan](/app/plans)".
 - Do not link a page to itself, unless the article covers two
-  routes (for example `/app/courses` uses the curriculum article).
+  routes (for example `/app/courses` uses the syllabus article).
 - External links must start with `https://` and open in a new tab.
 - Keep links inside the reader's own area when the page is
   role-limited (a teacher cannot open `/app/...`).
@@ -78,8 +78,8 @@ page", not only "what is this page". Use these sections in order:
 | /app/classes | app/classes.md |
 | /app/students | app/students.md |
 | /app/teachers | app/teachers.md |
-| /app/curriculum | app/curriculum.md |
-| /app/courses | app/curriculum.md |
+| /app/syllabus | app/syllabus.md |
+| /app/courses | app/syllabus.md |
 | /app/quizzes | app/quizzes.md |
 | /app/attendance | app/attendance.md |
 | /app/announcements | app/announcements.md |

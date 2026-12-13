@@ -14,7 +14,7 @@ This is the school admin home page. One screen shows the state of the school: ac
 1. Read the summary cards for today's main numbers: students, teachers, classes, and attendance.
 2. Check the plan card. When student or teacher space is almost full, prepare an upgrade on the [Plan](/app/plans) page.
 3. Open recent activity for the latest changes. For the full history, open [Activity log](/app/activity-log).
-4. Move to a work page from the left menu: [Students](/app/students), [Teachers](/app/teachers), [Curriculum](/app/curriculum), or [Announcements](/app/announcements).
+4. Move to a work page from the left menu: [Students](/app/students), [Teachers](/app/teachers), [Syllabus](/app/syllabus), or [Announcements](/app/announcements).
 
 ## Suggested order for a new school
 
@@ -23,7 +23,7 @@ This is the school admin home page. One screen shows the state of the school: ac
 3. Create classes on [Classes](/app/classes).
 4. Add teachers on [Teachers](/app/teachers), then set homeroom classes.
 5. Add students on [Students](/app/students), then pick their class.
-6. Build the learning material on [Curriculum](/app/curriculum).
+6. Build the learning material on [Syllabus](/app/syllabus).
 
 ## When something is wrong
 

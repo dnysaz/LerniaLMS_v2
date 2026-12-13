@@ -7,7 +7,7 @@ import {
   verifyDocumentSignature,
 } from "./file-url.js";
 
-const DOCUMENT_URL_ABSOLUTE = "https://api.lernialms.com/v1/storage/files?key=documents%2Fschool-a%2Fcurriculum%2F1757000000000-abc12345.pdf";
+const DOCUMENT_URL_ABSOLUTE = "https://api.lernialms.com/v1/storage/files?key=documents%2Fschool-a%2Fsyllabus%2F1757000000000-abc12345.pdf";
 
 describe("document signed URLs", () => {
   const originalSecret = process.env.FILE_URL_SECRET;
@@ -32,10 +32,10 @@ describe("document signed URLs", () => {
   });
 
   it("treats stored document keys as private", () => {
-    expect(isDocumentKey("documents/school-a/curriculum/1757000000000-abc12345.pdf")).toBe(
+    expect(isDocumentKey("documents/school-a/syllabus/1757000000000-abc12345.pdf")).toBe(
       true,
     );
-    expect(isDocumentKey("curriculum/school-a/1757000000000-abc12345.pdf")).toBe(
+    expect(isDocumentKey("syllabus/school-a/1757000000000-abc12345.pdf")).toBe(
       true,
     );
     expect(isDocumentKey("images/school-a/1757000000000-abc12345.png")).toBe(false);
@@ -61,8 +61,8 @@ describe("document signed URLs", () => {
   });
 
   it("keeps external and image URLs untouched", () => {
-    expect(signDocumentUrl("https://example.com/curriculum.pdf")).toBe(
-      "https://example.com/curriculum.pdf",
+    expect(signDocumentUrl("https://example.com/syllabus.pdf")).toBe(
+      "https://example.com/syllabus.pdf",
     );
     expect(signDocumentUrl("https://cdn.example.com/images/school-a/abc.png")).toBe(
       "https://cdn.example.com/images/school-a/abc.png",

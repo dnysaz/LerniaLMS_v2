@@ -80,7 +80,7 @@ describe("StorageService data URL uploads", () => {
 
     const result = await service.uploadDocumentDataUrl(
       dataUrl("application/pdf", PDF_BYTES),
-      "curriculum",
+      "syllabus",
       actor,
     );
 
@@ -94,7 +94,7 @@ describe("StorageService data URL uploads", () => {
     await expect(
       service.uploadDocumentDataUrl(
         dataUrl("application/pdf", Buffer.from("plain text")),
-        "curriculum",
+        "syllabus",
         actor,
       ),
     ).rejects.toThrow("Document content does not match the declared type");
@@ -111,7 +111,7 @@ describe("StorageService data URL uploads", () => {
     await expect(
       service.uploadDocumentDataUrl(
         dataUrl("application/pdf", oversized),
-        "curriculum",
+        "syllabus",
         actor,
       ),
     ).rejects.toThrow(/too large for this endpoint/);

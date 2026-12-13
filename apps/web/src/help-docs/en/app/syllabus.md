@@ -1,4 +1,4 @@
-# Curriculum
+# Syllabus
 
 ## What this page is for
 

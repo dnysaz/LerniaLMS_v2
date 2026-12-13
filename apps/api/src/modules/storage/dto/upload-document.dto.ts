@@ -14,8 +14,8 @@ export class UploadDocumentDto {
   dataUrl!: string;
 
   @ApiPropertyOptional({
-    description: "Storage folder, e.g. curriculum.",
-    default: "curriculum",
+    description: "Storage folder, e.g. syllabus.",
+    default: "syllabus",
   })
   @IsOptional()
   @IsString()

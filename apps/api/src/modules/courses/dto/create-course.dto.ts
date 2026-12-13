@@ -78,17 +78,17 @@ export class CreateCourseDto {
   @IsString()
   imageUrl?: string | null;
 
-  @ApiPropertyOptional({ description: "Curriculum PDF URL in object storage." })
+  @ApiPropertyOptional({ description: "Syllabus PDF URL in object storage." })
   @IsOptional()
   @IsString()
   @MaxLength(2000)
-  curriculumUrl?: string | null;
+  syllabusUrl?: string | null;
 
-  @ApiPropertyOptional({ description: "Original curriculum PDF filename." })
+  @ApiPropertyOptional({ description: "Original syllabus PDF filename." })
   @IsOptional()
   @IsString()
   @MaxLength(255)
-  curriculumName?: string | null;
+  syllabusName?: string | null;
 
   @ApiPropertyOptional({ type: [CourseMaterialDto] })
   @IsOptional()

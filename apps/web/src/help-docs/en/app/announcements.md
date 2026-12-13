@@ -7,7 +7,7 @@ This page sends official school announcements to teachers and students. They see
 ## Before you start
 
 - Choose the audience first. If the audience is one class, make sure the class exists on [Classes](/app/classes).
-- If the audience is one subject, make sure the course exists on [Curriculum](/app/curriculum).
+- If the audience is one subject, make sure the course exists on [Syllabus](/app/syllabus).
 
 ## How to send one
 

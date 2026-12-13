@@ -6,32 +6,79 @@ const prisma = new PrismaClient();
 const PASSWORD = "Lemarikaca01#";
 const SCHOOL_SLUG = "lernialms";
 
+// Guru dan siswa memakai sandi awal standar: "Lernia" + tahun berjalan.
+const ACCOUNT_PASSWORD = `Lernia${new Date().getFullYear()}`;
+
+/** Data uji: 3 kelas dan 10 siswa di sekolah demo. */
+const DEMO_CLASSES = [
+  { code: "7A", name: "Kelas 7A" },
+  { code: "7B", name: "Kelas 7B" },
+  { code: "8A", name: "Kelas 8A" },
+];
+
+// Siswa ke-1 sampai ke-4 masuk 7A, ke-5 sampai ke-7 masuk 7B, sisanya 8A.
+const DEMO_STUDENTS = Array.from({ length: 10 }, (_, index) => ({
+  name: `Siswa Demo ${index + 1}`,
+  email: `siswademo${index + 1}@lernialms.com`,
+  classCode: DEMO_CLASSES[index < 4 ? 0 : index < 7 ? 1 : 2]!.code,
+}));
+
 const ACCOUNTS = [
   {
     email: "sysadmin@lernialms.com",
     name: "Sysadmin LerniaLMS",
     role: "SUPERADMIN",
+    password: PASSWORD,
   },
   {
     email: "admin@lernialms.com",
     name: "Admin LerniaLMS",
     role: "ADMIN",
+    password: PASSWORD,
   },
   {
     email: "teacher@lernialms.com",
     name: "Guru LerniaLMS",
     role: "TEACHER",
-  },
-  {
-    email: "student@lernialms.com",
-    name: "Siswa LerniaLMS",
-    role: "STUDENT",
+    password: ACCOUNT_PASSWORD,
   },
 ] as const;
 
+async function upsertClass(input: {
+  schoolId: string;
+  code: string;
+  name: string;
+  homeroomTeacherId: string | null;
+}): Promise<string> {
+  const existing = await prisma.class.findFirst({
+    where: { schoolId: input.schoolId, code: input.code },
+    select: { id: true },
+  });
+
+  const data = {
+    name: input.name,
+    homeroomTeacherId: input.homeroomTeacherId,
+    isActive: true,
+    deletedAt: null,
+  };
+
+  if (existing) {
+    await prisma.class.update({ where: { id: existing.id }, data });
+    return existing.id;
+  }
+
+  const created = await prisma.class.create({
+    data: { ...data, schoolId: input.schoolId, code: input.code },
+    select: { id: true },
+  });
+  return created.id;
+}
+
 async function main(): Promise<void> {
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
+  const accountPasswordHash = await bcrypt.hash(ACCOUNT_PASSWORD, 12);
   const now = new Date();
+  const year = now.getFullYear();
 
   let school = await prisma.school.findUnique({
     where: { slug: SCHOOL_SLUG },
@@ -60,7 +107,8 @@ async function main(): Promise<void> {
     const fields = {
       email: account.email,
       name: account.name,
-      passwordHash,
+      passwordHash:
+        account.password === PASSWORD ? passwordHash : accountPasswordHash,
       role: account.role,
       status: "ACTIVE" as const,
       schoolId,
@@ -76,6 +124,88 @@ async function main(): Promise<void> {
       await prisma.user.create({ data: fields });
     }
     console.log(`Upserted ${account.role} account: ${account.email}`);
+  }
+
+  // Akun siswa tunggal dari seed lama tidak dipakai lagi.
+  const legacyStudent = await prisma.user.findFirst({
+    where: { email: "student@lernialms.com", role: "STUDENT" },
+    select: { id: true },
+  });
+  if (legacyStudent) {
+    try {
+      await prisma.user.delete({ where: { id: legacyStudent.id } });
+      console.log("Removed old account: student@lernialms.com");
+    } catch {
+      // Akun yang sudah dipakai (punya kelas atau nilai) tidak dihapus otomatis.
+      console.log(
+        "Old account student@lernialms.com still has data and was kept.",
+      );
+    }
+  }
+
+  // ----------------------------------------------------------------
+  // Data uji: 1 guru, 3 kelas, 10 siswa, semua di sekolah demo di atas.
+  // Sandi guru dan siswa: ACCOUNT_PASSWORD. Seed ulang tidak membuat ganda.
+  // ----------------------------------------------------------------
+  const teacher = await prisma.user.findFirst({
+    where: { email: "teacher@lernialms.com", role: "TEACHER", schoolId: school.id },
+    select: { id: true },
+  });
+
+  const classes = new Map<string, { id: string }>();
+  for (const demoClass of DEMO_CLASSES) {
+    // Guru yang sama menjadi wali ketiga kelas, supaya semua kelas tampil di
+    // akun guru saat uji coba.
+    const id = await upsertClass({
+      schoolId: school.id,
+      code: demoClass.code,
+      name: demoClass.name,
+      homeroomTeacherId: teacher?.id ?? null,
+    });
+    classes.set(demoClass.code, { id });
+    console.log(`Upserted class: ${demoClass.name} (${demoClass.code})`);
+  }
+
+  for (const demoStudent of DEMO_STUDENTS) {
+    const classroom = classes.get(demoStudent.classCode)!;
+
+    // Kode siswa dibentuk sama seperti aplikasi: std-<kode kelas>-<nomor>.
+    const classStudentIndex = DEMO_STUDENTS.filter(
+      (item) => item.classCode === demoStudent.classCode,
+    ).indexOf(demoStudent);
+    const studentCode = `std-${demoStudent.classCode}-${String(
+      classStudentIndex + 1,
+    ).padStart(3, "0")}`;
+
+    const fields = {
+      email: demoStudent.email,
+      name: demoStudent.name,
+      passwordHash: accountPasswordHash,
+      role: "STUDENT" as const,
+      status: "ACTIVE" as const,
+      schoolId: school.id,
+      classId: classroom.id,
+      studentCode,
+      entryYear: year,
+      emailVerifiedAt: now,
+      mustChangePassword: false,
+    };
+
+    const existing = await prisma.user.findFirst({
+      where: {
+        email: demoStudent.email,
+        role: "STUDENT",
+        schoolId: school.id,
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      await prisma.user.update({ where: { id: existing.id }, data: fields });
+    } else {
+      await prisma.user.create({ data: fields });
+    }
+    console.log(`Upserted student: ${demoStudent.name} (${demoStudent.email})`);
   }
 
   // Seed default school settings for all existing schools
@@ -116,6 +246,14 @@ async function main(): Promise<void> {
   }
 
   console.log(`Seeding complete. Found ${schools.length} schools.`);
+  console.log("");
+  console.log("Akun uji (satu sekolah, saling terhubung):");
+  console.log(`  Admin   : admin@lernialms.com      / ${PASSWORD}`);
+  console.log(`  Guru    : teacher@lernialms.com    / ${ACCOUNT_PASSWORD}`);
+  console.log(
+    `  Siswa   : ${DEMO_STUDENTS[0]!.email} ... ${DEMO_STUDENTS.at(-1)!.email} / ${ACCOUNT_PASSWORD}`,
+  );
+  console.log("");
   // Seed default plans/packages.
   // Seed hanya mengisi data dasar paket + pajak. "Disarankan", diskon, dan
   // tampil-tidaknya pita diskon sengaja dibiarkan kosong (default false/0)

@@ -129,7 +129,7 @@ export class StorageService {
     const isPdf = input.contentType === PDF_MIME;
     const extension = isPdf ? "pdf" : MIME_EXTENSIONS[input.contentType];
 
-    // PDFs are school curriculum/documents, which are managed by school
+    // PDFs are school syllabus/documents, which are managed by school
     // admins (and the platform superadmin). Students and teachers only upload
     // images for their own use (e.g. assignment attachments).
     if (isPdf && actor.role !== "ADMIN" && actor.role !== "SUPERADMIN") {
@@ -165,7 +165,7 @@ export class StorageService {
       "misc",
       "avatars",
       "branding",
-      "curriculum",
+      "syllabus",
       "assignments",
       "submissions",
       "submissions-attachments",
@@ -361,7 +361,7 @@ export class StorageService {
       );
     }
 
-    const safeFolder = /^[a-z0-9-]+$/i.test(folder) ? folder : "curriculum";
+    const safeFolder = /^[a-z0-9-]+$/i.test(folder) ? folder : "syllabus";
     const owner = actor.schoolId || actor.id;
     const key = `${safeFolder}/${owner}/${Date.now()}-${randomUUID().slice(0, 8)}.pdf`;
 
