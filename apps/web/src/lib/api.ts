@@ -411,6 +411,7 @@ export type ClassDayStudent = {
   id: string;
   name: string;
   email: string;
+  avatarUrl: string | null;
   studentCode: string | null;
   status: string;
   lastLoginAt: string | null;

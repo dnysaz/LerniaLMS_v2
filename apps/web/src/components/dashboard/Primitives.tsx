@@ -356,6 +356,32 @@ export function InitialsAvatar({
   );
 }
 
+export function StudentAvatar({
+  name,
+  avatarUrl,
+  className,
+}: {
+  name: string;
+  avatarUrl?: string | null;
+  className?: string;
+}) {
+  if (avatarUrl) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name}
+        className={cx(
+          "h-10 w-10 shrink-0 rounded-full object-cover",
+          className,
+        )}
+      />
+    );
+  }
+  return (
+    <InitialsAvatar name={name} className={cx("h-10 w-10 text-xs", className)} />
+  );
+}
+
 export function IconBubble({
   icon,
   tone = "brand",

@@ -76,6 +76,7 @@ export type ClassDayStudent = {
   id: string;
   name: string;
   email: string;
+  avatarUrl: string | null;
   studentCode: string | null;
   status: string;
   lastLoginAt: Date | null;
@@ -427,6 +428,7 @@ export class ClassesService {
         id: true,
         name: true,
         email: true,
+        avatarUrl: true,
         studentCode: true,
         status: true,
         lastLoginAt: true,
@@ -491,6 +493,7 @@ export class ClassesService {
       id: student.id,
       name: student.name,
       email: student.email,
+      avatarUrl: student.avatarUrl,
       studentCode: student.studentCode,
       status: student.status,
       lastLoginAt: student.lastLoginAt,

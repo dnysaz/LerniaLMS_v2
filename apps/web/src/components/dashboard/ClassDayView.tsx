@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { safeExternalUrl } from "@/lib/safe-url";
 
 import { TableShell } from "./PageKit";
-import { Badge, SectionCard, StatCard, cx } from "./Primitives";
+import { Badge, SectionCard, StatCard, StudentAvatar, cx } from "./Primitives";
 import { ClassBoard } from "./ClassBoard";
 import { RoleDashboardPage } from "./RoleDashboardPage";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
@@ -540,13 +540,18 @@ export function ClassDayView({
                     {data.students.map((student) => (
                       <tr key={student.id}>
                         <td className="px-3 py-2.5">
-                          <p className="text-sm font-semibold">{student.name}</p>
-                          <p className="text-[11px] text-mute">
-                            {student.studentCode ?? student.email}
-                          </p>
-                          {student.email ? (
-                            <CopyEmailButton email={student.email} />
-                          ) : null}
+                          <div className="flex items-center gap-3">
+                            <StudentAvatar name={student.name} avatarUrl={student.avatarUrl} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold">{student.name}</p>
+                              <p className="text-[11px] text-mute">
+                                {student.studentCode ?? student.email}
+                              </p>
+                              {student.email ? (
+                                <CopyEmailButton email={student.email} />
+                              ) : null}
+                            </div>
+                          </div>
                         </td>
                         <td className="px-3 py-2.5 text-xs text-mute">
                           {lastSeen(t, student.lastLoginAt)}
