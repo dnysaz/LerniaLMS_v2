@@ -777,24 +777,6 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 title={t("attendance")}
                 description={t("studentsJoinHint", { date: prettyDate(date) })}
               >
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => markAll("PRESENT")}
-                    disabled={!isToday}
-                    className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt disabled:opacity-50"
-                  >{t("markAllPresent")}</button>
-                  <button
-                    type="button"
-                    onClick={() => void saveAttendance()}
-                    disabled={savingAttendance || !isToday}
-                    className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"
-                  >
-                    {savingAttendance ? "Saving…" : "Save attendance"}
-                  </button>
-                  <span className="text-[11px] text-mute">{t("signedInTimeComesFromEach")}</span>
-                </div>
-
                 {data.students.length === 0 ? (
                   <p className="py-6 text-center text-xs text-mute">{t("noStudentsAreAssignedToThis")}</p>
                 ) : (
@@ -892,6 +874,23 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   <p className="mt-1.5 text-[11px] text-mute">
                     {t("activityNoteHint")}
                   </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => markAll("PRESENT")}
+                      disabled={!isToday}
+                      className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt disabled:opacity-50"
+                    >{t("markAllPresent")}</button>
+                    <button
+                      type="button"
+                      onClick={() => void saveAttendance()}
+                      disabled={savingAttendance || !isToday}
+                      className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"
+                    >
+                      {savingAttendance ? "Saving…" : "Save attendance"}
+                    </button>
+                    <span className="text-[11px] text-mute">{t("signedInTimeComesFromEach")}</span>
+                  </div>
                 </div>
               </SectionCard>
             </div>
