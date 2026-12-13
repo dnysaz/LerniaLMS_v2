@@ -16,6 +16,14 @@ type LoginFormProps = {
   roleHint?: "TEACHER" | "STUDENT";
 };
 
+/** Slug of the school subdomain serving this page (`school_slug` cookie). */
+function readSchoolSlug(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(/(?:^|;\s*)school_slug=([^;]+)/);
+  const value = match?.[1];
+  return value ? decodeURIComponent(value) : null;
+}
+
 export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -36,10 +44,21 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const justReset = searchParams.get("reset") === "1";
 
   useEffect(() => {
-    if (ready && user) {
-      redirectAfterAuth(user.role, next, router);
+    if (!ready || !user) return;
+
+    if (mode === "tenant") {
+      // The school subdomain only serves teacher and student areas. A session
+      // from the main site (admin/superadmin), or from another school, would
+      // be sent to /app or /teacher, and the middleware bounces that straight
+      // back to the home page — the login form then vanished after a moment.
+      if (user.role !== "TEACHER" && user.role !== "STUDENT") return;
+
+      const slug = readSchoolSlug();
+      if (slug && user.schoolSlug !== slug) return;
     }
-  }, [ready, user, next, router]);
+
+    redirectAfterAuth(user.role, next, router);
+  }, [ready, user, next, router, mode]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
