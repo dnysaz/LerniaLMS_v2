@@ -2,16 +2,31 @@
 
 ## What this page is for
 
-This page records important changes across the platform: plan changes, school status changes, and other superadmin actions. It is the platform audit trail.
+This page records important platform actions: plan changes, school approvals, user changes, and settings changes.
 
 ## How to use it
 
-- Browse records from newest to oldest.
-- Search by school, user, or change type.
-- Check suspicious changes, then match them with the related page.
-- Note change times for internal investigations.
+1. Read the records from the newest.
+2. Filter by action type or actor.
+3. Open the related data on [Schools](/sys-admin/schools), [Users](/sys-admin/users), or [Plans](/sys-admin/plans) to check the result.
+4. When the wrong account made a change, check that account on [Users](/sys-admin/users).
+5. Keep the change time for the internal report.
 
-## Good to know
+## Things to keep in mind
 
-- This log is a record only and does not undo changes.
-- Changes by a local school admin are also recorded in that school's own log.
+- Records cannot be changed or deleted.
+- Records never hold passwords or full private data.
+- Activity inside one school is recorded in that school log, not here.
+
+## When something is wrong
+
+- An action is not recorded: only main actions are recorded, not every click.
+- A change is unknown: check the actor account, then change its password from the account menu.
+- You need proof for a school: send the record details with the time.
+
+## Related pages
+
+- [Schools](/sys-admin/schools)
+- [Users](/sys-admin/users)
+- [Platform settings](/sys-admin/settings)
+- [Platform overview](/sys-admin)

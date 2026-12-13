@@ -2,16 +2,32 @@
 
 ## What this page is for
 
-This page shows your personal data as a student and your account settings. Your school uses this data to identify you.
+This page shows your data as a student and your account settings. The school uses this data to identify you.
 
 ## How to use it
 
-- Check your name, class, and student ID, and report anything wrong.
-- Update the data you may change, such as phone number and address.
-- Keep your password private and never share it.
-- Sign out after using a shared device.
+1. Check your name, class, and student ID. Report anything wrong to the school.
+2. Update the data you may change, such as phone and address. The address uses a text box because it is long.
+3. Change the display language when another language suits you better.
+4. Change your password when you think someone else knows the old one.
+5. Sign out after you use a shared device.
 
-## Good to know
+## Things to keep in mind
 
-- Your name, class, and student ID are set by your school and cannot be changed here.
-- Personal data changes apply to your own account only.
+- The school sets your name, class, and student ID. They cannot be changed here.
+- Keep your password private. Do not share it, not even with a friend.
+- The name on your profile is used on [My certificates](/student/certificates).
+- A personal data change applies to your own account only.
+
+## When something is wrong
+
+- The name or class is wrong: report it to the homeroom teacher or the school admin.
+- You cannot sign in: use the forgot password link on the sign-in page, then check your email.
+- A change is not saved: check the required fields, then save again.
+
+## Related pages
+
+- [My class](/student/classes)
+- [My grades](/student/grades)
+- [My certificates](/student/certificates)
+- [Student home](/student)

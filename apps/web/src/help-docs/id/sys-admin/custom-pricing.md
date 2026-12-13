@@ -1,17 +1,33 @@
 # Harga khusus
 
-## Fungsi halaman ini
+## Untuk apa halaman ini
 
-Halaman ini menampilkan permintaan harga khusus dari sekolah. Superadmin memeriksa setiap permintaan, menetapkan harga, dan membalas sekolah pemohon.
+Halaman ini menampilkan pengajuan harga khusus dari sekolah: sekolah yang meminta batas atau harga berbeda dari daftar paket. Superadmin meninjau, menyetujui, atau menolak pengajuan.
 
-## Cara menggunakannya
+## Langkah memakai
 
-- Buka permintaan untuk membaca kebutuhan sekolah.
-- Tetapkan harga dan batas paket khusus untuk sekolah itu.
-- Tolak permintaan yang tidak sesuai dengan alasan yang jelas.
-- Periksa kembali data sekolah sebelum menyetujui harga khusus.
+1. Buka daftar pengajuan baru dari sekolah.
+2. Baca kebutuhan sekolah: jumlah siswa, jumlah guru, dan alasan pengajuan.
+3. Buka [Sekolah](/sys-admin/schools) untuk melihat ukuran sekolah itu dan riwayat paketnya.
+4. Tentukan harga dan batas yang disetujui, lalu simpan.
+5. Setujui pengajuan. Sekolah melihat penawaran di halaman harga khusus mereka dan di [Paket](/sys-admin/plans) versi sekolah.
+6. Tolak pengajuan dengan alasan yang jelas bila tidak bisa dipenuhi.
 
 ## Hal yang perlu diperhatikan
 
-- Harga khusus hanya berlaku untuk sekolah yang memintanya.
-- Alasan penolakan tampil kepada sekolah pemohon, jadi tulislah dengan sopan dan jelas.
+- Alasan penolakan dibaca langsung oleh admin sekolah, jadi tulis dengan sopan dan jelas.
+- Penawaran yang disetujui menjadi dasar tagihan sekolah itu di [Pendapatan](/sys-admin/revenue).
+- Bila sekolah mengubah kebutuhan, minta mereka mengirim pengajuan baru.
+
+## Kalau ada masalah
+
+- Pengajuan tidak muncul: minta sekolah mengirim ulang dari halaman harga khusus mereka.
+- Sekolah tidak melihat penawaran: pastikan pengajuan sudah disetujui, lalu minta sekolah memuat ulang halaman.
+- Tagihan tidak mengikuti penawaran: periksa ulang penawaran yang aktif untuk sekolah itu.
+
+## Halaman terkait
+
+- [Sekolah](/sys-admin/schools)
+- [Paket](/sys-admin/plans)
+- [Pendapatan](/sys-admin/revenue)
+- [Pengguna](/sys-admin/users)

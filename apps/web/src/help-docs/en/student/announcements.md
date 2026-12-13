@@ -2,16 +2,31 @@
 
 ## What this page is for
 
-This page shows official announcements from the school, teachers, and admins for students. Read it so you do not miss important changes.
+This page shows official announcements from the school, teachers, and admin. Read it so you do not miss an important change.
 
 ## How to use it
 
-- Read the newest announcements first.
-- Note schedule, assignment, or rule changes mentioned in them.
-- Search old announcements by subject or topic.
-- Ask your teacher if an announcement is unclear.
+1. Read the newest announcement first.
+2. Note schedule, task, or rule changes in the text.
+3. Check the effect on [My schedule](/student/schedule), [My assignments](/student/assignments), and [My quizzes](/student/quizzes).
+4. Search older announcements by subject or topic.
+5. Ask your teacher when the text is not clear.
 
-## Good to know
+## Things to keep in mind
 
-- Announcements are permanent and form the school's official archive.
-- Announcements for one class appear only to that class's students.
+- Announcements are the official school record, and you cannot delete them.
+- An announcement for one class shows only to students of that class.
+- When an announcement differs from the system schedule, follow the latest announcement and ask your teacher.
+
+## When something is wrong
+
+- An announcement does not show: reload the page, then ask your teacher.
+- Another class announcement shows: report it to the school admin.
+- The text is not clear: ask your homeroom teacher.
+
+## Related pages
+
+- [My schedule](/student/schedule)
+- [My assignments](/student/assignments)
+- [My quizzes](/student/quizzes)
+- [My class](/student/classes)

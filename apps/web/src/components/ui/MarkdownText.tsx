@@ -8,6 +8,10 @@ import { useMemo } from "react";
  * **bold**, *italic*, `code`, and [text](https://...) links.
  * All HTML in the source is escaped first, so article files can
  * never inject markup into the page.
+ *
+ * An in-app link (a path such as /app/classes) is marked with
+ * data-help-link so the caller can route it inside the app instead
+ * of opening a new tab. External links open in a new tab.
  */
 export function MarkdownText({ markdown }: { markdown: string }) {
   const html = useMemo(() => renderMarkdown(markdown), [markdown]);
@@ -36,7 +40,10 @@ function inline(text: string): string {
   out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
   out = out.replace(
     /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g,
-    '<a href="$2" target="_blank" rel="noreferrer noopener">$1</a>',
+    (_match, label: string, href: string) =>
+      href.startsWith("/")
+        ? `<a href="${href}" data-help-link="1">${label}</a>`
+        : `<a href="${href}" target="_blank" rel="noreferrer noopener">${label}</a>`,
   );
   return out;
 }

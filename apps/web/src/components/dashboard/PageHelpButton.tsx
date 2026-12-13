@@ -18,12 +18,16 @@
 // - Help text lives in src/help-docs/{locale}/{area}/{page}.md and is
 //   served by /api/help/[area]/[...page] (login required, read from disk
 //   on each request). Files are never placed in public/.
+// - Articles link to other pages with paths, for example
+//   [Classes](/app/classes). MarkdownText marks those links with
+//   data-help-link, and a click closes the modal and routes inside the
+//   app, so the reader can continue on the target page.
 // - To add help for a new page: add the .md files and one map entry,
 //   then rebuild the web app. Editing an existing .md needs no rebuild.
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { Icon } from "@/components/ui/Icon";
 import { FormModal } from "@/components/ui/FormModal";
@@ -49,6 +53,7 @@ export function PageHelpButton({ title, slug }: PageHelpButtonProps) {
   const t = useTranslations("shell");
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const { accessToken } = useAuth();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<LoadState>({ status: "idle" });
@@ -123,7 +128,21 @@ export function PageHelpButton({ title, slug }: PageHelpButtonProps) {
         ) : state.status === "missing" ? (
           <p className="text-sm text-mute">{t("help.notYet")}</p>
         ) : (
-          <MarkdownText markdown={state.markdown} />
+          // A link to another page in the guide closes the modal and opens
+          // that page, so the reader can continue there.
+          <div
+            onClickCapture={(event) => {
+              const anchor = (event.target as HTMLElement).closest(
+                "a[data-help-link]",
+              );
+              if (!anchor) return;
+              event.preventDefault();
+              setOpen(false);
+              router.push(anchor.getAttribute("href") ?? "/");
+            }}
+          >
+            <MarkdownText markdown={state.markdown} />
+          </div>
         )}
       </FormModal>
     </>

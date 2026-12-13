@@ -1,17 +1,33 @@
 # Kursus saya
 
-## Fungsi halaman ini
+## Untuk apa halaman ini
 
-Halaman ini menampilkan semua kursus yang Anda ikuti dan kemajuan Anda di setiap kursus. Di sini Anda melanjutkan pelajaran bab per bab.
+Halaman ini menampilkan semua kursus yang Anda ikuti beserta kemajuannya. Di sini Anda belajar bab per bab.
 
-## Cara menggunakannya
+## Langkah memakai
 
-- Buka satu kursus untuk melihat daftar bab dan materinya.
-- Kerjakan materi secara berurutan agar alur belajarnya jelas.
-- Tandai pelajaran selesai setelah Anda mempelajarinya.
-- Periksa bilah kemajuan untuk melihat sisa pelajaran di kursus itu.
+1. Buka satu kursus untuk melihat daftar bab.
+2. Kerjakan materi berurutan agar alurnya jelas.
+3. Baca atau tonton materi sampai selesai, lalu tandai pelajaran selesai.
+4. Periksa bilah kemajuan untuk melihat sisa pelajaran.
+5. Setelah semua bab selesai, periksa [Sertifikat saya](/student/certificates).
+6. Bila ada tugas atau kuis dari kursus itu, kerjakan di [Tugas saya](/student/assignments) atau [Kuis saya](/student/quizzes).
 
 ## Hal yang perlu diperhatikan
 
-- Kursus yang sudah selesai tetap bisa dibuka kembali untuk belajar ulang.
+- Kursus yang sudah selesai tetap bisa dibuka untuk belajar ulang.
 - Materi baru muncul setelah guru menerbitkannya.
+- Kemajuan tersimpan per akun Anda, jadi belajar dari perangkat lain tetap terlacak.
+
+## Kalau ada masalah
+
+- Materi tidak bisa dibuka: muat ulang halaman, lalu coba lagi.
+- Video tidak tampil: periksa koneksi Anda.
+- Materi yang disebut guru tidak ada: tanyakan kepada guru mata pelajaran itu.
+
+## Halaman terkait
+
+- [Tugas saya](/student/assignments)
+- [Kuis saya](/student/quizzes)
+- [Nilai saya](/student/grades)
+- [Sertifikat saya](/student/certificates)

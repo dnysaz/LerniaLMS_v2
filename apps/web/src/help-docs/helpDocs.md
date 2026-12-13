@@ -20,6 +20,9 @@ lives in a `.md` file here:
 
 ## Rules
 
+- The article is rendered by `MarkdownText`. In-app links (paths
+  that start with `/`) are routed inside the app and close the
+  modal; other links open in a new tab.
 - The slug comes only from the pathname, never from a translated
   page title. Detail pages reuse the parent article:
   `/app/students/[id]` uses `students`, `/app/curriculum/[id]/edit`
@@ -32,6 +35,38 @@ lives in a `.md` file here:
   ada. Silakan hubungi admin sekolah Anda untuk bantuan.")
 - Write each article for its own page, in both languages. Do not
   copy one shared text block into every file.
+
+## What an article contains
+
+Every article answers the question "how do I do my job on this
+page", not only "what is this page". Use these sections in order:
+
+1. `## What this page is for` / `## Untuk apa halaman ini`: one
+   short paragraph.
+2. `## Before you start` / `## Sebelum mulai`: what must exist
+   first, with a link to the page that creates it (for example a
+   class before a student, a plan before a class).
+3. `## How to use it` / `## Langkah memakai`: numbered steps.
+4. `## Things to keep in mind` / `## Hal yang perlu diperhatikan`.
+5. `## When something is wrong` / `## Kalau ada masalah`.
+6. `## Related pages` / `## Halaman terkait`: 3 to 5 links.
+
+## Links inside an article
+
+- Write a link to another page in the app as a path:
+  `[Classes](/app/classes)`. The article modal closes and the app
+  opens that page, so the reader can continue there.
+- Every path must be a real page of the app and must be a route
+  that has a help article (see the index below). Do not invent a
+  path.
+- Link to the page that solves the problem, not to a general page:
+  "create a class first: [Classes](/app/classes)", "set the ID
+  pattern: [School profile](/app/profile)", "quota: [Plan](/app/plans)".
+- Do not link a page to itself, unless the article covers two
+  routes (for example `/app/courses` uses the curriculum article).
+- External links must start with `https://` and open in a new tab.
+- Keep links inside the reader's own area when the page is
+  role-limited (a teacher cannot open `/app/...`).
 
 ## Index
 

@@ -2,16 +2,36 @@
 
 ## What this page is for
 
-This page records student attendance in your classes. These records become the attendance summaries the school admin sees.
+This page records student attendance in your classes. These records feed the attendance summary that the school admin sees.
 
-## How to use it
+## Before you start
 
-- Pick a class and a meeting date.
-- Mark each student present, excused, sick, or absent.
-- Save the record before moving to your next class.
-- Check the list again for students you have not marked yet.
+- Pick a class you teach from [My classes](/teacher/classes).
+- Make sure the meeting date follows the [Schedule](/teacher/schedule).
 
-## Good to know
+## How to record attendance
 
-- Saved attendance for the same date can still be changed.
-- Students missing from the class list must be reported to the school admin.
+1. Pick the class and the meeting date.
+2. Mark each student: present, excused, sick, or absent.
+3. Check the list for students you have not marked.
+4. Save before you move to the next class.
+5. When a student is missing from the list, report it to the school admin.
+
+## Things to keep in mind
+
+- A saved record can be changed on the same date.
+- You cannot record attendance for a date that has not come yet.
+- The admin attendance summary follows your records. When you record late, the summary is late too.
+
+## When something is wrong
+
+- A student is missing from the list: the student has no class. Report it to the school admin.
+- A date cannot be picked: check the meeting date again.
+- A record is gone after saving: reload the page. When it is still empty, record it again and tell the admin.
+
+## Related pages
+
+- [My classes](/teacher/classes)
+- [Schedule](/teacher/schedule)
+- [My students](/teacher/students)
+- [Reports](/teacher/reports)
