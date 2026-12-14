@@ -627,7 +627,10 @@
       "activityNoteTitle": "Classroom activity note for today",
       "activityNotePlaceholder": "Example: Today we learned fractions, did Q&A, then practiced on the board…",
       "activityNoteHint": "This note is saved together with today's attendance.",
-      "neverSignedIn": "Never signed in"
+      "neverSignedIn": "Never signed in",
+      "homeroomRole": "Homeroom teacher",
+      "subjectTeacherRole": "Subject teacher",
+      "attendanceHomeroomOnly": "You are a subject teacher in this class. Only the homeroom teacher can take attendance. This tab is view only."
     },
     "teacherClassesPage": {
       "active": "Active",
@@ -656,7 +659,8 @@
       "students": "Students",
       "youAreTheHomeroomTeacher": "You are the homeroom teacher",
       "subtitlePickClass": "Click a card to open the class.",
-      "studentCount": "{count, plural, one {# student} other {# students}}"
+      "studentCount": "{count, plural, one {# student} other {# students}}",
+      "subjectTeacher": "Subject teacher"
     },
     "workspace": {
       "neverSignedIn": "Never signed in",

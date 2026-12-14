@@ -111,6 +111,7 @@ export class UsersService {
           OR: [
             { homeroomTeacherId: actor.id },
             { courses: { some: { teacherId: actor.id } } },
+            { teachers: { some: { teacherId: actor.id } } },
           ],
         },
         select: { id: true },
@@ -1047,6 +1048,7 @@ export class UsersService {
             OR: [
               { homeroomTeacherId: actor.id },
               { courses: { some: { teacherId: actor.id } } },
+              { teachers: { some: { teacherId: actor.id } } },
             ],
           },
           select: { id: true },

@@ -34,6 +34,10 @@ export type ClassSummary = {
   schoolId: string;
   homeroomTeacherId: string | null;
   homeroomTeacherName: string | null;
+  // Subject teachers assigned to this class. Separate from the homeroom
+  // teacher above.
+  teacherIds: string[];
+  teacherNames: string[];
   studentCount: number;
   scheduleDays: number[];
   createdAt: Date;
@@ -123,6 +127,10 @@ export type ClassDay = {
 
 const CLASS_INCLUDE = {
   homeroomTeacher: { select: { id: true, name: true } },
+  teachers: {
+    include: { teacher: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "asc" as const },
+  },
   _count: { select: { students: true } },
 } satisfies Prisma.ClassInclude;
 
@@ -169,6 +177,7 @@ export class ClassesService {
         OR: [
           { homeroomTeacherId: actor.id },
           { courses: { some: { teacherId: actor.id } } },
+          { teachers: { some: { teacherId: actor.id } } },
         ],
       });
     }
@@ -212,6 +221,10 @@ export class ClassesService {
       actor.schoolId,
       dto.homeroomTeacherId ?? null,
     );
+    const subjectTeacherIds = await this.validSubjectTeacherIds(
+      actor.schoolId,
+      dto.teacherIds,
+    );
     await this.assertPlanStudentLimit(actor.schoolId, dto.maxStudents);
 
     const name = dto.name.trim();
@@ -228,6 +241,9 @@ export class ClassesService {
         scheduleDays: dto.scheduleDays ?? [],
         schoolId: actor.schoolId,
         homeroomTeacherId: dto.homeroomTeacherId ?? null,
+        teachers: subjectTeacherIds.length
+          ? { create: subjectTeacherIds.map((teacherId) => ({ teacherId })) }
+          : undefined,
       },
       include: CLASS_INCLUDE,
     });
@@ -238,7 +254,7 @@ export class ClassesService {
         action: "CREATE",
         entity: "class",
         entityId: created.id,
-        after: { name: created.name, code: created.code, homeroomTeacherId: created.homeroomTeacherId },
+        after: { name: created.name, code: created.code, homeroomTeacherId: created.homeroomTeacherId, teacherIds: created.teachers.map((row) => row.teacherId) },
         metadata: { source: "classes.create" },
       });
     }
@@ -279,6 +295,14 @@ export class ClassesService {
       );
     }
 
+    const subjectTeacherIds =
+      dto.teacherIds !== undefined
+        ? await this.validSubjectTeacherIds(
+            existing.schoolId,
+            dto.teacherIds,
+          )
+        : undefined;
+
     await this.assertPlanStudentLimit(existing.schoolId, dto.maxStudents);
 
     const name = dto.name?.trim();
@@ -312,6 +336,18 @@ export class ClassesService {
         },
         include: CLASS_INCLUDE,
       });
+
+      if (subjectTeacherIds !== undefined) {
+        await tx.classTeacher.deleteMany({ where: { classId: id } });
+        if (subjectTeacherIds.length) {
+          await tx.classTeacher.createMany({
+            data: subjectTeacherIds.map((teacherId) => ({
+              classId: id,
+              teacherId,
+            })),
+          });
+        }
+      }
 
       if (nextCode !== existing.code) {
         await this.regenerateStudentCodes(tx, id, nextCode, existing.schoolId);
@@ -616,6 +652,9 @@ export class ClassesService {
         classroom.homeroomTeacherId !== actor.id &&
         (await this.prisma.course.count({
           where: { classId: classroom.id, teacherId: actor.id },
+        })) === 0 &&
+        (await this.prisma.classTeacher.count({
+          where: { classId: classroom.id, teacherId: actor.id },
         })) === 0
       ) {
         throw new ForbiddenException("You can only manage your own classes");
@@ -660,10 +699,15 @@ export class ClassesService {
     }
     if (actor.role === "TEACHER") {
       if (classroom.homeroomTeacherId === actor.id) return;
-      const teaches = await this.prisma.course.count({
-        where: { classId: classroom.id, teacherId: actor.id },
-      });
-      if (teaches === 0) {
+      const [teaches, assigned] = await Promise.all([
+        this.prisma.course.count({
+          where: { classId: classroom.id, teacherId: actor.id },
+        }),
+        this.prisma.classTeacher.count({
+          where: { classId: classroom.id, teacherId: actor.id },
+        }),
+      ]);
+      if (teaches === 0 && assigned === 0) {
         throw new ForbiddenException("You can only open your own classes");
       }
     }
@@ -788,6 +832,30 @@ export class ClassesService {
     }
   }
 
+  /**
+   * Subject teachers assigned to a class. Every id must be a teacher account
+   * in the same school; duplicates are removed. This list never changes the
+   * homeroom teacher.
+   */
+  private async validSubjectTeacherIds(
+    schoolId: string,
+    teacherIds: string[] | undefined,
+  ): Promise<string[]> {
+    const unique = [...new Set((teacherIds ?? []).filter(Boolean))];
+    if (!unique.length) return [];
+
+    const teachers = await this.prisma.user.findMany({
+      where: { id: { in: unique }, schoolId, role: "TEACHER" },
+      select: { id: true },
+    });
+    if (teachers.length !== unique.length) {
+      throw new BadRequestException(
+        "Subject teachers must be teacher accounts in this school",
+      );
+    }
+    return unique;
+  }
+
   private async uniqueClassCode(
     schoolId: string,
     name: string,
@@ -832,6 +900,8 @@ export class ClassesService {
       schoolId: c.schoolId,
       homeroomTeacherId: c.homeroomTeacherId,
       homeroomTeacherName: c.homeroomTeacher?.name ?? null,
+      teacherIds: c.teachers.map((row) => row.teacherId),
+      teacherNames: c.teachers.map((row) => row.teacher.name),
       studentCount: c._count.students,
       scheduleDays: c.scheduleDays,
       createdAt: c.createdAt,

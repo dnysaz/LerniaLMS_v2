@@ -262,6 +262,10 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
   const saveAttendance = async () => {
     if (!token || !data) return;
+    if (data.classroom.homeroomTeacherId !== user?.id) {
+      setError(t("attendanceHomeroomOnly"));
+      return;
+    }
     if (date !== todayISO()) {
       setError(t("teachersOnlyToday"));
       return;
@@ -299,6 +303,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
   const markAll = (status: string) => {
     if (!data) return;
+    if (data.classroom.homeroomTeacherId !== user?.id) return;
     setAttendance(
       Object.fromEntries(data.students.map((student) => [student.id, status])),
     );
@@ -379,6 +384,8 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
     year: "numeric",
   });
   const isToday = date === todayISO();
+  const isHomeroom = data ? data.classroom.homeroomTeacherId === user?.id : false;
+  const canTakeAttendance = isHomeroom && isToday;
 
   return (
     <RoleDashboardPage
@@ -429,6 +436,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 <h2 className="mt-1 text-2xl font-black leading-tight sm:text-3xl">
                   Welcome to your Class {data.classroom.name}
                 </h2>
+                <p className="mt-2">
+                  <Badge tone={isHomeroom ? "brand" : "neutral"}>
+                    {isHomeroom ? t("homeroomRole") : t("subjectTeacherRole")}
+                  </Badge>
+                </p>
                 <p className="mt-3 text-xl font-semibold sm:text-2xl">
                   {isToday ? "Today is" : "Showing"}{" "}
                   <span className="font-black">{weekdayLabel}</span>
@@ -749,9 +761,9 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 />
               </div>
 
-              {!isToday ? (
+              {!canTakeAttendance ? (
                 <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-700 dark:text-amber-300">
-                  {t("teachersOnlyToday")}
+                  {!isHomeroom ? t("attendanceHomeroomOnly") : t("teachersOnlyToday")}
                 </div>
               ) : null}
               <SectionCard
@@ -803,7 +815,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                                     name={`attendance-${student.id}`}
                                     value={option.value}
                                     checked={selected}
-                                    disabled={!isToday}
+                                    disabled={!canTakeAttendance}
                                     aria-label={`${student.name}: ${t(option.labelKey)}`}
                                     onChange={() =>
                                       setAttendance({
@@ -830,7 +842,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     </span>
                     <textarea
                       value={activityNote}
-                      disabled={!isToday}
+                      disabled={!canTakeAttendance}
                       onChange={(event) => setActivityNote(event.target.value)}
                       rows={3}
                       maxLength={1000}
@@ -845,13 +857,13 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     <button
                       type="button"
                       onClick={() => markAll("PRESENT")}
-                      disabled={!isToday}
+                      disabled={!canTakeAttendance}
                       className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt disabled:opacity-50"
                     >{t("markAllPresent")}</button>
                     <button
                       type="button"
                       onClick={() => void saveAttendance()}
-                      disabled={savingAttendance || !isToday}
+                      disabled={savingAttendance || !canTakeAttendance}
                       className="btn btn-p px-4 py-2.5 text-sm disabled:opacity-60"
                     >
                       {savingAttendance ? "Saving…" : "Save attendance"}

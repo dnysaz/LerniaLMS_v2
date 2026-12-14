@@ -162,20 +162,36 @@ export function AdminTeachersPage() {
   const filtered = list.filter((teacher) => {
     const term = search.trim().toLowerCase();
     if (!term) return true;
-    const assignedNames = classes
+    const homeroomNames = classes
       .filter((classroom) => classroom.homeroomTeacherId === teacher.id)
+      .map((classroom) => classroom.name)
+      .join(" ");
+    const subjectNames = classes
+      .filter((classroom) => classroom.teacherIds?.includes(teacher.id))
       .map((classroom) => classroom.name)
       .join(" ");
     return (
       teacher.name.toLowerCase().includes(term) ||
       teacher.email.toLowerCase().includes(term) ||
       (teacher.teacherCode ?? "").toLowerCase().includes(term) ||
-      assignedNames.toLowerCase().includes(term)
+      homeroomNames.toLowerCase().includes(term) ||
+      subjectNames.toLowerCase().includes(term)
     );
   });
 
-  const assignedTeachers = list.filter((teacher) =>
+  const homeroomTeachers = list.filter((teacher) =>
     classes.some((classroom) => classroom.homeroomTeacherId === teacher.id),
+  ).length;
+  const subjectTeachers = list.filter((teacher) =>
+    classes.some((classroom) => classroom.teacherIds?.includes(teacher.id)),
+  ).length;
+  const teachersWithoutClass = list.filter(
+    (teacher) =>
+      !classes.some(
+        (classroom) =>
+          classroom.homeroomTeacherId === teacher.id ||
+          classroom.teacherIds?.includes(teacher.id),
+      ),
   ).length;
   const unassignedClasses = classes.filter(
     (classroom) => !classroom.homeroomTeacherId,
@@ -322,7 +338,7 @@ export function AdminTeachersPage() {
         {t("newTeacherAccountsTemporaryPassword")}
       </EmptyHint>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           stat={{
             label: t("teachers"),
@@ -334,8 +350,8 @@ export function AdminTeachersPage() {
         />
         <StatCard
           stat={{
-            label: "Assigned",
-            value: String(assignedTeachers),
+            label: t("homeroomTeachers"),
+            value: String(homeroomTeachers),
             caption: t("withAtLeastOneClass"),
             icon: "school",
             tone: "green",
@@ -343,8 +359,17 @@ export function AdminTeachersPage() {
         />
         <StatCard
           stat={{
-            label: "Unassigned",
-            value: String(list.length - assignedTeachers),
+            label: t("subjectTeacherLabel"),
+            value: String(subjectTeachers),
+            caption: t("assignedLabel"),
+            icon: "user",
+            tone: "violet",
+          }}
+        />
+        <StatCard
+          stat={{
+            label: t("teachersWithoutClass"),
+            value: String(teachersWithoutClass),
             caption: t("waitingForAClass"),
             icon: "clock",
             tone: "sun",
@@ -391,8 +416,11 @@ export function AdminTeachersPage() {
               </tr>
             ) : null}
             {filtered.map((teacher) => {
-              const assignedClasses = classes.filter(
+              const homeroomClasses = classes.filter(
                 (classroom) => classroom.homeroomTeacherId === teacher.id,
+              );
+              const subjectClasses = classes.filter((classroom) =>
+                classroom.teacherIds?.includes(teacher.id),
               );
               return (
                 <tr key={teacher.id}>
@@ -409,15 +437,34 @@ export function AdminTeachersPage() {
                     ) : null}
                   </td>
                   <td className="px-3 py-3">
-                    {assignedClasses.length === 0 ? (
+                    {homeroomClasses.length === 0 && subjectClasses.length === 0 ? (
                       <Badge tone="neutral">{t("notAssigned")}</Badge>
                     ) : (
-                      <div className="flex flex-wrap gap-1">
-                        {assignedClasses.map((classroom) => (
-                          <Badge key={classroom.id} tone="brand">
-                            {classroom.name}
-                          </Badge>
-                        ))}
+                      <div className="space-y-1.5">
+                        {homeroomClasses.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-mute">
+                              {t("homeroomLabel")}
+                            </span>
+                            {homeroomClasses.map((classroom) => (
+                              <Badge key={classroom.id} tone="brand">
+                                {classroom.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : null}
+                        {subjectClasses.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-mute">
+                              {t("subjectTeacherLabel")}
+                            </span>
+                            {subjectClasses.map((classroom) => (
+                              <Badge key={classroom.id} tone="neutral">
+                                {classroom.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
                     )}
                   </td>

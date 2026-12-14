@@ -32,6 +32,10 @@ export type SchoolClass = {
   schoolId: string;
   homeroomTeacherId: string | null;
   homeroomTeacherName: string | null;
+  // Subject teachers assigned to this class. Separate from the homeroom
+  // teacher above.
+  teacherIds?: string[];
+  teacherNames?: string[];
   studentCount: number;
   scheduleDays?: number[];
 };

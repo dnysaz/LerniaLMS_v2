@@ -104,7 +104,10 @@
     "teacherSuspendedOption": "{name} (ditangguhkan)",
     "deleteClassTitle": "Hapus {name}?",
     "theClass": "kelas tersebut",
-    "maxStudentsBelowRoster": "Jumlah maksimal siswa tidak boleh lebih kecil dari jumlah siswa saat ini ({count})."
+    "maxStudentsBelowRoster": "Jumlah maksimal siswa tidak boleh lebih kecil dari jumlah siswa saat ini ({count}).",
+    "subjectTeachersLabel": "Guru mapel",
+    "subjectTeachersHint": "Centang guru yang mengajar pelajaran di kelas ini. Guru mapel bukan wali kelas dan tidak isi absensi.",
+    "noTeachersAvailable": "Belum ada guru. Tambah guru dulu untuk menugaskan guru mapel."
   },
   "adminCoursesPage": {
     "aShortSummaryShownOnThe": "Ringkasan singkat yang tampil di kartu materi.",
@@ -622,7 +625,13 @@
     "passwordResetToDefault": "Kata sandi {email} direset ke Lernia2026.",
     "deleteTeacherTitle": "Hapus {name}?",
     "thisPermanentlyRemoves": "Tindakan ini akan menghapus permanen",
-    "theTeacher": "guru tersebut"
+    "theTeacher": "guru tersebut",
+    "homeroomLabel": "Wali kelas",
+    "subjectTeacherLabel": "Guru mapel",
+    "homeroomTeachers": "Wali kelas",
+    "teachersWithoutClass": "Guru tanpa kelas",
+    "assignedLabel": "Ditugaskan",
+    "unassignedLabel": "Belum ditugaskan"
   },
   "analytics": {
     "analytics": "Analitik",

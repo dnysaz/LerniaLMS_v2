@@ -627,7 +627,10 @@
       "activityNoteTitle": "Keterangan aktivitas kelas hari ini",
       "activityNotePlaceholder": "Contoh: Hari ini belajar pecahan, tanya jawab, lalu latihan di papan…",
       "activityNoteHint": "Keterangan ini tersimpan bersama absensi hari ini.",
-      "neverSignedIn": "Belum pernah masuk"
+      "neverSignedIn": "Belum pernah masuk",
+      "homeroomRole": "Wali kelas",
+      "subjectTeacherRole": "Guru mapel",
+      "attendanceHomeroomOnly": "Anda guru mapel di kelas ini. Hanya wali kelas yang bisa isi absensi. Tab ini hanya untuk lihat."
     },
     "teacherClassesPage": {
       "active": "Aktif",
@@ -656,7 +659,8 @@
       "students": "Siswa",
       "youAreTheHomeroomTeacher": "Anda wali kelasnya",
       "subtitlePickClass": "Klik card untuk membuka kelas.",
-      "studentCount": "{count, plural, one {# siswa} other {# siswa}}"
+      "studentCount": "{count, plural, one {# siswa} other {# siswa}}",
+      "subjectTeacher": "Guru mapel"
     },
     "workspace": {
       "neverSignedIn": "Belum pernah masuk",

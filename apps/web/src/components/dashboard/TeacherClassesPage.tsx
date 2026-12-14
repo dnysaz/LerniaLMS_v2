@@ -122,7 +122,9 @@ export function TeacherClassesPage() {
                       </Badge>
                       {isHomeroom ? (
                         <Badge tone="brand">{t("homeroom")}</Badge>
-                      ) : null}
+                      ) : (
+                        <Badge tone="neutral">{t("subjectTeacher")}</Badge>
+                      )}
                     </span>
                   </span>
 

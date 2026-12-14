@@ -58,10 +58,11 @@ export class AnnouncementsService {
         ? await this.prisma.class.findMany({
             where: {
               schoolId,
-              OR: [
-                { homeroomTeacherId: actor.id },
-                { courses: { some: { teacherId: actor.id } } },
-              ],
+            OR: [
+              { homeroomTeacherId: actor.id },
+              { courses: { some: { teacherId: actor.id } } },
+              { teachers: { some: { teacherId: actor.id } } },
+            ],
             },
             select: { id: true },
           })
@@ -137,10 +138,11 @@ export class AnnouncementsService {
           where: {
             id: classId,
             schoolId: actor.schoolId,
-            OR: [
-              { homeroomTeacherId: actor.id },
-              { courses: { some: { teacherId: actor.id } } },
-            ],
+          OR: [
+            { homeroomTeacherId: actor.id },
+            { courses: { some: { teacherId: actor.id } } },
+            { teachers: { some: { teacherId: actor.id } } },
+          ],
           },
           select: { id: true },
         });

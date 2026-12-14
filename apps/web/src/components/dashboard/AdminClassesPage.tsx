@@ -45,6 +45,7 @@ const EMPTY_FORM = {
   maxStudents: "",
   isActive: true,
   homeroomTeacherId: "",
+  teacherIds: [] as string[],
   scheduleDays: [] as number[],
 };
 
@@ -122,7 +123,9 @@ export function AdminClassesPage() {
   // stays selectable so editing another field does not silently clear it.
   const teacherOptions = teachers.filter(
     (teacher) =>
-      teacher.status !== "SUSPENDED" || teacher.id === form.homeroomTeacherId,
+      teacher.status !== "SUSPENDED" ||
+      teacher.id === form.homeroomTeacherId ||
+      form.teacherIds.includes(teacher.id),
   );
   const filtered = list.filter((classroom) => {
     const term = search.trim().toLowerCase();
@@ -167,6 +170,7 @@ export function AdminClassesPage() {
       maxStudents: classroom.maxStudents ? String(classroom.maxStudents) : "",
       isActive: classroom.isActive,
       homeroomTeacherId: classroom.homeroomTeacherId ?? "",
+      teacherIds: classroom.teacherIds ?? [],
       scheduleDays: classroom.scheduleDays ?? [],
     });
     setImageUrl(classroom.imageUrl);
@@ -243,6 +247,7 @@ export function AdminClassesPage() {
         maxStudents,
         isActive: form.isActive,
         homeroomTeacherId: form.homeroomTeacherId || null,
+        teacherIds: form.teacherIds ?? [],
         scheduleDays: form.scheduleDays ?? [],
       };
 
@@ -412,6 +417,11 @@ export function AdminClassesPage() {
                 </td>
                 <td className="px-3 py-3 text-mute">
                   {classroom.homeroomTeacherName ?? t("notAssigned")}
+                  {classroom.teacherNames && classroom.teacherNames.length > 0 ? (
+                    <span className="mt-1 block text-[11px]">
+                      {t("subjectTeachersLabel")}: {classroom.teacherNames.join(", ")}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="px-3 py-3">
                   <Badge tone={classroom.isActive ? "green" : "neutral"}>
@@ -512,6 +522,55 @@ export function AdminClassesPage() {
                 setForm({ ...form, homeroomTeacherId: event.target.value })
               }
             />
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-bold">{t("subjectTeachersLabel")}</span>
+            <p className="mb-2 text-xs text-mute">{t("subjectTeachersHint")}</p>
+            {teacherOptions.length === 0 ? (
+              <EmptyHint>{t("noTeachersAvailable")}</EmptyHint>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {teacherOptions.map((teacher) => {
+                  const checked = form.teacherIds.includes(teacher.id);
+                  return (
+                    <label
+                      key={teacher.id}
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">
+                          {teacher.name}
+                        </span>
+                        {teacher.status === "SUSPENDED" ? (
+                          <span className="mt-0.5 block text-xs text-mute">
+                            {t("teacherSuspendedOption", { name: "" }).replace(
+                              /^\s*[—-]\s*/,
+                              "",
+                            ) || teacher.status}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="relative shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(event) => {
+                            const next = event.target.checked
+                              ? [...form.teacherIds, teacher.id]
+                              : form.teacherIds.filter((id) => id !== teacher.id);
+                            setForm({ ...form, teacherIds: next });
+                          }}
+                          className="peer sr-only"
+                        />
+                        <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
+                        <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div>

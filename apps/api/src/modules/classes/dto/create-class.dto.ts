@@ -50,6 +50,16 @@ export class CreateClassDto {
   homeroomTeacherId?: string;
 
   @ApiPropertyOptional({
+    example: ["teacher-id-1", "teacher-id-2"],
+    description:
+      "Subject teachers assigned to this class. Separate from the homeroom teacher.",
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  teacherIds?: string[];
+
+  @ApiPropertyOptional({
     example: [2],
     description: "Weekdays the class meets: 1=Monday … 7=Sunday.",
   })

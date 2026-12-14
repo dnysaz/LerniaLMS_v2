@@ -239,10 +239,15 @@ export class BoardService {
     classroom: ClassroomScope,
   ): Promise<void> {
     if (classroom.homeroomTeacherId === teacherId) return;
-    const teaches = await this.prisma.course.count({
-      where: { classId: classroom.id, teacherId },
-    });
-    if (teaches === 0) {
+    const [teaches, assigned] = await Promise.all([
+      this.prisma.course.count({
+        where: { classId: classroom.id, teacherId },
+      }),
+      this.prisma.classTeacher.count({
+        where: { classId: classroom.id, teacherId },
+      }),
+    ]);
+    if (teaches === 0 && assigned === 0) {
       throw new ForbiddenException("You can only open your own classes");
     }
   }

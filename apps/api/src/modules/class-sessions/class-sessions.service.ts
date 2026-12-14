@@ -198,10 +198,15 @@ export class ClassSessionsService {
     }
     if (actor.role === "TEACHER") {
       if (classroom.homeroomTeacherId === actor.id) return;
-      const teaches = await this.prisma.course.count({
-        where: { classId: classroom.id, teacherId: actor.id },
-      });
-      if (teaches === 0) {
+      const [teaches, assigned] = await Promise.all([
+        this.prisma.course.count({
+          where: { classId: classroom.id, teacherId: actor.id },
+        }),
+        this.prisma.classTeacher.count({
+          where: { classId: classroom.id, teacherId: actor.id },
+        }),
+      ]);
+      if (teaches === 0 && assigned === 0) {
         throw new ForbiddenException(
           "You can only manage your own classes",
         );

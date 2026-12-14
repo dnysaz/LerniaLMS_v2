@@ -143,6 +143,7 @@ model User {
   school            School?        @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   class             Class?         @relation("ClassStudents", fields: [classId], references: [id], onDelete: SetNull)
   homeroomClasses   Class[]        @relation("ClassHomeroom")
+  classAssignments  ClassTeacher[] @relation("ClassTeacherUser")
   taughtCourses     Course[]       @relation("CourseTeacher")
   assignedQuizzes   Quiz[]         @relation("QuizTeacher")
   createdSessions   ClassSession[] @relation("SessionAuthor")
@@ -227,6 +228,7 @@ model Class {
   homeroomTeacher User?          @relation("ClassHomeroom", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
   students        User[]         @relation("ClassStudents")
   courses         Course[]
+  teachers        ClassTeacher[] @relation("ClassTeacherClass")
   attendances     Attendance[]
   announcements   Announcement[]
   sessions        ClassSession[]
@@ -236,6 +238,24 @@ model Class {
   @@index([schoolId])
   @@index([deletedAt])
   @@map("classes")
+}
+
+// Subject teachers assigned to a class. This is separate from the homeroom
+// teacher: a subject teacher teaches in the class but is not its homeroom
+// teacher (attendance stays with the homeroom teacher).
+model ClassTeacher {
+  id        String   @id @default(uuid(7))
+  classId   String
+  teacherId String
+  createdAt DateTime @default(now())
+
+  classroom Class @relation("ClassTeacherClass", fields: [classId], references: [id], onDelete: Cascade)
+  teacher   User  @relation("ClassTeacherUser", fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, teacherId])
+  @@index([classId])
+  @@index([teacherId])
+  @@map("class_teachers")
 }
 
 model Course {

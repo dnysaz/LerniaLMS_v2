@@ -104,7 +104,10 @@
     "teacherSuspendedOption": "{name} (suspended)",
     "deleteClassTitle": "Delete {name}?",
     "theClass": "the class",
-    "maxStudentsBelowRoster": "Maximum students cannot be lower than the current roster ({count})."
+    "maxStudentsBelowRoster": "Maximum students cannot be lower than the current roster ({count}).",
+    "subjectTeachersLabel": "Subject teachers",
+    "subjectTeachersHint": "Check the teachers who teach lessons in this class. Subject teachers are not homeroom teachers and do not take attendance.",
+    "noTeachersAvailable": "No teachers yet. Add a teacher first to assign subject teachers."
   },
   "adminCoursesPage": {
     "aShortSummaryShownOnThe": "A short summary shown on the course card.",
@@ -622,7 +625,13 @@
     "passwordResetToDefault": "Password for {email} reset to Lernia2026.",
     "deleteTeacherTitle": "Delete {name}?",
     "thisPermanentlyRemoves": "This permanently removes",
-    "theTeacher": "the teacher"
+    "theTeacher": "the teacher",
+    "homeroomLabel": "Homeroom",
+    "subjectTeacherLabel": "Subject teacher",
+    "homeroomTeachers": "Homeroom teachers",
+    "teachersWithoutClass": "Teachers with no class",
+    "assignedLabel": "Assigned",
+    "unassignedLabel": "Unassigned"
   },
   "analytics": {
     "analytics": "Analytics",
