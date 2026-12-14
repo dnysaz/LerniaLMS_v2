@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -37,6 +38,15 @@ const MIME_EXTENSIONS: Record<string, string> = {
 };
 
 const PDF_MIME = "application/pdf";
+
+/** The school syllabus PDF is written by school admins only. */
+function assertSyllabusAdmin(actor: AuthenticatedUser): void {
+  if (actor.role !== "ADMIN" && actor.role !== "SUPERADMIN") {
+    throw new ForbiddenException(
+      "Only school admins can upload the syllabus PDF",
+    );
+  }
+}
 
 export type StoredImage = {
   key: string;
@@ -128,7 +138,12 @@ export class StorageService {
     const isPdf = input.contentType === PDF_MIME;
     const extension = isPdf ? "pdf" : MIME_EXTENSIONS[input.contentType];
 
-    // Every signed-in role may upload images and PDF documents.
+    // Every signed-in role may upload PDF documents, except the school
+    // syllabus: only school admins own that document.
+    if (this.isSyllabusFolder(input.folder)) {
+      assertSyllabusAdmin(actor);
+    }
+
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(
         "File storage is not configured on the server.",
@@ -260,6 +275,62 @@ export class StorageService {
     }
   }
 
+  /**
+   * Stores a PDF that was uploaded through the API itself. Browsers block the
+   * direct presigned PUT when the bucket has no CORS rule, so this route keeps
+   * uploads working from any device. The bytes are checked, not trusted.
+   */
+  async uploadDocumentFile(
+    buffer: Buffer,
+    folder: string | undefined,
+    actor: AuthenticatedUser,
+  ): Promise<StoredImage> {
+    if (this.isSyllabusFolder(folder)) {
+      assertSyllabusAdmin(actor);
+    }
+
+    if (!this.client || !this.bucket) {
+      throw new ServiceUnavailableException(
+        "File storage is not configured on the server.",
+      );
+    }
+
+    if (buffer.length === 0) {
+      throw new BadRequestException("The PDF file is empty");
+    }
+    if (buffer.length > MAX_DOCUMENT_BYTES) {
+      throw new BadRequestException("PDF must be 5 MB or smaller");
+    }
+
+    const detected = validateFileType(buffer, ALLOWED_DOCUMENT_TYPES);
+    if (!detected.isValid) {
+      throw new BadRequestException("Only PDF files are supported");
+    }
+
+    const safeFolder =
+      folder && /^[a-z0-9-]{1,32}$/i.test(folder)
+        ? folder.toLowerCase()
+        : "misc";
+    const owner = actor.schoolId || actor.id;
+    const key = `documents/${owner}/${safeFolder}/${Date.now()}-${randomUUID().slice(0, 8)}.pdf`;
+
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: buffer,
+        ContentType: PDF_MIME,
+        CacheControl: "private, no-store",
+      }),
+    );
+
+    return { key, size: buffer.length, contentType: PDF_MIME };
+  }
+
+  private isSyllabusFolder(folder: string | undefined): boolean {
+    return (folder ?? "").toLowerCase() === "syllabus";
+  }
+
   async uploadImageDataUrl(
     dataUrl: string,
     folder: string,
@@ -323,6 +394,10 @@ export class StorageService {
     folder: string,
     actor: AuthenticatedUser,
   ): Promise<StoredImage> {
+    if (this.isSyllabusFolder(folder)) {
+      assertSyllabusAdmin(actor);
+    }
+
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(
         "Document storage is not configured on the server.",

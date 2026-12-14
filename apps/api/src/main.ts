@@ -110,10 +110,14 @@ async function bootstrap(): Promise<void> {
   // directly must remove this so clients cannot spoof X-Forwarded-For.
   app.set("trust proxy", 1);
 
-  // Images are compressed client-side (<100 kB). PDFs are uploaded directly to
-  // object storage with a presigned PUT, so the API never buffers large bodies.
+  // Images are compressed client-side (<100 kB). Large PDFs still use the
+  // presigned PUT, so JSON bodies stay small.
   app.useBodyParser("json", { limit: "1mb" });
   app.useBodyParser("urlencoded", { limit: "1mb", extended: true });
+  // PDFs can also be sent to POST /storage/documents/upload as a raw body with
+  // Content-Type: application/pdf. Browsers block the direct bucket PUT when
+  // the bucket has no CORS rule, so this keeps uploads working from any device.
+  app.useBodyParser("raw", { type: "application/pdf", limit: "6mb" });
 
   app.useGlobalPipes(
     new ValidationPipe({

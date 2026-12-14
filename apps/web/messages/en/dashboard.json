@@ -139,6 +139,7 @@
     "syllabusOwnerAdmin": "Syllabus owner: admin",
     "syllabusPdf": "Syllabus PDF",
     "syllabusPdfMustBe5Mb": "Syllabus PDF must be 5 MB or smaller.",
+    "syllabusReadOnlyHint": "Only the school admin can change this document. Open it to read the syllabus.",
     "syllabusTitleIsRequired": "Syllabus title is required.",
     "syllabusUpdated": "Syllabus updated.",
     "description": "Description",

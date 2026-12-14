@@ -139,6 +139,7 @@
     "syllabusOwnerAdmin": "Pemilik silabus: admin",
     "syllabusPdf": "PDF silabus",
     "syllabusPdfMustBe5Mb": "PDF silabus maksimal 5 MB.",
+    "syllabusReadOnlyHint": "Hanya admin sekolah yang dapat mengganti dokumen ini. Buka untuk membaca silabus.",
     "syllabusTitleIsRequired": "Judul silabus wajib diisi.",
     "syllabusUpdated": "Silabus diperbarui.",
     "description": "Deskripsi",

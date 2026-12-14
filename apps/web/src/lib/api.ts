@@ -636,41 +636,57 @@ export const uploadsApi = {
       token,
     });
   },
-  /** Uploads a file straight to object storage using a presigned PUT. */
+  /**
+   * Uploads a PDF through the API. The file goes over the same origin as every
+   * other call, so it works even when the bucket has no CORS rule for the
+   * browser's direct PUT.
+   */
   async uploadFile(
     token: string | null,
     file: File,
-    folder: "syllabus" | "avatar" | "logo" | "cover" | "misc" = "misc",
+    folder: "syllabus" | "avatar" | "logo" | "cover" | "lessons" | "misc" = "misc",
   ): Promise<PresignedUpload> {
-    const presigned = await request<PresignedUpload>("/storage/presign", {
-      method: "POST",
-      body: {
-        contentType: file.type,
-        size: file.size,
-        folder,
-      },
-      token,
-    });
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "Content-Type": "application/pdf",
+      "x-upload-folder": folder,
+    };
+    const schoolSlug = getSchoolSlug();
+    if (schoolSlug) headers["x-school-slug"] = schoolSlug;
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const csrf = (await ensureCsrfToken()) ?? null;
+    if (csrf) headers["X-CSRF-Token"] = csrf;
 
-    const response = await fetch(presigned.uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-
-    if (!response.ok) {
-      throw new ApiError("File upload failed. Please try again.", response.status);
+    let response: Response;
+    try {
+      response = await fetch(`${API_URL}/storage/documents/upload`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        cache: "no-store",
+        body: file,
+      });
+    } catch {
+      throw new ApiError(
+        "Unable to reach the server. Check your connection and try again.",
+        0,
+      );
     }
 
-    // The browser writes straight to object storage, so ask the API to check
-    // the real file signature (magic bytes) before trusting the upload.
-    await request<{ ok: boolean }>("/storage/verify", {
-      method: "POST",
-      body: { key: presigned.key },
-      token,
-    });
+    const payload = (await response.json().catch(() => null)) as
+      | (ErrorPayload & Record<string, unknown>)
+      | null;
 
-    return presigned;
+    if (!response.ok) {
+      const rawMessage = payload?.message;
+      throw new ApiError(
+        (Array.isArray(rawMessage) ? rawMessage.join(", ") : rawMessage) ||
+          "The PDF could not be uploaded. Please try again.",
+        response.status,
+      );
+    }
+
+    return payload as unknown as PresignedUpload;
   },
 };
 

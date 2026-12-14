@@ -328,7 +328,7 @@ export function AdminCoursesPage({
     setUploadingSyllabus(true);
     setError(null);
     try {
-      const uploaded = await uploadsApi.uploadFile(token, file, "syllabus");
+      const uploaded = await uploadsApi.uploadFile(token, file, "lessons");
       setSyllabusUrl(uploaded.url);
       setSyllabusName(file.name);
       setSyllabusInfo(`${file.name} · ${formatBytes(file.size)}`);
@@ -361,7 +361,7 @@ export function AdminCoursesPage({
         return;
       }
 
-      const uploaded = await uploadsApi.uploadFile(token, file, "syllabus");
+      const uploaded = await uploadsApi.uploadFile(token, file, "lessons");
 
       // Attach the uploaded PDF immediately so it cannot be lost when the
       // teacher saves the course without pressing "Add material" first.
@@ -439,8 +439,13 @@ export function AdminCoursesPage({
         classId: form.classId || null,
         teacherId: isAdmin ? (form.teacherId || null) : undefined,
         imageUrl: coverImage ?? null,
-        syllabusUrl: syllabusUrl ?? null,
-        syllabusName: syllabusName || null,
+        // Only school admins own the syllabus PDF; teachers keep it read-only.
+        ...(isAdmin
+          ? {
+              syllabusUrl: syllabusUrl ?? null,
+              syllabusName: syllabusName || null,
+            }
+          : {}),
         materials: materials.map((material) => ({
           id: material.id,
           title: material.title,
@@ -747,7 +752,9 @@ export function AdminCoursesPage({
               <div>
                 <h3 className="text-sm font-bold">{t("syllabusDocumentPdf")}</h3>
                 <p className="mt-0.5 text-xs text-mute">
-                  {t("uploadSyllabusDocument")}
+                  {isAdmin
+                    ? t("uploadSyllabusDocument")
+                    : t("syllabusReadOnlyHint")}
                 </p>
               </div>
               <Badge tone={syllabusUrl ? "green" : "neutral"}>
@@ -782,14 +789,16 @@ export function AdminCoursesPage({
                     {syllabusInfo || "PDF stored securely"}
                   </p>
                 </div>
-                <button type="button"
-                  onClick={() => {
-                    setSyllabusUrl(null);
-                    setSyllabusName("");
-                    setSyllabusInfo("");
-                  }}
-                  className="btn btn-o px-3 py-2 text-xs"
-                >{t("remove")}</button>
+                {isAdmin ? (
+                  <button type="button"
+                    onClick={() => {
+                      setSyllabusUrl(null);
+                      setSyllabusName("");
+                      setSyllabusInfo("");
+                    }}
+                    className="btn btn-o px-3 py-2 text-xs"
+                  >{t("remove")}</button>
+                ) : null}
               </div>
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
@@ -799,30 +808,34 @@ export function AdminCoursesPage({
               </p>
             )}
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button"
-                onClick={() => syllabusInputRef.current?.click()}
-                disabled={uploadingSyllabus}
-                className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
-              >
-                <Icon name="upload" className="h-3.5 w-3.5" />
-                {uploadingSyllabus
-                  ? t("uploading")
-                  : syllabusUrl
-                    ? t("replacePdf")
-                    : t("uploadSyllabusPdf")}
-              </button>
-              <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
-            </div>
-            <input
-              ref={syllabusInputRef}
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              onChange={(event) =>
-                void handleSyllabusFile(event.target.files?.[0])
-              }
-            />
+            {isAdmin ? (
+              <>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button type="button"
+                    onClick={() => syllabusInputRef.current?.click()}
+                    disabled={uploadingSyllabus}
+                    className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
+                  >
+                    <Icon name="upload" className="h-3.5 w-3.5" />
+                    {uploadingSyllabus
+                      ? t("uploading")
+                      : syllabusUrl
+                        ? t("replacePdf")
+                        : t("uploadSyllabusPdf")}
+                  </button>
+                  <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
+                </div>
+                <input
+                  ref={syllabusInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="hidden"
+                  onChange={(event) =>
+                    void handleSyllabusFile(event.target.files?.[0])
+                  }
+                />
+              </>
+            ) : null}
           </section>
 
           <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

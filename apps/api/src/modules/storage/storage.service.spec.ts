@@ -118,3 +118,41 @@ describe("StorageService data URL uploads", () => {
     expect(send).not.toHaveBeenCalled();
   });
 });
+
+const teacher: AuthenticatedUser = { ...actor, role: "TEACHER" };
+
+describe("StorageService PDF body uploads", () => {
+  it("stores a teacher PDF in the lessons folder", async () => {
+    const { service, send } = createService();
+
+    const result = await service.uploadDocumentFile(
+      PDF_BYTES,
+      "lessons",
+      teacher,
+    );
+
+    expect(result.key).toMatch(/^documents\/school-a\/lessons\/\d+-[a-z0-9]{8}\.pdf$/);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets only school admins write the syllabus PDF", async () => {
+    const { service, send } = createService();
+
+    await expect(
+      service.uploadDocumentFile(PDF_BYTES, "syllabus", teacher),
+    ).rejects.toThrow("Only school admins can upload the syllabus PDF");
+    expect(send).not.toHaveBeenCalled();
+
+    const admin = await service.uploadDocumentFile(PDF_BYTES, "syllabus", actor);
+    expect(admin.key).toMatch(/^documents\/school-a\/syllabus\//);
+  });
+
+  it("rejects bytes that are not a PDF", async () => {
+    const { service, send } = createService();
+
+    await expect(
+      service.uploadDocumentFile(Buffer.from("plain text"), "lessons", teacher),
+    ).rejects.toThrow("Only PDF files are supported");
+    expect(send).not.toHaveBeenCalled();
+  });
+});

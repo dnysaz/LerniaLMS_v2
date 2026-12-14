@@ -3,6 +3,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  Headers,
   NotFoundException,
   Post,
   Query,
@@ -142,6 +143,36 @@ export class StorageController {
     );
 
     return { ...stored, url };
+  }
+
+  @Post("documents/upload")
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
+  @ApiOperation({
+    summary: "Upload a PDF through the API (up to 5 MB)",
+    description:
+      "Send the raw PDF as the request body with Content-Type: application/pdf. The target folder goes in the x-upload-folder header.",
+  })
+  @ApiCreatedResponse({ description: "Document stored" })
+  async uploadDocumentFile(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Req() request: Request,
+    @Headers("x-upload-folder") folder: string | undefined,
+  ) {
+    const body: unknown = request.body;
+    if (!Buffer.isBuffer(body) || body.length === 0) {
+      throw new NotFoundException("PDF file is required");
+    }
+
+    const stored = await this.storage.uploadDocumentFile(body, folder, actor);
+
+    const origin = `${request.protocol}://${request.get("host")}`;
+    const url = signDocumentUrl(
+      `${origin}/v1/storage/files?key=${encodeURIComponent(stored.key)}`,
+    );
+
+    return { ...stored, url, uploadUrl: "", expiresIn: 0 };
   }
 
   @Public()
