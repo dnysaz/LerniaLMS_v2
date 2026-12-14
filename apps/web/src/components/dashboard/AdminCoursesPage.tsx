@@ -782,16 +782,14 @@ export function AdminCoursesPage({
                     {syllabusInfo || "PDF stored securely"}
                   </p>
                 </div>
-                {isAdmin ? (
-                  <button type="button"
-                    onClick={() => {
-                      setSyllabusUrl(null);
-                      setSyllabusName("");
-                      setSyllabusInfo("");
-                    }}
-                    className="btn btn-o px-3 py-2 text-xs"
-                  >{t("remove")}</button>
-                ) : null}
+                <button type="button"
+                  onClick={() => {
+                    setSyllabusUrl(null);
+                    setSyllabusName("");
+                    setSyllabusInfo("");
+                  }}
+                  className="btn btn-o px-3 py-2 text-xs"
+                >{t("remove")}</button>
               </div>
             ) : (
               <p className="mt-3 rounded-xl border border-dashed border-line bg-surface px-3 py-3 text-xs text-mute">
@@ -801,23 +799,21 @@ export function AdminCoursesPage({
               </p>
             )}
 
-            {isAdmin ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <button type="button"
-                  onClick={() => syllabusInputRef.current?.click()}
-                  disabled={uploadingSyllabus}
-                  className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
-                >
-                  <Icon name="upload" className="h-3.5 w-3.5" />
-                  {uploadingSyllabus
-                    ? t("uploading")
-                    : syllabusUrl
-                      ? t("replacePdf")
-                      : t("uploadSyllabusPdf")}
-                </button>
-                <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
-              </div>
-            ) : null}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button"
+                onClick={() => syllabusInputRef.current?.click()}
+                disabled={uploadingSyllabus}
+                className="btn btn-o px-3 py-2 text-xs disabled:opacity-60"
+              >
+                <Icon name="upload" className="h-3.5 w-3.5" />
+                {uploadingSyllabus
+                  ? t("uploading")
+                  : syllabusUrl
+                    ? t("replacePdf")
+                    : t("uploadSyllabusPdf")}
+              </button>
+              <span className="text-[11px] text-mute">{t("pdfOnlyUpTo5Mb")}</span>
+            </div>
             <input
               ref={syllabusInputRef}
               type="file"

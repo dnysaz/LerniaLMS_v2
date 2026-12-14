@@ -115,7 +115,7 @@ export class StorageController {
   @Post("documents")
   @ApiBearerAuth()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  @Roles("ADMIN", "SUPERADMIN")
+  @Roles("ADMIN", "SUPERADMIN", "TEACHER", "STUDENT")
   @ApiOperation({
     summary: "Upload a small PDF via data URL (legacy)",
     description:

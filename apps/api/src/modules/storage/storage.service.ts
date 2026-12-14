@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ForbiddenException,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -129,15 +128,7 @@ export class StorageService {
     const isPdf = input.contentType === PDF_MIME;
     const extension = isPdf ? "pdf" : MIME_EXTENSIONS[input.contentType];
 
-    // PDFs are school syllabus/documents, which are managed by school
-    // admins (and the platform superadmin). Students and teachers only upload
-    // images for their own use (e.g. assignment attachments).
-    if (isPdf && actor.role !== "ADMIN" && actor.role !== "SUPERADMIN") {
-      throw new ForbiddenException(
-        "Only school admins can upload PDF documents",
-      );
-    }
-
+    // Every signed-in role may upload images and PDF documents.
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(
         "File storage is not configured on the server.",
