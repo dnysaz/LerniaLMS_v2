@@ -54,6 +54,7 @@ export function AdminTeachersPage() {
   const [createForm, setCreateForm] = useState({
     name: "",
     classIds: [] as string[],
+    subjectClassIds: [] as string[],
   });
   const [submitting, setSubmitting] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -70,6 +71,7 @@ export function AdminTeachersPage() {
     previousSchool: "",
     entryYear: "",
     classIds: [] as string[],
+    subjectClassIds: [] as string[],
   });
   const editFileRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
@@ -198,7 +200,7 @@ export function AdminTeachersPage() {
   ).length;
 
   function openCreate() {
-    setCreateForm({ name: "", classIds: [] });
+    setCreateForm({ name: "", classIds: [], subjectClassIds: [] });
     setError(null);
     setCreateOpen(true);
   }
@@ -219,6 +221,9 @@ export function AdminTeachersPage() {
       classIds: classes
         .filter((classroom) => classroom.homeroomTeacherId === teacher.id)
         .map((classroom) => classroom.id),
+      subjectClassIds: classes
+        .filter((classroom) => classroom.teacherIds?.includes(teacher.id))
+        .map((classroom) => classroom.id),
     });
     setError(null);
   }
@@ -236,6 +241,15 @@ export function AdminTeachersPage() {
       classIds: checked
         ? [...current.classIds, classId]
         : current.classIds.filter((id) => id !== classId),
+    }));
+  }
+
+  function toggleEditSubjectClass(classId: string, checked: boolean) {
+    setEditForm((current) => ({
+      ...current,
+      subjectClassIds: checked
+        ? [...current.subjectClassIds, classId]
+        : current.subjectClassIds.filter((id) => id !== classId),
     }));
   }
 
@@ -264,17 +278,34 @@ export function AdminTeachersPage() {
     }));
   }
 
+  function toggleCreateSubjectClass(classId: string, checked: boolean) {
+    setCreateForm((current) => ({
+      ...current,
+      subjectClassIds: checked
+        ? [...current.subjectClassIds, classId]
+        : current.subjectClassIds.filter((id) => id !== classId),
+    }));
+  }
+
   async function toggleClassAssignment(
     classroom: SchoolClass,
     checked: boolean,
+    role: "homeroom" | "subject" = "homeroom",
   ) {
     if (!token || !assignTarget) return;
     setAssigningClassId(classroom.id);
     setError(null);
     try {
-      await classesApi.update(token, classroom.id, {
-        homeroomTeacherId: checked ? assignTarget.id : null,
-      });
+      if (role === "homeroom") {
+        await classesApi.update(token, classroom.id, {
+          homeroomTeacherId: checked ? assignTarget.id : null,
+        });
+      } else {
+        const next = checked
+          ? [...new Set([...(classroom.teacherIds ?? []), assignTarget.id])]
+          : (classroom.teacherIds ?? []).filter((id) => id !== assignTarget.id);
+        await classesApi.update(token, classroom.id, { teacherIds: next });
+      }
       await refresh();
       toast.success(
         checked
@@ -533,6 +564,9 @@ export function AdminTeachersPage() {
           const selectedClassIds = createForm.classIds.filter((id) =>
             classes.some((classroom) => classroom.id === id),
           );
+          const selectedSubjectClassIds = (createForm.subjectClassIds ?? []).filter((id) =>
+            classes.some((classroom) => classroom.id === id),
+          );
           if (selectedClassIds.length !== createForm.classIds.length) {
             setCreateForm((current) => ({
               ...current,
@@ -543,10 +577,11 @@ export function AdminTeachersPage() {
             const created: any = await usersApi.createTeacher(token, {
               name: createForm.name.trim(),
               classIds: selectedClassIds,
+              subjectClassIds: selectedSubjectClassIds,
             });
             await refresh();
             clearDraft();
-            setCreateForm({ name: "", classIds: [] });
+            setCreateForm({ name: "", classIds: [], subjectClassIds: [] });
             setCreateOpen(false);
             const classNote =
               selectedClassIds.length > 0
@@ -628,6 +663,43 @@ export function AdminTeachersPage() {
               </div>
             )}
           </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-bold">{t("subjectClassesOptional")}</span>
+            <p className="mb-2 text-xs text-mute">{t("subjectAssignHintCreate")}</p>
+            {classes.length === 0 ? (
+              <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
+            ) : (
+              <div className="grid gap-2">
+                {classes.map((classroom) => (
+                  <label
+                    key={classroom.id}
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{classroom.name}</span>
+                      <span className="mt-0.5 block text-xs text-mute">
+                        {t("studentCountLabel", { count: classroom.studentCount })}{" "}
+                        {classroom.isActive ? t("active") : t("inactive")}
+                      </span>
+                    </span>
+                    <span className="relative shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={(createForm.subjectClassIds ?? []).includes(classroom.id)}
+                        onChange={(event) =>
+                          toggleCreateSubjectClass(classroom.id, event.target.checked)
+                        }
+                        className="peer sr-only"
+                      />
+                      <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
+                      <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
         {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
       </FormModal>
@@ -645,6 +717,10 @@ export function AdminTeachersPage() {
           {classes.length === 0 ? (
             <EmptyHint>{t("noClassesHaveBeenCreatedYet")}</EmptyHint>
           ) : null}
+          <p className="text-xs font-bold uppercase tracking-wide text-mute">
+            {t("homeroomLabel")}
+          </p>
+          <p className="text-xs text-mute">{t("homeroomAssignHint")}</p>
           {classes.map((classroom) => {
             const checked = classroom.homeroomTeacherId === assignTarget?.id;
             const heldByOther =
@@ -681,6 +757,44 @@ export function AdminTeachersPage() {
                     disabled={assigningClassId === classroom.id}
                     onChange={(event) =>
                       void toggleClassAssignment(classroom, event.target.checked)
+                    }
+                    className="peer sr-only"
+                  />
+                  <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand peer-disabled:opacity-60" />
+                  <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white  shadow transition-transform peer-checked:translate-x-5" />
+                </span>
+              </label>
+            );
+          })}
+          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-mute">
+            {t("subjectTeacherLabel")}
+          </p>
+          <p className="text-xs text-mute">{t("subjectAssignHint")}</p>
+          {classes.map((classroom) => {
+            const checked = (classroom.teacherIds ?? []).includes(assignTarget?.id ?? "");
+            return (
+              <label
+                key={`subject-${classroom.id}`}
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-3"
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">
+                    {classroom.name}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-mute">
+                    {t("studentCountLabel", {
+                      count: classroom.studentCount,
+                    })}{" "}
+                    {classroom.isActive ? t("active") : t("inactive")}
+                  </span>
+                </span>
+                <span className="relative shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={assigningClassId === classroom.id}
+                    onChange={(event) =>
+                      void toggleClassAssignment(classroom, event.target.checked, "subject")
                     }
                     className="peer sr-only"
                   />
@@ -754,6 +868,15 @@ export function AdminTeachersPage() {
                 await classesApi.update(token, classroom.id, {
                   homeroomTeacherId: null,
                 });
+              }
+              // Subject classes: this teacher only teaches 1 subject here.
+              const subjectChecked = (editForm.subjectClassIds ?? []).includes(classroom.id);
+              const subjectHeld = (classroom.teacherIds ?? []).includes(editing.id);
+              if (subjectChecked !== subjectHeld) {
+                const nextTeacherIds = subjectChecked
+                  ? [...new Set([...(classroom.teacherIds ?? []), editing.id])]
+                  : (classroom.teacherIds ?? []).filter((id) => id !== editing.id);
+                await classesApi.update(token, classroom.id, { teacherIds: nextTeacherIds });
               }
             }
             await refresh();
@@ -932,6 +1055,42 @@ export function AdminTeachersPage() {
                         checked={editForm.classIds.includes(classroom.id)}
                         onChange={(event) =>
                           toggleEditClass(classroom.id, event.target.checked)
+                        }
+                        className="peer sr-only"
+                      />
+                      <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
+                      <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-bold">{ts("subjectClasses")}</span>
+            <p className="mb-2 text-xs text-mute">{ts("subjectClassesHint")}</p>
+            {classes.length === 0 ? (
+              <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {classes.map((classroom) => (
+                  <label
+                    key={classroom.id}
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{classroom.name}</span>
+                      <span className="mt-0.5 block text-xs text-mute">
+                        {t("studentCountLabel", { count: classroom.studentCount })}
+                      </span>
+                    </span>
+                    <span className="relative shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={(editForm.subjectClassIds ?? []).includes(classroom.id)}
+                        onChange={(event) =>
+                          toggleEditSubjectClass(classroom.id, event.target.checked)
                         }
                         className="peer sr-only"
                       />

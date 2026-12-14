@@ -668,7 +668,9 @@
       "late": "Terlambat",
       "absent": "Tidak hadir",
       "notMarked": "Belum ditandai"
-    }
+    },
+    "subjectTeacherRole": "Guru mapel (1 pelajaran)",
+    "subjectTeacher": "Guru mapel (1 pelajaran)"
   },
   "profile": {
     "title": "Profil saya",

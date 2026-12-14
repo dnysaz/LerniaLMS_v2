@@ -668,7 +668,9 @@
       "late": "Late",
       "absent": "Absent",
       "notMarked": "Not marked"
-    }
+    },
+    "subjectTeacherRole": "Subject teacher (1 subject)",
+    "subjectTeacher": "Subject teacher (1 subject)"
   },
   "profile": {
     "title": "My profile",

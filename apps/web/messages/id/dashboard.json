@@ -627,11 +627,15 @@
     "thisPermanentlyRemoves": "Tindakan ini akan menghapus permanen",
     "theTeacher": "guru tersebut",
     "homeroomLabel": "Wali kelas",
-    "subjectTeacherLabel": "Guru mapel",
+    "subjectTeacherLabel": "Guru mapel (1 pelajaran)",
     "homeroomTeachers": "Wali kelas",
     "teachersWithoutClass": "Guru tanpa kelas",
     "assignedLabel": "Ditugaskan",
-    "unassignedLabel": "Belum ditugaskan"
+    "unassignedLabel": "Belum ditugaskan",
+    "homeroomAssignHint": "Wali kelas: bertanggung jawab penuh atas kelas dan semua siswa.",
+    "subjectAssignHint": "Guru mapel: hanya mengajar 1 mata pelajaran di kelas ini.",
+    "subjectAssignHintCreate": "Guru mapel: hanya mengajar 1 mata pelajaran. Bukan wali kelas.",
+    "subjectClassesOptional": "Kelas guru mapel (opsional)"
   },
   "analytics": {
     "analytics": "Analitik",
@@ -1933,7 +1937,7 @@
     "languageId": "Bahasa Indonesia",
     "languageEn": "Bahasa Inggris",
     "homeroomClasses": "Kelas wali",
-    "homeroomClassesHint": "Centang setiap kelas yang menjadi wali guru ini.",
+    "homeroomClassesHint": "Wali kelas bertanggung jawab penuh atas kelas dan semua siswa. Centang kelas yang dipimpin guru ini sebagai wali.",
     "imageCouldNotBeProcessed": "Gambar ini tidak dapat diproses.",
     "saving": "Menyimpan…",
     "saveProfile": "Simpan profil",
@@ -1948,7 +1952,9 @@
     "noAccountsToExport": "Belum ada akun untuk diunduh.",
     "exportPdfDone": "PDF akun berhasil dibuat.",
     "exportPdfFailed": "Gagal membuat PDF akun.",
-    "pdfDashNote": "Tanda — berarti kata sandi sudah diganti atau akun dibuat sebelum aturan sandi awal. Gunakan Atur ulang kata sandi."
+    "pdfDashNote": "Tanda — berarti kata sandi sudah diganti atau akun dibuat sebelum aturan sandi awal. Gunakan Atur ulang kata sandi.",
+    "subjectClasses": "Guru mapel (1 pelajaran)",
+    "subjectClassesHint": "Guru mapel hanya mengajar 1 mata pelajaran di kelas ini. Bukan wali kelas."
   },
   "audit": {
     "activityLog": "Log aktivitas",

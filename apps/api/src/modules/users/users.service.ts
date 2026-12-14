@@ -188,14 +188,17 @@ export class UsersService {
     }
 
     const classIds = Array.from(new Set(dto.classIds ?? []));
+    // Subject classes are separate from homeroom classes (classIds).
+    const subjectClassIds = Array.from(new Set(dto.subjectClassIds ?? []));
+    const allClassIds = Array.from(new Set([...classIds, ...subjectClassIds]));
 
-    if (classIds.length > 0) {
+    if (allClassIds.length > 0) {
       const classes = await this.prisma.class.findMany({
-        where: { id: { in: classIds }, schoolId: actor.schoolId },
+        where: { id: { in: allClassIds }, schoolId: actor.schoolId },
         select: { id: true },
       });
 
-      if (classes.length !== classIds.length) {
+      if (classes.length !== allClassIds.length) {
         throw new BadRequestException(
           "Some of the selected classes were not found in your school",
         );
@@ -211,6 +214,16 @@ export class UsersService {
       await this.prisma.class.updateMany({
         where: { id: { in: classIds }, schoolId: actor.schoolId },
         data: { homeroomTeacherId: result.user.id },
+      });
+    }
+
+    if (subjectClassIds.length > 0) {
+      await this.prisma.classTeacher.createMany({
+        data: subjectClassIds.map((classId) => ({
+          classId,
+          teacherId: result.user.id,
+        })),
+        skipDuplicates: true,
       });
     }
 

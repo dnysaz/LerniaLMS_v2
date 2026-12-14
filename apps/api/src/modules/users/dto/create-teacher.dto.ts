@@ -24,4 +24,15 @@ export class CreateTeacherDto {
   @ArrayMaxSize(50)
   @IsString({ each: true })
   classIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      "Classes where the teacher teaches one subject. Separate from homeroom (classIds).",
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  subjectClassIds?: string[];
 }
