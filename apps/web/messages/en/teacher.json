@@ -630,7 +630,6 @@
       "neverSignedIn": "Never signed in",
       "homeroomRole": "Homeroom teacher",
       "subjectTeacherRole": "Subject teacher",
-      "attendanceHomeroomOnly": "You are a subject teacher in this class. Only the homeroom teacher can take attendance. This tab is view only.",
       "studentsInClass": "{count, plural, one {# student} other {# students}}",
       "homeroomTeacherLabel": "Homeroom: {name}",
       "activitySaved": "Activity saved",

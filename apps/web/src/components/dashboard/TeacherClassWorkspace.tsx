@@ -263,10 +263,6 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
   const saveAttendance = async () => {
     if (!token || !data) return;
-    if (data.classroom.homeroomTeacherId !== user?.id) {
-      setError(t("attendanceHomeroomOnly"));
-      return;
-    }
     if (date !== todayISO()) {
       setError(t("teachersOnlyToday"));
       return;
@@ -304,7 +300,6 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
   const markAll = (status: string) => {
     if (!data) return;
-    if (data.classroom.homeroomTeacherId !== user?.id) return;
     setAttendance(
       Object.fromEntries(data.students.map((student) => [student.id, status])),
     );
@@ -386,7 +381,8 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
   });
   const isToday = date === todayISO();
   const isHomeroom = data ? data.classroom.homeroomTeacherId === user?.id : false;
-  const canTakeAttendance = isHomeroom && isToday;
+  // Every teacher of the class can take attendance. Homeroom is only a label.
+  const canTakeAttendance = isToday;
 
   return (
     <RoleDashboardPage
@@ -863,7 +859,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
               {!canTakeAttendance ? (
                 <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-700 dark:text-amber-300">
-                  {!isHomeroom ? t("attendanceHomeroomOnly") : t("teachersOnlyToday")}
+                  {t("teachersOnlyToday")}
                 </div>
               ) : null}
               <SectionCard

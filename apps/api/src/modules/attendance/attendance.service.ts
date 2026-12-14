@@ -30,10 +30,10 @@ export type AttendanceSummary = {
 const TEACHER_ONLY_TODAY_MESSAGE =
   "Teachers can only take attendance for today. Please contact your school admin to record attendance for another day.";
 
-// Attendance belongs to the homeroom teacher. A subject teacher assigned to
-// a class through a course does not take attendance for that class.
-const HOMEROOM_ONLY_MESSAGE =
-  "Only the homeroom teacher of this class can record attendance. Subject teachers cannot take attendance for this class. Please contact the homeroom teacher or your school admin.";
+// Any teacher who teaches the class can record attendance. The homeroom teacher
+// is only information; it gives no extra right.
+const TEACHER_CLASS_ONLY_MESSAGE =
+  "You can only record attendance for classes you teach. Ask your school admin to assign you to this class.";
 
 function attendanceDateKey(value: Date | string): string {
   const date = value instanceof Date ? value : new Date(value);
@@ -65,7 +65,7 @@ export class AttendanceService {
     if (actor.role === "STUDENT") {
       where.studentId = actor.id;
     } else if (actor.role === "TEACHER") {
-      const classIds = await this.homeroomClassIds(actor.id);
+      const classIds = await this.teacherClassIds(actor.id);
       if (query.classId) {
         where.classId = classIds.includes(query.classId)
           ? query.classId
@@ -135,9 +135,9 @@ export class AttendanceService {
     }
 
     if (actor.role === "TEACHER") {
-      const classIds = await this.homeroomClassIds(actor.id);
+      const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(classroom.id)) {
-        throw new ForbiddenException(HOMEROOM_ONLY_MESSAGE);
+        throw new ForbiddenException(TEACHER_CLASS_ONLY_MESSAGE);
       }
       if (attendanceDateKey(dto.date) !== todayKey()) {
         throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
@@ -207,9 +207,9 @@ export class AttendanceService {
       throw new ForbiddenException("Access denied");
     }
     if (actor.role === "TEACHER") {
-      const classIds = await this.homeroomClassIds(actor.id);
+      const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(classroom.id)) {
-        throw new ForbiddenException(HOMEROOM_ONLY_MESSAGE);
+        throw new ForbiddenException(TEACHER_CLASS_ONLY_MESSAGE);
       }
       if (attendanceDateKey(dto.date) !== todayKey()) {
         throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
@@ -329,9 +329,9 @@ export class AttendanceService {
       throw new ForbiddenException("Access denied");
     }
     if (actor.role === "TEACHER") {
-      const classIds = await this.homeroomClassIds(actor.id);
+      const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(existing.classId)) {
-        throw new ForbiddenException(HOMEROOM_ONLY_MESSAGE);
+        throw new ForbiddenException(TEACHER_CLASS_ONLY_MESSAGE);
       }
       if (attendanceDateKey(existing.date) !== todayKey()) {
         throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
@@ -359,11 +359,17 @@ export class AttendanceService {
     };
   }
 
-  // Only classes where this teacher is the homeroom teacher. Teaching a
-  // course in a class does not make the teacher its homeroom teacher.
-  private async homeroomClassIds(teacherId: string): Promise<string[]> {
+  // Classes this teacher teaches: homeroom, assigned subject classes, or a
+  // course in the class.
+  private async teacherClassIds(teacherId: string): Promise<string[]> {
     const classes = await this.prisma.class.findMany({
-      where: { homeroomTeacherId: teacherId },
+      where: {
+        OR: [
+          { homeroomTeacherId: teacherId },
+          { teachers: { some: { teacherId } } },
+          { courses: { some: { teacherId } } },
+        ],
+      },
       select: { id: true },
     });
     return classes.map((classroom) => classroom.id);
@@ -376,9 +382,9 @@ export class AttendanceService {
       throw new ForbiddenException("Access denied");
     }
     if (actor.role === "TEACHER") {
-      const classIds = await this.homeroomClassIds(actor.id);
+      const classIds = await this.teacherClassIds(actor.id);
       if (!classIds.includes(existing.classId)) {
-        throw new ForbiddenException(HOMEROOM_ONLY_MESSAGE);
+        throw new ForbiddenException(TEACHER_CLASS_ONLY_MESSAGE);
       }
       if (attendanceDateKey(existing.date) !== todayKey()) {
         throw new ForbiddenException(TEACHER_ONLY_TODAY_MESSAGE);
