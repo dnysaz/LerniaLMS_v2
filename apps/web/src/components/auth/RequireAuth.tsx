@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { AuthLoading } from "@/components/auth/AuthLoading";
 import { useAuth } from "@/lib/auth";
+import { getSchoolSlug } from "@/lib/api";
 import { redirectToDashboard } from "@/lib/redirect";
 
 type RequireAuthProps = {
@@ -28,12 +29,33 @@ export function RequireAuth({ role, children }: RequireAuthProps) {
       return;
     }
 
+    // Teachers/students belong to one school portal only. A session from
+    // another school, or from the main site with no slug, must not open
+    // this area. On localhost getSchoolSlug() is null for everyone, so
+    // local development is not blocked.
+    if (role === "TEACHER" || role === "STUDENT") {
+      const slug = getSchoolSlug();
+      if (slug && user.schoolSlug !== slug) {
+        router.replace("/");
+        return;
+      }
+    }
+
     if (user.role !== role) {
       redirectToDashboard(user.role, router);
     }
   }, [ready, user, role, pathname, router]);
 
-  if (!ready || !user || user.role !== role) {
+  const slugMismatch =
+    ready &&
+    user &&
+    (role === "TEACHER" || role === "STUDENT") &&
+    (() => {
+      const slug = getSchoolSlug();
+      return slug !== null && user.schoolSlug !== slug;
+    })();
+
+  if (!ready || !user || user.role !== role || slugMismatch) {
     return <AuthLoading />;
   }
 

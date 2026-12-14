@@ -307,7 +307,7 @@ export class AuthService {
         ? `https://${user.school.slug}.${domain}`
         : "your school domain";
       throw new ForbiddenException(
-        `Please login to your school domain: ${portal}`,
+        `Teachers and students sign in only through their school portal. Please login to your school domain: ${portal}. If you do not have the link, contact your school admin and ask for it.`,
       );
     }
 
@@ -399,6 +399,39 @@ export class AuthService {
     if (!stored.user.emailVerifiedAt) {
       throw new ForbiddenException(
         "Please verify your email before signing in.",
+      );
+    }
+
+    // Teachers/students may only renew a session on their own school
+    // subdomain. Without this check, a refresh cookie issued there could be
+    // replayed from the main site and keep the teacher/student session
+    // alive outside their portal.
+    if (
+      stored.user.role === "TEACHER" ||
+      stored.user.role === "STUDENT"
+    ) {
+      const domain =
+        this.config.get<string>("SCHOOL_PORTAL_DOMAIN") ?? "lernialms.com";
+      const portal = stored.user.school?.slug
+        ? `https://${stored.user.school.slug}.${domain}`
+        : "your school domain";
+      if (!meta.schoolSlug || stored.user.school?.slug !== meta.schoolSlug) {
+        throw new ForbiddenException(
+          `Teachers and students sign in only through their school portal. Please login to your school domain: ${portal}. If you do not have the link, contact your school admin and ask for it.`,
+        );
+      }
+    } else if (
+      meta.schoolSlug &&
+      stored.user.role !== "SUPERADMIN"
+    ) {
+      // Admins renew only on the main site, never on a school subdomain.
+      if (stored.user.role !== "ADMIN") {
+        throw new ForbiddenException(
+          "This portal is for teachers and students only",
+        );
+      }
+      throw new ForbiddenException(
+        "Please login on the main site",
       );
     }
 

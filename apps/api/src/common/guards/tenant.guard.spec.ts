@@ -55,9 +55,19 @@ describe("TenantGuard", () => {
     await expect(guard.canActivate(context(undefined))).resolves.toBe(true);
   });
 
-  it("does not treat a missing x-school-slug as elevated access", async () => {
+  it("rejects a teacher without a school slug", async () => {
     const { guard, findUnique } = createGuard(false);
-    await expect(guard.canActivate(context(actor()))).resolves.toBe(true);
+    await expect(guard.canActivate(context(actor()))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(findUnique).not.toHaveBeenCalled();
+  });
+
+  it("allows an admin without a school slug", async () => {
+    const { guard, findUnique } = createGuard(false);
+    await expect(
+      guard.canActivate(context(actor({ role: "ADMIN" }))),
+    ).resolves.toBe(true);
     expect(findUnique).not.toHaveBeenCalled();
   });
 

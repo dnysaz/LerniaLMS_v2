@@ -48,6 +48,15 @@ export class TenantGuard implements CanActivate {
 
     const slug = this.resolveSlug(request.headers);
 
+    // Teachers/students belong to one school portal only. Without a slug
+    // there is no portal context, so their session must not be usable from
+    // the main site or any other host.
+    if ((user.role === "TEACHER" || user.role === "STUDENT") && !slug) {
+      throw new ForbiddenException(
+        "Teachers and students sign in only through their school portal. Please login to your school domain. If you do not have the link, contact your school admin and ask for it.",
+      );
+    }
+
     // No slug asserted, or a platform-wide role: services already scope data by
     // `schoolId`, so there is nothing tenant-specific to enforce here.
     if (!slug || user.role === "SUPERADMIN") {

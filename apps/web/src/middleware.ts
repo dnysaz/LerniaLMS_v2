@@ -70,6 +70,25 @@ export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
 
   if (!slug) {
+    // Main site (apex / www / app) must never serve teacher or student
+    // areas: those roles sign in only on their school subdomain. Without
+    // this block, /teacher on the main domain rendered for anyone holding
+    // a still-valid teacher session. Non-main hosts (localhost, previews)
+    // are left alone so local development keeps working.
+    const normalizedHost = (host.split(":")[0] ?? "").toLowerCase();
+    const isMainHost =
+      normalizedHost === BASE_DOMAIN ||
+      normalizedHost === `www.${BASE_DOMAIN}` ||
+      normalizedHost === `app.${BASE_DOMAIN}`;
+    const isTenantArea = TENANT_ALLOWED_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
+    if (isMainHost && isTenantArea) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
     const response = NextResponse.next();
     return isRscRequest ? noStore(response) : response;
   }

@@ -36,6 +36,8 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [unverified, setUnverified] = useState(false);
+  const [portalDenied, setPortalDenied] = useState(false);
+  const [portalLink, setPortalLink] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [resendFailed, setResendFailed] = useState(false);
@@ -64,6 +66,8 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
     event.preventDefault();
     setError(null);
     setUnverified(false);
+    setPortalDenied(false);
+    setPortalLink(null);
     setResendSent(false);
     setResendFailed(false);
     setSubmitting(true);
@@ -81,6 +85,21 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
         // Show the localized message and offer to resend the confirmation.
         setUnverified(true);
         setError(t("verifyEmailBeforeSignIn"));
+      } else if (
+        caught instanceof ApiError &&
+        caught.status === 403 &&
+        /school domain|school portal|contact your school admin/i.test(
+          caught.message,
+        )
+      ) {
+        // Teacher/student account on the main login page: the server only
+        // tells them to use their school subdomain (it includes the portal
+        // link). Replace that with clear guidance to ask their school admin
+        // for the portal link and show the link when the server sent one.
+        const link = caught.message.match(/https:\/\/[^\s]+/)?.[0] ?? null;
+        setPortalDenied(true);
+        setPortalLink(link);
+        setError(t("schoolPortalOnly"));
       } else {
         setError(
           caught instanceof ApiError
@@ -133,6 +152,17 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
             </span>
             <div className="min-w-0">
               <p>{message}</p>
+              {portalDenied && portalLink ? (
+                <p className="mt-2 break-all text-xs font-semibold">
+                  {t("schoolPortalLink")}{" "}
+                  <a
+                    href={portalLink}
+                    className="font-bold text-brand hover:underline"
+                  >
+                    {portalLink}
+                  </a>
+                </p>
+              ) : null}
               {unverified ? (
                 <>
                   <button
