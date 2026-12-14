@@ -686,7 +686,7 @@ export function AdminTeachersPage() {
           }
         }}
       >
-        <div className="grid gap-4">
+        <div className="grid gap-6">
           <FormField
             label={t("fullName")}
             placeholder={t("fullNamePlaceholder")}
@@ -698,8 +698,6 @@ export function AdminTeachersPage() {
           <EmptyHint>{t("emailIsGeneratedFromTheName")}</EmptyHint>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">{t("homeroomClassesOptional")}</span>
-            <p className="mb-2 text-xs text-mute">{t("pickTheClassesThisTeacherIs")}</p>
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
@@ -719,8 +717,6 @@ export function AdminTeachersPage() {
           </div>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">{t("subjectClassesOptional")}</span>
-            <p className="mb-2 text-xs text-mute">{t("subjectAssignHintCreate")}</p>
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
@@ -751,10 +747,7 @@ export function AdminTeachersPage() {
         onClose={() => setAssignTarget(null)}
         size="lg"
       >
-        <div className="grid gap-2">
-          {classes.length === 0 ? (
-            <EmptyHint>{t("noClassesHaveBeenCreatedYet")}</EmptyHint>
-          ) : null}
+        <div className="grid gap-6">
           {classes.length === 0 ? (
             <EmptyHint>{t("noClassesHaveBeenCreatedYet")}</EmptyHint>
           ) : (
@@ -1019,9 +1012,6 @@ export function AdminTeachersPage() {
           />
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">
-              {ts("homeroomClasses")}</span>
-            <p className="mb-2 text-xs text-mute">{ts("homeroomClassesHint")}</p>
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
@@ -1041,8 +1031,6 @@ export function AdminTeachersPage() {
           </div>
 
           <div>
-            <span className="mb-1.5 block text-sm font-bold">{ts("subjectClasses")}</span>
-            <p className="mb-2 text-xs text-mute">{ts("subjectClassesHint")}</p>
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
