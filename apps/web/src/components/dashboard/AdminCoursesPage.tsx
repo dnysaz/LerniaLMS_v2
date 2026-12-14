@@ -170,7 +170,12 @@ export function AdminCoursesPage({
 
   async function refreshCourses() {
     if (!token) return;
-    const res: any = await coursesApi.list(token, { limit: 100 });
+    const res: any = await coursesApi.list(token, {
+      limit: 100,
+      // The admin screen is the syllabus list. Teacher materials belong to the
+      // teacher, so keep them out of it.
+      ...(isAdmin ? { isSyllabus: true } : {}),
+    });
     setCourses(Array.isArray(res?.items) ? (res.items as AdminCourse[]) : []);
   }
 

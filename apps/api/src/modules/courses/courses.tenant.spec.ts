@@ -107,6 +107,58 @@ describe("CoursesService tenant isolation", () => {
     ).rejects.toThrow("Only school admins can set the syllabus PDF");
   });
 
+  it("filters the list by the syllabus flag", async () => {
+    const seen: any[] = [];
+    const prisma = {
+      course: {
+        findMany: async (args: any) => {
+          seen.push(args.where);
+          return [];
+        },
+        count: async () => 0,
+      },
+      $transaction: async (operations: any[]) => Promise.all(operations),
+    };
+    const service = new CoursesService(prisma as never, {} as never, {} as never);
+
+    await service.list(actor({}), {
+      page: 1,
+      limit: 20,
+      skip: 0,
+      isSyllabus: true,
+    } as never);
+
+    expect(seen[0]).toMatchObject({ schoolId: "school-a", isSyllabus: true });
+  });
+
+  it("marks a course made by a teacher as a material", async () => {
+    let data: any = null;
+    const prisma = {
+      course: {
+        create: async (args: any) => {
+          data = args.data;
+          return course({ ...args.data, isSyllabus: args.data.isSyllabus });
+        },
+      },
+    };
+    const notifications = {
+      notifyStudents: async () => undefined,
+      notifyAdmins: async () => undefined,
+    };
+    const service = new CoursesService(
+      prisma as never,
+      notifications as never,
+      { record: async () => undefined } as never,
+    );
+
+    await service.create(actor({ role: "TEACHER", id: "teacher-1" }), {
+      title: "Fractions",
+    } as never);
+
+    expect(data.isSyllabus).toBe(false);
+    expect(data.teacherId).toBe("teacher-1");
+  });
+
   it("allows a superadmin to read any school's course", async () => {
     const service = serviceWithCourse(course({ schoolId: "school-b" }));
 

@@ -71,6 +71,9 @@ export class CoursesService {
     const schoolId = actor.schoolId ?? undefined;
     const where: Prisma.CourseWhereInput = {};
     if (schoolId) where.schoolId = schoolId;
+    // The syllabus screen asks for this flag so teacher materials stay out of
+    // its list. Other screens may still need every course.
+    if (query.isSyllabus !== undefined) where.isSyllabus = query.isSyllabus;
     if (actor.role === "TEACHER") where.teacherId = actor.id;
     if (actor.role === "STUDENT") {
       where.status = "PUBLISHED";
@@ -194,6 +197,8 @@ export class CoursesService {
         imageUrl: dto.imageUrl ?? undefined,
         syllabusUrl: syllabusUrl ?? undefined,
         syllabusName: dto.syllabusName?.trim() || null,
+        // Only admins create a syllabus; a teacher creates a material.
+        isSyllabus: actor.role !== "TEACHER",
         schoolId: actor.schoolId,
         teacherId,
         classId: dto.classId,
@@ -211,17 +216,24 @@ export class CoursesService {
       await this.notifications.notifyStudents(created.schoolId, {
         actorId: actor.id,
         type: "course_created",
-        title: "New course",
-        body: `${actor.name} created the course "${created.title}".`,
+        title: created.isSyllabus ? "New syllabus" : "New course",
+        body: `${actor.name} created the ${
+          created.isSyllabus ? "syllabus" : "course"
+        } "${created.title}".`,
         link: "/student/courses",
       });
-      await this.notifications.notifyAdmins(created.schoolId, {
-        actorId: actor.id,
-        type: "course_created",
-        title: "New course",
-        body: `${actor.name} created the course "${created.title}".`,
-        link: "/app/syllabus",
-      });
+      // The admin has no screen for a teacher material, so only a syllabus is
+      // reported to them. Otherwise the notice sends them to the syllabus page
+      // where the material is not listed any more.
+      if (created.isSyllabus) {
+        await this.notifications.notifyAdmins(created.schoolId, {
+          actorId: actor.id,
+          type: "course_created",
+          title: "New syllabus",
+          body: `${actor.name} created the syllabus "${created.title}".`,
+          link: "/app/syllabus",
+        });
+      }
     }
 
     if (teacherId && teacherId !== actor.id) {

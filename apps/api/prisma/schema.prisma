@@ -273,6 +273,9 @@ model Course {
   imageUrl     String?
   syllabusUrl  String?
   syllabusName String?
+  // A syllabus is the admin's reference document. Anything else is a
+  // teaching material that a teacher built for their own students.
+  isSyllabus   Boolean      @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   deletedAt    DateTime?
@@ -290,6 +293,7 @@ model Course {
   @@index([schoolId])
   @@index([teacherId])
   @@index([deletedAt])
+  @@index([schoolId, isSyllabus])
   @@map("courses")
 }
 

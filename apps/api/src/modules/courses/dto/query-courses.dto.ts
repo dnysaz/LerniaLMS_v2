@@ -1,6 +1,6 @@
-import { IsOptional, IsString, Max, Min } from "class-validator";
+import { IsBoolean, IsOptional, IsString, Max, Min } from "class-validator";
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { Type } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 
 export class QueryCoursesDto {
   @ApiPropertyOptional({ default: 1 })
@@ -20,6 +20,19 @@ export class QueryCoursesDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  /** `true` lists admin syllabi only, `false` lists teacher materials only. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === "true" || value === true
+      ? true
+      : value === "false" || value === false
+        ? false
+        : undefined,
+  )
+  @IsBoolean()
+  isSyllabus?: boolean;
 
   get skip(): number {
     return (this.page - 1) * this.limit;

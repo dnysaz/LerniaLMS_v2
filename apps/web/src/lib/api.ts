@@ -771,11 +771,22 @@ export const uploadsApi = {
 };
 
 export const coursesApi = {
-  list(token: string | null, query?: { search?: string; page?: number; limit?: number }) {
+  list(
+    token: string | null,
+    query?: {
+      search?: string;
+      page?: number;
+      limit?: number;
+      /** Only the syllabus screen sets this, so teacher materials stay out. */
+      isSyllabus?: boolean;
+    },
+  ) {
     const params = new URLSearchParams();
     if (query?.search) params.set("search", query.search);
     if (query?.page) params.set("page", String(query.page));
     if (query?.limit) params.set("limit", String(query.limit));
+    if (query?.isSyllabus !== undefined)
+      params.set("isSyllabus", String(query.isSyllabus));
     const qs = params.toString();
     return request<{ items: unknown[]; total: number; page: number; limit: number }>(
       `/courses${qs ? `?${qs}` : ""}`,
