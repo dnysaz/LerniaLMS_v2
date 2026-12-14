@@ -19,7 +19,45 @@ type RequestOptions = {
   body?: unknown;
   token?: string | null;
   csrfToken?: string | null;
+  /** Internal: set after one refresh attempt, so a 401 is not retried again. */
+  recovered?: boolean;
 };
+
+/**
+ * Session recovery hooks. The auth provider registers them so a request that
+ * fails with 401 (for example after the laptop slept until the access token
+ * expired) can refresh the session once and try again. When the refresh also
+ * fails, the provider clears the session and sends the user to the login page
+ * instead of leaving them on a page that only shows "Unauthorized".
+ */
+type SessionRecovery = () => Promise<string | null>;
+type SessionExpired = () => void;
+
+let sessionRecovery: SessionRecovery | null = null;
+let sessionExpired: SessionExpired | null = null;
+
+export function setSessionRecoveryHandler(handler: SessionRecovery | null): void {
+  sessionRecovery = handler;
+}
+
+export function setSessionExpiredHandler(handler: SessionExpired | null): void {
+  sessionExpired = handler;
+}
+
+/** Endpoints that establish or renew a session must not trigger recovery. */
+function isSessionLifecyclePath(path: string): boolean {
+  return [
+    "/auth/login",
+    "/auth/refresh",
+    "/auth/register",
+    "/auth/logout",
+    "/auth/forgot-password",
+    "/auth/reset-password",
+    "/auth/verify-email",
+  ].some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+export const SESSION_EXPIRED_MESSAGE = "Your session has ended. Please sign in again.";
 
 type ErrorPayload = {
   message?: string | string[];
@@ -72,7 +110,13 @@ let csrfToken: string | null = null;
 
 async function request<T>(
   path: string,
-  { method = "GET", body, token, csrfToken: providedCsrfToken }: RequestOptions = {},
+  {
+    method = "GET",
+    body,
+    token,
+    csrfToken: providedCsrfToken,
+    recovered = false,
+  }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
 
@@ -120,6 +164,32 @@ async function request<T>(
 
   if (response.status === 204) {
     return undefined as T;
+  }
+
+  // The access token expired while the page kept running (for example after
+  // the laptop slept with the browser open). Renew the session once, then
+  // repeat the call with the new token. If renewing also fails, end the local
+  // session and let the auth provider send the user to the login page.
+  if (
+    response.status === 401 &&
+    token &&
+    !recovered &&
+    !isSessionLifecyclePath(path)
+  ) {
+    const nextToken = sessionRecovery ? await sessionRecovery() : null;
+
+    if (nextToken) {
+      return request<T>(path, {
+        method,
+        body,
+        token: nextToken,
+        csrfToken: providedCsrfToken,
+        recovered: true,
+      });
+    }
+
+    sessionExpired?.();
+    throw new ApiError(SESSION_EXPIRED_MESSAGE, 401);
   }
 
   const payload = (await response.json().catch(() => null)) as
@@ -645,6 +715,7 @@ export const uploadsApi = {
     token: string | null,
     file: File,
     folder: "syllabus" | "avatar" | "logo" | "cover" | "lessons" | "misc" = "misc",
+    recovered = false,
   ): Promise<PresignedUpload> {
     const headers: Record<string, string> = {
       Accept: "application/json",
@@ -678,6 +749,15 @@ export const uploadsApi = {
       | null;
 
     if (!response.ok) {
+      if (response.status === 401 && token && !recovered) {
+        const nextToken = sessionRecovery ? await sessionRecovery() : null;
+        if (nextToken) {
+          return uploadsApi.uploadFile(nextToken, file, folder, true);
+        }
+        sessionExpired?.();
+        throw new ApiError(SESSION_EXPIRED_MESSAGE, 401);
+      }
+
       const rawMessage = payload?.message;
       throw new ApiError(
         (Array.isArray(rawMessage) ? rawMessage.join(", ") : rawMessage) ||

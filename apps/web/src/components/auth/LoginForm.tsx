@@ -44,6 +44,8 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
 
   const next = searchParams.get("next");
   const justReset = searchParams.get("reset") === "1";
+  // Set when the API sent the user here because the session ended.
+  const sessionExpired = searchParams.get("expired") === "1";
 
   useEffect(() => {
     if (!ready || !user) return;
@@ -192,6 +194,16 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
               <Icon name="check" className="h-4 w-4" />
             </span>
             {t("passwordUpdated")}
+          </div>
+        ) : sessionExpired ? (
+          <div
+            role="status"
+            className="flex gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-300"
+          >
+            <span className="mt-0.5 h-4 w-4 shrink-0">
+              <Icon name="shield" className="h-4 w-4" />
+            </span>
+            {t("sessionExpired")}
           </div>
         ) : null}
 

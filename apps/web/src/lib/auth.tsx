@@ -7,11 +7,20 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
-import { authApi, ensureCsrfToken, getSchoolSlug, getStoredCsrfToken, type RegisterInput } from "./api";
+import {
+  authApi,
+  ensureCsrfToken,
+  getSchoolSlug,
+  getStoredCsrfToken,
+  setSessionExpiredHandler,
+  setSessionRecoveryHandler,
+  type RegisterInput,
+} from "./api";
 import { redirectAfterAuth } from "@/lib/redirect";
 
 type AuthContextValue = {
@@ -61,6 +70,30 @@ function sessionBelongsToThisSurface(user: UserProfile): boolean {
     return user.schoolSlug === slug;
   }
   return user.role === "SUPERADMIN";
+}
+
+/**
+ * When the session cannot be renewed, send the user to the login page of the
+ * area they were using. The `next` and `expired` parameters keep the page they
+ * wanted and let the login page say why a new sign-in is needed.
+ */
+let redirectingToLogin = false;
+
+function redirectToLoginAfterExpiry(): void {
+  if (typeof window === "undefined" || redirectingToLogin) return;
+
+  const { pathname, search } = window.location;
+  if (pathname.endsWith("/login")) return;
+
+  redirectingToLogin = true;
+
+  const loginPath = pathname.startsWith("/teacher")
+    ? "/teacher/login"
+    : pathname.startsWith("/student")
+      ? "/student/login"
+      : "/login";
+  const next = encodeURIComponent(`${pathname}${search}`);
+  window.location.replace(`${loginPath}?next=${next}&expired=1`);
 }
 
 function refreshLockKey(): string {
@@ -145,6 +178,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAccessToken(null);
     setUser(null);
   }, []);
+
+  const hasSessionRef = useRef(user !== null);
+  hasSessionRef.current = user !== null;
+
+  // A request that fails with 401 (expired access token after the laptop
+  // slept, for example) renews the session once and repeats the call. When
+  // renewing also fails, the user goes back to the login page.
+  useEffect(() => {
+    setSessionRecoveryHandler(async () => {
+      try {
+        const session = await refreshSession();
+        if (!sessionBelongsToThisSurface(session.user)) return null;
+        applySession(session);
+        return session.accessToken;
+      } catch {
+        return null;
+      }
+    });
+
+    setSessionExpiredHandler(() => {
+      if (!hasSessionRef.current) return;
+      clearSession();
+      redirectToLoginAfterExpiry();
+    });
+
+    return () => {
+      setSessionRecoveryHandler(null);
+      setSessionExpiredHandler(null);
+    };
+  }, [applySession, clearSession]);
 
   useEffect(() => {
     let cancelled = false;
