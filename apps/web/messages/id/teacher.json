@@ -632,7 +632,6 @@
     "teacherClassesPage": {
       "active": "Aktif",
       "classDetail": "Detail kelas",
-      "classes": "Kelas",
       "coursesInThisClass": "Materi di kelas ini",
       "failedToLoadClassDetails": "Gagal memuat detail kelas.",
       "failedToLoadYourClasses": "Gagal memuat kelas Anda.",
@@ -655,7 +654,9 @@
       "student": "Siswa",
       "studentCode": "Kode siswa",
       "students": "Siswa",
-      "youAreTheHomeroomTeacher": "Anda wali kelasnya"
+      "youAreTheHomeroomTeacher": "Anda wali kelasnya",
+      "subtitlePickClass": "Klik card untuk membuka kelas.",
+      "studentCount": "{count, plural, one {# siswa} other {# siswa}}"
     },
     "workspace": {
       "neverSignedIn": "Belum pernah masuk",

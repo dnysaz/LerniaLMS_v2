@@ -632,7 +632,6 @@
     "teacherClassesPage": {
       "active": "Active",
       "classDetail": "Class detail",
-      "classes": "Classes",
       "coursesInThisClass": "Courses in this class",
       "failedToLoadClassDetails": "Failed to load class details.",
       "failedToLoadYourClasses": "Failed to load your classes.",
@@ -655,7 +654,9 @@
       "student": "Student",
       "studentCode": "Student code",
       "students": "Students",
-      "youAreTheHomeroomTeacher": "You are the homeroom teacher"
+      "youAreTheHomeroomTeacher": "You are the homeroom teacher",
+      "subtitlePickClass": "Click a card to open the class.",
+      "studentCount": "{count, plural, one {# student} other {# students}}"
     },
     "workspace": {
       "neverSignedIn": "Never signed in",
