@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { authApi, ensureCsrfToken, getStoredCsrfToken, type RegisterInput } from "./api";
+import { authApi, ensureCsrfToken, getSchoolSlug, getStoredCsrfToken, type RegisterInput } from "./api";
 import { redirectAfterAuth } from "@/lib/redirect";
 
 type AuthContextValue = {
@@ -42,9 +42,35 @@ const REFRESH_LOCK_KEY = "auth:refresh-lock";
 const REFRESH_LOCK_TTL_MS = 15_000;
 const REFRESH_LOCK_WAIT_MS = 20_000;
 
+/**
+ * One browser can hold two sessions at once (admin on the main site,
+ * teacher/student on a school portal). A session only belongs to this
+ * page when the role matches the surface: admins/superadmins on the main
+ * site (no school slug), teachers/students on their own school portal
+ * (slug equal to the user's school). A refreshed session for the other
+ * surface is ignored here — it stays valid in its own tab and must not
+ * be shown or revoked from this one. Localhost (no slug anywhere) keeps
+ * the old behaviour so development is not blocked.
+ */
+function sessionBelongsToThisSurface(user: UserProfile): boolean {
+  const slug = getSchoolSlug();
+  if (!slug) {
+    return true;
+  }
+  if (user.role === "TEACHER" || user.role === "STUDENT") {
+    return user.schoolSlug === slug;
+  }
+  return user.role === "SUPERADMIN";
+}
+
+function refreshLockKey(): string {
+  const slug = getSchoolSlug();
+  return slug ? `${REFRESH_LOCK_KEY}:${slug}` : REFRESH_LOCK_KEY;
+}
+
 function readLock(): number {
   try {
-    const raw = window.localStorage.getItem(REFRESH_LOCK_KEY);
+    const raw = window.localStorage.getItem(refreshLockKey());
     return raw ? Number(raw) || 0 : 0;
   } catch {
     return 0;
@@ -53,7 +79,7 @@ function readLock(): number {
 
 function writeLock(): void {
   try {
-    window.localStorage.setItem(REFRESH_LOCK_KEY, String(Date.now()));
+    window.localStorage.setItem(refreshLockKey(), String(Date.now()));
   } catch {
     // Storage can be blocked (private mode); the per-tab promise still helps.
   }
@@ -61,7 +87,7 @@ function writeLock(): void {
 
 function clearLock(): void {
   try {
-    window.localStorage.removeItem(REFRESH_LOCK_KEY);
+    window.localStorage.removeItem(refreshLockKey());
   } catch {
     // Ignore: nothing to release.
   }
@@ -134,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Without a session the call fails with 401 and the visitor stays a guest.
       try {
         const session = await refreshSession();
-        if (!cancelled) {
+        if (!cancelled && sessionBelongsToThisSurface(session.user)) {
           applySession(session);
         }
       } catch {

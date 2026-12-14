@@ -31,6 +31,7 @@ import type {
 } from "../../common/types/authenticated-user.js";
 import {
   clearRefreshCookie,
+  readRefreshCookie,
   REFRESH_COOKIE_NAME,
   setRefreshCookie,
 } from "./auth.cookies.js";
@@ -64,8 +65,14 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    const session = await this.auth.register(dto, this.meta(request));
-    setRefreshCookie(response, session.refreshToken, session.refreshMaxAgeMs);
+    const meta = this.meta(request);
+    const session = await this.auth.register(dto, meta);
+    setRefreshCookie(
+      response,
+      session.refreshToken,
+      session.refreshMaxAgeMs,
+      meta.schoolSlug,
+    );
 
     return {
       accessToken: session.accessToken,
@@ -86,8 +93,14 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    const session = await this.auth.login(dto, this.meta(request));
-    setRefreshCookie(response, session.refreshToken, session.refreshMaxAgeMs);
+    const meta = this.meta(request);
+    const session = await this.auth.login(dto, meta);
+    setRefreshCookie(
+      response,
+      session.refreshToken,
+      session.refreshMaxAgeMs,
+      meta.schoolSlug,
+    );
 
     return { accessToken: session.accessToken, user: session.user };
   }
@@ -159,9 +172,10 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponseDto> {
-    const rawToken = request.cookies?.[REFRESH_COOKIE_NAME] as
-      | string
-      | undefined;
+    const meta = this.meta(request);
+    // Only the cookie for this surface counts: the main-site cookie must
+    // never renew a portal session and vice versa.
+    const rawToken = readRefreshCookie(request.cookies, meta.schoolSlug);
 
     if (!rawToken) {
       throw new UnauthorizedException(
@@ -169,8 +183,13 @@ export class AuthController {
       );
     }
 
-    const session = await this.auth.refresh(rawToken, this.meta(request));
-    setRefreshCookie(response, session.refreshToken, session.refreshMaxAgeMs);
+    const session = await this.auth.refresh(rawToken, meta);
+    setRefreshCookie(
+      response,
+      session.refreshToken,
+      session.refreshMaxAgeMs,
+      meta.schoolSlug,
+    );
 
     return { accessToken: session.accessToken, user: session.user };
   }
@@ -185,12 +204,19 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    const rawToken = request.cookies?.[REFRESH_COOKIE_NAME] as
-      | string
-      | undefined;
+    const meta = this.meta(request);
+    const rawToken = readRefreshCookie(request.cookies, meta.schoolSlug);
 
-    await this.auth.logout(rawToken ?? "");
-    clearRefreshCookie(response);
+    if (!rawToken) {
+      // No session for this surface: say so instead of silently succeeding,
+      // so the other surface's session is never touched by mistake.
+      throw new UnauthorizedException(
+        "Session not found. Please sign in again.",
+      );
+    }
+
+    await this.auth.logout(rawToken);
+    clearRefreshCookie(response, meta.schoolSlug);
   }
 
   @Get("me")

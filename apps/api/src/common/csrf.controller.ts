@@ -2,10 +2,11 @@ import { Controller, Get, Header, Req, Res } from "@nestjs/common";
 import type { Request, Response as ExpressResponse } from "express";
 
 import {
-  CSRF_COOKIE_NAME,
-  createCsrfToken,
+  csrfCookieName,
   csrfCookieOptions,
+  createCsrfToken,
   isCsrfToken,
+  schoolSlugFromRequest,
 } from "./csrf.js";
 import { Public } from "./decorators/public.decorator.js";
 
@@ -23,10 +24,11 @@ export class CsrfController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: ExpressResponse,
   ) {
-    const existing = request.cookies?.[CSRF_COOKIE_NAME];
+    const cookieName = csrfCookieName(schoolSlugFromRequest(request));
+    const existing = request.cookies?.[cookieName];
     const token = isCsrfToken(existing) ? existing : createCsrfToken();
 
-    response.cookie(CSRF_COOKIE_NAME, token, csrfCookieOptions());
+    response.cookie(cookieName, token, csrfCookieOptions());
 
     return { csrfToken: token };
   }

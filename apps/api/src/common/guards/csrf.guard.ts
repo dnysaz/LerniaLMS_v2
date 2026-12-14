@@ -7,7 +7,11 @@ import {
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
 
-import { CSRF_COOKIE_NAME, csrfTokensMatch } from "../csrf.js";
+import {
+  csrfCookieName,
+  csrfTokensMatch,
+  schoolSlugFromRequest,
+} from "../csrf.js";
 import { SKIP_CSRF_KEY } from "../decorators/skip-csrf.decorator.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -38,7 +42,8 @@ export class CsrfGuard implements CanActivate {
       return true;
     }
 
-    const cookieToken = request.cookies?.[CSRF_COOKIE_NAME];
+    const cookieToken =
+      request.cookies?.[csrfCookieName(schoolSlugFromRequest(request))];
     const headerToken = request.get("x-csrf-token");
 
     if (!csrfTokensMatch(cookieToken, headerToken)) {

@@ -236,7 +236,10 @@ export const authApi = {
   refresh() {
     return request<AuthSession>("/auth/refresh", {
       method: "POST",
-      csrfToken: getStoredCsrfToken(),
+      // The header token must come from this surface's cookie: fetch it
+      // fresh when this tab has none yet, because the in-memory token may
+      // belong to the other surface (main site vs school portal).
+      csrfToken: getStoredCsrfToken() ?? undefined,
     });
   },
 
