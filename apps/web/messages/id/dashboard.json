@@ -635,7 +635,12 @@
     "homeroomAssignHint": "Wali kelas: bertanggung jawab penuh atas kelas dan semua siswa.",
     "subjectAssignHint": "Guru mapel: hanya mengajar 1 mata pelajaran di kelas ini.",
     "subjectAssignHintCreate": "Guru mapel: hanya mengajar 1 mata pelajaran. Bukan wali kelas.",
-    "subjectClassesOptional": "Kelas guru mapel (opsional)"
+    "subjectClassesOptional": "Kelas guru mapel (opsional)",
+    "pickAClass": "Pilih kelas",
+    "addClassBtn": "Tambah",
+    "noClassSelected": "Belum ada kelas dipilih.",
+    "homeroomClassesLabel": "Kelas wali",
+    "subjectClassesLabel": "Kelas guru mapel (1 pelajaran)"
   },
   "analytics": {
     "analytics": "Analitik",
@@ -1954,7 +1959,10 @@
     "exportPdfFailed": "Gagal membuat PDF akun.",
     "pdfDashNote": "Tanda — berarti kata sandi sudah diganti atau akun dibuat sebelum aturan sandi awal. Gunakan Atur ulang kata sandi.",
     "subjectClasses": "Guru mapel (1 pelajaran)",
-    "subjectClassesHint": "Guru mapel hanya mengajar 1 mata pelajaran di kelas ini. Bukan wali kelas."
+    "subjectClassesHint": "Guru mapel hanya mengajar 1 mata pelajaran di kelas ini. Bukan wali kelas.",
+    "pickAClass": "Pilih kelas",
+    "homeroomClassesLabel": "Kelas wali",
+    "subjectClassesLabel": "Kelas guru mapel (1 pelajaran)"
   },
   "audit": {
     "activityLog": "Log aktivitas",

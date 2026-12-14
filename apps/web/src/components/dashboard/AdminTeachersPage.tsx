@@ -41,6 +41,90 @@ import {
 
 const ADMIN_ROLE = "ADMIN" as const;
 
+function ClassPicker({
+  label,
+  hint,
+  classes,
+  selectedIds,
+  onAdd,
+  onRemove,
+  pickLabel,
+  addLabel,
+  emptyLabel,
+  removeLabel,
+}: {
+  label: string;
+  hint: string;
+  classes: SchoolClass[];
+  selectedIds: string[];
+  onAdd: (id: string) => void;
+  onRemove: (id: string) => void;
+  pickLabel: string;
+  addLabel: string;
+  emptyLabel: string;
+  removeLabel: string;
+}) {
+  const [pending, setPending] = useState("");
+  const available = classes.filter((c) => !selectedIds.includes(c.id));
+  return (
+    <div>
+      <span className="mb-1.5 block text-sm font-bold">{label}</span>
+      <p className="mb-2 text-xs text-mute">{hint}</p>
+      <div className="flex flex-wrap gap-2">
+        <select
+          value={pending}
+          onChange={(event) => setPending(event.target.value)}
+          className="h-10 min-w-[180px] flex-1 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:ring-2 focus:ring-brand/30"
+        >
+          <option value="">{pickLabel}</option>
+          {available.map((classroom) => (
+            <option key={classroom.id} value={classroom.id}>
+              {classroom.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={!pending}
+          onClick={() => {
+            if (!pending) return;
+            onAdd(pending);
+            setPending("");
+          }}
+          className="btn btn-p h-10 px-4 text-sm disabled:opacity-60"
+        >
+          {addLabel}
+        </button>
+      </div>
+      {selectedIds.length === 0 ? (
+        <p className="mt-2 text-xs text-mute">{emptyLabel}</p>
+      ) : (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {selectedIds.map((id) => {
+            const classroom = classes.find((c) => c.id === id);
+            return (
+              <span
+                key={id}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-alt px-3 py-1 text-xs font-semibold"
+              >
+                {classroom?.name ?? id}
+                <button
+                  type="button"
+                  aria-label={`${removeLabel} ${classroom?.name ?? ""}`}
+                  onClick={() => onRemove(id)}
+                  className="text-mute hover:text-red-500"
+                >
+                  <Icon name="trash" className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AdminTeachersPage() {
   const t = useTranslations("dashboard.adminTeachersPage");
   const ts = useTranslations("dashboard.shared");
@@ -619,48 +703,18 @@ export function AdminTeachersPage() {
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
-              <div className="grid gap-2">
-                {classes.map((classroom) => {
-                  const checked = createForm.classIds.includes(classroom.id);
-                  return (
-                    <label
-                      key={classroom.id}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold">
-                          {classroom.name}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-mute">
-                          {t("studentCountLabel", {
-                            count: classroom.studentCount,
-                          })}{" "}
-                          {classroom.isActive ? t("active") : t("inactive")}
-                          {classroom.homeroomTeacherId
-                            ? ` · ${t("currentlyHeldBy", {
-                                name:
-                                  classroom.homeroomTeacherName ??
-                                  t("anotherTeacher"),
-                              })}`
-                            : ""}
-                        </span>
-                      </span>
-                      <span className="relative shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(event) =>
-                            toggleCreateClass(classroom.id, event.target.checked)
-                          }
-                          className="peer sr-only"
-                        />
-                        <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
-                        <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white  shadow transition-transform peer-checked:translate-x-5" />
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+              <ClassPicker
+                label={t("homeroomClassesLabel")}
+                hint={t("pickTheClassesThisTeacherIs")}
+                classes={classes}
+                selectedIds={createForm.classIds}
+                onAdd={(id) => toggleCreateClass(id, true)}
+                onRemove={(id) => toggleCreateClass(id, false)}
+                pickLabel={t("pickAClass")}
+                addLabel={t("addClassBtn")}
+                emptyLabel={t("noClassSelected")}
+                removeLabel={ts("remove")}
+              />
             )}
           </div>
 
@@ -670,34 +724,18 @@ export function AdminTeachersPage() {
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
-              <div className="grid gap-2">
-                {classes.map((classroom) => (
-                  <label
-                    key={classroom.id}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{classroom.name}</span>
-                      <span className="mt-0.5 block text-xs text-mute">
-                        {t("studentCountLabel", { count: classroom.studentCount })}{" "}
-                        {classroom.isActive ? t("active") : t("inactive")}
-                      </span>
-                    </span>
-                    <span className="relative shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={(createForm.subjectClassIds ?? []).includes(classroom.id)}
-                        onChange={(event) =>
-                          toggleCreateSubjectClass(classroom.id, event.target.checked)
-                        }
-                        className="peer sr-only"
-                      />
-                      <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
-                      <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <ClassPicker
+                label={t("subjectClassesLabel")}
+                hint={t("subjectAssignHintCreate")}
+                classes={classes}
+                selectedIds={createForm.subjectClassIds ?? []}
+                onAdd={(id) => toggleCreateSubjectClass(id, true)}
+                onRemove={(id) => toggleCreateSubjectClass(id, false)}
+                pickLabel={t("pickAClass")}
+                addLabel={t("addClassBtn")}
+                emptyLabel={t("noClassSelected")}
+                removeLabel={ts("remove")}
+              />
             )}
           </div>
         </div>
@@ -717,93 +755,56 @@ export function AdminTeachersPage() {
           {classes.length === 0 ? (
             <EmptyHint>{t("noClassesHaveBeenCreatedYet")}</EmptyHint>
           ) : null}
-          <p className="text-xs font-bold uppercase tracking-wide text-mute">
-            {t("homeroomLabel")}
-          </p>
-          <p className="text-xs text-mute">{t("homeroomAssignHint")}</p>
-          {classes.map((classroom) => {
-            const checked = classroom.homeroomTeacherId === assignTarget?.id;
-            const heldByOther =
-              classroom.homeroomTeacherId !== null &&
-              classroom.homeroomTeacherId !== assignTarget?.id;
-
-            return (
-              <label
-                key={classroom.id}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-3"
-              >
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">
-                    {classroom.name}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-mute">
-                    {t("studentCountLabel", {
-                      count: classroom.studentCount,
-                    })}{" "}
-                    {classroom.isActive ? t("active") : t("inactive")}
-                    {heldByOther
-                      ? ` · ${t("currentlyHeldBy", {
-                          name:
-                            classroom.homeroomTeacherName ??
-                            t("anotherTeacher"),
-                        })}`
-                      : ""}
-                  </span>
-                </span>
-                <span className="relative shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={assigningClassId === classroom.id}
-                    onChange={(event) =>
-                      void toggleClassAssignment(classroom, event.target.checked)
-                    }
-                    className="peer sr-only"
-                  />
-                  <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand peer-disabled:opacity-60" />
-                  <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white  shadow transition-transform peer-checked:translate-x-5" />
-                </span>
-              </label>
-            );
-          })}
-          <p className="mt-3 text-xs font-bold uppercase tracking-wide text-mute">
-            {t("subjectTeacherLabel")}
-          </p>
-          <p className="text-xs text-mute">{t("subjectAssignHint")}</p>
-          {classes.map((classroom) => {
-            const checked = (classroom.teacherIds ?? []).includes(assignTarget?.id ?? "");
-            return (
-              <label
-                key={`subject-${classroom.id}`}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-3"
-              >
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">
-                    {classroom.name}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-mute">
-                    {t("studentCountLabel", {
-                      count: classroom.studentCount,
-                    })}{" "}
-                    {classroom.isActive ? t("active") : t("inactive")}
-                  </span>
-                </span>
-                <span className="relative shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={assigningClassId === classroom.id}
-                    onChange={(event) =>
-                      void toggleClassAssignment(classroom, event.target.checked, "subject")
-                    }
-                    className="peer sr-only"
-                  />
-                  <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand peer-disabled:opacity-60" />
-                  <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white  shadow transition-transform peer-checked:translate-x-5" />
-                </span>
-              </label>
-            );
-          })}
+          {classes.length === 0 ? (
+            <EmptyHint>{t("noClassesHaveBeenCreatedYet")}</EmptyHint>
+          ) : (
+            <>
+              <ClassPicker
+                label={t("homeroomClassesLabel")}
+                hint={t("homeroomAssignHint")}
+                classes={classes.filter(
+                  (classroom) =>
+                    classroom.homeroomTeacherId === assignTarget?.id ||
+                    classroom.homeroomTeacherId === null,
+                )}
+                selectedIds={classes
+                  .filter((classroom) => classroom.homeroomTeacherId === assignTarget?.id)
+                  .map((classroom) => classroom.id)}
+                onAdd={(id) => {
+                  const classroom = classes.find((c) => c.id === id);
+                  if (classroom) void toggleClassAssignment(classroom, true);
+                }}
+                onRemove={(id) => {
+                  const classroom = classes.find((c) => c.id === id);
+                  if (classroom) void toggleClassAssignment(classroom, false);
+                }}
+                pickLabel={t("pickAClass")}
+                addLabel={t("addClassBtn")}
+                emptyLabel={t("noClassSelected")}
+                removeLabel={ts("remove")}
+              />
+              <ClassPicker
+                label={t("subjectClassesLabel")}
+                hint={t("subjectAssignHint")}
+                classes={classes}
+                selectedIds={classes
+                  .filter((classroom) => classroom.teacherIds?.includes(assignTarget?.id ?? ""))
+                  .map((classroom) => classroom.id)}
+                onAdd={(id) => {
+                  const classroom = classes.find((c) => c.id === id);
+                  if (classroom) void toggleClassAssignment(classroom, true, "subject");
+                }}
+                onRemove={(id) => {
+                  const classroom = classes.find((c) => c.id === id);
+                  if (classroom) void toggleClassAssignment(classroom, false, "subject");
+                }}
+                pickLabel={t("pickAClass")}
+                addLabel={t("addClassBtn")}
+                emptyLabel={t("noClassSelected")}
+                removeLabel={ts("remove")}
+              />
+            </>
+          )}
           {error ? <p className="text-sm text-red-500">{error}</p> : null}
         </div>
       </FormModal>
@@ -1019,51 +1020,23 @@ export function AdminTeachersPage() {
 
           <div>
             <span className="mb-1.5 block text-sm font-bold">
-              {ts("homeroomClasses")}
-            </span>
+              {ts("homeroomClasses")}</span>
             <p className="mb-2 text-xs text-mute">{ts("homeroomClassesHint")}</p>
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {classes.map((classroom) => (
-                  <label
-                    key={classroom.id}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">
-                        {classroom.name}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-mute">
-                        {t("studentCountLabel", {
-                          count: classroom.studentCount,
-                        })}{" "}
-                        {classroom.homeroomTeacherId &&
-                        classroom.homeroomTeacherId !== editing?.id
-                          ? ` · ${t("currentlyHeldBy", {
-                              name:
-                                classroom.homeroomTeacherName ??
-                                t("anotherTeacher"),
-                            })}`
-                          : ""}
-                      </span>
-                    </span>
-                    <span className="relative shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={editForm.classIds.includes(classroom.id)}
-                        onChange={(event) =>
-                          toggleEditClass(classroom.id, event.target.checked)
-                        }
-                        className="peer sr-only"
-                      />
-                      <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
-                      <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <ClassPicker
+                label={ts("homeroomClassesLabel")}
+                hint={ts("homeroomClassesHint")}
+                classes={classes}
+                selectedIds={editForm.classIds}
+                onAdd={(id) => toggleEditClass(id, true)}
+                onRemove={(id) => toggleEditClass(id, false)}
+                pickLabel={ts("pickAClass")}
+                addLabel={t("addClassBtn")}
+                emptyLabel={t("noClassSelected")}
+                removeLabel={ts("remove")}
+              />
             )}
           </div>
 
@@ -1073,33 +1046,18 @@ export function AdminTeachersPage() {
             {classes.length === 0 ? (
               <EmptyHint>{t("noClassesYetCreateAClass")}</EmptyHint>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {classes.map((classroom) => (
-                  <label
-                    key={classroom.id}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-2.5"
-                  >
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{classroom.name}</span>
-                      <span className="mt-0.5 block text-xs text-mute">
-                        {t("studentCountLabel", { count: classroom.studentCount })}
-                      </span>
-                    </span>
-                    <span className="relative shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={(editForm.subjectClassIds ?? []).includes(classroom.id)}
-                        onChange={(event) =>
-                          toggleEditSubjectClass(classroom.id, event.target.checked)
-                        }
-                        className="peer sr-only"
-                      />
-                      <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
-                      <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <ClassPicker
+                label={ts("subjectClassesLabel")}
+                hint={ts("subjectClassesHint")}
+                classes={classes}
+                selectedIds={editForm.subjectClassIds ?? []}
+                onAdd={(id) => toggleEditSubjectClass(id, true)}
+                onRemove={(id) => toggleEditSubjectClass(id, false)}
+                pickLabel={ts("pickAClass")}
+                addLabel={t("addClassBtn")}
+                emptyLabel={t("noClassSelected")}
+                removeLabel={ts("remove")}
+              />
             )}
           </div>
         </div>

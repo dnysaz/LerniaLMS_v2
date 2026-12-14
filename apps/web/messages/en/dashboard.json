@@ -635,7 +635,12 @@
     "homeroomAssignHint": "Homeroom teacher: fully responsible for the class and all its students.",
     "subjectAssignHint": "Subject teacher: only teaches 1 subject in this class.",
     "subjectAssignHintCreate": "Subject teacher: only teaches 1 subject. Not a homeroom teacher.",
-    "subjectClassesOptional": "Subject classes (optional)"
+    "subjectClassesOptional": "Subject classes (optional)",
+    "pickAClass": "Choose a class",
+    "addClassBtn": "Add",
+    "noClassSelected": "No class chosen yet.",
+    "homeroomClassesLabel": "Homeroom classes",
+    "subjectClassesLabel": "Subject classes (1 subject)"
   },
   "analytics": {
     "analytics": "Analytics",
@@ -1954,7 +1959,10 @@
     "exportPdfFailed": "Failed to create the account PDF.",
     "pdfDashNote": "A dash means the password was changed or the account was created before the first-password rule. Use Reset password.",
     "subjectClasses": "Subject teacher (1 subject)",
-    "subjectClassesHint": "A subject teacher only teaches 1 subject in this class. Not the homeroom teacher."
+    "subjectClassesHint": "A subject teacher only teaches 1 subject in this class. Not the homeroom teacher.",
+    "pickAClass": "Choose a class",
+    "homeroomClassesLabel": "Homeroom classes",
+    "subjectClassesLabel": "Subject classes (1 subject)"
   },
   "audit": {
     "activityLog": "Activity log",
