@@ -170,6 +170,8 @@ export function StudentProfileForm({
     } finally {
       setSaving(false);
     }
+    // Reload so the graduation date and the new status come from the API.
+    void load();
   }
 
   return (
@@ -312,11 +314,22 @@ export function StudentProfileForm({
                     { label: t("invited"), value: "INVITED" },
                     { label: t("active"), value: "ACTIVE" },
                     { label: t("suspended"), value: "SUSPENDED" },
+                    { label: t("graduated"), value: "GRADUATED" },
                   ]}
                   value={form.status}
                   onChange={(e: any) => set("status", e.target.value)}
                 />
               </div>
+
+              {student.graduatedAt ? (
+                <p className="text-[11px] text-mute">
+                  {t("graduatedOn", {
+                    date: new Date(student.graduatedAt).toLocaleDateString(
+                      "id-ID",
+                    ),
+                  })}
+                </p>
+              ) : null}
 
               <FormSelect
                 label={ts("interfaceLanguage")}

@@ -220,7 +220,12 @@ export class AttendanceService {
       new Set(dto.records.map((record) => record.studentId)),
     );
     const enrolled = await this.prisma.user.findMany({
-      where: { id: { in: studentIds }, classId: classroom.id, role: "STUDENT" },
+      where: {
+        id: { in: studentIds },
+        classId: classroom.id,
+        role: "STUDENT",
+        status: { not: "GRADUATED" },
+      },
       select: { id: true },
     });
     if (enrolled.length !== studentIds.length) {

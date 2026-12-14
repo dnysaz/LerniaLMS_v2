@@ -105,6 +105,8 @@ export class UsersService {
       }
       where.schoolId = actor.schoolId;
       where.role = "STUDENT";
+      // Graduated students are an admin-only archive.
+      where.status = { not: "GRADUATED" };
       const classes = await this.prisma.class.findMany({
         where: {
           schoolId: actor.schoolId,
@@ -333,7 +335,19 @@ export class UsersService {
     }
 
     if (dto.status !== undefined) {
+      if (dto.status === "GRADUATED" && target.role !== "STUDENT") {
+        throw new BadRequestException(
+          "Only student accounts can be marked as graduated",
+        );
+      }
       data.status = dto.status;
+      if (dto.status === "GRADUATED") {
+        // Keep the first graduation date when the admin saves the form again.
+        data.graduatedAt = target.graduatedAt ?? new Date();
+      } else if (target.status === "GRADUATED") {
+        // Setting the account back to any other state reopens it.
+        data.graduatedAt = null;
+      }
     }
 
     if (dto.classId !== undefined) {
@@ -391,7 +405,7 @@ export class UsersService {
       include: USER_INCLUDE,
     });
 
-    if (dto.status === "SUSPENDED") {
+    if (dto.status === "SUSPENDED" || dto.status === "GRADUATED") {
       await this.prisma.refreshToken.updateMany({
         where: { userId: target.id, revokedAt: null },
         data: { revokedAt: new Date() },
@@ -1001,6 +1015,11 @@ export class UsersService {
     if (target.role === "SUPERADMIN") {
       throw new ForbiddenException("Superadmin accounts cannot be deleted");
     }
+    if (target.status === "GRADUATED") {
+      throw new ForbiddenException(
+        "Graduated students are kept as an archive. Set the account back to active before deleting it.",
+      );
+    }
     if (target.id === actor.id) {
       throw new ForbiddenException("You cannot delete your own account");
     }
@@ -1081,6 +1100,12 @@ export class UsersService {
 
     if (query.status) {
       where.status = query.status;
+    }
+
+    // Graduated students are an archive for school admins only.
+    if (actor.role === "TEACHER" || actor.role === "STUDENT") {
+      where.status =
+        query.status === "GRADUATED" ? { in: [] } : { not: "GRADUATED" };
     }
 
     if (query.classId && actor.role !== "TEACHER") {

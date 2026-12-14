@@ -440,7 +440,9 @@
     "suspended": "Suspended",
     "thisImageCouldNotBeProcessed": "This image could not be processed.",
     "uploadPhoto": "Upload photo",
-    "studentIdLabel": "Student ID: {code}"
+    "studentIdLabel": "Student ID: {code}",
+    "graduated": "Graduated",
+    "graduatedOn": "Graduated on {date}."
   },
   "adminStudentsPage": {
     "quotaReached": "Student limit reached: {used} of {limit}. Upgrade your plan to add more students.",
@@ -548,7 +550,16 @@
     "inactive": "(inactive)",
     "createStudent": "Create student",
     "importStudents": "Import students",
-    "studentIdHint": "Student IDs follow the class code, for example std-CLASS-001. Renaming a class or moving this student refreshes the ID automatically."
+    "studentIdHint": "Student IDs follow the class code, for example std-CLASS-001. Renaming a class or moving this student refreshes the ID automatically.",
+    "allStatuses": "All statuses",
+    "failedToMarkAsGraduated": "Failed to mark the student as graduated.",
+    "filterByStatus": "Filter by status",
+    "graduatedArchive": "Graduated archive",
+    "graduatedDescription": "The student is marked as graduated. The account and all its data stay in the system, but the student cannot sign in. Only the school admin can see and search this data.",
+    "graduatedKeepsAllData": "The graduated status keeps all data. Teachers and other students cannot see it.",
+    "markAsGraduated": "Mark as graduated",
+    "markAsGraduatedTitle": "Mark {name} as graduated?",
+    "studentMarkedAsGraduated": "{name} was marked as graduated."
   },
   "adminTeachersPage": {
     "quotaReached": "Teacher limit reached: {used} of {limit}. Upgrade your plan to add more teachers.",
@@ -1963,7 +1974,8 @@
     "subjectClassesHint": "A subject teacher only teaches 1 subject in this class. Not the homeroom teacher.",
     "pickAClass": "Choose a class",
     "homeroomClassesLabel": "Homeroom classes",
-    "subjectClassesLabel": "Subject classes (1 subject)"
+    "subjectClassesLabel": "Subject classes (1 subject)",
+    "statusGraduated": "Graduated"
   },
   "audit": {
     "activityLog": "Activity log",

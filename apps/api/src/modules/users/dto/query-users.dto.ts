@@ -4,7 +4,7 @@ import { IsIn, IsOptional, IsString, MaxLength } from "class-validator";
 
 import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.js";
 
-const USER_STATUSES = ["INVITED", "ACTIVE", "SUSPENDED"] as const;
+const USER_STATUSES = ["INVITED", "ACTIVE", "SUSPENDED", "GRADUATED"] as const;
 
 export class QueryUsersDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ROLES })

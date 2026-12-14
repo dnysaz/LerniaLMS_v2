@@ -66,6 +66,9 @@ export function AdminStudentsPage() {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [graduateTarget, setGraduateTarget] = useState<SchoolUser | null>(null);
+  const [graduating, setGraduating] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
     name: "",
@@ -117,14 +120,21 @@ export function AdminStudentsPage() {
 
   async function refresh() {
     if (!token) return;
-    const [studentsRes, classesRes, subscription]: any = await Promise.all([
-      usersApi.list(token, { role: "STUDENT", limit: 100 }),
+    // Load every account, not only the first page. Graduated students stay in
+    // this list so the admin can still find them by name or student id.
+    const [accounts, classesRes, subscription]: any = await Promise.all([
+      loadAllSchoolAccounts(token, "STUDENT"),
       classesApi.list(token, { limit: 100 }),
       subscriptionsApi.current(token).catch(() => null),
     ]);
-    if (Array.isArray(studentsRes?.items)) setStudents(studentsRes.items);
-    if (typeof studentsRes?.total === "number") {
-      setStudentTotal(studentsRes.total);
+    if (Array.isArray(accounts)) {
+      setStudents(accounts as SchoolUser[]);
+      // The plan quota counts active students only; graduates are an archive.
+      setStudentTotal(
+        (accounts as SchoolUser[]).filter(
+          (account) => account.status !== "GRADUATED",
+        ).length,
+      );
     }
     setMaxStudents(subscription?.plan?.maxStudents ?? null);
     if (Array.isArray(classesRes?.items)) setClasses(classesRes.items);
@@ -196,7 +206,12 @@ export function AdminStudentsPage() {
       (classFilter === "unassigned"
         ? !student.classId
         : student.classId === classFilter);
-    return matchesSearch && matchesClass;
+    const matchesStatus =
+      !statusFilter ||
+      (statusFilter === "GRADUATED"
+        ? student.status === "GRADUATED"
+        : student.status === statusFilter);
+    return matchesSearch && matchesClass && matchesStatus;
   });
 
   const assigned = list.filter((student) => student.classId).length;
@@ -472,6 +487,18 @@ export function AdminStudentsPage() {
               </option>
             ))}
           </select>
+          <select
+            value={statusFilter}
+            onChange={(event: any) => setStatusFilter(event.target.value)}
+            className="h-9 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-mute"
+            aria-label={t("filterByStatus")}
+          >
+            <option value="">{t("allStatuses")}</option>
+            <option value="ACTIVE">{ts("statusActive")}</option>
+            <option value="INVITED">{ts("statusInvited")}</option>
+            <option value="SUSPENDED">{ts("statusSuspended")}</option>
+            <option value="GRADUATED">{ts("statusGraduated")}</option>
+          </select>
         </Toolbar>
         <TableShell minWidth={1040}>
           <thead>
@@ -539,6 +566,19 @@ export function AdminStudentsPage() {
                   </Badge>
                 </td>
                 <td className="px-5 py-3">
+                  {student.status === "GRADUATED" ? (
+                    <span className="text-[11px] font-semibold text-mute">
+                      {t("graduatedArchive")}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mr-2 text-[11px] font-bold text-brand hover:underline"
+                      onClick={() => setGraduateTarget(student)}
+                    >
+                      {t("markAsGraduated")}
+                    </button>
+                  )}
                   <RowActions
                     onReset
                     resetLabel={ts("resetPasswordFor", { name: student.name })}
@@ -899,12 +939,15 @@ export function AdminStudentsPage() {
                   ? t("suspendingRevokesTheStudentSActive")
                   : editForm.status === "INVITED"
                     ? t("thisStudentHasNotSignedIn")
-                    : undefined
+                    : editForm.status === "GRADUATED"
+                      ? t("graduatedKeepsAllData")
+                      : undefined
               }
               options={[
                 { label: ts("statusInvited"), value: "INVITED" },
                 { label: ts("statusActive"), value: "ACTIVE" },
                 { label: ts("statusSuspended"), value: "SUSPENDED" },
+                { label: ts("statusGraduated"), value: "GRADUATED" },
               ]}
               value={editForm.status}
               onChange={(event: any) => setEdit("status", event.target.value)}
@@ -1041,6 +1084,40 @@ export function AdminStudentsPage() {
             toast.error(deleteError?.message ?? t("failedToDeleteTheStudent"));
           } finally {
             setDeleting(false);
+          }
+        }}
+      />
+
+      <ConfirmModal
+        open={graduateTarget !== null}
+        variant="info"
+        title={t("markAsGraduatedTitle", {
+          name: graduateTarget?.name ?? t("student"),
+        })}
+        description={<>{t("graduatedDescription")}</>}
+        confirmLabel={t("markAsGraduated")}
+        loading={graduating}
+        onClose={() => {
+          if (!graduating) setGraduateTarget(null);
+        }}
+        onConfirm={async () => {
+          if (!token || !graduateTarget) return;
+          setGraduating(true);
+          try {
+            await usersApi.update(token, graduateTarget.id, {
+              status: "GRADUATED",
+            });
+            await refresh();
+            toast.success(
+              t("studentMarkedAsGraduated", { name: graduateTarget.name }),
+            );
+            setGraduateTarget(null);
+          } catch (graduateError: any) {
+            toast.error(
+              graduateError?.message ?? t("failedToMarkAsGraduated"),
+            );
+          } finally {
+            setGraduating(false);
           }
         }}
       />

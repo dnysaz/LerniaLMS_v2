@@ -102,6 +102,12 @@ export class SearchService {
       userWhere.schoolId = schoolId;
     }
 
+    // Only school admins may find graduated students. Teachers and other
+    // students must not see them in search results.
+    if (!isSuper && actor.role !== "ADMIN") {
+      userWhere.status = { not: "GRADUATED" };
+    }
+
     const users = sortNaturallyBy(await this.prisma.user.findMany({
       where: userWhere,
       select: { id: true, name: true, email: true, role: true },

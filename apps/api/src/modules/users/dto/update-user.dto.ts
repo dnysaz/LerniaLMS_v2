@@ -15,8 +15,9 @@ import {
 import { SAFE_AVATAR_URL_PATTERN } from "../../../common/safe-url.js";
 
 // An admin can set any state the database knows: INVITED keeps the account
-// waiting for a first sign-in, ACTIVE lets it in, SUSPENDED blocks it.
-const EDITABLE_STATUS = ["INVITED", "ACTIVE", "SUSPENDED"] as const;
+// waiting for a first sign-in, ACTIVE lets it in, SUSPENDED blocks it, and
+// GRADUATED keeps a finished student as an admin-only archive.
+const EDITABLE_STATUS = ["INVITED", "ACTIVE", "SUSPENDED", "GRADUATED"] as const;
 
 export class UpdateUserDto {
   @ApiPropertyOptional({ example: "Jordan Lee" })

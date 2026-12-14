@@ -33,5 +33,6 @@ export function toUserProfile(user: UserWithSchool): UserProfile {
     parentName: (user as any).parentName ?? null,
     previousSchool: (user as any).previousSchool ?? null,
     entryYear: (user as any).entryYear ?? null,
+    graduatedAt: user.graduatedAt?.toISOString() ?? null,
   };
 }

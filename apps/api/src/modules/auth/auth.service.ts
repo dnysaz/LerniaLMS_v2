@@ -271,6 +271,12 @@ export class AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
+    if (user.status === "GRADUATED") {
+      throw new ForbiddenException(
+        "This student has graduated. Contact your school admin.",
+      );
+    }
+
     if (user.status === "SUSPENDED") {
       throw new ForbiddenException(
         "Account deactivated. Contact your school admin.",
@@ -387,6 +393,12 @@ export class AuthService {
 
       throw new UnauthorizedException(
         "This session is no longer valid. Please sign in again.",
+      );
+    }
+
+    if (stored.user.status === "GRADUATED") {
+      throw new ForbiddenException(
+        "This student has graduated. Contact your school admin.",
       );
     }
 
@@ -534,7 +546,11 @@ export class AuthService {
     };
 
     const users = await this.prisma.user.findMany({
-      where: { email, status: { not: "SUSPENDED" }, emailVerifiedAt: null },
+                where: {
+            email,
+            status: { notIn: ["SUSPENDED", "GRADUATED"] },
+            emailVerifiedAt: null,
+          },
     });
 
     for (const user of users) {
@@ -556,7 +572,7 @@ export class AuthService {
     // Accounts may share an address, so let each of them reset its own
     // password; only the link the owner actually opens is consumed.
     const users = await this.prisma.user.findMany({
-      where: { email, status: { not: "SUSPENDED" } },
+      where: { email, status: { notIn: ["SUSPENDED", "GRADUATED"] } },
       select: { id: true, role: true, schoolId: true, name: true },
     });
 

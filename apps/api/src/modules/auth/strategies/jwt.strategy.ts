@@ -35,7 +35,11 @@ export class JwtStrategy extends PassportStrategy(Strategy, "jwt") {
       },
     });
 
-    if (!user || user.status === "SUSPENDED") {
+    if (
+      !user ||
+      user.status === "SUSPENDED" ||
+      user.status === "GRADUATED"
+    ) {
       throw new UnauthorizedException("Invalid session");
     }
 

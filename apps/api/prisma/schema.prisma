@@ -23,6 +23,9 @@ enum UserStatus {
   INVITED
   ACTIVE
   SUSPENDED
+  // The student finished school. The account keeps all data for the admin,
+  // but it cannot sign in and other roles cannot see or search it.
+  GRADUATED
 }
 
 enum CourseStatus {
@@ -132,6 +135,7 @@ model User {
   parentName          String?
   previousSchool      String?
   entryYear           Int?
+  graduatedAt         DateTime?
   mustChangePassword  Boolean    @default(false)
   failedLoginAttempts Int        @default(0)
   lockedUntil         DateTime?

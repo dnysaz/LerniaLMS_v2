@@ -459,7 +459,15 @@ export class ClassesService {
           };
 
     const studentRows = sortNaturallyBy(await this.prisma.user.findMany({
-      where: { classId: classroom.id, role: "STUDENT" },
+      where: {
+        classId: classroom.id,
+        role: "STUDENT",
+        // Graduated students stay in the school archive, not in the roster
+        // that teachers and students see.
+        ...(actor.role === "ADMIN" || actor.role === "SUPERADMIN"
+          ? {}
+          : { status: { not: "GRADUATED" as const } }),
+      },
       select: {
         id: true,
         name: true,

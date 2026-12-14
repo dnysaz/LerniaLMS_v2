@@ -75,4 +75,14 @@ describe("AuthService refresh rotation", () => {
       "Account deactivated",
     );
   });
+
+  it("rejects a graduated student", async () => {
+    const { service } = serviceWithRefreshToken(
+      storedToken({ user: { status: "GRADUATED", school: null, class: null } }),
+    );
+
+    await expect(service.refresh("raw-token", {})).rejects.toThrow(
+      "has graduated",
+    );
+  });
 });

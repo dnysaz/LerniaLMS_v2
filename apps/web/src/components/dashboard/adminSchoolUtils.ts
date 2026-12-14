@@ -17,6 +17,7 @@ export type SchoolUser = {
   parentName?: string | null;
   previousSchool?: string | null;
   entryYear?: number | null;
+  graduatedAt?: string | null;
   emailVerifiedAt?: string | null;
   createdAt?: string | null;
 };
@@ -71,12 +72,14 @@ export function emailFailureNote(t: Translate, error?: string | null): string {
 export function statusLabel(t: Translate, status: string): string {
   if (status === "ACTIVE") return t("statusActive");
   if (status === "INVITED") return t("statusInvited");
+  if (status === "GRADUATED") return t("statusGraduated");
   return t("statusSuspended");
 }
 
-export function statusTone(status: string): "green" | "sun" | "red" {
+export function statusTone(status: string): "green" | "sun" | "red" | "neutral" {
   if (status === "ACTIVE") return "green";
   if (status === "INVITED") return "sun";
+  if (status === "GRADUATED") return "neutral";
   return "red";
 }
 

@@ -24,7 +24,9 @@ export type UserProfile = {
   name: string;
   email: string;
   role: Role;
-  status: "INVITED" | "ACTIVE" | "SUSPENDED";
+  status: "INVITED" | "ACTIVE" | "SUSPENDED" | "GRADUATED";
+  /** ISO timestamp when the student finished school, null otherwise. */
+  graduatedAt?: string | null;
   /** UI language; defaults to Indonesian. */
   preferredLocale?: UiLocale;
   schoolId: string | null;
