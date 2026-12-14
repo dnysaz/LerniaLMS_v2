@@ -168,6 +168,18 @@ export class CoursesService {
       throw new ForbiddenException("Account not linked to a school");
     }
 
+    // The syllabus PDF is written by school admins only. The storage route
+    // already blocks teachers, so block the course field as well; otherwise a
+    // teacher could point the syllabus at any PDF they uploaded.
+    if (
+      actor.role === "TEACHER" &&
+      (dto.syllabusUrl || dto.syllabusName)
+    ) {
+      throw new ForbiddenException(
+        "Only school admins can set the syllabus PDF",
+      );
+    }
+
     await this.assertClassBelongsToSchool(dto.classId, actor.schoolId);
     const teacherId = await this.resolveTeacherId(actor, dto.teacherId, true);
     const materials = this.buildMaterials(dto.materials ?? []);
@@ -276,6 +288,23 @@ export class CoursesService {
       dto.syllabusUrl !== undefined
         ? stripDocumentUrlSignature(normalizeHttpUrl(dto.syllabusUrl))
         : undefined;
+
+    if (actor.role === "TEACHER") {
+      const nextSyllabusUrl =
+        dto.syllabusUrl !== undefined ? syllabusUrl : existing.syllabusUrl;
+      const nextSyllabusName =
+        dto.syllabusName !== undefined
+          ? dto.syllabusName?.trim() || null
+          : existing.syllabusName;
+      if (
+        nextSyllabusUrl !== existing.syllabusUrl ||
+        nextSyllabusName !== existing.syllabusName
+      ) {
+        throw new ForbiddenException(
+          "Only school admins can change the syllabus PDF",
+        );
+      }
+    }
 
     const updated = await this.prisma.$transaction(async (tx) => {
       if (materials !== null) {

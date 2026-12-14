@@ -155,4 +155,38 @@ describe("StorageService PDF body uploads", () => {
     ).rejects.toThrow("Only PDF files are supported");
     expect(send).not.toHaveBeenCalled();
   });
+
+  it("keeps students out of teaching folders", async () => {
+    const { service, send } = createService();
+    const student: AuthenticatedUser = { ...actor, role: "STUDENT" };
+
+    await expect(
+      service.uploadDocumentFile(PDF_BYTES, "lessons", student),
+    ).rejects.toThrow(
+      "Students can only upload files to an assignment submission",
+    );
+    expect(send).not.toHaveBeenCalled();
+
+    const own = await service.uploadDocumentFile(PDF_BYTES, "submissions", student);
+    expect(own.key).toMatch(/^documents\/school-a\/submissions\//);
+  });
+});
+
+describe("StorageService presigned verification", () => {
+  it("rejects and deletes a stored file above the size limit", async () => {
+    const { service, send } = createService();
+    send.mockImplementation(async (command: { constructor: { name: string } }) =>
+      command.constructor.name === "HeadObjectCommand"
+        ? { ContentLength: 10 * 1024 * 1024 }
+        : {},
+    );
+
+    await expect(
+      service.verifyPresignedUpload(
+        "documents/school-a/lessons/1757000000000-abc12345.pdf",
+        teacher,
+      ),
+    ).rejects.toThrow(/5 MB or smaller/);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
 });

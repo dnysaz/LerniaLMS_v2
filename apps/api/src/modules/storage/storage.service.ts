@@ -9,6 +9,7 @@ import { ConfigService } from "@nestjs/config";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -44,6 +45,25 @@ function assertSyllabusAdmin(actor: AuthenticatedUser): void {
   if (actor.role !== "ADMIN" && actor.role !== "SUPERADMIN") {
     throw new ForbiddenException(
       "Only school admins can upload the syllabus PDF",
+    );
+  }
+}
+
+/** Students may only attach files to their own assignment submission. */
+const STUDENT_DOCUMENT_FOLDERS = new Set([
+  "submissions",
+  "submissions-attachments",
+]);
+
+function assertDocumentFolderAllowed(
+  actor: AuthenticatedUser,
+  folder: string | undefined,
+): void {
+  if (actor.role !== "STUDENT") return;
+  const requested = (folder ?? "").toLowerCase();
+  if (!STUDENT_DOCUMENT_FOLDERS.has(requested)) {
+    throw new ForbiddenException(
+      "Students can only upload files to an assignment submission",
     );
   }
 }
@@ -143,6 +163,9 @@ export class StorageService {
     if (this.isSyllabusFolder(input.folder)) {
       assertSyllabusAdmin(actor);
     }
+    if (isPdf) {
+      assertDocumentFolderAllowed(actor, input.folder);
+    }
 
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(
@@ -230,6 +253,38 @@ export class StorageService {
       throw new BadRequestException("Invalid upload key");
     }
 
+    // The presigned PUT signs a declared size, but the bucket does not enforce
+    // it. Read the stored size before trusting the upload, and drop anything
+    // that is empty or larger than the limit for its type.
+    const isPdfKey = key.toLowerCase().endsWith(".pdf");
+    const maxBytes = isPdfKey ? MAX_DOCUMENT_BYTES : MAX_IMAGE_BYTES;
+    const head = await this.client
+      .send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }))
+      .catch((error: { name?: string; $metadata?: { httpStatusCode?: number } }) => {
+        if (
+          error.name === "NotFound" ||
+          error.name === "NoSuchKey" ||
+          error.$metadata?.httpStatusCode === 404
+        ) {
+          throw new BadRequestException("Uploaded file not found");
+        }
+        throw error;
+      });
+
+    const storedSize = head.ContentLength ?? 0;
+    if (storedSize <= 0 || storedSize > maxBytes) {
+      await this.client
+        .send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }))
+        .catch((error) => {
+          this.logger.warn(
+            `Failed to delete rejected upload ${key}: ${String(error)}`,
+          );
+        });
+      throw new BadRequestException(
+        `Uploaded file must be larger than 0 bytes and ${Math.round(maxBytes / (1024 * 1024))} MB or smaller`,
+      );
+    }
+
     const result = await this.client
       .send(
         new GetObjectCommand({
@@ -254,8 +309,7 @@ export class StorageService {
 
     const bytes = await result.Body.transformToByteArray();
     const buffer = Buffer.from(bytes);
-    const isPdf = key.toLowerCase().endsWith(".pdf");
-    const allowedTypes = isPdf
+    const allowedTypes = isPdfKey
       ? ALLOWED_DOCUMENT_TYPES
       : ALLOWED_IMAGE_TYPES;
     const { isValid } = validateFileType(buffer, allowedTypes);
@@ -288,6 +342,7 @@ export class StorageService {
     if (this.isSyllabusFolder(folder)) {
       assertSyllabusAdmin(actor);
     }
+    assertDocumentFolderAllowed(actor, folder);
 
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(
@@ -397,6 +452,7 @@ export class StorageService {
     if (this.isSyllabusFolder(folder)) {
       assertSyllabusAdmin(actor);
     }
+    assertDocumentFolderAllowed(actor, folder);
 
     if (!this.client || !this.bucket) {
       throw new ServiceUnavailableException(

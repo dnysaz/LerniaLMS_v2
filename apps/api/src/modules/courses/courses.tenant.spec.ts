@@ -84,6 +84,29 @@ describe("CoursesService tenant isolation", () => {
     );
   });
 
+  it("rejects a teacher who tries to change the syllabus PDF", async () => {
+    const service = serviceWithCourse(course());
+
+    await expect(
+      service.update(
+        actor({ role: "TEACHER", id: "teacher-1" }),
+        "course-1",
+        { syllabusUrl: "https://cdn.example.com/documents/a/b/c.pdf" },
+      ),
+    ).rejects.toThrow("Only school admins can change the syllabus PDF");
+  });
+
+  it("rejects a teacher who sets a syllabus on a new course", async () => {
+    const service = serviceWithCourse(course());
+
+    await expect(
+      service.create(actor({ role: "TEACHER", id: "teacher-1" }), {
+        title: "Math",
+        syllabusUrl: "https://cdn.example.com/documents/a/b/c.pdf",
+      } as never),
+    ).rejects.toThrow("Only school admins can set the syllabus PDF");
+  });
+
   it("allows a superadmin to read any school's course", async () => {
     const service = serviceWithCourse(course({ schoolId: "school-b" }));
 

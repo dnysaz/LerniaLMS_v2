@@ -328,7 +328,8 @@ export function AdminCoursesPage({
     setUploadingSyllabus(true);
     setError(null);
     try {
-      const uploaded = await uploadsApi.uploadFile(token, file, "lessons");
+      // The syllabus lives in its own folder, which the API keeps admin-only.
+      const uploaded = await uploadsApi.uploadFile(token, file, "syllabus");
       setSyllabusUrl(uploaded.url);
       setSyllabusName(file.name);
       setSyllabusInfo(`${file.name} · ${formatBytes(file.size)}`);
