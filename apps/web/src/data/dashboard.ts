@@ -260,15 +260,12 @@ export const teacherNav: DashboardNavSection[] = [
     items: [
       { label: "classes", icon: "school", href: "/teacher/classes" },
       { label: "schedule", icon: "calendar", href: "/teacher/schedule" },
-      { label: "attendance", icon: "ok", href: "/teacher/attendance" },
       { label: "announcements", icon: "mega", href: "/teacher/announcements" },
     ],
   },
   {
     label: "others",
     items: [
-      { label: "students", icon: "users", href: "/teacher/students" },
-      { label: "analytics", icon: "chart", href: "/teacher/analytics" },
       { label: "profile", icon: "user", href: "/teacher/profile" },
     ],
   },

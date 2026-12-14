@@ -22,6 +22,7 @@ import { TableShell } from "./PageKit";
 import { Badge, SectionCard, StatCard, StudentAvatar, cx } from "./Primitives";
 import { ClassBoard } from "./ClassBoard";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { StudentProfileModal } from "./AdminStudentDetailPage";
 
 const TEACHER_ROLE = "TEACHER" as const;
 
@@ -138,6 +139,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
   const [exam, setExam] = useState({ title: "", courseId: "", dueDate: "" });
   const [createdQuizId, setCreatedQuizId] = useState<string | null>(null);
   const [busyCourseId, setBusyCourseId] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
 
   const load = useCallback(
     async (day: string) => {
@@ -777,13 +779,14 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                           <td className="px-3 py-2.5">
                             <div className="flex items-center gap-3">
                               <StudentAvatar name={student.name} avatarUrl={student.avatarUrl} />
-                              <Link
-                                href={`/teacher/students/${encodeURIComponent(student.studentCode || student.id)}`}
+                              <button
+                                type="button"
+                                onClick={() => setSelectedStudentId(student.studentCode || student.id)}
                                 className="min-w-0 font-semibold text-brand hover:underline"
                                 title={student.name}
                               >
                                 {student.name}
-                              </Link>
+                              </button>
                             </div>
                           </td>
                           <td className="px-3 py-2.5 text-xs text-mute">
@@ -1124,6 +1127,11 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
           ) : null}
         </>
       )}
+      <StudentProfileModal
+        studentId={selectedStudentId}
+        readOnly
+        onClose={() => setSelectedStudentId(null)}
+      />
       <ConfirmModal
         open={confirmDeleteSession}
         variant="danger"

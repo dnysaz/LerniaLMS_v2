@@ -1,6 +1,7 @@
 "use client";
 
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { FormModal } from "@/components/ui/FormModal";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,17 +19,19 @@ import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
-type Props = {
+type StudentProfileFormProps = {
   studentId: string;
   readOnly?: boolean;
-  backHref?: string;
+  onLoaded?: (student: SchoolUser) => void;
+  onSaved?: () => void;
 };
 
-export function AdminStudentDetailPage({
+export function StudentProfileForm({
   studentId,
   readOnly = false,
-  backHref,
-}: Props) {
+  onLoaded,
+  onSaved,
+}: StudentProfileFormProps) {
   const t = useTranslations("dashboard.adminStudentDetailPage");
   const ts = useTranslations("dashboard.shared");
   const { accessToken: token } = useAuth();
@@ -66,6 +69,7 @@ export function AdminStudentDetailPage({
       ]);
       const user = u as SchoolUser;
       setStudent(user);
+      onLoaded?.(user);
       setClasses(((c as any)?.items ?? c ?? []) as SchoolClass[]);
       setForm({
         name: user.name ?? "",
@@ -160,6 +164,7 @@ export function AdminStudentDetailPage({
         entryYear: updated.entryYear != null ? String(updated.entryYear) : "",
       }));
       toast.success(t("studentProfileUpdated"));
+      onSaved?.();
     } catch (e: any) {
       toast.error(e?.message ?? t("failedToUpdateStudentProfile"));
     } finally {
@@ -168,19 +173,7 @@ export function AdminStudentDetailPage({
   }
 
   return (
-    <RoleDashboardPage
-      role={readOnly ? "TEACHER" : ADMIN_ROLE}
-      title={student?.name ?? t("studentProfileDetails")}
-      subtitle={
-        student?.studentCode
-          ? t("studentIdLabel", { code: student.studentCode })
-          : t("studentProfileDetails")
-      }
-      actions={
-        <Link href={backHref ?? "/app/students"} className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
-          <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToStudents")}</Link>
-      }
-    >
+    <>
       {loading ? <PageLoadingSkeleton cards={1} /> : null}
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
@@ -347,6 +340,93 @@ export function AdminStudentDetailPage({
           </SectionCard>
         </div>
       ) : null}
+    </>
+  );
+}
+
+type Props = {
+  studentId: string;
+  readOnly?: boolean;
+  backHref?: string;
+};
+
+export function AdminStudentDetailPage({
+  studentId,
+  readOnly = false,
+  backHref,
+}: Props) {
+  const t = useTranslations("dashboard.adminStudentDetailPage");
+  const [loadedStudent, setLoadedStudent] = useState<SchoolUser | null>(null);
+
+  useEffect(() => {
+    setLoadedStudent(null);
+  }, [studentId]);
+
+  return (
+    <RoleDashboardPage
+      role={readOnly ? "TEACHER" : ADMIN_ROLE}
+      title={loadedStudent?.name ?? t("studentProfileDetails")}
+      subtitle={
+        loadedStudent?.studentCode
+          ? t("studentIdLabel", { code: loadedStudent.studentCode })
+          : t("studentProfileDetails")
+      }
+      actions={
+        <Link href={backHref ?? "/app/students"} className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm">
+          <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToStudents")}</Link>
+      }
+    >
+      <StudentProfileForm
+        studentId={studentId}
+        readOnly={readOnly}
+        onLoaded={setLoadedStudent}
+      />
     </RoleDashboardPage>
+  );
+}
+
+type StudentProfileModalProps = {
+  studentId: string | null;
+  readOnly?: boolean;
+  onClose: () => void;
+  onSaved?: () => void;
+};
+
+export function StudentProfileModal({
+  studentId,
+  readOnly = false,
+  onClose,
+  onSaved,
+}: StudentProfileModalProps) {
+  const t = useTranslations("dashboard.adminStudentDetailPage");
+  const tc = useTranslations("common");
+  const [loadedStudent, setLoadedStudent] = useState<SchoolUser | null>(null);
+
+  useEffect(() => {
+    setLoadedStudent(null);
+  }, [studentId]);
+
+  return (
+    <FormModal
+      open={!!studentId}
+      title={loadedStudent?.name ?? t("studentProfileDetails")}
+      description={
+        loadedStudent?.studentCode
+          ? t("studentIdLabel", { code: loadedStudent.studentCode })
+          : t("studentProfileDetails")
+      }
+      onClose={onClose}
+      size="xl"
+      cancelLabel={tc("close")}
+    >
+      {studentId ? (
+        <StudentProfileForm
+          studentId={studentId}
+          readOnly={readOnly}
+          onLoaded={setLoadedStudent}
+          onSaved={onSaved}
+        />
+      ) : null}
+    </FormModal>
   );
 }

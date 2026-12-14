@@ -13,6 +13,7 @@ import { TableShell } from "./PageKit";
 import { Badge, SectionCard, StatCard, StudentAvatar, cx } from "./Primitives";
 import { ClassBoard } from "./ClassBoard";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { StudentProfileModal } from "./AdminStudentDetailPage";
 import { PageLoadingSkeleton } from "@/components/ui/Skeleton";
 
 const WEEKDAYS = [
@@ -130,6 +131,7 @@ export function ClassDayView({
   const [adminActivityNote, setAdminActivityNote] = useState("");
   const [savingAdminAttendance, setSavingAdminAttendance] = useState(false);
   const [adminNotice, setAdminNotice] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
 
   const resolvedClassId = classId ?? user?.classId ?? "";
 
@@ -545,13 +547,14 @@ export function ClassDayView({
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-3">
                             <StudentAvatar name={student.name} avatarUrl={student.avatarUrl} />
-                            <Link
-                              href={`/app/students/${encodeURIComponent(student.studentCode || student.id)}`}
-                              className="min-w-0 font-semibold text-brand hover:underline"
+                            <button
+                              type="button"
+                              onClick={() => setSelectedStudentId(student.studentCode || student.id)}
+                              className="min-w-0 text-left font-semibold text-brand hover:underline"
                               title={student.name}
                             >
                               {student.name}
-                            </Link>
+                            </button>
                           </div>
                         </td>
                         <td className="px-3 py-2.5 text-xs text-mute">
@@ -623,6 +626,14 @@ export function ClassDayView({
           ) : null}
         </>
       )}
+      <StudentProfileModal
+        studentId={selectedStudentId}
+        onClose={() => setSelectedStudentId(null)}
+        onSaved={async () => {
+          setSelectedStudentId(null);
+          await load(date);
+        }}
+      />
     </RoleDashboardPage>
   );
 }
