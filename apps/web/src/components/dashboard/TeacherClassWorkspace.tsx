@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { safeExternalUrl } from "@/lib/safe-url";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { TableShell } from "./PageKit";
 import { Badge, SectionCard, StatCard, StudentAvatar, cx } from "./Primitives";
 import { ClassBoard } from "./ClassBoard";
@@ -36,12 +37,12 @@ type Draft = {
   lessonIds: string[];
 };
 
-const TABS: Array<{ id: Tab; labelKey: string }> = [
-  { id: "activity", labelKey: "tabToday" },
-  { id: "board", labelKey: "tabBoard" },
-  { id: "attendance", labelKey: "tabAttendance" },
-  { id: "courses", labelKey: "tabCourses" },
-  { id: "quizzes", labelKey: "tabQuizzes" },
+const TABS: Array<{ id: Tab; labelKey: string; icon: IconName }> = [
+  { id: "activity", labelKey: "tabToday", icon: "calendar" },
+  { id: "board", labelKey: "tabBoard", icon: "edit" },
+  { id: "attendance", labelKey: "tabAttendance", icon: "ok" },
+  { id: "courses", labelKey: "tabCourses", icon: "book" },
+  { id: "quizzes", labelKey: "tabQuizzes", icon: "quiz" },
 ];
 
 const ATTENDANCE_OPTIONS = [
@@ -427,80 +428,179 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
         </SectionCard>
       ) : (
         <>
-          <article className="panel rounded-2xl p-6">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-mute">
-                  Hello Mr/Mrs {user?.name ?? t("teacher")}
-                </p>
-                <h2 className="mt-1 text-2xl font-black leading-tight sm:text-3xl">
-                  Welcome to your Class {data.classroom.name}
-                </h2>
-                <p className="mt-2">
-                  <Badge tone={isHomeroom ? "brand" : "neutral"}>
-                    {isHomeroom ? t("homeroomRole") : t("subjectTeacherRole")}
-                  </Badge>
-                </p>
-                <p className="mt-3 text-xl font-semibold sm:text-2xl">
-                  {isToday ? "Today is" : "Showing"}{" "}
-                  <span className="font-black">{weekdayLabel}</span>
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-mute">
-                  {longDate}
-                </p>
+          <article className="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+            <div className="h-1.5 w-full bg-gradient-to-r from-brand via-brand/50 to-transparent" />
+            <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
+              <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
+                {data.classroom.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={data.classroom.imageUrl}
+                    alt=""
+                    className="h-20 w-20 shrink-0 rounded-2xl object-cover ring-1 ring-line sm:h-24 sm:w-24"
+                  />
+                ) : (
+                  <span className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand/15 to-brand/5 text-brand ring-1 ring-brand/20 sm:h-24 sm:w-24">
+                    <Icon name="school" className="h-10 w-10" />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-mute">
+                    {data.classroom.code}
+                  </p>
+                  <h2 className="mt-1 text-2xl font-black leading-tight sm:text-3xl">
+                    {data.classroom.name}
+                  </h2>
+                  {data.classroom.description ? (
+                    <p className="mt-1 line-clamp-2 max-w-xl text-sm leading-6 text-mute">
+                      {data.classroom.description}
+                    </p>
+                  ) : null}
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span
+                      className={cx(
+                        "inline-flex items-center rounded-full px-3 py-1 text-xs font-bold",
+                        isHomeroom
+                          ? "bg-brand/10 text-brand"
+                          : "bg-alt text-mute",
+                      )}
+                    >
+                      {isHomeroom ? t("homeroomRole") : t("subjectTeacherRole")}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-mute">
+                      <Icon name="users" className="h-4 w-4 shrink-0" />
+                      {t("studentsInClass", {
+                        count: data.classroom.studentCount,
+                      })}
+                    </span>
+                    {!isHomeroom && data.classroom.homeroomTeacherName ? (
+                      <span className="text-sm font-semibold text-mute">
+                        {t("homeroomTeacherLabel", {
+                          name: data.classroom.homeroomTeacherName,
+                        })}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => shiftDate(-1)}
-                  className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                >{t("previousDay")}</button>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(event) => changeDate(event.target.value)}
-                  className="rounded-xl border border-line bg-bg px-3 py-2 text-xs font-semibold outline-none focus:border-brand"
-                />
-                <button
-                  type="button"
-                  onClick={() => shiftDate(1)}
-                  className="rounded-xl border border-line px-3 py-2 text-xs font-bold hover:bg-alt"
-                >{t("nextDay")}</button>
+              <div className="w-full shrink-0 rounded-2xl border border-line bg-bg p-2 lg:w-auto lg:min-w-[300px]">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => shiftDate(-1)}
+                    aria-label={t("previousDay")}
+                    title={t("previousDay")}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-mute transition-colors hover:bg-alt hover:text-fg"
+                  >
+                    <Icon name="chev" className="h-4 w-4 rotate-90" />
+                  </button>
+                  <input
+                    type="date"
+                    value={date}
+                    onChange={(event) => changeDate(event.target.value)}
+                    className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-center text-sm font-bold outline-none focus:border-brand"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => shiftDate(1)}
+                    aria-label={t("nextDay")}
+                    title={t("nextDay")}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-mute transition-colors hover:bg-alt hover:text-fg"
+                  >
+                    <Icon name="chev" className="h-4 w-4 -rotate-90" />
+                  </button>
+                </div>
+                <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-mute">
+                  {isToday ? (
+                    <span className="inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand">
+                      {t("tabToday")}
+                    </span>
+                  ) : null}
+                  <span>
+                    {weekdayLabel} · {longDate}
+                  </span>
+                </p>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-xs font-semibold text-mute">
-              <span>{data.attendanceSummary.present} present</span>
-              <span>{data.attendanceSummary.absent} absent</span>
-              <span>{data.attendanceSummary.unrecorded} unmarked</span>
-              <Badge tone={data.session ? "green" : "neutral"}>
-                {data.session ? "Activity saved" : "No activity yet"}
-              </Badge>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line bg-alt/40 px-5 py-3 sm:px-6">
+              <span className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
+                  {data.attendanceSummary.present}
+                </span>
+                <span className="text-sm font-semibold text-mute">
+                  {t("present")}
+                </span>
+              </span>
+              <span className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black text-red-600 dark:text-red-400">
+                  {data.attendanceSummary.absent}
+                </span>
+                <span className="text-sm font-semibold text-mute">
+                  {t("absent")}
+                </span>
+              </span>
+              <span className="flex items-baseline gap-1.5">
+                <span className="text-lg font-black text-violet-600 dark:text-violet-400">
+                  {data.attendanceSummary.unrecorded}
+                </span>
+                <span className="text-sm font-semibold text-mute">
+                  {t("notMarked")}
+                </span>
+              </span>
+              <span
+                className={cx(
+                  "ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
+                  data.session
+                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    : "bg-surface text-mute ring-1 ring-line",
+                )}
+              >
+                <span
+                  className={cx(
+                    "h-1.5 w-1.5 rounded-full",
+                    data.session ? "bg-emerald-500" : "bg-mute/50",
+                  )}
+                />
+                {data.session ? t("activitySaved") : t("noActivityYet")}
+              </span>
             </div>
           </article>
 
-          <div className="flex flex-wrap gap-1 rounded-xl bg-alt p-1">
-            {TABS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setTab(item.id)}
-                className={cx(
-                  "rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
-                  tab === item.id
-                    ? "bg-surface shadow"
-                    : "text-mute hover:text-fg",
-                )}
-              >
-                {t(item.labelKey)}
-              </button>
-            ))}
-          </div>
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+            <div
+              role="tablist"
+              aria-label={t("classWorkspace")}
+              className="flex gap-1 overflow-x-auto border-b border-line bg-alt/40 px-2 pt-2"
+            >
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === item.id}
+                  onClick={() => setTab(item.id)}
+                  className={cx(
+                    "-mb-px flex shrink-0 items-center gap-2 rounded-t-xl border px-3.5 py-3 text-sm font-bold transition-colors sm:px-5 sm:text-[15px]",
+                    tab === item.id
+                      ? "border-line border-b-surface bg-surface text-brand shadow-[inset_0_2px_0_0_var(--brand)]"
+                      : "border-transparent text-mute hover:bg-surface/60 hover:text-fg",
+                  )}
+                >
+                  <Icon
+                    name={item.icon}
+                    className="h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px]"
+                  />
+                  <span className="whitespace-nowrap">{t(item.labelKey)}</span>
+                </button>
+              ))}
+            </div>
 
-          {tab === "board" ? (
-            <ClassBoard classId={classId} canEdit />
-          ) : null}
+            <div role="tabpanel" className="space-y-5 bg-alt/30 p-3 sm:p-5">
+              {tab === "board" ? (
+                <ClassBoard classId={classId} canEdit />
+              ) : null}
 
           {tab === "activity" ? (
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
@@ -514,7 +614,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
               >
                 <div className="space-y-3">
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">{t("topic")}</span>
+                    <span className="mb-1.5 block text-sm font-bold">{t("topic")}</span>
                     <input
                       id="session-topic"
                       value={draft.topic}
@@ -526,7 +626,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">{t("notesWhatWasCovered")}</span>
+                    <span className="mb-1.5 block text-sm font-bold">{t("notesWhatWasCovered")}</span>
                     <textarea
                       value={draft.notes}
                       onChange={(event) =>
@@ -539,7 +639,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   </label>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold">{t("course")}</span>
+                      <span className="mb-1.5 block text-sm font-bold">{t("course")}</span>
                       <select
                         value={draft.courseId}
                         onChange={(event) =>
@@ -557,7 +657,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                       </select>
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold">{t("quizExam")}</span>
+                      <span className="mb-1.5 block text-sm font-bold">{t("quizExam")}</span>
                       <select
                         value={draft.quizId}
                         onChange={(event) =>
@@ -584,7 +684,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     >
                       {savingSession ? "Saving…" : "Save daily activity"}
                     </button>
-                    <span className="text-[11px] text-mute">
+                    <span className="text-xs text-mute">
                       {draft.lessonIds.length} material
                       {draft.lessonIds.length === 1 ? "" : "s"} attached ·{" "}
                       {data.session ? "Editing saved activity" : "New activity"}
@@ -614,7 +714,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
                       {groupedLessons.map(([courseTitle, lessons]) => (
                         <div key={courseTitle}>
-                          <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-mute">
+                          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-mute">
                             {courseTitle}
                           </p>
                           <ul className="space-y-1">
@@ -624,7 +724,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                                 <li key={lesson.id}>
                                   <label
                                     className={cx(
-                                      "flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-xs",
+                                      "flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2.5 text-sm",
                                       checked
                                         ? "border-brand/40 bg-brand/5"
                                         : "border-line hover:bg-alt/60",
@@ -688,7 +788,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                             )}
                           >
                             <span className="min-w-0">
-                              <span className="block truncate text-xs font-bold">
+                              <span className="block truncate text-sm font-bold">
                                 {session.topic}
                               </span>
                               <span className="text-[11px] text-mute">
@@ -837,7 +937,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
 
                 <div className="mt-5 border-t border-line pt-4">
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">
+                    <span className="mb-1.5 block text-sm font-bold">
                       {t("activityNoteTitle")}
                     </span>
                     <textarea
@@ -947,7 +1047,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
               >
                 <div className="space-y-3">
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">{t("title")}</span>
+                    <span className="mb-1.5 block text-sm font-bold">{t("title")}</span>
                     <input
                       value={exam.title}
                       onChange={(event) =>
@@ -958,7 +1058,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">{t("course")}</span>
+                    <span className="mb-1.5 block text-sm font-bold">{t("course")}</span>
                     <select
                       value={exam.courseId}
                       onChange={(event) =>
@@ -975,7 +1075,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                     </select>
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-xs font-bold">{t("dueDate")}</span>
+                    <span className="mb-1.5 block text-sm font-bold">{t("dueDate")}</span>
                     <input
                       type="date"
                       value={exam.dueDate}
@@ -1077,13 +1177,13 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
             >
               <div className="grid gap-4 md:grid-cols-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("course")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("course")}</p>
                   <p className="mt-1 text-sm font-semibold">
                     {data.session.courseTitle ?? "—"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("quizExam")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("quizExam")}</p>
                   {data.session.quizId ? (
                     <Link
                       href={`/teacher/quizzes/${data.session.quizId}`}
@@ -1097,7 +1197,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   )}
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">{t("materials")}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-mute">{t("materials")}</p>
                   <p className="mt-1 text-sm font-semibold">
                     {data.session.lessons.length} attached
                   </p>
@@ -1136,7 +1236,9 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                 </ul>
               ) : null}
             </SectionCard>
-          ) : null}
+              ) : null}
+            </div>
+          </div>
         </>
       )}
       <StudentProfileModal

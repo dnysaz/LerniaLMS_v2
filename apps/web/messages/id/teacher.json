@@ -630,7 +630,11 @@
       "neverSignedIn": "Belum pernah masuk",
       "homeroomRole": "Wali kelas",
       "subjectTeacherRole": "Guru mapel",
-      "attendanceHomeroomOnly": "Anda guru mapel di kelas ini. Hanya wali kelas yang bisa isi absensi. Tab ini hanya untuk lihat."
+      "attendanceHomeroomOnly": "Anda guru mapel di kelas ini. Hanya wali kelas yang bisa isi absensi. Tab ini hanya untuk lihat.",
+      "studentsInClass": "{count, plural, other {# siswa}}",
+      "homeroomTeacherLabel": "Wali kelas: {name}",
+      "activitySaved": "Aktivitas tersimpan",
+      "noActivityYet": "Belum ada aktivitas"
     },
     "teacherClassesPage": {
       "active": "Aktif",
