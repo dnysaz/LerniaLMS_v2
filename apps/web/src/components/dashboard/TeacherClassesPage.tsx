@@ -27,12 +27,6 @@ type TeacherClass = {
   studentCount: number;
 };
 
-const BANNER_TONES = [
-  { from: "var(--brand)", to: "var(--sun)" },
-  { from: "var(--brand)", to: "var(--t1)" },
-  { from: "var(--sun)", to: "var(--brand)" },
-];
-
 export function TeacherClassesPage() {
   const t = useTranslations("teacher.page.teacherClassesPage");
   const { user, accessToken: token } = useAuth();
@@ -154,9 +148,8 @@ export function TeacherClassesPage() {
           </div>
 
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {list.map((classroom, index) => {
+            {list.map((classroom) => {
               const isHomeroom = classroom.homeroomTeacherId === user?.id;
-              const tone = BANNER_TONES[index % BANNER_TONES.length] ?? BANNER_TONES[0]!;
               const teacherName =
                 classroom.homeroomTeacherName ?? user?.name ?? null;
               return (
@@ -165,54 +158,7 @@ export function TeacherClassesPage() {
                     href={`/teacher/classes/${classroom.id}`}
                     className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-bg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
-                    <div
-                      className={`relative h-24 overflow-hidden sm:h-28 ${
-                        classroom.isActive ? "" : "opacity-60 grayscale"
-                      }`}
-                      style={
-                        classroom.imageUrl
-                          ? undefined
-                          : {
-                              background: `linear-gradient(135deg, color-mix(in srgb, ${tone.from} 88%, white) 0%, color-mix(in srgb, ${tone.from} 62%, black) 55%, color-mix(in srgb, ${tone.to} 70%, black) 100%)`,
-                            }
-                      }
-                    >
-                      {classroom.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={classroom.imageUrl}
-                          alt=""
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <>
-                          <span
-                            aria-hidden="true"
-                            className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/10"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="absolute -bottom-10 right-12 h-24 w-24 rounded-full bg-white/10"
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="absolute -left-4 bottom-2 h-14 w-14 rounded-full bg-black/10"
-                          />
-                        </>
-                      )}
-                      <span className="absolute right-3 top-3 flex flex-wrap justify-end gap-1.5">
-                        {!classroom.isActive ? (
-                          <Badge tone="neutral">{t("inactive")}</Badge>
-                        ) : null}
-                        {isHomeroom ? (
-                          <Badge tone="brand">{t("homeroom")}</Badge>
-                        ) : (
-                          <Badge tone="neutral">{t("subjectTeacher")}</Badge>
-                        )}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 items-stretch gap-3 px-4 pb-4 pt-4">
+                    <div className="flex flex-1 items-stretch gap-4 px-4 pb-4 pt-4">
                       <div
                         aria-hidden="true"
                         className="relative w-[30%] shrink-0 self-stretch overflow-hidden text-brand"
@@ -232,15 +178,22 @@ export function TeacherClassesPage() {
                           />
                         ) : (
                           <span className="grid h-full w-full place-items-center">
-                            <Icon
-                              name="school"
-                              className="h-24 w-24 sm:h-28 sm:w-28"
-                            />
+                            <Icon name="school" className="h-full w-full" />
                           </span>
                         )}
                       </div>
 
                       <div className="flex min-w-0 flex-1 flex-col">
+                        <div className="mb-2 flex flex-wrap gap-1.5">
+                          {!classroom.isActive ? (
+                            <Badge tone="neutral">{t("inactive")}</Badge>
+                          ) : null}
+                          {isHomeroom ? (
+                            <Badge tone="brand">{t("homeroom")}</Badge>
+                          ) : (
+                            <Badge tone="neutral">{t("subjectTeacher")}</Badge>
+                          )}
+                        </div>
                         <h2 className="line-clamp-2 text-base font-bold leading-snug transition-colors group-hover:text-brand">
                           {classroom.name}
                         </h2>
