@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useAuth } from "@/lib/auth";
-import { classesApi, idCodesApi, subscriptionsApi, usersApi } from "@/lib/api";
+import { classesApi, idCodesApi, subscriptionsApi, uploadsApi, usersApi } from "@/lib/api";
 import {
   compressImageToWebp,
   formatBytes,
@@ -181,12 +181,13 @@ export function AdminClassesPage() {
   }
 
   async function handleImageFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || !token) return;
     setCompressing(true);
     setError(null);
     try {
       const result = await compressImageToWebp(file);
-      setImageUrl(result.dataUrl);
+      const uploaded = await uploadsApi.uploadImage(token, result.dataUrl, "cover");
+      setImageUrl(uploaded.url);
       setImageInfo(
         `${result.width}×${result.height} · ${formatBytes(result.size)} WebP`,
       );
@@ -194,7 +195,9 @@ export function AdminClassesPage() {
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : t("failedToProcessTheClassImage"),
+          : uploadError instanceof Error
+            ? uploadError.message
+            : t("failedToProcessTheClassImage"),
       );
     } finally {
       setCompressing(false);
