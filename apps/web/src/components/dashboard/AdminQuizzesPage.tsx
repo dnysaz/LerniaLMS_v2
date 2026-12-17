@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "@/lib/auth";
-import { assignmentsApi, coursesApi, quizzesApi, usersApi } from "@/lib/api";
+import { assignmentsApi, coursesApi, quizzesApi, uploadsApi, usersApi } from "@/lib/api";
 import {
   compressImageToWebp,
   formatBytes,
@@ -187,12 +187,13 @@ export function AdminQuizzesPage({
   }
 
   async function handleCoverFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || !token) return;
     setCompressing(true);
     setError(null);
     try {
       const result = await compressImageToWebp(file);
-      setCoverImage(result.dataUrl);
+      const uploaded = await uploadsApi.uploadImage(token, result.dataUrl, "cover");
+      setCoverImage(uploaded.url);
       setCoverInfo(
         `${result.width}×${result.height} · ${formatBytes(result.size)} WebP`,
       );
@@ -200,7 +201,9 @@ export function AdminQuizzesPage({
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : t("failedToProcessTheQuizThumbnail"),
+          : uploadError instanceof Error
+            ? uploadError.message
+            : t("failedToProcessTheQuizThumbnail"),
       );
     } finally {
       setCompressing(false);

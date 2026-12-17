@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
-import { classesApi, usersApi } from "@/lib/api";
+import { classesApi, uploadsApi, usersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { ImageCompressionError, compressImageToWebp } from "@/lib/image";
 import { isValidEmail, statusLabel, statusTone, type SchoolClass, type SchoolUser } from "./adminSchoolUtils";
@@ -101,10 +101,11 @@ export function StudentProfileForm({
   }
 
   async function onPhotoChange(file?: File | null) {
-    if (!file) return;
+    if (!file || !token) return;
     try {
       const result = await compressImageToWebp(file);
-      set("avatarUrl", result.dataUrl);
+      const uploaded = await uploadsApi.uploadImage(token, result.dataUrl, "avatar");
+      set("avatarUrl", uploaded.url);
     } catch (error) {
       toast.error(
         error instanceof ImageCompressionError

@@ -255,7 +255,8 @@ export function AdminStudentsPage() {
     if (!file) return;
     try {
       const result = await compressImageToWebp(file);
-      setEdit("avatarUrl", result.dataUrl);
+      const uploaded = await uploadsApi.uploadImage(token, result.dataUrl, "avatar");
+      setEdit("avatarUrl", uploaded.url);
     } catch (photoError) {
       toast.error(
         photoError instanceof ImageCompressionError

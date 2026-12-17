@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { useAuth } from "@/lib/auth";
-import { coursesApi, quizzesApi, usersApi } from "@/lib/api";
+import { coursesApi, quizzesApi, uploadsApi, usersApi } from "@/lib/api";
 import {
   compressImageToWebp,
   formatBytes,
@@ -294,12 +294,13 @@ export function AdminQuizDetailPage({
   }
 
   async function handleCoverFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || !token) return;
     setCompressing(true);
     setError(null);
     try {
       const result = await compressImageToWebp(file);
-      setCoverImage(result.dataUrl);
+      const uploaded = await uploadsApi.uploadImage(token, result.dataUrl, "cover");
+      setCoverImage(uploaded.url);
       setCoverInfo(
         `${result.width}×${result.height} · ${formatBytes(result.size)} WebP`,
       );
@@ -307,7 +308,9 @@ export function AdminQuizDetailPage({
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : t("failedToProcessTheQuizThumbnail"),
+          : uploadError instanceof Error
+            ? uploadError.message
+            : t("failedToProcessTheQuizThumbnail"),
       );
     } finally {
       setCompressing(false);

@@ -298,18 +298,21 @@ export function AdminCoursesPage({
   }
 
   async function handleCoverFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || !token) return;
     setCompressing(true);
     setError(null);
     try {
       const result = await compressImageToWebp(file);
-      setCoverImage(result.dataUrl);
+      const uploaded = await uploadsApi.uploadImage(token, result.dataUrl, "cover");
+      setCoverImage(uploaded.url);
       setCoverInfo(`${result.width}×${result.height} · ${formatBytes(result.size)} WebP`);
     } catch (uploadError) {
       setError(
         uploadError instanceof ImageCompressionError
           ? uploadError.message
-          : t("failedToProcessTheCourseImage"),
+          : uploadError instanceof Error
+            ? uploadError.message
+            : t("failedToProcessTheCourseImage"),
       );
     } finally {
       setCompressing(false);
