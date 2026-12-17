@@ -71,6 +71,7 @@ export class CustomPricingController {
   }
 
   @Get("code/:code")
+  @Roles("SUPERADMIN", "ADMIN")
   @ApiOperation({ summary: "View a custom pricing request by code" })
   getByCode(
     @CurrentUser() actor: AuthenticatedUser,

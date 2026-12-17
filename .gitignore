@@ -36,3 +36,6 @@ coverage/
 
 # local database dumps
 backups/
+
+# audit notes (lokal)
+check_by_open_code.md

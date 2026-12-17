@@ -58,13 +58,13 @@ const REFRESH_LOCK_WAIT_MS = 20_000;
  * site (no school slug), teachers/students on their own school portal
  * (slug equal to the user's school). A refreshed session for the other
  * surface is ignored here — it stays valid in its own tab and must not
- * be shown or revoked from this one. Localhost (no slug anywhere) keeps
- * the old behaviour so development is not blocked.
+ * be shown or revoked from this one. The main site has no slug and only
+ * keeps admins/superadmins; teacher/student sessions are portal-only.
  */
 function sessionBelongsToThisSurface(user: UserProfile): boolean {
   const slug = getSchoolSlug();
   if (!slug) {
-    return true;
+    return user.role === "ADMIN" || user.role === "SUPERADMIN";
   }
   if (user.role === "TEACHER" || user.role === "STUDENT") {
     return user.schoolSlug === slug;

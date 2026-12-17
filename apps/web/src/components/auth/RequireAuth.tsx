@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { AuthLoading } from "@/components/auth/AuthLoading";
+import { loginPathForRole } from "@/components/auth/AreaGuard";
 import { useAuth } from "@/lib/auth";
 import { getSchoolSlug } from "@/lib/api";
 import { redirectToDashboard } from "@/lib/redirect";
@@ -25,7 +26,9 @@ export function RequireAuth({ role, children }: RequireAuthProps) {
     }
 
     if (!user) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      router.replace(
+        `${loginPathForRole(role)}?next=${encodeURIComponent(pathname)}`,
+      );
       return;
     }
 

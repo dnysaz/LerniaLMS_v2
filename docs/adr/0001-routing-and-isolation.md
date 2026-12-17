@@ -1,6 +1,6 @@
 # ADR 0001 — Role-based routing and cross-school data isolation
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 0002](0002-subdomain-routing-and-isolation.md)
 - **Date:** 2026-12-03
 - **Context:** LerniaLMS architecture review
 
