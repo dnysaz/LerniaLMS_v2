@@ -667,7 +667,11 @@
       "youAreTheHomeroomTeacher": "Anda wali kelasnya",
       "subtitlePickClass": "Klik card untuk membuka kelas.",
       "studentCount": "{count, plural, one {# siswa} other {# siswa}}",
-      "subjectTeacher": "Guru mapel"
+      "subjectTeacher": "Guru mapel",
+      "summaryClasses": "Kelas diampu",
+      "summaryStudents": "Total siswa",
+      "summaryHomeroom": "Kelas wali",
+      "noClassesHint": "Admin sekolah belum menetapkan Anda ke kelas mana pun."
     },
     "workspace": {
       "neverSignedIn": "Belum pernah masuk",

@@ -667,7 +667,11 @@
       "youAreTheHomeroomTeacher": "You are the homeroom teacher",
       "subtitlePickClass": "Click a card to open the class.",
       "studentCount": "{count, plural, one {# student} other {# students}}",
-      "subjectTeacher": "Subject teacher"
+      "subjectTeacher": "Subject teacher",
+      "summaryClasses": "Classes taught",
+      "summaryStudents": "Total students",
+      "summaryHomeroom": "Homeroom classes",
+      "noClassesHint": "Your school admin has not assigned you to any class yet."
     },
     "workspace": {
       "neverSignedIn": "Never signed in",
