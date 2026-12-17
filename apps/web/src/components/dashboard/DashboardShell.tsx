@@ -34,6 +34,7 @@ type DashboardShellProps = {
   subtitle: string;
   eyebrow?: string;
   actions?: ReactNode;
+  headerless?: boolean;
   sidebarCard?: ReactNode;
   children: ReactNode;
 };
@@ -54,6 +55,7 @@ function ShellContent({
   subtitle,
   eyebrow,
   actions,
+  headerless,
   sidebarCard,
   children,
 }: DashboardShellProps) {
@@ -439,22 +441,24 @@ function ShellContent({
               </Link>
             </div>
           ) : null}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand">
-                  {eyebrow ?? t("ui.dashboard")}
-                </p>
+          {headerless ? null : (
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand">
+                    {eyebrow ?? t("ui.dashboard")}
+                  </p>
+                </div>
+                <h1 className="f mt-1 text-2xl font-bold sm:text-3xl">{title}</h1>
+                <p className="mt-1 max-w-none text-sm text-mute">{subtitle}</p>
               </div>
-              <h1 className="f mt-1 text-2xl font-bold sm:text-3xl">{title}</h1>
-              <p className="mt-1 max-w-none text-sm text-mute">{subtitle}</p>
+              {actions ? (
+                <div className="flex flex-wrap gap-2">{actions}</div>
+              ) : null}
             </div>
-            {actions ? (
-              <div className="flex flex-wrap gap-2">{actions}</div>
-            ) : null}
-          </div>
+          )}
 
-          <div id="ringkasan" className="mt-6 space-y-5">
+          <div id="ringkasan" className={headerless ? "space-y-6" : "mt-6 space-y-5"}>
             <Suspense fallback={<PageLoadingSkeleton />}>
               <div key={pathname} className="space-y-6">{children}</div>
             </Suspense>
