@@ -212,55 +212,71 @@ export function TeacherClassesPage() {
                       </span>
                     </div>
 
-                    <div className="-mt-8 flex flex-1 flex-col px-4 pb-4">
-                      <span className="relative z-10 grid h-16 w-16 place-items-center overflow-hidden rounded-full border-4 border-bg bg-brand/10 text-brand shadow-sm">
+                    <div className="flex flex-1 items-stretch gap-3 px-4 pb-4 pt-4">
+                      <div
+                        aria-hidden="true"
+                        className="relative w-[30%] shrink-0 self-stretch overflow-hidden text-brand"
+                        style={{
+                          WebkitMaskImage:
+                            "linear-gradient(to bottom right, black 30%, transparent 90%)",
+                          maskImage:
+                            "linear-gradient(to bottom right, black 30%, transparent 90%)",
+                        }}
+                      >
                         {classroom.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={classroom.imageUrl}
                             alt=""
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <Icon name="school" className="h-7 w-7" />
+                          <span className="grid h-full w-full place-items-center">
+                            <Icon
+                              name="school"
+                              className="h-24 w-24 sm:h-28 sm:w-28"
+                            />
+                          </span>
                         )}
-                      </span>
+                      </div>
 
-                      <h2 className="mt-2 line-clamp-2 text-base font-bold leading-snug transition-colors group-hover:text-brand">
-                        {classroom.name}
-                      </h2>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-mute">
-                        <Icon name="file" className="h-3.5 w-3.5 shrink-0" />
-                        {classroom.code}
-                      </p>
-
-                      {teacherName ? (
-                        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-mute">
-                          <Icon name="user" className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">{teacherName}</span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <h2 className="line-clamp-2 text-base font-bold leading-snug transition-colors group-hover:text-brand">
+                          {classroom.name}
+                        </h2>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-mute">
+                          <Icon name="file" className="h-3.5 w-3.5 shrink-0" />
+                          {classroom.code}
                         </p>
-                      ) : null}
 
-                      {classroom.description ? (
-                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-mute">
-                          {classroom.description}
-                        </p>
-                      ) : null}
+                        {teacherName ? (
+                          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-mute">
+                            <Icon name="user" className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">{teacherName}</span>
+                          </p>
+                        ) : null}
 
-                      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-mute">
-                          <Icon name="users" className="h-4 w-4 shrink-0" />
-                          {t("studentCount", {
-                            count: classroom.studentCount,
-                          })}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
-                          {t("classDetail")}
-                          <Icon
-                            name="arrow"
-                            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                          />
-                        </span>
+                        {classroom.description ? (
+                          <p className="mt-2 line-clamp-2 text-sm leading-6 text-mute">
+                            {classroom.description}
+                          </p>
+                        ) : null}
+
+                        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+                          <span className="flex items-center gap-1.5 text-xs font-semibold text-mute">
+                            <Icon name="users" className="h-4 w-4 shrink-0" />
+                            {t("studentCount", {
+                              count: classroom.studentCount,
+                            })}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
+                            {t("classDetail")}
+                            <Icon
+                              name="arrow"
+                              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                            />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </Link>
