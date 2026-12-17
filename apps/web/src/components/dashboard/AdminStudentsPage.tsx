@@ -3,7 +3,7 @@
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
-import { classesApi, subscriptionsApi, usersApi } from "@/lib/api";
+import { classesApi, subscriptionsApi, uploadsApi, usersApi } from "@/lib/api";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
