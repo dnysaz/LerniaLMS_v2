@@ -75,13 +75,6 @@ export function TeacherDashboard() {
       title={t("dashboardHome.welcomeBack", { name: teacherName })}
       subtitle={t("dashboardHome.heroSubtitle")}
     >
-      {error ? (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
-          {error}
-        </p>
-      ) : null}
-      {loading ? <PageLoadingSkeleton /> : null}
-
       <section className="flex flex-col items-center gap-6 pb-2 sm:flex-row sm:items-end sm:gap-10">
         <div className="flex w-56 shrink-0 justify-center sm:w-64 lg:w-72">
           {user?.avatarUrl ? (
@@ -148,6 +141,13 @@ export function TeacherDashboard() {
           </div>
         </div>
       </section>
+
+      {error ? (
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-500">
+          {error}
+        </p>
+      ) : null}
+      {loading ? <PageLoadingSkeleton cards={1} /> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
