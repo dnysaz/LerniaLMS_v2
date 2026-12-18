@@ -464,5 +464,20 @@
     "school": "sekolah",
     "viewAll": "Lihat semua",
     "youAreNotEnrolledInAny": "Anda belum terdaftar di materi yang terbit."
+  },
+  "dashboardHome": {
+    "heroSubtitle": "Ringkasan kelas, jadwal, materi, dan tugas Anda.",
+    "photoAlt": "Foto {name}",
+    "loadError": "Gagal memuat dashboard.",
+    "myClass": "Kelas saya",
+    "schedule": "Jadwal",
+    "announcements": "Pengumuman",
+    "classCount": "Kelas",
+    "scheduleCount": "Jadwal",
+    "scheduleDaysCaption": "hari belajar per minggu",
+    "materialCount": "Materi",
+    "materialsCaption": "{count} materi tersedia",
+    "taskCount": "Tugas",
+    "tasksCaption": "tugas untuk Anda"
   }
 }

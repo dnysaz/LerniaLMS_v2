@@ -464,5 +464,20 @@
     "school": "school",
     "viewAll": "View all",
     "youAreNotEnrolledInAny": "You are not enrolled in any published course yet."
+  },
+  "dashboardHome": {
+    "heroSubtitle": "Your class, schedule, materials, and tasks at a glance.",
+    "photoAlt": "Photo of {name}",
+    "loadError": "Failed to load dashboard.",
+    "myClass": "My class",
+    "schedule": "Schedule",
+    "announcements": "Announcements",
+    "classCount": "Class",
+    "scheduleCount": "Schedule",
+    "scheduleDaysCaption": "study days per week",
+    "materialCount": "Materials",
+    "materialsCaption": "{count} courses available",
+    "taskCount": "Tasks",
+    "tasksCaption": "assignments for you"
   }
 }
