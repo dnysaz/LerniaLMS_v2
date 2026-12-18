@@ -468,7 +468,6 @@
   "dashboardHome": {
     "heroSubtitle": "Your class, schedule, materials, and tasks at a glance.",
     "photoAlt": "Photo of {name}",
-    "loadError": "Failed to load dashboard.",
     "myClass": "My class",
     "schedule": "Schedule",
     "announcements": "Announcements",
