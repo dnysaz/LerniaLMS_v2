@@ -96,16 +96,47 @@ function hasVerifiedLocalSignature(authHeader: string): boolean {
 }
 
 /**
+ * Resolve the school portal slug for this request. The middleware puts it in
+ * a cookie on subdomain pages and excludes /api from its matcher, so the
+ * cookie is the reliable source here.
+ */
+function requestSchoolSlug(request: Request): string | null {
+  const fromHeader = request.headers.get("x-school-slug");
+  const cookieMatch = /(?:^|;\s*)school_slug=([^;]+)/.exec(
+    request.headers.get("cookie") ?? "",
+  );
+  const raw = fromHeader || cookieMatch?.[1];
+  if (!raw) return null;
+  try {
+    const slug = decodeURIComponent(raw).trim().toLowerCase();
+    return slug || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Ask the API whether this access token belongs to a signed-in,
  * non-suspended user. Uses the same guard as every dashboard page
  * (GET /auth/me), so the answer matches the rest of the app.
+ *
+ * Teacher/student tokens require `x-school-slug`: TenantGuard rejects them
+ * without it, so the help modal failed only on school subdomains.
  */
-async function tokenAcceptedByApi(authHeader: string): Promise<boolean> {
+async function tokenAcceptedByApi(
+  authHeader: string,
+  schoolSlug: string | null,
+): Promise<boolean> {
   const match = authHeader.match(/^Bearer\s+(\S+)$/i);
   if (!match) return false;
   try {
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${match[1]!}`,
+      Accept: "application/json",
+    };
+    if (schoolSlug) headers["x-school-slug"] = schoolSlug;
     const res = await fetch(`${API_URL}/auth/me`, {
-      headers: { Authorization: `Bearer ${match[1]!}`, Accept: "application/json" },
+      headers,
       cache: "no-store",
     });
     return res.ok;
@@ -114,9 +145,12 @@ async function tokenAcceptedByApi(authHeader: string): Promise<boolean> {
   }
 }
 
-async function hasValidAccessToken(authHeader: string): Promise<boolean> {
+async function hasValidAccessToken(
+  authHeader: string,
+  schoolSlug: string | null,
+): Promise<boolean> {
   if (hasVerifiedLocalSignature(authHeader)) return true;
-  return tokenAcceptedByApi(authHeader);
+  return tokenAcceptedByApi(authHeader, schoolSlug);
 }
 
 async function readArticle(locale: Locale, area: Area, page: string): Promise<string | null> {
@@ -132,7 +166,8 @@ export async function GET(
   request: Request,
   context: { params: Promise<{ area: string; page: string[] }> },
 ) {
-  if (!(await hasValidAccessToken(request.headers.get("authorization") ?? ""))) {
+  const schoolSlug = requestSchoolSlug(request);
+  if (!(await hasValidAccessToken(request.headers.get("authorization") ?? "", schoolSlug))) {
     return NextResponse.json({ message: "Sign in required." }, { status: 401 });
   }
 
