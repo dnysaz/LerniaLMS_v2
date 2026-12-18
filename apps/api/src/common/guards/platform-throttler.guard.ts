@@ -52,14 +52,15 @@ export class PlatformThrottlerGuard extends ThrottlerGuard {
     context: ExecutionContext,
     detail: ThrottlerLimitDetail,
   ): Promise<void> {
-    const remainingMs = Math.max(
+    // In @nestjs/throttler v6 these fields are already delta SECONDS — the
+    // library writes them straight into Retry-After. Multiplying by 1000 here
+    // would turn a 5-minute window into 300 milliseconds.
+    const remainingSeconds = Math.max(
       0,
       detail.isBlocked ? detail.timeToBlockExpire : detail.timeToExpire,
     );
-    const retryAfterSeconds = Math.ceil(remainingMs / 1000);
+    const retryAfterSeconds = Math.ceil(remainingSeconds);
 
-    // @nestjs/throttler writes milliseconds into Retry-After. Replace that
-    // with the standard delta-seconds value before the response is sent.
     const response = context.switchToHttp().getResponse<Response>();
     response.header("Retry-After", String(retryAfterSeconds));
 
@@ -69,7 +70,7 @@ export class PlatformThrottlerGuard extends ThrottlerGuard {
         message: "Too many requests. Please try again shortly.",
         error: "Too Many Requests",
         code: "RATE_LIMITED",
-        retryAt: new Date(Date.now() + remainingMs).toISOString(),
+        retryAt: new Date(Date.now() + retryAfterSeconds * 1000).toISOString(),
         retryAfterSeconds,
       },
       HttpStatus.TOO_MANY_REQUESTS,
