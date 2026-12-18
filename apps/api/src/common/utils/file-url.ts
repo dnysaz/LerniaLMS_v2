@@ -16,12 +16,12 @@ type ParsedStorageUrl = {
 };
 
 function signingSecret(): string {
-  const secret = process.env.FILE_URL_SECRET ?? process.env.JWT_SECRET ?? "";
+  const secret = process.env.FILE_URL_SECRET ?? "";
   return secret;
 }
 
 function hasSigningSecret(): boolean {
-  return signingSecret().length >= 16;
+  return signingSecret().length >= 32;
 }
 
 /** True for keys that must be treated as private documents. */

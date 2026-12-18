@@ -4,13 +4,23 @@ export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/v1"
 ).replace(/\/$/, "");
 
+export type ApiErrorDetails = {
+  code?: string;
+  /** Absolute epoch milliseconds when the client may try again. */
+  retryAt?: number | null;
+};
+
 export class ApiError extends Error {
   readonly status: number;
+  readonly code?: string;
+  readonly retryAt: number | null;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, details: ApiErrorDetails = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = details.code;
+    this.retryAt = details.retryAt ?? null;
   }
 }
 
@@ -61,7 +71,36 @@ export const SESSION_EXPIRED_MESSAGE = "Your session has ended. Please sign in a
 
 type ErrorPayload = {
   message?: string | string[];
+  code?: string;
+  retryAt?: string;
+  retryAfterSeconds?: number;
 };
+
+/**
+ * Prefer the server's absolute reset time so a countdown stays correct after
+ * a reload. Fall back to Retry-After (delta seconds) for proxy-generated 429s.
+ */
+function parseRetryTimestamp(
+  payload: ErrorPayload | null,
+  headers: Headers,
+): number | null {
+  if (typeof payload?.retryAt === "string") {
+    const parsed = Date.parse(payload.retryAt);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+
+  const headerSeconds = Number(headers.get("Retry-After"));
+  if (Number.isFinite(headerSeconds) && headerSeconds > 0) {
+    return Date.now() + headerSeconds * 1000;
+  }
+
+  const bodySeconds = Number(payload?.retryAfterSeconds);
+  if (Number.isFinite(bodySeconds) && bodySeconds > 0) {
+    return Date.now() + bodySeconds * 1000;
+  }
+
+  return null;
+}
 
 /**
  * Resolve the current school subdomain slug. The middleware stores it in the
@@ -205,6 +244,10 @@ async function request<T>(
     throw new ApiError(
       message || "Something went wrong on the server. Please try again shortly.",
       response.status,
+      {
+        code: payload?.code,
+        retryAt: parseRetryTimestamp(payload, response.headers),
+      },
     );
   }
 

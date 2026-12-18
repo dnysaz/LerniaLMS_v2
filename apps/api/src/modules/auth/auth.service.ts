@@ -31,6 +31,16 @@ import { AuditService } from "../audit/audit.service.js";
 import { MailService } from "../mail/mail.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
 import { PlatformConfigService } from "../settings/platform-config.service.js";
+import {
+  logAccountLocked,
+  logLoginBlocked,
+  logLoginFailed,
+  logLoginSuccess,
+  logLogout,
+  logPasswordChanged,
+  logTokenRefresh,
+  logTokenReuseDetected,
+} from "../../common/security-events.js";
 import { toUserProfile, type UserWithSchool } from "./auth.mapper.js";
 import type { ChangePasswordDto } from "./dto/change-password.dto.js";
 import type { LoginDto } from "./dto/login.dto.js";
@@ -46,6 +56,9 @@ const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 const FAILED_ATTEMPT_WINDOW_MS = 60 * 60 * 1000; // 1 hour window
+
+// Password history settings
+const PASSWORD_HISTORY_LIMIT = 5;
 
 export type IssuedSession = {
   accessToken: string;
@@ -94,7 +107,10 @@ export class AuthService {
       select: { id: true },
     });
     if (existing) {
-      throw new ConflictException("Email is already registered");
+      // Generic message to prevent email enumeration
+      throw new ConflictException(
+        "If an account exists for that email, the registration request was received. Please check your inbox for further instructions.",
+      );
     }
 
     await this.assertPasswordStrength(dto.password, email);
@@ -240,19 +256,23 @@ export class AuthService {
           }));
 
     if (!user?.passwordHash) {
-      this.logger.warn(`login_failed reason=unknown_user_or_no_password`);
+      logLoginFailed(email, meta.ip, meta.userAgent, { reason: "unknown_user_or_no_password" });
       throw new UnauthorizedException("Invalid email or password");
     }
 
     // Check if account is locked
     if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
-      const remainingMinutes = Math.ceil(
-        (user.lockedUntil.getTime() - Date.now()) / 60000,
-      );
-      this.logger.warn(`login_blocked reason=locked remainingMinutes=${remainingMinutes}`);
-      throw new ForbiddenException(
-        `Account is locked due to too many failed login attempts. Please try again in ${remainingMinutes} minute(s).`,
-      );
+      const remainingMs = user.lockedUntil.getTime() - Date.now();
+      const remainingMinutes = Math.ceil(remainingMs / 60000);
+      logLoginBlocked(email, remainingMinutes, meta.ip, meta.userAgent);
+      throw new ForbiddenException({
+        message: `Account is locked due to too many failed login attempts. Please try again in ${remainingMinutes} minute(s).`,
+        error: "Forbidden",
+        code: "ACCOUNT_LOCKED",
+        // Absolute time keeps the client countdown correct across reloads.
+        retryAt: user.lockedUntil.toISOString(),
+        retryAfterSeconds: Math.ceil(remainingMs / 1000),
+      });
     }
 
     const passwordMatches = await bcrypt.compare(
@@ -265,9 +285,11 @@ export class AuthService {
       await this.recordFailedLogin(user.id, user.failedLoginAttempts);
       const nextAttempts = user.failedLoginAttempts + 1;
       const threshold = await this.maxLoginAttempts();
-      this.logger.warn(
-        `login_failed reason=bad_password attempts=${nextAttempts} locked=${nextAttempts >= threshold}`,
-      );
+      logLoginFailed(email, meta.ip, meta.userAgent, {
+        reason: "bad_password",
+        attempts: nextAttempts,
+        locked: nextAttempts >= threshold,
+      });
       throw new UnauthorizedException("Invalid email or password");
     }
 
@@ -330,6 +352,15 @@ export class AuthService {
       include: { school: true, class: { select: { id: true, name: true } } },
     });
 
+    logLoginSuccess(
+      updated.id,
+      updated.email,
+      updated.role,
+      updated.schoolId ?? undefined,
+      meta.ip,
+      meta.userAgent,
+    );
+
     return this.issueSession(updated, meta);
   }
 
@@ -389,7 +420,7 @@ export class AuthService {
         where: { userId: stored.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      this.logger.warn(`refresh_token_reuse_detected userId=${stored.userId}`);
+      logTokenReuseDetected(stored.userId, stored.user.email, meta.ip);
 
       throw new UnauthorizedException(
         "This session is no longer valid. Please sign in again.",
@@ -458,6 +489,14 @@ export class AuthService {
       );
     }
 
+    logTokenRefresh(
+      stored.user.id,
+      stored.user.email,
+      stored.user.role,
+      stored.user.schoolId ?? undefined,
+      meta.ip,
+    );
+
     return this.issueSession(stored.user, meta);
   }
 
@@ -466,10 +505,20 @@ export class AuthService {
       return;
     }
 
+    const tokenHash = this.hashToken(rawToken);
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
     await this.prisma.refreshToken.updateMany({
-      where: { tokenHash: this.hashToken(rawToken), revokedAt: null },
+      where: { tokenHash, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    if (stored?.user) {
+      logLogout(stored.user.id, stored.user.email, undefined);
+    }
   }
 
   async verifyEmail(
@@ -629,6 +678,8 @@ export class AuthService {
       );
     }
 
+    await this.checkPasswordHistory(stored.userId, newPassword);
+
     const passwordHash = await bcrypt.hash(newPassword, PASSWORD_ROUNDS);
     const now = new Date();
 
@@ -640,6 +691,9 @@ export class AuthService {
           mustChangePassword: false,
           emailVerifiedAt: stored.user.emailVerifiedAt ?? now,
         },
+      }),
+      this.prisma.passwordHistory.create({
+        data: { userId: stored.userId, passwordHash },
       }),
       this.prisma.authToken.update({
         where: { id: stored.id },
@@ -658,6 +712,8 @@ export class AuthService {
         data: { revokedAt: now },
       }),
     ]);
+
+    await this.prunePasswordHistory(stored.userId);
 
     return { email: stored.user.email };
   }
@@ -1010,6 +1066,7 @@ export class AuthService {
     }
 
     await this.assertPasswordStrength(dto.newPassword, user.email);
+    await this.checkPasswordHistory(userId, dto.newPassword);
 
     const passwordHash = await bcrypt.hash(dto.newPassword, PASSWORD_ROUNDS);
 
@@ -1018,11 +1075,19 @@ export class AuthService {
         where: { id: userId },
         data: { passwordHash, mustChangePassword: false },
       }),
+      this.prisma.passwordHistory.create({
+        data: { userId, passwordHash },
+      }),
       this.prisma.refreshToken.updateMany({
         where: { userId, revokedAt: null },
         data: { revokedAt: new Date() },
       }),
     ]);
+
+    // Clean up old password history entries (keep only last PASSWORD_HISTORY_LIMIT)
+    await this.prunePasswordHistory(userId);
+
+    logPasswordChanged(user.id, user.email, user.role, user.schoolId ?? undefined, undefined);
 
     if (user.role === "ADMIN") {
       await this.audit?.record({
@@ -1036,6 +1101,38 @@ export class AuthService {
     }
 
     return { id: userId };
+  }
+
+  private async checkPasswordHistory(userId: string, newPassword: string): Promise<void> {
+    const history = await this.prisma.passwordHistory.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: PASSWORD_HISTORY_LIMIT,
+      select: { passwordHash: true },
+    });
+
+    for (const entry of history) {
+      if (await bcrypt.compare(newPassword, entry.passwordHash)) {
+        throw new BadRequestException(
+          `Password cannot be reused. Please choose a password different from your last ${PASSWORD_HISTORY_LIMIT} passwords.`,
+        );
+      }
+    }
+  }
+
+  private async prunePasswordHistory(userId: string): Promise<void> {
+    const history = await this.prisma.passwordHistory.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      skip: PASSWORD_HISTORY_LIMIT,
+      select: { id: true },
+    });
+
+    if (history.length > 0) {
+      await this.prisma.passwordHistory.deleteMany({
+        where: { id: { in: history.map((h) => h.id) } },
+      });
+    }
   }
 
   private async issueSession(

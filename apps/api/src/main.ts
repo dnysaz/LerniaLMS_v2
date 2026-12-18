@@ -6,6 +6,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
+import type { Request, Response } from "express";
 
 import { AppModule } from "./app.module.js";
 import { requestLogger } from "./common/middleware/request-logger.middleware.js";
@@ -25,9 +26,19 @@ function assertSecurityConfig(isProduction: boolean): void {
   }
 
   const fileSecret = process.env.FILE_URL_SECRET ?? "";
-  if (fileSecret && fileSecret.length < 32) {
+  if (!fileSecret) {
     throw new Error(
-      "FILE_URL_SECRET must be >= 32 chars when set (use a strong random value).",
+      "FILE_URL_SECRET must be set to a strong random value (>= 32 chars) in production. Do not reuse JWT_SECRET.",
+    );
+  }
+  if (fileSecret.length < 32) {
+    throw new Error(
+      "FILE_URL_SECRET must be >= 32 chars (use a strong random value).",
+    );
+  }
+  if (fileSecret === jwtSecret) {
+    throw new Error(
+      "FILE_URL_SECRET must be different from JWT_SECRET. Use a separate strong random value.",
     );
   }
 }
@@ -89,8 +100,18 @@ async function bootstrap(): Promise<void> {
       frameguard: { action: "deny" },
       noSniff: true,
       xssFilter: true,
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
     }),
   );
+
+  // Permissions-Policy header (not included in Helmet 8)
+  app.use((_req: Request, res: Response, next: () => void) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), fullscreen=(self)",
+    );
+    next();
+  });
   app.enableCors({
     origin: (
       origin: string | undefined,
@@ -105,6 +126,9 @@ async function bootstrap(): Promise<void> {
       return callback(null, false);
     },
     credentials: true,
+    // Retry-After is not CORS-safelisted; expose it so browser clients can
+    // read it when the body is unavailable (e.g. proxy-generated 429s).
+    exposedHeaders: ["Retry-After"],
   });
   // Only trust a single reverse-proxy hop. Deployments that expose the API
   // directly must remove this so clients cannot spoof X-Forwarded-For.

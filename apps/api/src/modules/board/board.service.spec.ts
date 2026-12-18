@@ -47,6 +47,7 @@ describe("BoardService tenant/role scoping", () => {
         }),
       },
       course: { count: vi.fn().mockResolvedValue(0) },
+      classTeacher: { count: vi.fn().mockResolvedValue(0) },
       boardNote: { findMany: vi.fn() },
     };
     const service = new BoardService(prisma as never, { record: vi.fn() } as never);

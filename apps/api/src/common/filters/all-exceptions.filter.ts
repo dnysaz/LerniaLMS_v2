@@ -15,6 +15,11 @@ type ErrorBody = {
   statusCode: number;
   message: string | string[];
   error?: string;
+  /** Machine-readable reason, e.g. RATE_LIMITED or ACCOUNT_LOCKED. */
+  code?: string;
+  /** Absolute ISO timestamp when a retry is allowed. */
+  retryAt?: string;
+  retryAfterSeconds?: number;
   path: string;
   timestamp: string;
 };
@@ -35,6 +40,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message: string | string[] = "Internal server error";
     let error: string | undefined;
+    let code: string | undefined;
+    let retryAt: string | undefined;
+    let retryAfterSeconds: number | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -43,9 +51,18 @@ export class AllExceptionsFilter implements ExceptionFilter {
       if (typeof body === "string") {
         message = body;
       } else if (body && typeof body === "object") {
-        const payload = body as { message?: string | string[]; error?: string };
+        const payload = body as {
+          message?: string | string[];
+          error?: string;
+          code?: string;
+          retryAt?: string;
+          retryAfterSeconds?: number;
+        };
         message = payload.message ?? exception.message;
         error = payload.error;
+        code = payload.code;
+        retryAt = payload.retryAt;
+        retryAfterSeconds = payload.retryAfterSeconds;
       }
     } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       if (exception.code === "P2002") {
@@ -75,6 +92,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       path: request.url,
       timestamp: new Date().toISOString(),
       ...(error ? { error } : {}),
+      ...(code ? { code } : {}),
+      ...(retryAt ? { retryAt } : {}),
+      ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
     };
 
     response.status(status).json(body);

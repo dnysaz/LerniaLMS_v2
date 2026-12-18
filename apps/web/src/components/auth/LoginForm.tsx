@@ -24,6 +24,61 @@ function readSchoolSlug(): string | null {
   return value ? decodeURIComponent(value) : null;
 }
 
+type LoginRetry = {
+  /** Absolute epoch ms: the countdown is derived from this, not from a tick count. */
+  retryAt: number;
+  code?: string;
+  email?: string;
+};
+
+const LOGIN_RETRY_KEY = "lernia.loginRetry";
+
+function readLoginRetry(): LoginRetry | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LOGIN_RETRY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LoginRetry>;
+    if (
+      typeof parsed.retryAt !== "number" ||
+      !Number.isFinite(parsed.retryAt) ||
+      parsed.retryAt <= Date.now()
+    ) {
+      window.localStorage.removeItem(LOGIN_RETRY_KEY);
+      return null;
+    }
+    return {
+      retryAt: parsed.retryAt,
+      code: typeof parsed.code === "string" ? parsed.code : undefined,
+      email: typeof parsed.email === "string" ? parsed.email : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveLoginRetry(retry: LoginRetry): void {
+  try {
+    window.localStorage.setItem(LOGIN_RETRY_KEY, JSON.stringify(retry));
+  } catch {
+    // Storage can be unavailable (private mode); the in-memory timer still works.
+  }
+}
+
+function clearLoginRetry(): void {
+  try {
+    window.localStorage.removeItem(LOGIN_RETRY_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function formatCountdown(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+}
+
 export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -41,6 +96,8 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
   const [resending, setResending] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [resendFailed, setResendFailed] = useState(false);
+  const [retry, setRetry] = useState<LoginRetry | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState(0);
 
   const next = searchParams.get("next");
   const justReset = searchParams.get("reset") === "1";
@@ -64,6 +121,41 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
     redirectAfterAuth(user.role, next, router);
   }, [ready, user, next, router, mode]);
 
+  // Restore the deadline saved by a previous attempt. Because we store the
+  // absolute timestamp, a reload continues from the remaining time.
+  useEffect(() => {
+    setRetry(readLoginRetry());
+  }, []);
+
+  useEffect(() => {
+    if (!retry) return;
+
+    const tick = () => {
+      const seconds = Math.max(
+        0,
+        Math.ceil((retry.retryAt - Date.now()) / 1000),
+      );
+      setRemainingSeconds(seconds);
+      if (seconds === 0) {
+        clearLoginRetry();
+        setRetry(null);
+        setError(null);
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [retry]);
+
+  // A rate limit is per IP and blocks everyone on this browser; an account
+  // lockout only applies to the email that was locked.
+  const retryApplies =
+    retry !== null &&
+    (retry.code !== "ACCOUNT_LOCKED" ||
+      !retry.email ||
+      retry.email.toLowerCase() === email.trim().toLowerCase());
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -76,9 +168,34 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
 
     try {
       const signedIn = await login(email.trim(), password, roleHint);
+      clearLoginRetry();
+      setRetry(null);
       redirectAfterAuth(signedIn.role, next, router);
     } catch (caught) {
-      if (
+      if (caught instanceof ApiError && caught.status === 429) {
+        if (caught.retryAt) {
+          const nextRetry: LoginRetry = {
+            retryAt: caught.retryAt,
+            code: caught.code ?? "RATE_LIMITED",
+          };
+          saveLoginRetry(nextRetry);
+          setRetry(nextRetry);
+        }
+        setError(t("tooManyAttempts"));
+      } else if (
+        caught instanceof ApiError &&
+        caught.retryAt &&
+        (caught.code === "ACCOUNT_LOCKED" || caught.status === 403)
+      ) {
+        const nextRetry: LoginRetry = {
+          retryAt: caught.retryAt,
+          code: "ACCOUNT_LOCKED",
+          email: email.trim(),
+        };
+        saveLoginRetry(nextRetry);
+        setRetry(nextRetry);
+        setError(t("accountLocked"));
+      } else if (
         caught instanceof ApiError &&
         caught.status === 403 &&
         /verify your email/i.test(caught.message)
@@ -129,7 +246,15 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
     }
   }
 
-  const message = error;
+  // After a reload the error state is empty, but the persisted deadline is
+  // still active — show the same explanation alongside the live countdown.
+  const message =
+    error ??
+    (retryApplies
+      ? retry?.code === "ACCOUNT_LOCKED"
+        ? t("accountLocked")
+        : t("tooManyAttempts")
+      : null);
 
   return (
     <>
@@ -154,6 +279,13 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
             </span>
             <div className="min-w-0">
               <p>{message}</p>
+              {retryApplies ? (
+                <p className="mt-1 font-bold tabular-nums">
+                  {t("tryAgainIn", {
+                    time: formatCountdown(remainingSeconds),
+                  })}
+                </p>
+              ) : null}
               {portalDenied && portalLink ? (
                 <p className="mt-2 break-all text-xs font-semibold">
                   {t("schoolPortalLink")}{" "}
@@ -241,7 +373,7 @@ export function LoginForm({ mode = "admin", roleHint }: LoginFormProps = {}) {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || retryApplies}
           className="btn btn-p w-full disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (

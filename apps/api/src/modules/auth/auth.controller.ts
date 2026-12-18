@@ -163,7 +163,7 @@ export class AuthController {
   @Public()
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(CsrfGuard)
   @ApiCookieAuth(REFRESH_COOKIE_NAME)
   @ApiOperation({ summary: "Refresh the access token using the refresh cookie" })

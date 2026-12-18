@@ -157,6 +157,7 @@ model User {
   announcements     Announcement[] @relation("AnnouncementAuthor")
   refreshTokens     RefreshToken[]
   authTokens        AuthToken[]
+  passwordHistory   PasswordHistory[]
   notifications     Notification[] @relation("NotificationRecipient")
   sentNotifications Notification[] @relation("NotificationActor")
   todos             Todo[]
@@ -211,6 +212,18 @@ model RefreshToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+model PasswordHistory {
+  id        String   @id @default(uuid(7))
+  userId    String
+  passwordHash String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("password_history")
 }
 
 model Class {

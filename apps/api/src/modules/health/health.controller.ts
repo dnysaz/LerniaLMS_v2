@@ -1,5 +1,6 @@
 import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 
 import { Public } from "../../common/decorators/public.decorator.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
@@ -11,6 +12,7 @@ export class HealthController {
 
   @Public()
   @Get()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: "API status and database connection" })
   async check() {
     try {
@@ -25,6 +27,7 @@ export class HealthController {
   /** Liveness: the process is up. Never touches the database. */
   @Public()
   @Get("live")
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @ApiOperation({ summary: "Liveness probe" })
   live() {
     return { status: "ok" };
@@ -33,6 +36,7 @@ export class HealthController {
   /** Readiness: the API can serve traffic (database reachable). */
   @Public()
   @Get("ready")
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: "Readiness probe" })
   async ready() {
     try {

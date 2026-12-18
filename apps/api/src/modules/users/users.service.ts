@@ -32,6 +32,7 @@ import type { QueryUsersDto } from "./dto/query-users.dto.js";
 import type { UpdateUserDto } from "./dto/update-user.dto.js";
 
 const PASSWORD_ROUNDS = 12;
+const PASSWORD_HISTORY_LIMIT = 5;
 const PENDING_CODE_PREFIX = "std-pending-";
 
 function isPendingStudentCode(code: string | null | undefined): boolean {
@@ -574,11 +575,16 @@ export class UsersService {
           lastFailedLogin: null,
         },
       }),
+      this.prisma.passwordHistory.create({
+        data: { userId: target.id, passwordHash },
+      }),
       this.prisma.refreshToken.updateMany({
         where: { userId: target.id, revokedAt: null },
         data: { revokedAt: new Date() },
       }),
     ]);
+
+    await this.prunePasswordHistory(target.id);
 
     if (actor.role === "ADMIN") {
       await this.audit.record({
@@ -1144,6 +1150,21 @@ export class UsersService {
       throw new ForbiddenException(
         "Admin accounts cannot be modified from the user list",
       );
+    }
+  }
+
+  private async prunePasswordHistory(userId: string): Promise<void> {
+    const history = await this.prisma.passwordHistory.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      skip: PASSWORD_HISTORY_LIMIT,
+      select: { id: true },
+    });
+
+    if (history.length > 0) {
+      await this.prisma.passwordHistory.deleteMany({
+        where: { id: { in: history.map((h) => h.id) } },
+      });
     }
   }
 }
