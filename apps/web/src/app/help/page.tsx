@@ -46,7 +46,7 @@ export default async function HelpPage() {
             <Link
               key={category.key}
               href={category.href}
-              className="rounded-2xl border border-line bg-surface p-6 transition-shadow hover:shadow-lg"
+              className="rounded-2xl border border-line bg-surface p-6 transition-"
             >
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <Icon name={category.icon} className="h-5 w-5" />

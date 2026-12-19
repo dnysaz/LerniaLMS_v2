@@ -424,7 +424,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
         </SectionCard>
       ) : (
         <>
-          <article className="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+          <article className="overflow-hidden rounded-3xl border border-line bg-surface">
             <div className="h-1.5 w-full bg-gradient-to-r from-brand via-brand/50 to-transparent" />
             <div className="flex flex-col gap-6 p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
@@ -564,7 +564,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
             </div>
           </article>
 
-          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
             <div
               role="tablist"
               aria-label={t("classWorkspace")}
@@ -580,7 +580,7 @@ export function TeacherClassWorkspace({ classId }: { classId: string }) {
                   className={cx(
                     "-mb-px flex shrink-0 items-center gap-2 rounded-t-xl border px-3.5 py-3 text-sm font-bold transition-colors sm:px-5 sm:text-[15px]",
                     tab === item.id
-                      ? "border-line border-b-surface bg-surface text-brand shadow-[inset_0_2px_0_0_var(--brand)]"
+                      ? "border-line border-b-surface bg-surface text-brand"
                       : "border-transparent text-mute hover:bg-surface/60 hover:text-fg",
                   )}
                 >

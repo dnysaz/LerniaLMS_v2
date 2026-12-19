@@ -31,7 +31,7 @@ export function Header() {
     >
       <PlatformNoticeBar />
 
-      <div className="relative mx-auto mt-2 mb-4 flex h-16 w-[min(96%,1600px)] items-stretch justify-between rounded-full border border-line bg-bg pl-6 pr-3 shadow">
+      <div className="relative mx-auto mt-2 mb-4 flex h-16 w-[min(96%,1600px)] items-stretch justify-between rounded-full border border-line bg-bg pl-6 pr-3">
         <Link
           href="/"
           className="flex shrink-0 items-center"
@@ -69,7 +69,7 @@ export function Header() {
               {openIndex === index ? (
                 <div className="dd absolute left-0 right-0 top-[calc(100%-14px)] pt-4">
                   <div
-                    className="panel grid gap-1 rounded-3xl p-3  shadow"
+                    className="panel grid gap-1 rounded-3xl p-3"
                     style={{
                       gridTemplateColumns: `repeat(${group.columns}, minmax(0, 1fr))`,
                     }}

@@ -567,7 +567,7 @@ export function AdminClassesPage() {
                           className="peer sr-only"
                         />
                         <span className="block h-6 w-11 rounded-full bg-line transition-colors peer-checked:bg-brand" />
-                        <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+                        <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
                       </span>
                     </label>
                   );

@@ -478,7 +478,7 @@ export function SchoolBrandingPage() {
             <div className="relative z-10 px-5 pb-6 sm:px-6">
               <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex min-w-0 items-end gap-4">
-                  <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-surface bg-alt text-brand shadow-sm sm:h-24 sm:w-24">
+                  <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-surface bg-alt text-brand sm:h-24 sm:w-24">
                     {logoPreview ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

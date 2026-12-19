@@ -108,7 +108,7 @@ export function PageHelpButton({ title, slug }: PageHelpButtonProps) {
         onClick={() => void handleOpen()}
         aria-label={t("help.buttonLabel")}
         title={t("help.buttonLabel")}
-        className="fixed bottom-5 right-5 z-[90] grid h-12 w-12 place-items-center rounded-full bg-brand text-onb shadow-lg ring-1 ring-black/10 transition-transform hover:scale-105"
+        className="fixed bottom-5 right-5 z-[90] grid h-12 w-12 place-items-center rounded-full bg-brand text-onb ring-1 ring-black/10 transition-transform hover:scale-105"
       >
         <Icon name="info" className="h-6 w-6" />
       </button>

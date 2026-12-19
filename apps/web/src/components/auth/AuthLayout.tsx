@@ -35,7 +35,7 @@ export async function AuthLayout({
   return (
     <div className="band b-hero flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
       <div className="w-full max-w-5xl">
-        <div className="panel grid w-full overflow-hidden rounded-[32px] shadow-[0_40px_80px_-48px_rgba(13,18,32,.45)] lg:grid-cols-[1.05fr_1fr]">
+        <div className="panel grid w-full overflow-hidden rounded-[32px] lg:grid-cols-[1.05fr_1fr]">
           <aside
             className="relative hidden flex-col justify-between gap-12 p-10 lg:flex"
             style={{ background: "var(--brand)", color: "var(--onb)" }}

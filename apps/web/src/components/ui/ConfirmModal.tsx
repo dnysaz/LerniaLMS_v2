@@ -117,7 +117,7 @@ export function ConfirmModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
-        className="relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-left shadow-xl ring-1 ring-black/5"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-left ring-1 ring-black/5"
       >
         <div className="flex items-start gap-4">
           <span

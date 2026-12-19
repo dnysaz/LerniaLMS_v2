@@ -258,7 +258,7 @@ export function PlanCard({
   return (
     <div className="relative h-full">
       {showDiscount ? (
-        <span className="absolute -top-3 left-5 z-10 -rotate-2 rounded-full bg-sun px-3 py-0.5 text-xs font-bold text-[#0D1220] shadow-lg">
+        <span className="absolute -top-3 left-5 z-10 -rotate-2 rounded-full bg-sun px-3 py-0.5 text-xs font-bold text-[#0D1220]">
           {t("discount", { percent: plan.discountPercentage })}
         </span>
       ) : null}

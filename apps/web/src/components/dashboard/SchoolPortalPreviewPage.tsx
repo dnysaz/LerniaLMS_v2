@@ -85,7 +85,7 @@ export function SchoolPortalPreviewPage() {
       </div>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4">
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-full border border-line bg-surface/95 px-3 py-2 shadow-lg backdrop-blur">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-full border border-line bg-surface/95 px-3 py-2 backdrop-blur">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-alt px-2.5 py-1 text-[11px] font-bold text-mute">
             <i className="h-2 w-2 rounded-full bg-sun" />{t("draftPreview")}</span>
           <span className="hidden text-[11px] text-mute sm:inline">{t("resizeTheWindowToTestMobile")}</span>

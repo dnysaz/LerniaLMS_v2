@@ -51,7 +51,7 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: (id: strin
       role="status"
       aria-live="polite"
       className={[
-        "pointer-events-auto w-[min(92vw,380px)] rounded-xl border px-4 py-3 shadow-xl transition-all duration-200",
+        "pointer-events-auto w-[min(92vw,380px)] rounded-xl border px-4 py-3 transition-all duration-200",
         variantStyles(item.variant),
         visible ? "translate-x-0 opacity-100" : "translate-x-3 opacity-0",
       ].join(" ")}

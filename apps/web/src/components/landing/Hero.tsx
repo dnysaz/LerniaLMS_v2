@@ -63,7 +63,7 @@ export async function Hero() {
             style={{ background: "var(--brand)" }}
           />
 
-          <div className="panel relative mx-auto max-w-7xl overflow-hidden rounded-3xl text-left shadow-[0_60px_120px_-40px_rgba(37,72,245,.55)] transition-transform duration-700 ease-out hover:[transform:perspective(1600px)_rotateX(0deg)_rotateY(0deg)_rotateZ(0deg)_scale(1.02)] lg:-ml-4"
+          <div className="panel relative mx-auto max-w-7xl overflow-hidden rounded-3xl text-left transition-transform duration-700 ease-out hover:[transform:perspective(1600px)_rotateX(0deg)_rotateY(0deg)_rotateZ(0deg)_scale(1.02)] lg:-ml-4"
             style={{
               transform:
                 "perspective(1600px) rotateX(10deg) rotateY(-12deg) rotateZ(1deg) scale(1.02)",

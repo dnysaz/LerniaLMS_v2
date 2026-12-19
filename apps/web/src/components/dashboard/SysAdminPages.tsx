@@ -1463,7 +1463,7 @@ function PlanDetailModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-xl"
+        className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -1915,7 +1915,7 @@ export function SysAdminPlansPage() {
             {publicPlans.map((plan) => (
               <article
                 key={plan.id}
-                className="flex flex-col rounded-2xl border border-line bg-surface px-5 py-6 transition-shadow hover:shadow-sm"
+                className="flex flex-col rounded-2xl border border-line bg-surface px-5 py-6 transition-"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

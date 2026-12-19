@@ -77,7 +77,7 @@ export function FormModal({
       className={
         inline
           ? "relative flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface"
-          : `relative z-10 flex w-full ${SIZE_CLASS[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl ring-1 ring-black/5`
+          : `relative z-10 flex w-full ${SIZE_CLASS[size]} max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-line bg-surface ring-1 ring-black/5`
       }
     >
       <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">

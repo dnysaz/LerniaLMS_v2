@@ -106,7 +106,7 @@ export function ReportDownloadModal({ open, onClose, report }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={t("downloadReport")}
-        className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-surface  shadow"
+        className="relative flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-surface"
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
           <div className="min-w-0">

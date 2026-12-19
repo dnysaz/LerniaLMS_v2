@@ -64,7 +64,7 @@ export function SchoolLandingView({ school }: { school: PublicSchoolProfile }) {
     <div style={themeStyle}>
       <LandingEffects />
       <header
-        className="fixed left-1/2 z-50 flex h-16 w-[min(96%,1360px)] -translate-x-1/2 items-center justify-between rounded-full border border-line pl-6 pr-3 shadow backdrop-blur"
+        className="fixed left-1/2 z-50 flex h-16 w-[min(96%,1360px)] -translate-x-1/2 items-center justify-between rounded-full border border-line pl-6 pr-3 backdrop-blur"
         style={{
           top: "calc(env(safe-area-inset-top, 0px) + 12px)",
           background: "color-mix(in srgb, var(--bg) 85%, transparent)",
@@ -121,10 +121,10 @@ export function SchoolLandingView({ school }: { school: PublicSchoolProfile }) {
               <img
                 src={school.logoUrl}
                 alt={school.name}
-                className="mx-auto h-20 w-20 rounded-3xl object-cover shadow-lg ring-1 ring-line"
+                className="mx-auto h-20 w-20 rounded-3xl object-cover ring-1 ring-line"
               />
             ) : (
-              <span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-brand text-onb shadow-lg">
+              <span className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-brand text-onb">
                 <Icon name="cap" className="h-10 w-10" />
               </span>
             )}

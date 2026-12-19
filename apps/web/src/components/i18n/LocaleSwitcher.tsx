@@ -142,7 +142,7 @@ export function LocaleSwitcher({ className = "" }: { className?: string }) {
         <div
           role="menu"
           aria-label={t("label")}
-          className="panel absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl p-1 shadow-lg"
+          className="panel absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl p-1"
         >
           {locales.map((option) => {
             const active = option === locale;

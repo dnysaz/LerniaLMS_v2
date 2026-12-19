@@ -122,7 +122,7 @@ export function NotificationsBell() {
             className="fixed inset-0 z-40 bg-[#0d1220]/30 sm:hidden"
             onClick={() => setOpen(false)}
           />
-          <div className="fixed inset-x-3 top-[4.5rem] z-50 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(24rem,90vw)]">
+          <div className="fixed inset-x-3 top-[4.5rem] z-50 overflow-hidden rounded-2xl border border-line bg-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(24rem,90vw)]">
             <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <p className="text-sm font-bold">
                 {t("title")} {unread > 0 ? t("unreadCount", { count: unread }) : ""}

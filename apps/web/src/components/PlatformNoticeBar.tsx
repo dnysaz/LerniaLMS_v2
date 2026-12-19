@@ -37,8 +37,8 @@ export function PlatformNoticeBar() {
     <div
       className={
         maintenance
-          ? "w-full bg-amber-400 px-4 py-2 text-center text-xs font-semibold text-black shadow-sm sm:text-sm"
-          : "w-full bg-yellow-400 px-4 py-2 text-center text-xs font-semibold text-black shadow-sm sm:text-sm"
+          ? "w-full bg-amber-400 px-4 py-2 text-center text-xs font-semibold text-black sm:text-sm"
+          : "w-full bg-yellow-400 px-4 py-2 text-center text-xs font-semibold text-black sm:text-sm"
       }
     >
       <div className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">

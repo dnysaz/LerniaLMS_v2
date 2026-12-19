@@ -113,7 +113,7 @@ export function PWA() {
     <div
       role="dialog"
       aria-label={t("installApp")}
-      className="fixed inset-x-4 bottom-4 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-lg sm:inset-x-auto sm:right-4"
+      className="fixed inset-x-4 bottom-4 z-[80] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-4 sm:inset-x-auto sm:right-4"
     >
       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-onb">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">

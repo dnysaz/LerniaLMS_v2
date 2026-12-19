@@ -286,7 +286,7 @@ function ShellContent({
                             ? "gap-3 px-3 lg:justify-center lg:px-0"
                             : "gap-3 px-3",
                           active
-                            ? "bg-brand text-onb  shadow"
+                            ? "bg-brand text-onb"
                             : "text-mute hover:bg-alt hover:text-ink",
                         )}
                       >

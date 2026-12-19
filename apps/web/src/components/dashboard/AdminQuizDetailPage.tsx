@@ -1096,7 +1096,7 @@ function TabButton({
       className={
         "inline-flex items-center rounded-lg px-4 py-2 text-sm font-bold transition-colors " +
         (active
-          ? "bg-surface text-ink shadow-sm"
+          ? "bg-surface text-ink"
           : "text-mute hover:text-ink")
       }
     >

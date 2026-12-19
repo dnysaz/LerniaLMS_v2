@@ -733,11 +733,11 @@ export function AdminProfilePage() {
         <PageLoadingSkeleton cards={2} />
       ) : (
         <div className="grid gap-6">
-          <section className="panel overflow-hidden rounded-2xl shadow">
+          <section className="panel overflow-hidden rounded-2xl">
             <div className="h-24 bg-brand/10" />
             <div className="-mt-10 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-surface bg-alt text-brand shadow-sm">
+                <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-2xl border-4 border-surface bg-alt text-brand">
                   {logoPreview ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -1020,7 +1020,7 @@ export function AdminProfilePage() {
             </div>
           </SectionCard>
 
-          <div className="panel sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-5 py-4 shadow-lg">
+          <div className="panel sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-5 py-4">
             <p className="text-xs text-mute">{t("changesApplyToEveryoneInYour")}</p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -1269,11 +1269,11 @@ export function AdminSettingsPage() {
       subtitle={t("manageYourAdministratorAccountAndSecurity")}
     >
       <div className="grid gap-6">
-        <section className="panel overflow-hidden rounded-2xl shadow">
+        <section className="panel overflow-hidden rounded-2xl">
           <div className="h-24 bg-brand/10" />
           <div className="-mt-10 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-surface bg-alt text-brand shadow-sm">
+              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-surface bg-alt text-brand">
                 {avatarPreview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

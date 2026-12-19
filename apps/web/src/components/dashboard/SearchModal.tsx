@@ -117,7 +117,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={t("placeholder")}
-        className="relative flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-surface  shadow"
+        className="relative flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-surface"
       >
         <div className="flex items-center gap-3 border-b border-line px-6 py-5">
           <Icon name="search" className="h-5 w-5 shrink-0 text-mute" />

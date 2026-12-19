@@ -146,7 +146,7 @@ export function StudentClassesPage() {
           <li>
             <Link
               href={`/student/classes/${classId}`}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-bg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-bg transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <div className="flex flex-1 items-stretch gap-4 px-4 pb-4 pt-4">
                 <div

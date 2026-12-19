@@ -82,7 +82,7 @@ export function MaintenanceGate() {
         aria-modal="true"
         aria-labelledby="maintenance-title"
         aria-describedby="maintenance-description"
-        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_80px_-20px_rgba(15,23,42,0.55)]"
+        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white"
       >
         <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500" />
 

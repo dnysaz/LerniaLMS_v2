@@ -191,7 +191,7 @@ export function SectionCard({
   return (
     <section
       id={id}
-      className={cx("panel min-w-0 rounded-2xl  shadow", className)}
+      className={cx("panel min-w-0 rounded-2xl", className)}
     >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-6 py-5">
         <div>
