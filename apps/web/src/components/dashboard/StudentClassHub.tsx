@@ -400,85 +400,66 @@ export function StudentClassWorkspace({
 
           {tab === "overview" ? (
             <div className="space-y-5">
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid gap-5 lg:grid-cols-3">
                 <SectionCard
-                  title={t("classmates")}
-                  description={`${day.students.length} student${day.students.length === 1 ? "" : "s"} in ${classroom?.name}`}
-                >
-                  <ul className="space-y-2">
-                    {day.students.map((student) => (
-                      <li
-                        key={student.id}
-                        className="flex items-center gap-2.5 rounded-xl border border-line px-3 py-2"
-                      >
-                        <InitialsAvatar name={student.name} className="h-8 w-8" />
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                          {student.name}
-                        </span>
-                        {student.id === user?.id ? (
-                          <Badge tone="brand">{t("you")}</Badge>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                  {day.students.length === 0 ? (
-                    <p className="text-sm text-mute">{t("noClassmatesHaveJoinedYet")}</p>
-                  ) : null}
-                </SectionCard>
-
-                <SectionCard
+                  className="lg:col-span-2"
                   title={t("todaySClass")}
                   description={formatDate(day.date)}
                 >
-                  <div className="space-y-3 text-sm">
-                    <p>
-                      <span className="font-bold">{t("topic")}</span>{" "}
-                      {day.session?.topic ?? t("noActivitySavedYet")}
-                    </p>
-                    {sessionNotes ? (
-                      <div>
-                        <p
-                          className={cx(
-                            "whitespace-pre-wrap break-words text-mute",
-                            !showFullNotes && notesAreLong && "line-clamp-4",
-                          )}
-                        >
-                          {sessionNotes}
-                        </p>
-                        {notesAreLong ? (
-                          <button
-                            type="button"
-                            onClick={() => setShowFullNotes((value) => !value)}
-                            className="mt-2 text-xs font-bold text-brand hover:underline"
-                          >
-                            {showFullNotes ? "Show less" : "Read more"}
-                          </button>
-                        ) : null}
-                      </div>
-                    ) : null}
-                    <div className="flex flex-wrap gap-2">
-                      <Badge tone="green">
-                        {day.attendanceSummary.present} present
-                      </Badge>
-                      <Badge tone="sun">
-                        {day.attendanceSummary.sick} sick
-                      </Badge>
-                      <Badge tone="violet">
-                        {day.attendanceSummary.excused} excused
-                      </Badge>
-                      <Badge tone="red">
-                        {day.attendanceSummary.absent} absent
-                      </Badge>
-                      <Badge tone="neutral">
-                        {courses.length} course{courses.length === 1 ? "" : "s"}
-                      </Badge>
-                    </div>
-                    {day.session?.courseTitle ? (
-                      <p className="text-xs text-mute">
-                        Material: {day.session.courseTitle}
+                  {day.session?.topic || sessionNotes || day.session?.courseTitle ? (
+                    <div className="space-y-2 text-sm">
+                      <p className="font-semibold text-fg">
+                        {day.session?.topic ?? t("noActivitySavedYet")}
                       </p>
-                    ) : null}
-                  </div>
+                      {sessionNotes ? (
+                        <div>
+                          <p
+                            className={cx(
+                              "whitespace-pre-wrap break-words text-mute",
+                              !showFullNotes && notesAreLong && "line-clamp-3",
+                            )}
+                          >
+                            {sessionNotes}
+                          </p>
+                          {notesAreLong ? (
+                            <button
+                              type="button"
+                              onClick={() => setShowFullNotes((value) => !value)}
+                              className="mt-2 text-xs font-bold text-brand hover:underline"
+                            >
+                              {showFullNotes ? "Show less" : "Read more"}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {day.session?.courseTitle ? (
+                        <p className="text-xs text-mute">Material: {day.session.courseTitle}</p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-mute">{t("noActivitySavedYet")}</p>
+                  )}
+                </SectionCard>
+
+                <SectionCard
+                  title={t("classmates")}
+                  description={`${day.students.length} student${day.students.length === 1 ? "" : "s"}`}
+                >
+                  {day.students.length === 0 ? (
+                    <p className="text-sm text-mute">{t("noClassmatesHaveJoinedYet")}</p>
+                  ) : (
+                    <ul className="space-y-2.5">
+                      {day.students.map((student) => (
+                        <li key={student.id} className="flex items-center gap-2.5 text-sm">
+                          <InitialsAvatar name={student.name} className="h-7 w-7" />
+                          <span className="min-w-0 flex-1 truncate font-medium">{student.name}</span>
+                          {student.id === user?.id ? (
+                            <span className="shrink-0 text-[11px] font-bold text-brand">{t("you")}</span>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </SectionCard>
               </div>
 
