@@ -1900,7 +1900,12 @@
     "topic": "Topic:",
     "writeYourAnswer": "Write your answer…",
     "you": "You",
-    "yourTeacherHasNotAddedA": "Your teacher has not added a course to this class yet."
+    "yourTeacherHasNotAddedA": "Your teacher has not added a course to this class yet.",
+    "lastLogin": "Last login",
+    "neverLoggedIn": "Never logged in",
+    "studentCode": "Student code",
+    "statusLabel": "Status",
+    "loadMore": "Load more"
   },
   "pageHeaders": {
     "attendanceTitle": "Attendance monitoring",

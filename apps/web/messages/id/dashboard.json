@@ -1900,7 +1900,12 @@
     "topic": "Topik:",
     "writeYourAnswer": "Tulis jawaban Anda…",
     "you": "Anda",
-    "yourTeacherHasNotAddedA": "Guru Anda belum menambahkan materi ke kelas ini."
+    "yourTeacherHasNotAddedA": "Guru Anda belum menambahkan materi ke kelas ini.",
+    "lastLogin": "Login terakhir",
+    "neverLoggedIn": "Belum pernah login",
+    "studentCode": "Kode siswa",
+    "statusLabel": "Status",
+    "loadMore": "Muat lebih banyak"
   },
   "pageHeaders": {
     "attendanceTitle": "Pemantauan kehadiran",

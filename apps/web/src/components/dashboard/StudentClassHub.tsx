@@ -15,8 +15,9 @@ import {
 import { useAuth } from "@/lib/auth";
 
 import { ClassBoard } from "./ClassBoard";
-import { Badge, InitialsAvatar, SectionCard, cx } from "./Primitives";
+import { Badge, SectionCard, StudentAvatar, cx } from "./Primitives";
 import { RoleDashboardPage } from "./RoleDashboardPage";
+import { FormModal } from "@/components/ui/FormModal";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 type ApiAssignment = {
@@ -226,6 +227,8 @@ export function StudentClassWorkspace({
   const [fileUrl, setFileUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<ClassDay["students"][number] | null>(null);
+  const [visibleStudents, setVisibleStudents] = useState(10);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -448,22 +451,94 @@ export function StudentClassWorkspace({
                   {day.students.length === 0 ? (
                     <p className="text-sm text-mute">{t("noClassmatesHaveJoinedYet")}</p>
                   ) : (
-                    <ul className="space-y-2.5">
-                      {day.students.map((student) => (
-                        <li key={student.id} className="flex items-center gap-2.5 text-sm">
-                          <InitialsAvatar name={student.name} className="h-7 w-7" />
-                          <span className="min-w-0 flex-1 truncate font-medium">{student.name}</span>
-                          {student.id === user?.id ? (
-                            <span className="shrink-0 text-[11px] font-bold text-brand">{t("you")}</span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="space-y-3">
+                      <ul className="max-h-80 space-y-1 overflow-y-auto pr-1">
+                        {day.students.slice(0, visibleStudents).map((student) => (
+                          <li key={student.id}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedStudent(student)}
+                              className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm transition-colors hover:bg-alt"
+                            >
+                              <StudentAvatar
+                                name={student.name}
+                                avatarUrl={student.avatarUrl}
+                                className="h-9 w-9"
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center gap-2">
+                                  <span className="truncate font-medium">{student.name}</span>
+                                  {student.id === user?.id ? (
+                                    <span className="shrink-0 text-[11px] font-bold text-brand">{t("you")}</span>
+                                  ) : null}
+                                </span>
+                                <span className="mt-0.5 block truncate text-[11px] text-mute">
+                                  {student.lastLoginAt
+                                    ? `${t("lastLogin")}: ${formatDate(student.lastLoginAt)}`
+                                    : t("neverLoggedIn")}
+                                </span>
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      {day.students.length > visibleStudents ? (
+                        <button
+                          type="button"
+                          onClick={() => setVisibleStudents((n) => n + 10)}
+                          className="text-xs font-bold text-brand hover:underline"
+                        >
+                          {t("loadMore")}
+                        </button>
+                      ) : null}
+                    </div>
                   )}
                 </SectionCard>
               </div>
 
               <ClassBoard classId={classId} canEdit={false} />
+
+              <FormModal
+                open={!!selectedStudent}
+                title={selectedStudent?.name ?? "Student"}
+                description={selectedStudent?.studentCode ?? selectedStudent?.email ?? undefined}
+                onClose={() => setSelectedStudent(null)}
+                size="md"
+              >
+                {selectedStudent ? (
+                  <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+                    <StudentAvatar
+                      name={selectedStudent.name}
+                      avatarUrl={selectedStudent.avatarUrl}
+                      className="h-20 w-20 text-lg"
+                    />
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div>
+                        <p className="text-sm font-semibold">{selectedStudent.name}</p>
+                        <p className="text-xs text-mute">{selectedStudent.email}</p>
+                      </div>
+                      <div className="grid gap-2 text-xs sm:grid-cols-2">
+                        <div className="rounded-xl border border-line px-3 py-2">
+                          <p className="font-bold text-mute">{t("studentCode")}</p>
+                          <p className="mt-0.5 font-semibold">{selectedStudent.studentCode ?? "—"}</p>
+                        </div>
+                        <div className="rounded-xl border border-line px-3 py-2">
+                          <p className="font-bold text-mute">{t("statusLabel")}</p>
+                          <p className="mt-0.5 font-semibold">{selectedStudent.status}</p>
+                        </div>
+                        <div className="rounded-xl border border-line px-3 py-2 sm:col-span-2">
+                          <p className="font-bold text-mute">{t("lastLogin")}</p>
+                          <p className="mt-0.5 font-semibold">
+                            {selectedStudent.lastLoginAt
+                              ? formatDate(selectedStudent.lastLoginAt)
+                              : t("neverLoggedIn")}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </FormModal>
             </div>
           ) : null}
 
