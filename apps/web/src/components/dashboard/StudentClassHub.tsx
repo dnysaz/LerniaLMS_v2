@@ -497,43 +497,52 @@ export function StudentClassWorkspace({
                   ) : (
                     <div className="space-y-3">
                       <ul className="max-h-80 space-y-1 overflow-y-auto pr-1">
-                        {day.students.slice(0, visibleStudents).map((student) => (
-                          <li key={student.id}>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedStudent(student)}
-                              className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm transition-colors hover:bg-alt"
-                            >
-                              <span className="relative shrink-0">
-                                <StudentAvatar
-                                  name={student.name}
-                                  avatarUrl={student.avatarUrl}
-                                  className="h-9 w-9"
-                                />
-                                {isOnline(student.lastSeenAt ?? student.lastLoginAt, student.isOnline) ? (
-                                  <span
-                                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-emerald-500"
-                                    title={t("online")}
-                                    aria-label={t("online")}
+                        {day.students.slice(0, visibleStudents).map((student) => {
+                          const online = isOnline(
+                            student.lastSeenAt ?? student.lastLoginAt,
+                            student.isOnline,
+                          );
+                          return (
+                            <li key={student.id}>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedStudent(student)}
+                                className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm transition-colors hover:bg-alt"
+                              >
+                                <span className="relative shrink-0">
+                                  <StudentAvatar
+                                    name={student.name}
+                                    avatarUrl={student.avatarUrl}
+                                    className="h-9 w-9"
                                   />
-                                ) : null}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-2">
-                                  <span className="truncate font-medium">{student.name}</span>
-                                  {student.id === user?.id ? (
-                                    <span className="shrink-0 text-[11px] font-bold text-brand">{t("you")}</span>
-                                  ) : null}
+                                  <span
+                                    className={cx(
+                                      "absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface",
+                                      online ? "bg-emerald-500" : "bg-slate-400",
+                                    )}
+                                    title={online ? t("online") : t("lastLogin")}
+                                    aria-label={online ? t("online") : t("lastLogin")}
+                                  />
                                 </span>
-                                <span className="mt-0.5 block truncate text-[11px] text-mute">
-                                  {student.lastSeenAt || student.lastLoginAt
-                                    ? `${t("lastLogin")}: ${formatLastLogin(student.lastSeenAt ?? student.lastLoginAt, t)}`
-                                    : t("neverLoggedIn")}
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-2">
+                                    <span className="truncate font-medium">{student.name}</span>
+                                    {student.id === user?.id ? (
+                                      <span className="shrink-0 text-[11px] font-bold text-brand">{t("you")}</span>
+                                    ) : null}
+                                  </span>
+                                  <span className="mt-0.5 block truncate text-[11px] text-mute">
+                                    {online
+                                      ? t("online")
+                                      : student.lastSeenAt || student.lastLoginAt
+                                        ? `${t("lastLogin")}: ${formatLastLogin(student.lastSeenAt ?? student.lastLoginAt, t)}`
+                                        : t("neverLoggedIn")}
+                                  </span>
                                 </span>
-                              </span>
-                            </button>
-                          </li>
-                        ))}
+                              </button>
+                            </li>
+                          );
+                        })}
                       </ul>
                       {day.students.length > visibleStudents ? (
                         <button
@@ -559,48 +568,58 @@ export function StudentClassWorkspace({
                 size="md"
                 cancelLabel={tCommon("close")}
               >
-                {selectedStudent ? (
-                  <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
-                    <span className="relative shrink-0">
-                      <StudentAvatar
-                        name={selectedStudent.name}
-                        avatarUrl={selectedStudent.avatarUrl}
-                        className="h-20 w-20 text-lg"
-                      />
-                      {isOnline(selectedStudent.lastSeenAt ?? selectedStudent.lastLoginAt, selectedStudent.isOnline) ? (
-                        <span
-                          className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-surface bg-emerald-500"
-                          title={t("online")}
-                          aria-label={t("online")}
+                {(() => {
+                  const s = selectedStudent
+                    ? day.students.find((x) => x.id === selectedStudent.id) ?? selectedStudent
+                    : null;
+                  if (!s) return null;
+                  const online = isOnline(s.lastSeenAt ?? s.lastLoginAt, s.isOnline);
+                  return (
+                    <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+                      <span className="relative shrink-0">
+                        <StudentAvatar
+                          name={s.name}
+                          avatarUrl={s.avatarUrl}
+                          className="h-20 w-20 text-lg"
                         />
-                      ) : null}
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-3">
-                      <div>
-                        <p className="text-sm font-semibold">{selectedStudent.name}</p>
-                        <p className="text-xs text-mute">{selectedStudent.email}</p>
-                      </div>
-                      <div className="grid gap-2 text-xs sm:grid-cols-2">
-                        <div className="rounded-xl border border-line px-3 py-2">
-                          <p className="font-bold text-mute">{t("studentCode")}</p>
-                          <p className="mt-0.5 font-semibold">{selectedStudent.studentCode ?? "—"}</p>
+                        <span
+                          className={cx(
+                            "absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-surface",
+                            online ? "bg-emerald-500" : "bg-slate-400",
+                          )}
+                          title={online ? t("online") : t("lastLogin")}
+                          aria-label={online ? t("online") : t("lastLogin")}
+                        />
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-3">
+                        <div>
+                          <p className="text-sm font-semibold">{s.name}</p>
+                          <p className="text-xs text-mute">{s.email}</p>
                         </div>
-                        <div className="rounded-xl border border-line px-3 py-2">
-                          <p className="font-bold text-mute">{t("statusLabel")}</p>
-                          <p className="mt-0.5 font-semibold">{selectedStudent.status}</p>
-                        </div>
-                        <div className="rounded-xl border border-line px-3 py-2 sm:col-span-2">
-                          <p className="font-bold text-mute">{t("lastLogin")}</p>
-                          <p className="mt-0.5 font-semibold">
-                            {selectedStudent.lastSeenAt || selectedStudent.lastLoginAt
-                              ? formatLastLogin(selectedStudent.lastSeenAt ?? selectedStudent.lastLoginAt, t)
-                              : t("neverLoggedIn")}
-                          </p>
+                        <div className="grid gap-2 text-xs sm:grid-cols-2">
+                          <div className="rounded-xl border border-line px-3 py-2">
+                            <p className="font-bold text-mute">{t("studentCode")}</p>
+                            <p className="mt-0.5 font-semibold">{s.studentCode ?? "—"}</p>
+                          </div>
+                          <div className="rounded-xl border border-line px-3 py-2">
+                            <p className="font-bold text-mute">{t("statusLabel")}</p>
+                            <p className="mt-0.5 font-semibold">{s.status}</p>
+                          </div>
+                          <div className="rounded-xl border border-line px-3 py-2 sm:col-span-2">
+                            <p className="font-bold text-mute">{t("lastLogin")}</p>
+                            <p className="mt-0.5 font-semibold">
+                              {online
+                                ? t("online")
+                                : s.lastSeenAt || s.lastLoginAt
+                                  ? formatLastLogin(s.lastSeenAt ?? s.lastLoginAt, t)
+                                  : t("neverLoggedIn")}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ) : null}
+                  );
+                })()}
               </FormModal>
             </div>
           ) : null}
