@@ -205,6 +205,7 @@ export function StudentClassWorkspace({
   initialTab?: string;
 }) {
   const t = useTranslations("dashboard.workspace");
+  const tCommon = useTranslations("common");
   const { accessToken: token, user } = useAuth();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>(() =>
@@ -504,6 +505,7 @@ export function StudentClassWorkspace({
                 description={selectedStudent?.studentCode ?? selectedStudent?.email ?? undefined}
                 onClose={() => setSelectedStudent(null)}
                 size="md"
+                cancelLabel={tCommon("close")}
               >
                 {selectedStudent ? (
                   <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
