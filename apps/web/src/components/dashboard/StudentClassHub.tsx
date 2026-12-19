@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Icon } from "@/components/ui/Icon";
 import {
@@ -204,11 +205,17 @@ export function StudentClassWorkspace({
 }) {
   const t = useTranslations("dashboard.workspace");
   const { accessToken: token, user } = useAuth();
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>(() =>
     TABS.some((item) => item.id === initialTab)
       ? (initialTab as Tab)
       : "overview",
   );
+
+  function selectTab(next: Tab) {
+    setTab(next);
+    router.replace(`/student/classes/${classId}?tab=${next}`, { scroll: false });
+  }
   const [day, setDay] = useState<ClassDay | null>(null);
   const [assignments, setAssignments] = useState<ApiAssignment[]>([]);
   const [submissions, setSubmissions] = useState<ApiSubmission[]>([]);
@@ -313,58 +320,56 @@ export function StudentClassWorkspace({
         error ? null : <div className="h-40 animate-pulse rounded-2xl bg-slate-200/80 dark:bg-white/10" />
       ) : (
         <>
-          <article className="panel rounded-2xl p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-mute">
-                  Hello, {user?.name ?? t("student")}
-                </p>
-                <h2 className="mt-1 text-2xl font-black sm:text-3xl">
-                  Welcome to {classroom?.name}
-                </h2>
-                <p className="mt-1 text-sm text-mute">
-                  {classroom?.code} · {classroom?.studentCount} students
-                  {classroom?.homeroomTeacherName
-                    ? ` · Homeroom ${classroom.homeroomTeacherName}`
-                    : ""}
-                </p>
-              </div>
-              <Badge
-                tone={
-                  day.myAttendance?.status === "PRESENT"
-                    ? "green"
-                    : day.myAttendance?.status === "SICK"
-                      ? "sun"
-                      : day.myAttendance?.status === "EXCUSED"
-                        ? "violet"
-                        : day.myAttendance?.status === "ABSENT"
-                        ? "red"
-                        : "neutral"
-                }
-              >
-                {day.myAttendance
-                  ? `Today: ${day.myAttendance.status === "SICK" ? "sick" : day.myAttendance.status === "EXCUSED" ? "excused" : day.myAttendance.status === "ABSENT" ? "absent (unexcused)" : day.myAttendance.status.toLowerCase()}`
-                  : t("attendanceNotMarkedToday")}
-              </Badge>
-            </div>
-          </article>
-
-          <div className="flex flex-wrap gap-1 rounded-xl bg-alt p-1">
+          <div className="flex flex-wrap gap-1 border-b border-line">
             {TABS.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => selectTab(item.id)}
                 className={cx(
-                  "rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
+                  "-mb-px border-b-2 px-4 py-3 text-sm font-bold transition-colors sm:px-5 sm:text-base",
                   tab === item.id
-                    ? "bg-surface shadow"
-                    : "text-mute hover:text-fg",
+                    ? "border-brand text-brand"
+                    : "border-transparent text-mute hover:border-line hover:text-fg",
                 )}
               >
                 {item.label}
               </button>
             ))}
+          </div>
+
+          <div className="panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
+                {classroom?.code ?? t("myClass")}
+              </p>
+              <h2 className="mt-1 text-xl font-black sm:text-2xl">
+                {classroom?.name ?? t("myClass")}
+              </h2>
+              <p className="mt-1 text-sm text-mute">
+                {classroom?.studentCount ?? 0} students
+                {classroom?.homeroomTeacherName
+                  ? ` · Homeroom ${classroom.homeroomTeacherName}`
+                  : ""}
+              </p>
+            </div>
+            <Badge
+              tone={
+                day.myAttendance?.status === "PRESENT"
+                  ? "green"
+                  : day.myAttendance?.status === "SICK"
+                    ? "sun"
+                    : day.myAttendance?.status === "EXCUSED"
+                      ? "violet"
+                      : day.myAttendance?.status === "ABSENT"
+                        ? "red"
+                        : "neutral"
+              }
+            >
+              {day.myAttendance
+                ? `Today: ${day.myAttendance.status === "SICK" ? "sick" : day.myAttendance.status === "EXCUSED" ? "excused" : day.myAttendance.status === "ABSENT" ? "absent (unexcused)" : day.myAttendance.status.toLowerCase()}`
+                : t("attendanceNotMarkedToday")}
+            </Badge>
           </div>
 
           {tab === "overview" ? (
