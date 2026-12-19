@@ -242,6 +242,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [applySession, clearSession]);
 
+  // Presence heartbeat: mark the user as active on the server every 5 minutes
+  // and when the tab becomes visible again, so "online" status is accurate.
+  useEffect(() => {
+    if (!accessToken) return;
+
+    let cancelled = false;
+    const ping = async () => {
+      if (cancelled || document.visibilityState !== "visible") return;
+      try {
+        await authApi.heartbeat(accessToken);
+      } catch {
+        // Ignore: recovery/expiry is handled by the request layer.
+      }
+    };
+
+    void ping();
+    const interval = window.setInterval(() => {
+      void ping();
+    }, 5 * 60 * 1000);
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void ping();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [accessToken]);
+
   const login = useCallback(
     async (email: string, password: string, role?: "TEACHER" | "STUDENT") => {
       const csrf = getStoredCsrfToken();

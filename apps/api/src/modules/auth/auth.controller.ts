@@ -227,6 +227,16 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
+  @Post("heartbeat")
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @UseGuards(CsrfGuard)
+  @Throttle({ default: { limit: 30, ttl: 300_000 } })
+  @ApiOperation({ summary: "Mark the signed-in user as active (presence heartbeat)" })
+  heartbeat(@CurrentUser() user: AuthenticatedUser) {
+    return this.auth.heartbeat(user.id);
+  }
+
   @Patch("me")
   @ApiBearerAuth()
   @UseGuards(CsrfGuard)

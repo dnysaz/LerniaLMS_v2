@@ -172,6 +172,7 @@ export class AuthService {
             schoolId: school.id,
             emailVerifiedAt: null,
             lastLoginAt: new Date(),
+            lastSeenAt: new Date(),
           },
           include: { school: true, class: { select: { id: true, name: true } } },
         });
@@ -340,10 +341,12 @@ export class AuthService {
     }
 
     // Reset failed login attempts on successful login
+    const now = new Date();
     const updated = await this.prisma.user.update({
       where: { id: user.id },
       data: {
-        lastLoginAt: new Date(),
+        lastLoginAt: now,
+        lastSeenAt: now,
         failedLoginAttempts: 0,
         lockedUntil: null,
         lastFailedLogin: null,
@@ -496,6 +499,11 @@ export class AuthService {
       stored.user.schoolId ?? undefined,
       meta.ip,
     );
+
+    await this.prisma.user.update({
+      where: { id: stored.user.id },
+      data: { lastSeenAt: new Date() },
+    }).catch(() => undefined);
 
     return this.issueSession(stored.user, meta);
   }
@@ -800,6 +808,27 @@ export class AuthService {
     }
 
     return toUserProfile(user);
+  }
+
+  async heartbeat(userId: string): Promise<{ ok: true; lastSeenAt: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, status: true, emailVerifiedAt: true },
+    });
+
+    if (!user || user.status === "SUSPENDED" || user.status === "GRADUATED") {
+      throw new UnauthorizedException("User for this session was not found");
+    }
+    if (!user.emailVerifiedAt) {
+      throw new UnauthorizedException("User for this session was not found");
+    }
+
+    const lastSeenAt = new Date();
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { lastSeenAt },
+    });
+    return { ok: true, lastSeenAt: lastSeenAt.toISOString() };
   }
 
   async updateProfile(

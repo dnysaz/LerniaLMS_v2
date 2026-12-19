@@ -129,6 +129,7 @@ model User {
   teacherCode         String?    @unique
   emailVerifiedAt     DateTime?
   lastLoginAt         DateTime?
+  lastSeenAt          DateTime?
   phone               String?
   bio                 String?
   address             String?

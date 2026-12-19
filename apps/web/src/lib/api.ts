@@ -469,6 +469,14 @@ export const authApi = {
       token,
     });
   },
+
+  heartbeat(token: string | null) {
+    return request<{ ok: boolean; lastSeenAt: string }>("/auth/heartbeat", {
+      method: "POST",
+      token,
+      csrfToken: getStoredCsrfToken(),
+    });
+  },
 };
 
 export type ContactInput = {
@@ -531,6 +539,8 @@ export type ClassDayStudent = {
   studentCode: string | null;
   status: string;
   lastLoginAt: string | null;
+  lastSeenAt: string | null;
+  isOnline: boolean;
   attendanceId: string | null;
   attendanceStatus: string | null;
 };

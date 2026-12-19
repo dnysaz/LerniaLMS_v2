@@ -61,9 +61,7 @@ function formatDate(value: string | null): string {
 function formatLastLogin(
   value: string | null,
   t: (key: string) => string,
-  isSelf = false,
 ): string {
-  if (isSelf) return t("today");
   if (!value) return t("neverLoggedIn");
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t("neverLoggedIn");
@@ -79,10 +77,10 @@ function formatLastLogin(
   return formatDate(value);
 }
 
-function isOnline(value: string | null, isSelf = false): boolean {
-  if (isSelf) return true;
-  if (!value) return false;
-  const time = new Date(value).getTime();
+function isOnline(lastSeenAt: string | null, serverOnline?: boolean): boolean {
+  if (typeof serverOnline === "boolean") return serverOnline;
+  if (!lastSeenAt) return false;
+  const time = new Date(lastSeenAt).getTime();
   if (Number.isNaN(time)) return false;
   return Date.now() - time <= 5 * 60 * 1000;
 }
@@ -286,6 +284,22 @@ export function StudentClassWorkspace({
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Refresh class data periodically so online status stays current.
+  useEffect(() => {
+    if (!token) return;
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 5 * 60 * 1000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [load, token]);
 
   const classroom = day?.classroom;
   const courses = day?.courses ?? [];
@@ -496,7 +510,7 @@ export function StudentClassWorkspace({
                                   avatarUrl={student.avatarUrl}
                                   className="h-9 w-9"
                                 />
-                                {isOnline(student.lastLoginAt, student.id === user?.id) ? (
+                                {isOnline(student.lastSeenAt ?? student.lastLoginAt, student.isOnline) ? (
                                   <span
                                     className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-emerald-500"
                                     title={t("online")}
@@ -512,8 +526,8 @@ export function StudentClassWorkspace({
                                   ) : null}
                                 </span>
                                 <span className="mt-0.5 block truncate text-[11px] text-mute">
-                                  {isOnline(student.lastLoginAt, student.id === user?.id) || student.lastLoginAt
-                                    ? `${t("lastLogin")}: ${formatLastLogin(student.lastLoginAt, t, student.id === user?.id)}`
+                                  {student.lastSeenAt || student.lastLoginAt
+                                    ? `${t("lastLogin")}: ${formatLastLogin(student.lastSeenAt ?? student.lastLoginAt, t)}`
                                     : t("neverLoggedIn")}
                                 </span>
                               </span>
@@ -553,7 +567,7 @@ export function StudentClassWorkspace({
                         avatarUrl={selectedStudent.avatarUrl}
                         className="h-20 w-20 text-lg"
                       />
-                      {isOnline(selectedStudent.lastLoginAt, selectedStudent.id === user?.id) ? (
+                      {isOnline(selectedStudent.lastSeenAt ?? selectedStudent.lastLoginAt, selectedStudent.isOnline) ? (
                         <span
                           className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-surface bg-emerald-500"
                           title={t("online")}
@@ -578,8 +592,8 @@ export function StudentClassWorkspace({
                         <div className="rounded-xl border border-line px-3 py-2 sm:col-span-2">
                           <p className="font-bold text-mute">{t("lastLogin")}</p>
                           <p className="mt-0.5 font-semibold">
-                            {isOnline(selectedStudent.lastLoginAt, selectedStudent.id === user?.id) || selectedStudent.lastLoginAt
-                              ? formatLastLogin(selectedStudent.lastLoginAt, t, selectedStudent.id === user?.id)
+                            {selectedStudent.lastSeenAt || selectedStudent.lastLoginAt
+                              ? formatLastLogin(selectedStudent.lastSeenAt ?? selectedStudent.lastLoginAt, t)
                               : t("neverLoggedIn")}
                           </p>
                         </div>

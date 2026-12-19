@@ -84,6 +84,8 @@ export type ClassDayStudent = {
   studentCode: string | null;
   status: string;
   lastLoginAt: Date | null;
+  lastSeenAt: Date | null;
+  isOnline: boolean;
   attendanceId: string | null;
   attendanceStatus: string | null;
 };
@@ -476,6 +478,7 @@ export class ClassesService {
         studentCode: true,
         status: true,
         lastLoginAt: true,
+        lastSeenAt: true,
       },
     }), (student) => student.name);
 
@@ -533,17 +536,24 @@ export class ClassesService {
     const attendanceByStudent = new Map(
       attendance.map((record) => [record.studentId, record]),
     );
-    const students: ClassDayStudent[] = studentRows.map((student) => ({
-      id: student.id,
-      name: student.name,
-      email: student.email,
-      avatarUrl: student.avatarUrl,
-      studentCode: student.studentCode,
-      status: student.status,
-      lastLoginAt: student.lastLoginAt,
-      attendanceId: attendanceByStudent.get(student.id)?.id ?? null,
-      attendanceStatus: attendanceByStudent.get(student.id)?.status ?? null,
-    }));
+    const onlineWindowMs = 5 * 60 * 1000;
+    const students: ClassDayStudent[] = studentRows.map((student) => {
+      const lastSeenAt = student.lastSeenAt ?? student.lastLoginAt;
+      const isOnline = !!lastSeenAt && Date.now() - lastSeenAt.getTime() <= onlineWindowMs;
+      return {
+        id: student.id,
+        name: student.name,
+        email: student.email,
+        avatarUrl: student.avatarUrl,
+        studentCode: student.studentCode,
+        status: student.status,
+        lastLoginAt: student.lastLoginAt,
+        lastSeenAt,
+        isOnline,
+        attendanceId: attendanceByStudent.get(student.id)?.id ?? null,
+        attendanceStatus: attendanceByStudent.get(student.id)?.status ?? null,
+      };
+    });
 
     const present = attendance.filter((a) => a.status === "PRESENT").length;
     const sick = attendance.filter((a) => a.status === "SICK").length;
