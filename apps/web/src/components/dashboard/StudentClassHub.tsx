@@ -58,6 +58,32 @@ function formatDate(value: string | null): string {
       });
 }
 
+function formatLastLogin(
+  value: string | null,
+  t: (key: string) => string,
+): string {
+  if (!value) return t("neverLoggedIn");
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return t("neverLoggedIn");
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfThatDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const diffDays = Math.round(
+    (startOfToday.getTime() - startOfThatDay.getTime()) / 86_400_000,
+  );
+  if (diffDays <= 0) return t("today");
+  if (diffDays === 1) return t("yesterday");
+  if (diffDays === 2) return t("twoDaysAgo");
+  return formatDate(value);
+}
+
+function isOnline(value: string | null): boolean {
+  if (!value) return false;
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return false;
+  return Date.now() - time <= 5 * 60 * 1000;
+}
+
 export function StudentClassesPage() {
   const t = useTranslations("dashboard.esPage");
   const { accessToken: token, user } = useAuth();
@@ -461,11 +487,20 @@ export function StudentClassWorkspace({
                               onClick={() => setSelectedStudent(student)}
                               className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm transition-colors hover:bg-alt"
                             >
-                              <StudentAvatar
-                                name={student.name}
-                                avatarUrl={student.avatarUrl}
-                                className="h-9 w-9"
-                              />
+                              <span className="relative shrink-0">
+                                <StudentAvatar
+                                  name={student.name}
+                                  avatarUrl={student.avatarUrl}
+                                  className="h-9 w-9"
+                                />
+                                {isOnline(student.lastLoginAt) ? (
+                                  <span
+                                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface bg-emerald-500"
+                                    title={t("online")}
+                                    aria-label={t("online")}
+                                  />
+                                ) : null}
+                              </span>
                               <span className="min-w-0 flex-1">
                                 <span className="flex items-center gap-2">
                                   <span className="truncate font-medium">{student.name}</span>
@@ -475,7 +510,7 @@ export function StudentClassWorkspace({
                                 </span>
                                 <span className="mt-0.5 block truncate text-[11px] text-mute">
                                   {student.lastLoginAt
-                                    ? `${t("lastLogin")}: ${formatDate(student.lastLoginAt)}`
+                                    ? `${t("lastLogin")}: ${formatLastLogin(student.lastLoginAt, t)}`
                                     : t("neverLoggedIn")}
                                 </span>
                               </span>
@@ -509,11 +544,20 @@ export function StudentClassWorkspace({
               >
                 {selectedStudent ? (
                   <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
-                    <StudentAvatar
-                      name={selectedStudent.name}
-                      avatarUrl={selectedStudent.avatarUrl}
-                      className="h-20 w-20 text-lg"
-                    />
+                    <span className="relative shrink-0">
+                      <StudentAvatar
+                        name={selectedStudent.name}
+                        avatarUrl={selectedStudent.avatarUrl}
+                        className="h-20 w-20 text-lg"
+                      />
+                      {isOnline(selectedStudent.lastLoginAt) ? (
+                        <span
+                          className="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-surface bg-emerald-500"
+                          title={t("online")}
+                          aria-label={t("online")}
+                        />
+                      ) : null}
+                    </span>
                     <div className="min-w-0 flex-1 space-y-3">
                       <div>
                         <p className="text-sm font-semibold">{selectedStudent.name}</p>
@@ -532,7 +576,7 @@ export function StudentClassWorkspace({
                           <p className="font-bold text-mute">{t("lastLogin")}</p>
                           <p className="mt-0.5 font-semibold">
                             {selectedStudent.lastLoginAt
-                              ? formatDate(selectedStudent.lastLoginAt)
+                              ? formatLastLogin(selectedStudent.lastLoginAt, t)
                               : t("neverLoggedIn")}
                           </p>
                         </div>

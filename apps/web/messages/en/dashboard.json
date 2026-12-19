@@ -1905,7 +1905,11 @@
     "neverLoggedIn": "Never logged in",
     "studentCode": "Student code",
     "statusLabel": "Status",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "twoDaysAgo": "Two days ago",
+    "online": "Online"
   },
   "pageHeaders": {
     "attendanceTitle": "Attendance monitoring",

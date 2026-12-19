@@ -1905,7 +1905,11 @@
     "neverLoggedIn": "Belum pernah login",
     "studentCode": "Kode siswa",
     "statusLabel": "Status",
-    "loadMore": "Muat lebih banyak"
+    "loadMore": "Muat lebih banyak",
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "twoDaysAgo": "Dua hari lalu",
+    "online": "Online"
   },
   "pageHeaders": {
     "attendanceTitle": "Pemantauan kehadiran",
