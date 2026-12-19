@@ -338,20 +338,46 @@ export function StudentClassWorkspace({
             ))}
           </div>
 
-          <div className="panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
-                {classroom?.code ?? t("myClass")}
-              </p>
-              <h2 className="mt-1 text-xl font-black sm:text-2xl">
-                {classroom?.name ?? t("myClass")}
-              </h2>
-              <p className="mt-1 text-sm text-mute">
-                {classroom?.studentCount ?? 0} students
-                {classroom?.homeroomTeacherName
-                  ? ` · Homeroom ${classroom.homeroomTeacherName}`
-                  : ""}
-              </p>
+          <div className="panel flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+            <div className="flex min-w-0 items-stretch gap-4">
+              <div
+                aria-hidden="true"
+                className="relative w-20 shrink-0 self-stretch overflow-hidden text-brand sm:w-24"
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom right, black 30%, transparent 90%)",
+                  maskImage:
+                    "linear-gradient(to bottom right, black 30%, transparent 90%)",
+                }}
+              >
+                {classroom?.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={classroom.imageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="grid h-full w-full place-items-center">
+                    <Icon name="school" className="h-full w-full" />
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-0 py-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
+                  {classroom?.code ?? t("myClass")}
+                </p>
+                <h2 className="mt-1 text-xl font-black sm:text-2xl">
+                  {classroom?.name ?? t("myClass")}
+                </h2>
+                <p className="mt-1 text-sm text-mute">
+                  {classroom?.studentCount ?? 0} students
+                  {classroom?.homeroomTeacherName
+                    ? ` · Homeroom ${classroom.homeroomTeacherName}`
+                    : ""}
+                </p>
+              </div>
             </div>
             <Badge
               tone={
