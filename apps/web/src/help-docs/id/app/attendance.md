@@ -16,7 +16,7 @@ Halaman ini menampilkan rekap kehadiran semua kelas. Admin dapat meninjau 30 har
 2. Gunakan tombol ‹ dan › untuk berpindah bulan. Bulan yang belum terjadi tidak bisa dibuka.
 3. Ketuk tanggal untuk membuka daftar siswa pada hari itu (nama — status). Popup juga menunjukkan siapa yang menyimpan kehadiran; pakai Unduh tanggal ini untuk mengekspor tanggal tersebut saja.
 4. Gunakan Unduh laporan di atas untuk mengekspor seluruh bulan.
-5. Perbaiki status di tabel catatan di bawah, atau perbaiki satu hari penuh dari [Kelas](/app/classes). Perbaikan oleh admin tidak mengubah kehadiran guru.
+5. Untuk memperbaiki status, buka [Kelas](/app/classes) dan gunakan tampilan harian kelas. Perbaikan oleh admin tidak mengubah kehadiran guru.
 
 ## Hal yang perlu diperhatikan
 

@@ -16,7 +16,7 @@ This page shows the attendance recap for every class. Admins can review the last
 2. Use the ‹ and › buttons to move between months. Future months cannot be opened.
 3. Tap any date to open the student list for that day (name — status). The popup also shows who saved attendance; use Download this day to export just that date.
 4. Use Download report at the top to export the whole month.
-5. Correct a status in the records table below, or correct a whole day from [Classes](/app/classes). Admin corrections do not change teacher presence.
+5. To correct a status, open [Classes](/app/classes) and use the class day view. Admin corrections do not change teacher presence.
 
 ## Things to keep in mind
 

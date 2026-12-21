@@ -187,13 +187,10 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
         </div>
       </SectionCard>
       ) : null}
+      {!isAdmin ? (
       <SectionCard
         title={t("attendanceRecords")}
-        description={
-          isAdmin
-            ? t("recordsSubmittedByTeachers")
-            : t("recordsForTheClassesYouTeach")
-        }
+        description={t("recordsForTheClassesYouTeach")}
         bodyClassName="p-0"
       >
         <Toolbar placeholder={t("filterByClass")}>
@@ -260,9 +257,10 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
           </tbody>
         </TableShell>
       </SectionCard>
+      ) : null}
 
       <FormModal
-        open={editRecord !== null}
+        open={!isAdmin && editRecord !== null}
         title={t("editAttendance")}
         description={t("correctTheStatusForThisDated")}
         onClose={() => {
