@@ -206,26 +206,17 @@ export function AttendanceRecapSection({
     if (!classroom) return;
     const day = dayByDate.get(date);
     if (!day) return;
-    const statusToCode: Record<string, [string, string]> = {
-      PRESENT: ["4", "hijau"],
-      SICK: ["2", "kuning"],
-      EXCUSED: ["3", "biru"],
-      ABSENT: ["1", "merah"],
+    const statusToCode: Record<string, string> = {
+      PRESENT: "4",
+      SICK: "2",
+      EXCUSED: "3",
+      ABSENT: "1",
     };
-    const rows: Array<Array<string | number>> = [[
-      t("exportName"),
-      t("date"),
-      t("status"),
-    ]];
+    const rows: Array<Array<string | number>> = [];
     for (const student of classroom.students) {
       const raw = student.statuses[date] ?? "UNRECORDED";
-      const [code, color] = statusToCode[raw] ?? ["—", "abu-abu"];
-      rows.push([
-        student.name,
-        formatFullDate(date),
-        `${code} ${statusText(raw)}`,
-
-      ]);
+      const code = statusToCode[raw] ?? "—";
+      rows.push([student.name, formatFullDate(date), code]);
     }
     setReport({
       title: t("exportDayTitle", { date: formatFullDate(date) }),
@@ -252,22 +243,18 @@ export function AttendanceRecapSection({
 
   function openMonthExport() {
     if (!classroom || !recap) return;
-    const statusToCode: Record<string, [string, string]> = {
-      PRESENT: ["4", "hijau"],
-      SICK: ["2", "kuning"],
-      EXCUSED: ["3", "biru"],
-      ABSENT: ["1", "merah"],
+    const statusToCode: Record<string, string> = {
+      PRESENT: "4",
+      SICK: "2",
+      EXCUSED: "3",
+      ABSENT: "1",
     };
     const rows: Array<Array<string | number>> = [];
     for (const day of classroom.days) {
       for (const student of classroom.students) {
         const raw = student.statuses[day.date] ?? "UNRECORDED";
-        const [code, color] = statusToCode[raw] ?? ["—", "abu-abu"];
-        rows.push([
-          student.name,
-          formatFullDate(day.date),
-          `${code} ${statusText(raw)}`,
-        ]);
+        const code = statusToCode[raw] ?? "—";
+        rows.push([student.name, formatFullDate(day.date), code]);
       }
     }
     setReport({
