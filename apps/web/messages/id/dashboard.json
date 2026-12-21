@@ -654,12 +654,6 @@
     "homeroomClassesLabel": "Kelas wali",
     "subjectClassesLabel": "Kelas guru mapel (1 pelajaran)"
   },
-  "analytics": {
-    "analytics": "Analitik",
-    "failedToLoadAnalytics": "Gagal memuat analitik",
-    "noAnalyticsDataYet": "Belum ada data analitik.",
-    "schoolAnalytics": "Analitik sekolah."
-  },
   "announcements": {
     "actions": "Aksi",
     "allAnnouncements": "Semua pengumuman.",

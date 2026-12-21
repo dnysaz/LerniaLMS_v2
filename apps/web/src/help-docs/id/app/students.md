@@ -38,4 +38,3 @@ Halaman ini adalah daftar semua siswa di sekolah Anda. Di sini Anda menambah sis
 - [Guru](/app/teachers)
 - [Profil lembaga](/app/profile)
 - [Paket](/app/plans)
-- [Analitik](/app/analytics)

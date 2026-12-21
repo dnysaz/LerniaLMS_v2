@@ -654,12 +654,6 @@
     "homeroomClassesLabel": "Homeroom classes",
     "subjectClassesLabel": "Subject classes (1 subject)"
   },
-  "analytics": {
-    "analytics": "Analytics",
-    "failedToLoadAnalytics": "Failed to load analytics",
-    "noAnalyticsDataYet": "No analytics data yet.",
-    "schoolAnalytics": "School analytics."
-  },
   "announcements": {
     "actions": "Actions",
     "allAnnouncements": "All announcements.",

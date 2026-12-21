@@ -36,4 +36,3 @@ Halaman ini menampilkan rekap kehadiran semua kelas. Admin dapat meninjau 30 har
 - [Kelas](/app/classes)
 - [Siswa](/app/students)
 - [Guru](/app/teachers)
-- [Analitik](/app/analytics)

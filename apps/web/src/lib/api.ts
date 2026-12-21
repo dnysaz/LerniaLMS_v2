@@ -1620,9 +1620,6 @@ export type ServerLogPage = {
 };
 
 export const analyticsApi = {
-  overview(token: string | null) {
-    return request<Record<string, number>>("/analytics/overview", { token });
-  },
   platform(token: string | null) {
     return request<PlatformAnalytics>("/analytics/platform", { token });
   },

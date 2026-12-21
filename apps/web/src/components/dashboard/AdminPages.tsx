@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth";
 import { authApi } from "@/lib/api";
 import { refreshSchoolBranding } from "@/lib/useSchoolBranding";
 import {
-  analyticsApi,
   announcementsApi,
   assignmentsApi,
   attendanceApi,
@@ -485,47 +484,6 @@ export function AdminAnnouncementsPage() {
           <FormTextarea label={t("body")} value={body} onChange={(e: any) => setBody(e.target.value)} />
         </div>
       </FormModal>
-    </RoleDashboardPage>
-  );
-}
-
-export function AdminAnalyticsPage() {
-  const t = useTranslations("dashboard.analytics");
-  const { accessToken: token } = useAuth();
-  const [overview, setOverview] = useState<any | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!token) return;
-    analyticsApi
-      .overview(token)
-      .then((res: any) => setOverview(res ?? null))
-      .catch(() => setError(t("failedToLoadAnalytics")));
-  }, [token]);
-
-  const entries = overview ? Object.entries(overview) : [];
-
-  return (
-    <RoleDashboardPage role={ADMIN_ROLE} title={t("analytics")} subtitle={t("schoolAnalytics")}>
-      {error ? <p className="text-sm text-red-500">{error}</p> : null}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {entries.length === 0 ? (
-          <EmptyHint>{t("noAnalyticsDataYet")}</EmptyHint>
-        ) : (
-          entries.map(([key, value]) => (
-            <StatCard
-              key={key}
-              stat={{
-                label: key,
-                value: String(value),
-                caption: "overview",
-                icon: "chart",
-                tone: "brand",
-              }}
-            />
-          ))
-        )}
-      </div>
     </RoleDashboardPage>
   );
 }

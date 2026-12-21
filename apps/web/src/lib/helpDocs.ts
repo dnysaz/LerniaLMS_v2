@@ -28,7 +28,6 @@ const ROUTES: Record<string, HelpDocRef> = {
   "/app/quizzes": { area: "app", page: "quizzes" },
   "/app/attendance": { area: "app", page: "attendance" },
   "/app/announcements": { area: "app", page: "announcements" },
-  "/app/analytics": { area: "app", page: "analytics" },
   "/app/plans": { area: "app", page: "plans" },
   "/app/custom-pricing": { area: "app", page: "plans" },
   "/app/payments": { area: "app", page: "payments" },

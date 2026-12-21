@@ -224,7 +224,8 @@ export const adminNav: DashboardNavSection[] = [
     label: "schools",
     items: [
       { label: "announcements", icon: "mega", href: "/app/announcements" },
-      { label: "analytics", icon: "chart", href: "/app/analytics" },
+      { label: "institutionProfile", icon: "school", href: "/app/profile" },
+      { label: "schoolPortal", icon: "globe", href: "/app/school-site" },
     ],
   },
   {
@@ -232,8 +233,6 @@ export const adminNav: DashboardNavSection[] = [
     items: [
       { label: "plans", icon: "shield", href: "/app/plans" },
       { label: "payments", icon: "download", href: "/app/payments" },
-      { label: "institutionProfile", icon: "school", href: "/app/profile" },
-      { label: "schoolPortal", icon: "globe", href: "/app/school-site" },
       { label: "adminSettings", icon: "sliders", href: "/app/settings" },
       { label: "activityLog", icon: "file-text", href: "/app/activity-log" },
     ],

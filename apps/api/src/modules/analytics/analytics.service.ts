@@ -261,34 +261,4 @@ export class AnalyticsService {
       activity,
     };
   }
-
-  async overview(actor: AuthenticatedUser) {
-    if (!actor.schoolId && actor.role !== "SUPERADMIN") {
-      throw new ForbiddenException("Account not linked to a school");
-    }
-    const schoolId = actor.schoolId ?? undefined;
-    const where = schoolId ? { schoolId } : {};
-
-    const [students, teachers, courses, classes, attendanceCount, presentCount] =
-      await Promise.all([
-        this.prisma.user.count({ where: { ...where, role: "STUDENT" } }),
-        this.prisma.user.count({ where: { ...where, role: "TEACHER" } }),
-        this.prisma.course.count({ where }),
-        this.prisma.class.count({ where }),
-        this.prisma.attendance.count({ where }),
-        this.prisma.attendance.count({ where: { ...where, status: "PRESENT" } }),
-      ]);
-
-    const attendanceRate =
-      attendanceCount === 0 ? 0 : Math.round((presentCount / attendanceCount) * 100);
-
-    return {
-      students,
-      teachers,
-      courses,
-      classes,
-      attendanceCount,
-      attendanceRate,
-    };
-  }
 }

@@ -83,7 +83,6 @@ page", not only "what is this page". Use these sections in order:
 | /app/quizzes | app/quizzes.md |
 | /app/attendance | app/attendance.md |
 | /app/announcements | app/announcements.md |
-| /app/analytics | app/analytics.md |
 | /app/plans | app/plans.md |
 | /app/custom-pricing | app/plans.md |
 | /app/payments | app/payments.md |

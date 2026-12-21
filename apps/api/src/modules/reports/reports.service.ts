@@ -240,7 +240,7 @@ export class ReportsService {
         type: "teacher_recap",
         title: `Recap from ${actor.name}`,
         body: this.summaryBody(recap, dto.note),
-        link: "/app/analytics",
+        link: "/app",
       });
     }
 

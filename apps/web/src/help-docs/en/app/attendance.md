@@ -36,4 +36,3 @@ This page shows the attendance recap for every class. Admins can review the last
 - [Classes](/app/classes)
 - [Students](/app/students)
 - [Teachers](/app/teachers)
-- [Analytics](/app/analytics)

@@ -36,4 +36,3 @@ This page builds the school learning material: courses, chapters, and the materi
 - [Classes](/app/classes)
 - [Teachers](/app/teachers)
 - [Quizzes and assignments](/app/quizzes)
-- [Analytics](/app/analytics)

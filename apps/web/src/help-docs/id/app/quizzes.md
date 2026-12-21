@@ -33,4 +33,3 @@ Halaman ini menampilkan semua kuis dan tugas dari seluruh guru. Admin memakai ha
 - [Silabus](/app/syllabus)
 - [Guru](/app/teachers)
 - [Pengumuman](/app/announcements)
-- [Analitik](/app/analytics)

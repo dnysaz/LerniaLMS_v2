@@ -36,4 +36,3 @@ Halaman ini untuk menyusun materi pembelajaran sekolah: materi, bab, dan isinya.
 - [Kelas](/app/classes)
 - [Guru](/app/teachers)
 - [Kuis dan tugas](/app/quizzes)
-- [Analitik](/app/analytics)

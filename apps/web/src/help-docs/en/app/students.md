@@ -38,4 +38,3 @@ This page lists every student at your school. Here you add students, view studen
 - [Teachers](/app/teachers)
 - [School profile](/app/profile)
 - [Plan](/app/plans)
-- [Analytics](/app/analytics)

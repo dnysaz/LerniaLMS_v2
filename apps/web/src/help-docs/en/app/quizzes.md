@@ -33,4 +33,3 @@ This page shows every quiz and assignment from all teachers. Admins use it to wa
 - [Syllabus](/app/syllabus)
 - [Teachers](/app/teachers)
 - [Announcements](/app/announcements)
-- [Analytics](/app/analytics)

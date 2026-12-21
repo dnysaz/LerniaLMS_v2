@@ -24,14 +24,6 @@ export class AnalyticsController {
     private readonly serverLogs: ServerLogsService,
   ) {}
 
-  @Get("overview")
-  @Roles("ADMIN", "TEACHER", "SUPERADMIN")
-  @ApiOperation({ summary: "Analytics overview" })
-  @ApiOkResponse({ description: "Overview stats" })
-  overview(@CurrentUser() actor: AuthenticatedUser) {
-    return this.analytics.overview(actor);
-  }
-
   @Get("platform")
   @Roles("SUPERADMIN")
   @ApiOperation({ summary: "Platform analytics" })
