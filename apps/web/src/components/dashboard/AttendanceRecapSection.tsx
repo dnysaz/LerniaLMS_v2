@@ -11,7 +11,12 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { buildKop, downloadBlob } from "@/lib/reportExport";
-import { buildXlsxBlob } from "@/lib/xlsx";
+import {
+  buildXlsxBlob,
+  xlsxColumnName,
+  type XlsxCell,
+  type XlsxCellStyle,
+} from "@/lib/xlsx";
 
 import { FormModal } from "@/components/ui/FormModal";
 import { ActionButton, EmptyHint, TableShell } from "./PageKit";
@@ -37,6 +42,54 @@ type Props = {
   classId: string;
   onClassIdChange: (classId: string) => void;
   refreshKey: number;
+};
+
+const XLSX_BRAND = "2548F5";
+const XLSX_TEXT = "0D1220";
+const XLSX_MUTED = "64748B";
+const XLSX_SOFT = "F4F7FE";
+
+const STATUS_XLSX_STYLE: Record<string, XlsxCellStyle> = {
+  PRESENT: {
+    fill: "DCFCE7",
+    fontColor: "166534",
+    bold: true,
+    fontSize: 10,
+    align: "center",
+    border: true,
+  },
+  SICK: {
+    fill: "FEF3C7",
+    fontColor: "92400E",
+    bold: true,
+    fontSize: 10,
+    align: "center",
+    border: true,
+  },
+  EXCUSED: {
+    fill: "DBEAFE",
+    fontColor: "1D4ED8",
+    bold: true,
+    fontSize: 10,
+    align: "center",
+    border: true,
+  },
+  ABSENT: {
+    fill: "FEE2E2",
+    fontColor: "991B1B",
+    bold: true,
+    fontSize: 10,
+    align: "center",
+    border: true,
+  },
+  UNRECORDED: {
+    fill: "F1F5F9",
+    fontColor: "64748B",
+    bold: true,
+    fontSize: 10,
+    align: "center",
+    border: true,
+  },
 };
 
 const CHIP_CLASS: Record<ChipTone, string> = {
@@ -212,29 +265,169 @@ export function AttendanceRecapSection({
     setError(null);
     try {
       const kop = await buildKop(token, user);
-      const aoa: Array<Array<string | number>> = [];
-      for (const line of kop.lines) aoa.push([line]);
-      aoa.push([title]);
-      for (const [key, value] of summaryLines) aoa.push([`${key}: ${value}`]);
-      aoa.push([]);
-      aoa.push([
-        t("exportName"),
-        ...dates.map((date) => Number(date.slice(8, 10))),
-      ]);
-      for (const student of classroom.students) {
-        aoa.push([
-          student.name,
-          ...dates.map((date) => {
-            if (date > to) return "";
-            return statusText(student.statuses[date] ?? "UNRECORDED");
-          }),
-        ]);
+      const lastCol = xlsxColumnName(dates.length);
+      const aoa: XlsxCell[][] = [];
+      const rowHeights: number[] = [];
+      const merges: string[] = [];
+
+      function pushRow(
+        cells: XlsxCell[],
+        height?: number,
+        mergeAcross = false,
+      ) {
+        const rowNumber = aoa.length + 1;
+        if (height) rowHeights[rowNumber - 1] = height;
+        if (mergeAcross) merges.push(`A${rowNumber}:${lastCol}${rowNumber}`);
+        aoa.push(cells);
       }
+
+      pushRow(
+        [
+          {
+            value: kop.lines[0] ?? "",
+            style: {
+              bold: true,
+              fontSize: 16,
+              fontColor: XLSX_TEXT,
+              align: "left",
+            },
+          },
+        ],
+        30,
+        true,
+      );
+      for (const line of kop.lines.slice(1)) {
+        pushRow(
+          [
+            {
+              value: line,
+              style: { fontSize: 10, fontColor: XLSX_MUTED, align: "left" },
+            },
+          ],
+          18,
+          true,
+        );
+      }
+      pushRow(
+        [
+          {
+            value: title,
+            style: {
+              bold: true,
+              fontSize: 13,
+              fontColor: "FFFFFF",
+              fill: XLSX_BRAND,
+              align: "left",
+            },
+          },
+        ],
+        26,
+        true,
+      );
+      for (const [key, value] of summaryLines) {
+        const rowNumber = aoa.length + 1;
+        rowHeights[rowNumber - 1] = 20;
+        aoa.push([
+          {
+            value: key,
+            style: {
+              bold: true,
+              fontSize: 10,
+              fontColor: "475569",
+              fill: XLSX_SOFT,
+              align: "left",
+              border: true,
+            },
+          },
+          {
+            value,
+            style: {
+              fontSize: 10,
+              fontColor: XLSX_TEXT,
+              fill: XLSX_SOFT,
+              align: "left",
+              border: true,
+            },
+          },
+        ]);
+        if (dates.length > 1) {
+          merges.push(`B${rowNumber}:${lastCol}${rowNumber}`);
+        }
+      }
+
       aoa.push([]);
-      aoa.push([kop.footerText]);
+
+      const headerBase: XlsxCellStyle = {
+        bold: true,
+        fontSize: 10,
+        fontColor: "FFFFFF",
+        fill: XLSX_BRAND,
+        border: true,
+      };
+      pushRow(
+        [
+          {
+            value: t("exportName"),
+            style: { ...headerBase, align: "left" },
+          },
+          ...dates.map((date) => ({
+            value: Number(date.slice(8, 10)),
+            style: { ...headerBase, align: "center" as const },
+          })),
+        ],
+        22,
+      );
+
+      const nameStyle: XlsxCellStyle = {
+        fontSize: 10,
+        fontColor: XLSX_TEXT,
+        align: "left",
+        border: true,
+      };
+      const futureStyle: XlsxCellStyle = {
+        fontSize: 10,
+        align: "center",
+        border: true,
+      };
+      for (const student of classroom.students) {
+        const row: XlsxCell[] = [{ value: student.name, style: nameStyle }];
+        for (const date of dates) {
+          if (date > to) {
+            row.push({ value: "", style: futureStyle });
+            continue;
+          }
+          const raw = student.statuses[date] ?? "UNRECORDED";
+          const label = raw === "UNRECORDED" ? "NC" : statusText(raw);
+          row.push({
+            value: label,
+            style: STATUS_XLSX_STYLE[raw] ?? STATUS_XLSX_STYLE.UNRECORDED,
+          });
+        }
+        pushRow(row, 20);
+      }
+
+      aoa.push([]);
+      pushRow(
+        [
+          {
+            value: kop.footerText,
+            style: {
+              italic: true,
+              fontSize: 9,
+              fontColor: XLSX_MUTED,
+              align: "left",
+            },
+          },
+        ],
+        18,
+        true,
+      );
+
       const blob = await buildXlsxBlob(aoa, {
         sheetName: "Attendance",
-        columnWidths: [24, ...dates.map(() => 12)],
+        columnWidths: [26, ...dates.map(() => 11)],
+        rowHeights,
+        merges,
       });
       downloadBlob(
         blob,
