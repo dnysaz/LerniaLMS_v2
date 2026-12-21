@@ -9,12 +9,13 @@ import {
   type AttendanceRecap,
   type AttendanceStatus,
 } from "@/lib/api";
-import type { ReportData } from "@/lib/reportExport";
+import { useAuth } from "@/lib/auth";
+import { buildKop, downloadBlob } from "@/lib/reportExport";
+import { buildXlsxBlob } from "@/lib/xlsx";
 
 import { FormModal } from "@/components/ui/FormModal";
 import { ActionButton, EmptyHint, TableShell } from "./PageKit";
 import { Badge, SectionCard } from "./Primitives";
-import { ReportDownloadModal } from "./ReportDownloadModal";
 
 type ChipTone = "green" | "sun" | "violet" | "red" | "neutral";
 type FocusStatus = AttendanceStatus | "UNRECORDED";
@@ -100,14 +101,13 @@ export function AttendanceRecapSection({
 }: Props) {
   const t = useTranslations("dashboard.attendanceRecap");
   const locale = useLocale();
+  const { user } = useAuth();
   const today = toDateInputValue(new Date());
   const [monthKey, setMonthKey] = useState(() => today.slice(0, 7));
   const [recap, setRecap] = useState<AttendanceRecap | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [detailDate, setDetailDate] = useState<string | null>(null);
-  const [report, setReport] = useState<ReportData | null>(null);
-  const [exportOpen, setExportOpen] = useState(false);
 
   const from = monthFromKey(monthKey);
   const to = monthKey === today.slice(0, 7) ? today : lastDayOfMonth(monthKey);
@@ -202,74 +202,77 @@ export function AttendanceRecapSection({
     return names.length ? names.join(", ") : t("noTeachers");
   }
 
-  function openDayExport(date: string) {
+  async function downloadExcel(
+    dates: string[],
+    title: string,
+    filename: string,
+    summaryLines: Array<[string, string]> = [],
+  ) {
     if (!classroom) return;
-    const day = dayByDate.get(date);
-    if (!day) return;
-    const statusToCode: Record<string, string> = {
-      PRESENT: "4",
-      SICK: "2",
-      EXCUSED: "3",
-      ABSENT: "1",
-    };
-    const rows: Array<Array<string | number>> = [];
-    for (const student of classroom.students) {
-      const raw = student.statuses[date] ?? "UNRECORDED";
-      const code = statusToCode[raw] ?? "—";
-      rows.push([student.name, formatFullDate(date), code]);
+    setError(null);
+    try {
+      const kop = await buildKop(token, user);
+      const aoa: Array<Array<string | number>> = [];
+      for (const line of kop.lines) aoa.push([line]);
+      aoa.push([title]);
+      for (const [key, value] of summaryLines) aoa.push([`${key}: ${value}`]);
+      aoa.push([]);
+      aoa.push([
+        t("exportName"),
+        ...dates.map((date) => Number(date.slice(8, 10))),
+      ]);
+      for (const student of classroom.students) {
+        aoa.push([
+          student.name,
+          ...dates.map((date) => {
+            if (date > to) return "";
+            return statusText(student.statuses[date] ?? "UNRECORDED");
+          }),
+        ]);
+      }
+      aoa.push([]);
+      aoa.push([kop.footerText]);
+      const blob = await buildXlsxBlob(aoa, {
+        sheetName: "Attendance",
+        columnWidths: [24, ...dates.map(() => 12)],
+      });
+      downloadBlob(
+        blob,
+        filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("failedToLoad"));
     }
-    setReport({
-      title: t("exportDayTitle", { date: formatFullDate(date) }),
-      filename: `attendance-${classroom.code ?? classroom.id}-${date}`,
-      columns: [
-        t("name"),
-        t("date"),
-        t("statusCode"),
-      ],
-      rows,
-      summaryLines: [
+  }
+
+  function openDayExport(date: string) {
+    if (!classroom || !dayByDate.has(date)) return;
+    void downloadExcel(
+      [date],
+      t("exportDayTitle", { date: formatFullDate(date) }),
+      `attendance-${classroom.code ?? classroom.id}-${date}`,
+      [
         [t("class"), `${classroom.name}${classroom.code ? ` · ${classroom.code}` : ""}`],
         [t("date"), formatFullDate(date)],
-        [t("present"), String(day.present)],
-        [t("sick"), String(day.sick)],
-        [t("excused"), String(day.excused)],
-        [t("absent"), String(day.absent)],
-        [t("unrecorded"), String(day.unrecorded)],
-        [t("codeLegend"), `"1"=${t("shortAbsent")} (${t("statusAbsent")}), "2"=${t("shortSick")} (${t("statusSick")}), "3"=${t("shortExcused")} (${t("statusExcused")}), "4"=${t("shortPresent")} (${t("statusPresent")})`],
       ],
-    });
-    setExportOpen(true);
+    );
   }
 
   function openMonthExport() {
     if (!classroom || !recap) return;
-    const statusToCode: Record<string, string> = {
-      PRESENT: "4",
-      SICK: "2",
-      EXCUSED: "3",
-      ABSENT: "1",
-    };
-    const rows: Array<Array<string | number>> = [];
-    for (const day of classroom.days) {
-      for (const student of classroom.students) {
-        const raw = student.statuses[day.date] ?? "UNRECORDED";
-        const code = statusToCode[raw] ?? "—";
-        rows.push([student.name, formatFullDate(day.date), code]);
-      }
-    }
-    setReport({
-      title: t("exportMonthTitle", {
+    const totalDays = Number(lastDayOfMonth(monthKey).slice(8, 10));
+    const dates = Array.from(
+      { length: totalDays },
+      (_, index) => `${monthKey}-${String(index + 1).padStart(2, "0")}`,
+    );
+    void downloadExcel(
+      dates,
+      t("exportMonthTitle", {
         classroom: classroom.name,
         month: formatMonth(monthKey),
       }),
-      filename: `attendance-${classroom.code ?? classroom.id}-${monthKey}`,
-      columns: [
-        t("name"),
-        t("date"),
-        t("statusCode"),
-      ],
-      rows,
-      summaryLines: [
+      `attendance-${classroom.code ?? classroom.id}-${monthKey}`,
+      [
         [t("class"), `${classroom.name}${classroom.code ? ` · ${classroom.code}` : ""}`],
         [t("range"), `${formatFullDate(from)} – ${formatFullDate(to)}`],
         [t("recorded"), `${recap.summary.recorded}/${recap.summary.expected}`],
@@ -277,10 +280,8 @@ export function AttendanceRecapSection({
           t("attendanceRate"),
           recap.summary.rate === null ? "—" : `${recap.summary.rate}%`,
         ],
-        [t("codeLegend"), `"1"=${t("shortAbsent")} (${t("statusAbsent")}), "2"=${t("shortSick")} (${t("statusSick")}), "3"=${t("shortExcused")} (${t("statusExcused")}), "4"=${t("shortPresent")} (${t("statusPresent")})`],
       ],
-    });
-    setExportOpen(true);
+    );
   }
 
   const detailDay = detailDate ? dayByDate.get(detailDate) : undefined;
@@ -634,12 +635,6 @@ export function AttendanceRecapSection({
           </div>
         ) : null}
       </FormModal>
-
-      <ReportDownloadModal
-        open={exportOpen}
-        onClose={() => setExportOpen(false)}
-        report={report}
-      />
     </SectionCard>
   );
 }
