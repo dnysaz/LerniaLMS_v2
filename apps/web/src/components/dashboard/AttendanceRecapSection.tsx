@@ -92,6 +92,30 @@ const STATUS_XLSX_STYLE: Record<string, XlsxCellStyle> = {
   },
 };
 
+const STATUS_SOFT: Record<FocusStatus, string> = {
+  PRESENT: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  SICK: "bg-amber-400/15 text-amber-700 dark:text-amber-400",
+  EXCUSED: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
+  ABSENT: "bg-red-500/10 text-red-700 dark:text-red-400",
+  UNRECORDED: "bg-slate-500/10 text-slate-600 dark:text-slate-400",
+};
+
+const STATUS_DOT: Record<FocusStatus, string> = {
+  PRESENT: "bg-emerald-500",
+  SICK: "bg-amber-400",
+  EXCUSED: "bg-blue-500",
+  ABSENT: "bg-red-500",
+  UNRECORDED: "bg-slate-400",
+};
+
+const DAY_STATUSES: FocusStatus[] = [
+  "PRESENT",
+  "SICK",
+  "EXCUSED",
+  "ABSENT",
+  "UNRECORDED",
+];
+
 const CHIP_CLASS: Record<ChipTone, string> = {
   green: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   sun: "bg-sun/10 text-sun",
@@ -214,6 +238,18 @@ export function AttendanceRecapSection({
     [locale],
   );
 
+  const formatTime = useMemo(
+    () => (value: string) => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "—";
+      return new Intl.DateTimeFormat(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(date);
+    },
+    [locale],
+  );
+
   const classroom = recap?.classes[0] ?? null;
   const days = classroom?.days ?? [];
   const dayByDate = useMemo(
@@ -249,10 +285,6 @@ export function AttendanceRecapSection({
       default:
         return t("shortUnrecorded");
     }
-  }
-
-  function teacherText(names: string[]): string {
-    return names.length ? names.join(", ") : t("noTeachers");
   }
 
   async function downloadExcel(
@@ -479,6 +511,11 @@ export function AttendanceRecapSection({
 
   const detailDay = detailDate ? dayByDate.get(detailDate) : undefined;
   const detailStudents = detailDate ? (classroom?.students ?? []) : [];
+  const detailRecorded = detailDay ? detailDay.total - detailDay.unrecorded : 0;
+  const detailRate =
+    detailDay && detailDay.total > 0
+      ? Math.round((detailRecorded / detailDay.total) * 100)
+      : null;
   const weekLabels = [
     t("weekMon"),
     t("weekTue"),
@@ -635,26 +672,68 @@ export function AttendanceRecapSection({
           {loading ? <p className="text-sm text-mute">{t("loading")}</p> : null}
 
           {recap && classroom ? (
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-mute">
-              <span>
-                <span className="font-semibold text-ink">{t("range")}:</span>{" "}
-                {formatFullDate(from)} – {formatFullDate(to)}
-              </span>
-              <span>
-                <span className="font-semibold text-ink">{t("recorded")}:</span>{" "}
-                {recap.summary.recorded}/{recap.summary.expected}
-              </span>
-              <span>
-                <span className="font-semibold text-ink">{t("attendanceRate")}:</span>{" "}
-                {recap.summary.rate === null ? "—" : `${recap.summary.rate}%`}
-              </span>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
+                  {t("range")}
+                </p>
+                <p className="mt-1 text-sm font-bold leading-snug">
+                  {formatFullDate(from)} – {formatFullDate(to)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
+                  {t("recorded")}
+                </p>
+                <p className="mt-1 text-xl font-bold leading-none">
+                  {recap.summary.recorded}
+                  <span className="text-sm font-semibold text-mute">
+                    /{recap.summary.expected}
+                  </span>
+                </p>
+                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-alt">
+                  <div
+                    className="h-full rounded-full bg-brand"
+                    style={{
+                      width: `${recap.summary.expected ? Math.min(100, (recap.summary.recorded / recap.summary.expected) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
+                  {t("attendanceRate")}
+                </p>
+                <p className="mt-1 text-xl font-bold leading-none text-brand">
+                  {recap.summary.rate === null ? "—" : `${recap.summary.rate}%`}
+                </p>
+              </div>
             </div>
           ) : null}
 
-          <section className="overflow-hidden rounded-2xl border border-line">
-            <div className="grid grid-cols-7 border-b border-line bg-alt/60 text-center text-[11px] font-bold uppercase tracking-wide text-mute">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-mute">
+            <span className="font-bold uppercase tracking-wide text-ink">
+              {t("legend")}:
+            </span>
+            {DAY_STATUSES.map((status) => (
+              <span key={status} className="inline-flex items-center gap-1.5">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${STATUS_DOT[status]}`}
+                />
+                {statusText(status)}
+              </span>
+            ))}
+          </div>
+
+          <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+            <div className="grid grid-cols-7 border-b border-line bg-alt/70 text-center text-[11px] font-bold uppercase tracking-wide text-mute">
               {weekLabels.map((label, index) => (
-                <div key={index} className="px-2 py-2.5">
+                <div
+                  key={index}
+                  className={`px-2 py-3 ${
+                    index === 6 ? "bg-red-500/5 text-red-500" : ""
+                  }`}
+                >
                   {label}
                 </div>
               ))}
@@ -663,10 +742,10 @@ export function AttendanceRecapSection({
               {Array.from({ length: mondayOffset(monthKey) }).map((_, index) => (
                 <div
                   key={`blank-${index}`}
-                  className={`min-h-[84px] border-b border-r border-line sm:min-h-[104px] ${
+                  className={`min-h-[92px] border-b border-r border-line sm:min-h-[116px] ${
                     (mondayOffset(monthKey) + index) % 7 === 6
                       ? "bg-red-500/5"
-                      : "bg-alt/40"
+                      : "bg-alt/30"
                   }`}
                 />
               ))}
@@ -686,6 +765,7 @@ export function AttendanceRecapSection({
                         { status: "UNRECORDED", value: day.unrecorded },
                       ]
                     : [];
+                  const visibleCounts = counts.filter((item) => item.value > 0);
                   const allPresent = Boolean(
                     day &&
                       day.total > 0 &&
@@ -708,35 +788,56 @@ export function AttendanceRecapSection({
                             : undefined
                       }
                       onClick={() => setDetailDate(key)}
-                      className={`relative min-h-[84px] border-b border-r border-line p-2 text-left transition-colors sm:min-h-[104px] ${
+                      className={`group relative flex min-h-[92px] flex-col items-stretch border-b border-r border-line p-2 text-left transition-all sm:min-h-[116px] sm:p-2.5 ${
                         day
                           ? isSunday
-                            ? "bg-red-500/5 hover:bg-red-500/10"
-                            : "bg-surface hover:bg-alt"
+                            ? "cursor-pointer bg-red-500/[0.04] hover:z-10 hover:bg-red-500/10 hover:shadow-md"
+                            : "cursor-pointer bg-surface hover:z-10 hover:bg-alt hover:shadow-md"
                           : isSunday
-                            ? "cursor-default bg-red-500/5 text-mute"
-                            : "cursor-default bg-alt/40 text-mute"
+                            ? "cursor-default bg-red-500/[0.04] text-mute"
+                            : "cursor-default bg-alt/30 text-mute"
                       }`}
                     >
-                      <span
-                        className={`inline-grid h-7 w-7 place-items-center rounded-full text-xs font-bold ${
-                          key === today ? "bg-brand text-white" : ""
-                        }`}
-                      >
-                        {dayNumber}
-                      </span>
+                      <div className="flex items-start justify-between gap-1">
+                        <span
+                          className={`inline-grid h-7 w-7 place-items-center rounded-full text-xs font-bold transition-colors ${
+                            key === today
+                              ? "bg-brand text-white shadow-sm shadow-brand/30"
+                              : isSunday
+                                ? "text-red-500"
+                                : day
+                                  ? "text-ink group-hover:bg-surface"
+                                  : "text-mute"
+                          }`}
+                        >
+                          {dayNumber}
+                        </span>
+                        {allPresent ? (
+                          <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                            <Icon name="check" className="h-3 w-3" strokeWidth={3} />
+                          </span>
+                        ) : null}
+                      </div>
                       {day ? (
-                        <span className="mt-1 block text-[10px] leading-tight text-mute">
-                          {counts
-                            .filter((item) => item.value > 0)
-                            .map((item) => `${statusShort(item.status)} ${item.value}`)
-                            .join(" · ") || t("noRecords")}
-                        </span>
-                      ) : null}
-                      {allPresent ? (
-                        <span className="absolute bottom-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                          <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
-                        </span>
+                        visibleCounts.length ? (
+                          <div className="mt-auto flex flex-wrap gap-1 pt-2">
+                            {visibleCounts.map((item) => (
+                              <span
+                                key={item.status}
+                                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold leading-none ${STATUS_SOFT[item.status]}`}
+                              >
+                                {item.status === "UNRECORDED"
+                                  ? "NC"
+                                  : statusShort(item.status)}
+                                {item.value}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="mt-auto block pt-2 text-[10px] leading-tight text-mute">
+                            {t("noRecords")}
+                          </span>
+                        )
                       ) : null}
                     </button>
                   );
@@ -772,59 +873,154 @@ export function AttendanceRecapSection({
         }
       >
         {detailDate && detailDay ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              {(["PRESENT", "SICK", "EXCUSED", "ABSENT", "UNRECORDED"] as FocusStatus[]).map(
-                (status) => {
-                  const value =
-                    status === "PRESENT"
-                      ? detailDay.present
-                      : status === "SICK"
-                        ? detailDay.sick
-                        : status === "EXCUSED"
-                          ? detailDay.excused
-                          : status === "ABSENT"
-                            ? detailDay.absent
-                            : detailDay.unrecorded;
-                  return (
-                    <Badge key={status} tone={statusTone(status)}>
-                      {statusText(status)} · {value}
-                    </Badge>
-                  );
-                },
-              )}
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              {DAY_STATUSES.map((status) => {
+                const value =
+                  status === "PRESENT"
+                    ? detailDay.present
+                    : status === "SICK"
+                      ? detailDay.sick
+                      : status === "EXCUSED"
+                        ? detailDay.excused
+                        : status === "ABSENT"
+                          ? detailDay.absent
+                          : detailDay.unrecorded;
+                return (
+                  <div
+                    key={status}
+                    className={`rounded-2xl border border-line p-3 ${STATUS_SOFT[status]}`}
+                  >
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide opacity-80">
+                      <span
+                        className={`h-2 w-2 rounded-full ${STATUS_DOT[status]}`}
+                      />
+                      {statusText(status)}
+                    </p>
+                    <p className="mt-1 text-2xl font-bold leading-none">{value}</p>
+                  </div>
+                );
+              })}
             </div>
-            {detailDay.notes ? (
-              <div className="rounded-xl border border-line bg-alt/40 p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-mute">
-                  {t("activityNote")}
-                </p>
-                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6">
-                  {detailDay.notes}
+
+            <div className="rounded-2xl border border-line bg-surface p-4">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-mute">
+                    {t("attendanceRate")}
+                  </p>
+                  <p className="mt-1 text-2xl font-bold leading-none text-brand">
+                    {detailRate === null ? "—" : `${detailRate}%`}
+                  </p>
+                </div>
+                <p className="text-xs font-semibold text-mute">
+                  {t("recorded")}: {detailRecorded}/{detailDay.total}
                 </p>
               </div>
-            ) : null}
-            <p className="text-xs text-mute">
-              {t("teacherAttendance")}: {teacherText(detailDay.teachers.map((item) => item.name))}
-            </p>
-            {detailStudents.length === 0 ? (
-              <EmptyHint>{t("noStudents")}</EmptyHint>
-            ) : (
-              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
-                {detailStudents.map((student) => {
-                  const status = student.statuses[detailDate] ?? "UNRECORDED";
-                  return (
-                    <li
-                      key={student.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                    >
-                      <span className="min-w-0 truncate font-semibold">{student.name}</span>
-                      <Badge tone={statusTone(status)}>{statusText(status)}</Badge>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-alt">
+                <div
+                  className="h-full rounded-full bg-brand transition-all"
+                  style={{ width: `${detailRate ?? 0}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              <div className="rounded-2xl border border-line bg-alt/30 p-4">
+                <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-mute">
+                  <Icon name="file" className="h-4 w-4 shrink-0" />
+                  {t("activityNote")}
+                </p>
+                {detailDay.notes ? (
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6">
+                    {detailDay.notes}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm text-mute">{t("noActivityNote")}</p>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-line bg-alt/30 p-4">
+                <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-mute">
+                  <Icon name="user" className="h-4 w-4 shrink-0" />
+                  {t("teacherAttendance")}
+                </p>
+                {detailDay.teachers.length === 0 ? (
+                  <p className="mt-2 text-sm text-mute">{t("noTeachers")}</p>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {detailDay.teachers.map((teacher) => (
+                      <li
+                        key={teacher.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">
+                            {teacher.name}
+                          </span>
+                          <span className="block text-[11px] text-mute">
+                            {t("markedAt", {
+                              time: formatTime(teacher.markedAt),
+                            })}
+                          </span>
+                        </span>
+                        <Badge tone={statusTone(teacher.status)}>
+                          {statusText(teacher.status)}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h4 className="text-sm font-bold">{t("studentList")}</h4>
+                <span className="text-xs font-semibold text-mute">
+                  {detailStudents.length} {t("students")}
+                </span>
+              </div>
+              {detailStudents.length === 0 ? (
+                <EmptyHint>{t("noStudents")}</EmptyHint>
+              ) : (
+                <ul className="max-h-80 divide-y divide-line overflow-y-auto rounded-2xl border border-line bg-surface">
+                  {detailStudents.map((student, index) => {
+                    const status = student.statuses[detailDate] ?? "UNRECORDED";
+                    return (
+                      <li
+                        key={student.id}
+                        className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-alt/40"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-alt text-xs font-bold text-mute">
+                            {index + 1}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold">
+                              {student.name}
+                            </span>
+                            {student.studentCode ? (
+                              <span className="block text-[11px] font-medium text-mute">
+                                {student.studentCode}
+                              </span>
+                            ) : null}
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_SOFT[status]}`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[status]}`}
+                          />
+                          {statusText(status)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
         ) : null}
       </FormModal>
