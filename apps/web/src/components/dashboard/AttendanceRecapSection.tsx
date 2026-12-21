@@ -206,28 +206,34 @@ export function AttendanceRecapSection({
     if (!classroom) return;
     const day = dayByDate.get(date);
     if (!day) return;
+    const statusToCode: Record<string, [string, string]> = {
+      PRESENT: ["4", "hijau"],
+      SICK: ["2", "kuning"],
+      EXCUSED: ["3", "biru"],
+      ABSENT: ["1", "merah"],
+    };
     const rows: Array<Array<string | number>> = [[
-      t("exportClass"),
       t("exportName"),
-      t("studentId"),
-      t("exportStatus"),
+      t("date"),
+      t("status"),
     ]];
     for (const student of classroom.students) {
+      const raw = student.statuses[date] ?? "UNRECORDED";
+      const [code, color] = statusToCode[raw] ?? ["—", "abu-abu"];
       rows.push([
-        classroom.name,
         student.name,
-        student.studentCode ?? "",
-        statusText(student.statuses[date] ?? "UNRECORDED"),
+        formatFullDate(date),
+        `${code} ${statusText(raw)}`,
+
       ]);
     }
     setReport({
       title: t("exportDayTitle", { date: formatFullDate(date) }),
       filename: `attendance-${classroom.code ?? classroom.id}-${date}`,
       columns: [
-        t("exportClass"),
-        t("exportName"),
-        t("studentId"),
-        t("exportStatus"),
+        t("name"),
+        t("date"),
+        t("statusCode"),
       ],
       rows,
       summaryLines: [
@@ -238,10 +244,7 @@ export function AttendanceRecapSection({
         [t("excused"), String(day.excused)],
         [t("absent"), String(day.absent)],
         [t("unrecorded"), String(day.unrecorded)],
-        [t("teacherAttendance"), teacherText(day.teachers.map((item) => item.name))],
-        ...(day.notes
-          ? ([[t("activityNote"), day.notes]] as Array<[string, string]>)
-          : []),
+        [t("codeLegend"), `"1"=${t("shortAbsent")} (${t("statusAbsent")}), "2"=${t("shortSick")} (${t("statusSick")}), "3"=${t("shortExcused")} (${t("statusExcused")}), "4"=${t("shortPresent")} (${t("statusPresent")})`],
       ],
     });
     setExportOpen(true);
@@ -249,15 +252,21 @@ export function AttendanceRecapSection({
 
   function openMonthExport() {
     if (!classroom || !recap) return;
+    const statusToCode: Record<string, [string, string]> = {
+      PRESENT: ["4", "hijau"],
+      SICK: ["2", "kuning"],
+      EXCUSED: ["3", "biru"],
+      ABSENT: ["1", "merah"],
+    };
     const rows: Array<Array<string | number>> = [];
     for (const day of classroom.days) {
       for (const student of classroom.students) {
+        const raw = student.statuses[day.date] ?? "UNRECORDED";
+        const [code, color] = statusToCode[raw] ?? ["—", "abu-abu"];
         rows.push([
-          formatFullDate(day.date),
           student.name,
-          student.studentCode ?? "",
-          statusText(student.statuses[day.date] ?? "UNRECORDED"),
-          teacherText(day.teachers.map((item) => item.name)),
+          formatFullDate(day.date),
+          `${code} ${statusText(raw)}`,
         ]);
       }
     }
@@ -268,11 +277,9 @@ export function AttendanceRecapSection({
       }),
       filename: `attendance-${classroom.code ?? classroom.id}-${monthKey}`,
       columns: [
+        t("name"),
         t("date"),
-        t("exportName"),
-        t("studentId"),
-        t("exportStatus"),
-        t("teacherAttendance"),
+        t("statusCode"),
       ],
       rows,
       summaryLines: [
@@ -283,6 +290,7 @@ export function AttendanceRecapSection({
           t("attendanceRate"),
           recap.summary.rate === null ? "—" : `${recap.summary.rate}%`,
         ],
+        [t("codeLegend"), `"1"=${t("shortAbsent")} (${t("statusAbsent")}), "2"=${t("shortSick")} (${t("statusSick")}), "3"=${t("shortExcused")} (${t("statusExcused")}), "4"=${t("shortPresent")} (${t("statusPresent")})`],
       ],
     });
     setExportOpen(true);
