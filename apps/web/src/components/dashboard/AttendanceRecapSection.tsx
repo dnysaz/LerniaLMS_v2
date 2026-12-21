@@ -275,11 +275,7 @@ export function AttendanceRecapSection({
   }
 
   const detailDay = detailDate ? dayByDate.get(detailDate) : undefined;
-  const detailStudents = detailDate
-    ? (classroom?.students ?? []).filter(
-        (student) => (student.statuses[detailDate] ?? "UNRECORDED") !== "UNRECORDED",
-      )
-    : [];
+  const detailStudents = detailDate ? (classroom?.students ?? []) : [];
   const weekLabels = [
     t("weekMon"),
     t("weekTue"),
