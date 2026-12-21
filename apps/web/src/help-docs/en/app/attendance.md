@@ -12,11 +12,11 @@ This page shows the attendance recap for every class. Admins can review the last
 
 ## How to use it
 
-1. Choose a class and the period to review. The calendar opens with the last 30 days, but you can change the dates or click Last 30 days to reset.
-2. Each calendar day shows the count for Present (P), Sick (S), Excused (E), Absent (A), and Not recorded (—). Tap any number to open a detail popup listing the students with that status.
-3. The download arrow on a day exports that date alone. Use Download report at the top to export the whole selected period.
-4. Correct a status in the records table below, or correct a whole day from [Classes](/app/classes).
-5. The detail popup shows who saved attendance for that class and date. Admin corrections do not change teacher presence.
+1. Pick a class card first. The attendance calendar for that class opens on the current month.
+2. Use the ‹ and › buttons to move between months. Future months cannot be opened.
+3. Tap any date to open the student list for that day (name — status). The popup also shows who saved attendance; use Download this day to export just that date.
+4. Use Download report at the top to export the whole month.
+5. Correct a status in the records table below, or correct a whole day from [Classes](/app/classes). Admin corrections do not change teacher presence.
 
 ## Things to keep in mind
 
