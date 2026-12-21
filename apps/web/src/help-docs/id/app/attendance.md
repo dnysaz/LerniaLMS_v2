@@ -12,11 +12,11 @@ Halaman ini menampilkan rekap kehadiran semua kelas. Admin dapat meninjau 30 har
 
 ## Langkah memakai
 
-1. Pilih kelas dan periode yang ingin diperiksa. Awalnya 30 hari terakhir, tetapi tanggal bisa diubah.
-2. Baca ringkasan harian untuk membandingkan hadir, sakit, izin, alpa, dan belum dicatat. Kolom Guru menunjukkan siapa yang menyimpan kehadiran.
-3. Baca matriks siswa untuk melihat status setiap siswa pada setiap tanggal.
+1. Pilih kelas dan periode yang ingin diperiksa. Kalender awalnya menampilkan 30 hari terakhir, tetapi tanggal bisa diubah atau dikembalikan dengan tombol 30 hari terakhir.
+2. Setiap tanggal di kalender menampilkan jumlah Hadir (H), Sakit (S), Izin (I), Alpa (A), dan Belum dicatat (—). Ketuk angka untuk membuka popup berisi daftar siswa dengan status tersebut.
+3. Panah unduh pada sebuah tanggal mengekspor kehadiran hari itu saja. Gunakan Unduh laporan di atas untuk mengekspor seluruh periode yang dipilih.
 4. Perbaiki status di tabel catatan di bawah, atau perbaiki satu hari penuh dari [Kelas](/app/classes).
-5. Pakai Unduh laporan untuk mengekspor rekap sebagai PDF, Excel, CSV, atau ZIP.
+5. Popup detail menunjukkan siapa yang menyimpan kehadiran untuk kelas dan tanggal tersebut. Perbaikan oleh admin tidak mengubah kehadiran guru.
 
 ## Hal yang perlu diperhatikan
 

@@ -3,19 +3,34 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
+import { Icon } from "@/components/ui/Icon";
 import {
   attendanceApi,
   type AttendanceRecap,
   type AttendanceRecapClass,
+  type AttendanceRecapTeacher,
   type AttendanceStatus,
 } from "@/lib/api";
 import type { ReportData } from "@/lib/reportExport";
 
+import { FormModal } from "@/components/ui/FormModal";
 import { ActionButton, EmptyHint, FormField, FormSelect, TableShell } from "./PageKit";
-import { Badge, SectionCard, StatCard } from "./Primitives";
+import { Badge, SectionCard } from "./Primitives";
 import { ReportDownloadModal } from "./ReportDownloadModal";
 
 type ChipTone = "green" | "sun" | "violet" | "red" | "neutral";
+type FocusStatus = AttendanceStatus | "UNRECORDED" | "ALL";
+
+type DayAggregate = {
+  date: string;
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  total: number;
+  teachers: AttendanceRecapTeacher[];
+};
 
 type Props = {
   token: string | null;
@@ -23,6 +38,14 @@ type Props = {
   classId: string;
   onClassIdChange: (classId: string) => void;
   refreshKey: number;
+};
+
+const CHIP_CLASS: Record<ChipTone, string> = {
+  green: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  sun: "bg-sun/10 text-sun",
+  violet: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+  red: "bg-red-500/10 text-red-600 dark:text-red-400",
+  neutral: "bg-alt text-mute",
 };
 
 function toDateInputValue(date: Date): string {
@@ -38,7 +61,38 @@ function shiftDate(value: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-function statusTone(status?: AttendanceStatus | string | null): ChipTone {
+function nextMonthKey(monthKey: string): string {
+  const year = Number(monthKey.slice(0, 4));
+  const month = Number(monthKey.slice(5, 7));
+  const date = new Date(Date.UTC(year, month, 1));
+  return date.toISOString().slice(0, 7);
+}
+
+function monthKeysBetween(from: string, to: string): string[] {
+  if (!from || !to || from > to) return [];
+  const keys: string[] = [];
+  let cursor = `${from.slice(0, 7)}-01`;
+  const last = `${to.slice(0, 7)}-01`;
+  while (cursor <= last && keys.length < 120) {
+    keys.push(cursor);
+    cursor = nextMonthKey(cursor);
+  }
+  return keys;
+}
+
+function daysInMonth(monthKey: string): number {
+  const year = Number(monthKey.slice(0, 4));
+  const month = Number(monthKey.slice(5, 7));
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function mondayOffset(monthKey: string): number {
+  const year = Number(monthKey.slice(0, 4));
+  const month = Number(monthKey.slice(5, 7));
+  return (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
+}
+
+function statusTone(status?: FocusStatus | string | null): ChipTone {
   switch (status) {
     case "PRESENT":
       return "green";
@@ -69,9 +123,12 @@ export function AttendanceRecapSection({
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ReportData | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [detail, setDetail] = useState<{ date: string; status: FocusStatus } | null>(
+    null,
+  );
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || from > to) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -104,17 +161,48 @@ export function AttendanceRecapSection({
     [locale],
   );
 
-  const formatShortDate = useMemo(
+  const formatMonth = useMemo(
     () => (value: string) =>
       new Intl.DateTimeFormat(locale, {
-        day: "2-digit",
-        month: "2-digit",
+        month: "long",
+        year: "numeric",
         timeZone: "UTC",
-      }).format(new Date(`${value}T00:00:00.000Z`)),
+      }).format(new Date(`${value}-01T00:00:00.000Z`)),
     [locale],
   );
 
-  function statusText(status?: AttendanceStatus | string | null): string {
+  const aggregates = useMemo(() => {
+    const map = new Map<string, DayAggregate>();
+    for (const classroom of recap?.classes ?? []) {
+      for (const day of classroom.days) {
+        const current =
+          map.get(day.date) ??
+          {
+            date: day.date,
+            present: 0,
+            sick: 0,
+            excused: 0,
+            absent: 0,
+            unrecorded: 0,
+            total: 0,
+            teachers: [],
+          };
+        current.present += day.present;
+        current.sick += day.sick;
+        current.excused += day.excused;
+        current.absent += day.absent;
+        current.unrecorded += day.unrecorded;
+        current.total += day.total;
+        current.teachers.push(...day.teachers);
+        map.set(day.date, current);
+      }
+    }
+    return map;
+  }, [recap]);
+
+  const months = useMemo(() => monthKeysBetween(from, to), [from, to]);
+
+  function statusText(status?: FocusStatus | string | null): string {
     switch (status) {
       case "PRESENT":
         return t("statusPresent");
@@ -124,12 +212,14 @@ export function AttendanceRecapSection({
         return t("statusExcused");
       case "ABSENT":
         return t("statusAbsent");
-      default:
+      case "UNRECORDED":
         return t("statusUnrecorded");
+      default:
+        return t("allStatuses");
     }
   }
 
-  function statusShort(status?: AttendanceStatus | string | null): string {
+  function statusShort(status?: FocusStatus | string | null): string {
     switch (status) {
       case "PRESENT":
         return t("shortPresent");
@@ -148,7 +238,17 @@ export function AttendanceRecapSection({
     return names.length ? names.join(", ") : t("noTeachers");
   }
 
-  function openExport() {
+  function dayCounts(day: DayAggregate) {
+    return [
+      { status: "PRESENT" as const, value: day.present },
+      { status: "SICK" as const, value: day.sick },
+      { status: "EXCUSED" as const, value: day.excused },
+      { status: "ABSENT" as const, value: day.absent },
+      { status: "UNRECORDED" as const, value: day.unrecorded },
+    ];
+  }
+
+  function downloadRange() {
     if (!recap) return;
     const rows: Array<Array<string | number>> = [];
     for (const classroom of recap.classes) {
@@ -168,21 +268,7 @@ export function AttendanceRecapSection({
         ]);
       }
       for (const student of classroom.students) {
-        rows.push([
-          t("exportStudent"),
-          classroom.name,
-          student.name,
-          student.present,
-          student.sick,
-          student.excused,
-          student.absent,
-          student.unrecorded,
-          student.rate === null ? "" : `${student.rate}%`,
-          "",
-          "",
-        ]);
         for (const day of classroom.days) {
-          const status = student.statuses[day.date] ?? null;
           rows.push([
             t("exportDetail"),
             classroom.name,
@@ -193,7 +279,7 @@ export function AttendanceRecapSection({
             "",
             "",
             "",
-            statusText(status),
+            statusText(student.statuses[day.date] ?? "UNRECORDED"),
             "",
           ]);
         }
@@ -210,7 +296,6 @@ export function AttendanceRecapSection({
         classroom.days.reduce((count, day) => count + day.teachers.length, 0),
       0,
     );
-
     setReport({
       title: t("exportTitle", {
         from: formatFullDate(recap.from),
@@ -246,170 +331,81 @@ export function AttendanceRecapSection({
     setExportOpen(true);
   }
 
+  function downloadDay(date: string) {
+    if (!recap) return;
+    const rows: Array<Array<string | number>> = [];
+    for (const classroom of recap.classes) {
+      const day = classroom.days.find((item) => item.date === date);
+      if (!day) continue;
+      rows.push([
+        classroom.name,
+        t("exportDaily"),
+        "",
+        teacherText(day.teachers.map((teacher) => teacher.name)),
+      ]);
+      for (const student of classroom.students) {
+        rows.push([
+          classroom.name,
+          student.name,
+          student.studentCode ?? "",
+          statusText(student.statuses[date] ?? "UNRECORDED"),
+        ]);
+      }
+    }
+    const aggregate = aggregates.get(date);
+    setReport({
+      title: t("exportDayTitle", { date: formatFullDate(date) }),
+      filename: `attendance-${date}`,
+      columns: [
+        t("exportClass"),
+        t("exportName"),
+        t("student"),
+        t("exportStatus"),
+      ],
+      rows,
+      summaryLines: [
+        [t("date"), formatFullDate(date)],
+        [
+          t("recorded"),
+          aggregate
+            ? `${aggregate.total - aggregate.unrecorded}/${aggregate.total}`
+            : "0/0",
+        ],
+        [t("teacherAttendance"), String(aggregate?.teachers.length ?? 0)],
+      ],
+    });
+    setExportOpen(true);
+  }
+
+  const detailClasses: Array<{
+    classroom: AttendanceRecapClass;
+    day: AttendanceRecapClass["days"][number];
+  }> = detail && recap
+    ? recap.classes.flatMap((classroom) => {
+        const day = classroom.days.find((item) => item.date === detail.date);
+        return day ? [{ classroom, day }] : [];
+      })
+    : [];
+
+  const activeDetail = detail;
   const summary = recap?.summary;
   const hasRows = Boolean(recap && recap.classes.length > 0);
-
-  function renderClass(classroom: AttendanceRecapClass) {
-    const teacherCount = classroom.days.reduce(
-      (sum, day) => sum + day.teachers.length,
-      0,
-    );
-    return (
-      <div key={classroom.id} className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-bold">
-              {classroom.name}
-              {classroom.code ? (
-                <span className="ml-2 text-xs font-normal text-mute">
-                  {classroom.code}
-                </span>
-              ) : null}
-            </h3>
-            <p className="mt-1 text-xs text-mute">
-              {t("recorded")}: {classroom.summary.recorded}/{classroom.summary.expected}
-              {" · "}
-              {t("attendanceRate")}:{" "}
-              {classroom.summary.rate === null ? "—" : `${classroom.summary.rate}%`}
-              {" · "}
-              {t("teacherAttendance")}: {teacherCount}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge tone="green">{t("present")} {classroom.summary.present}</Badge>
-            <Badge tone="sun">{t("sick")} {classroom.summary.sick}</Badge>
-            <Badge tone="violet">{t("excused")} {classroom.summary.excused}</Badge>
-            <Badge tone="red">{t("absent")} {classroom.summary.absent}</Badge>
-          </div>
-        </div>
-
-        <div>
-          <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-mute">
-            {t("dailySummary")}
-          </h4>
-          <TableShell minWidth={760}>
-            <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                <th className="px-4 py-3 font-bold">{t("date")}</th>
-                <th className="px-3 py-3 font-bold">{t("present")}</th>
-                <th className="px-3 py-3 font-bold">{t("sick")}</th>
-                <th className="px-3 py-3 font-bold">{t("excused")}</th>
-                <th className="px-3 py-3 font-bold">{t("absent")}</th>
-                <th className="px-3 py-3 font-bold">{t("unrecorded")}</th>
-                <th className="px-4 py-3 font-bold">{t("teachers")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {classroom.days.map((day) => (
-                <tr key={day.date}>
-                  <td className="whitespace-nowrap px-4 py-2.5 font-semibold">
-                    {formatFullDate(day.date)}
-                  </td>
-                  <td className="px-3 py-2.5">{day.present}</td>
-                  <td className="px-3 py-2.5">{day.sick}</td>
-                  <td className="px-3 py-2.5">{day.excused}</td>
-                  <td className="px-3 py-2.5">{day.absent}</td>
-                  <td className="px-3 py-2.5 text-mute">{day.unrecorded}</td>
-                  <td className="px-4 py-2.5">
-                    <div className="flex flex-wrap gap-1">
-                      {day.teachers.length ? (
-                        day.teachers.map((teacher) => (
-                          <Badge key={teacher.id} tone="green">
-                            {teacher.name}
-                          </Badge>
-                        ))
-                      ) : (
-                        <span className="text-mute">{t("noTeachers")}</span>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </TableShell>
-        </div>
-
-        <div>
-          <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-mute">
-            {t("studentMatrix")}
-          </h4>
-          {classroom.students.length === 0 ? (
-            <EmptyHint>{t("noStudents")}</EmptyHint>
-          ) : (
-            <TableShell minWidth={560 + classroom.days.length * 64}>
-              <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-                  <th className="sticky left-0 z-10 bg-surface px-4 py-3 font-bold">
-                    {t("student")}
-                  </th>
-                  <th className="px-3 py-3 font-bold">{t("present")}</th>
-                  <th className="px-3 py-3 font-bold">{t("sick")}</th>
-                  <th className="px-3 py-3 font-bold">{t("excused")}</th>
-                  <th className="px-3 py-3 font-bold">{t("absent")}</th>
-                  <th className="px-3 py-3 font-bold">{t("unrecorded")}</th>
-                  <th className="px-3 py-3 font-bold">{t("rate")}</th>
-                  {classroom.days.map((day) => (
-                    <th
-                      key={day.date}
-                      className="px-2 py-3 text-center font-bold"
-                      title={formatFullDate(day.date)}
-                    >
-                      {formatShortDate(day.date)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {classroom.students.map((student) => (
-                  <tr key={student.id}>
-                    <td className="sticky left-0 z-10 whitespace-nowrap bg-surface px-4 py-2.5 font-semibold">
-                      {student.name}
-                      {student.studentCode ? (
-                        <span className="ml-2 text-xs font-normal text-mute">
-                          {student.studentCode}
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="px-3 py-2.5">{student.present}</td>
-                    <td className="px-3 py-2.5">{student.sick}</td>
-                    <td className="px-3 py-2.5">{student.excused}</td>
-                    <td className="px-3 py-2.5">{student.absent}</td>
-                    <td className="px-3 py-2.5 text-mute">{student.unrecorded}</td>
-                    <td className="px-3 py-2.5">
-                      {student.rate === null ? "—" : `${student.rate}%`}
-                    </td>
-                    {classroom.days.map((day) => {
-                      const status = student.statuses[day.date] ?? null;
-                      return (
-                        <td key={day.date} className="px-2 py-2 text-center">
-                          <span title={statusText(status)}>
-                            <Badge tone={statusTone(status)}>
-                              {statusShort(status)}
-                            </Badge>
-                          </span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </TableShell>
-          )}
-        </div>
-      </div>
-    );
-  }
+  const weekLabels = [
+    t("weekMon"),
+    t("weekTue"),
+    t("weekWed"),
+    t("weekThu"),
+    t("weekFri"),
+    t("weekSat"),
+    t("weekSun"),
+  ];
 
   return (
     <SectionCard
       title={t("title")}
       description={t("subtitle")}
       action={
-        <ActionButton
-          icon="download"
-          disabled={!hasRows}
-          onClick={openExport}
-        >
+        <ActionButton icon="download" disabled={!hasRows} onClick={downloadRange}>
           {t("download")}
         </ActionButton>
       }
@@ -459,73 +455,270 @@ export function AttendanceRecapSection({
         </div>
       </div>
 
+      {from > to ? <p className="mt-4 text-sm text-red-500">{t("invalidRange")}</p> : null}
       {error ? <p className="mt-4 text-sm text-red-500">{error}</p> : null}
       {loading ? <p className="mt-4 text-sm text-mute">{t("loading")}</p> : null}
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
-        <StatCard
-          stat={{
-            label: t("present"),
-            value: summary ? String(summary.present) : "—",
-            caption: t("recorded"),
-            icon: "ok",
-            tone: "green",
-          }}
-        />
-        <StatCard
-          stat={{
-            label: t("sick"),
-            value: summary ? String(summary.sick) : "—",
-            caption: t("recorded"),
-            icon: "heart",
-            tone: "sun",
-          }}
-        />
-        <StatCard
-          stat={{
-            label: t("excused"),
-            value: summary ? String(summary.excused) : "—",
-            caption: t("recorded"),
-            icon: "file-text",
-            tone: "violet",
-          }}
-        />
-        <StatCard
-          stat={{
-            label: t("absent"),
-            value: summary ? String(summary.absent) : "—",
-            caption: t("recorded"),
-            icon: "alert",
-            tone: "red",
-          }}
-        />
-        <StatCard
-          stat={{
-            label: t("unrecorded"),
-            value: summary ? String(summary.unrecorded) : "—",
-            caption: t("expected"),
-            icon: "clock",
-            tone: "brand",
-          }}
-        />
-        <StatCard
-          stat={{
-            label: t("attendanceRate"),
-            value: summary?.rate === null || !summary ? "—" : `${summary.rate}%`,
-            caption: `${summary?.recorded ?? 0}/${summary?.expected ?? 0}`,
-            icon: "chart",
-            tone: "brand",
-          }}
-        />
-      </div>
+      {summary && from <= to ? (
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-mute">
+          <span>
+            <span className="font-semibold text-ink">{t("range")}:</span>{" "}
+            {formatFullDate(from)} – {formatFullDate(to)}
+          </span>
+          <span>
+            <span className="font-semibold text-ink">{t("recorded")}:</span>{" "}
+            {summary.recorded}/{summary.expected}
+          </span>
+          <span>
+            <span className="font-semibold text-ink">{t("attendanceRate")}:</span>{" "}
+            {summary.rate === null ? "—" : `${summary.rate}%`}
+          </span>
+          <span>
+            <span className="font-semibold text-ink">{t("teacherAttendance")}:</span>{" "}
+            {aggregates.size
+              ? Array.from(aggregates.values()).reduce(
+                  (sum, day) => sum + day.teachers.length,
+                  0,
+                )
+              : 0}
+          </span>
+        </div>
+      ) : null}
 
       <div className="mt-6 space-y-8">
-        {!loading && !hasRows ? (
+        {!loading && !hasRows && from <= to ? (
           <EmptyHint>{t("noData")}</EmptyHint>
         ) : (
-          recap?.classes.map(renderClass)
+          months.map((monthKey) => {
+            const leading = mondayOffset(monthKey);
+            const totalDays = daysInMonth(monthKey);
+            return (
+              <section key={monthKey} className="overflow-hidden rounded-2xl border border-line">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4">
+                  <h3 className="text-base font-bold">{formatMonth(monthKey)}</h3>
+                  <p className="text-xs text-mute">{t("calendarHint")}</p>
+                </div>
+                <div className="grid grid-cols-7 border-b border-line bg-alt/60 text-center text-[11px] font-bold uppercase tracking-wide text-mute">
+                  {weekLabels.map((label, index) => (
+                    <div key={index} className="px-2 py-2.5">
+                      {label}
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7">
+                  {Array.from({ length: leading }).map((_, index) => (
+                    <div
+                      key={`blank-${index}`}
+                      className="min-h-[116px] border-b border-r border-line bg-alt/40 sm:min-h-[136px]"
+                    />
+                  ))}
+                  {Array.from({ length: totalDays }).map((_, index) => {
+                    const dayNumber = index + 1;
+                    const key = `${monthKey}-${String(dayNumber).padStart(2, "0")}`;
+                    const inRange = key >= from && key <= to;
+                    const day = aggregates.get(key);
+                    const counts = day ? dayCounts(day) : [];
+                    return (
+                      <div
+                        key={key}
+                        className={`min-h-[116px] border-b border-r border-line p-2 sm:min-h-[136px] ${
+                          inRange ? "bg-surface" : "bg-alt/40"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`text-sm font-bold ${
+                              inRange ? "text-ink" : "text-mute"
+                            }`}
+                          >
+                            {dayNumber}
+                          </span>
+                          {inRange && day ? (
+                            <button
+                              type="button"
+                              aria-label={t("downloadDay", { date: formatFullDate(key) })}
+                              title={t("downloadDay", { date: formatFullDate(key) })}
+                              onClick={() => downloadDay(key)}
+                              className="grid h-7 w-7 place-items-center rounded-lg border border-line text-mute transition-colors hover:bg-alt hover:text-brand"
+                            >
+                              <Icon name="download" className="h-3.5 w-3.5" />
+                            </button>
+                          ) : null}
+                        </div>
+                        {inRange && day ? (
+                          <div className="mt-2 grid grid-cols-2 gap-1">
+                            {counts.map((item) => (
+                              <button
+                                key={item.status}
+                                type="button"
+                                title={statusText(item.status)}
+                                onClick={() =>
+                                  setDetail({ date: key, status: item.status })
+                                }
+                                className={`flex items-center justify-between gap-1 rounded-lg px-1.5 py-1 text-[11px] font-bold transition-opacity hover:opacity-80 ${CHIP_CLASS[statusTone(item.status)]}`}
+                              >
+                                <span>{statusShort(item.status)}</span>
+                                <span>{item.value}</span>
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mt-3 text-center text-xs text-mute">—</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })
         )}
       </div>
+
+      <FormModal
+        open={activeDetail !== null}
+        title={
+          activeDetail
+            ? t("detailTitle", { date: formatFullDate(activeDetail.date) })
+            : ""
+        }
+        description={t("detailSubtitle")}
+        onClose={() => setDetail(null)}
+        size="xl"
+        cancelLabel={t("close")}
+        extraActions={
+          activeDetail ? (
+            <ActionButton
+              icon="download"
+              variant="outline"
+              onClick={() => {
+                downloadDay(activeDetail.date);
+                setDetail(null);
+              }}
+            >
+              {t("download")}
+            </ActionButton>
+          ) : null
+        }
+      >
+        {activeDetail ? (
+          <div className="space-y-5">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setDetail({ ...activeDetail, status: "ALL" })
+                }
+                className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                  activeDetail.status === "ALL"
+                    ? "bg-brand text-white"
+                    : "bg-alt text-mute"
+                }`}
+              >
+                {t("allStatuses")}
+              </button>
+              {(aggregates.get(activeDetail.date)
+                ? dayCounts(aggregates.get(activeDetail.date)!)
+                : []
+              ).map((item) => (
+                <button
+                  key={item.status}
+                  type="button"
+                  onClick={() =>
+                    setDetail({ ...activeDetail, status: item.status })
+                  }
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                    activeDetail.status === item.status
+                      ? CHIP_CLASS[statusTone(item.status)]
+                      : "bg-alt text-mute"
+                  }`}
+                >
+                  {statusText(item.status)} · {item.value}
+                </button>
+              ))}
+            </div>
+
+            {detailClasses.length === 0 ? (
+              <EmptyHint>{t("noData")}</EmptyHint>
+            ) : (
+              detailClasses.map(({ classroom, day }) => {
+                const students = classroom.students.filter((student) => {
+                  if (activeDetail.status === "ALL") return true;
+                  return (
+                    (student.statuses[activeDetail.date] ?? "UNRECORDED") ===
+                    activeDetail.status
+                  );
+                });
+                return (
+                  <div key={classroom.id} className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold">
+                          {classroom.name}
+                          {classroom.code ? (
+                            <span className="ml-2 text-xs font-normal text-mute">
+                              {classroom.code}
+                            </span>
+                          ) : null}
+                        </h3>
+                        <p className="mt-1 text-xs text-mute">
+                          {t("present")}: {day.present} · {t("sick")}: {day.sick} ·{" "}
+                          {t("excused")}: {day.excused} · {t("absent")}: {day.absent}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {day.teachers.length ? (
+                          day.teachers.map((teacher) => (
+                            <Badge key={teacher.id} tone="green">
+                              {teacher.name}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-xs text-mute">{t("noTeachers")}</span>
+                        )}
+                      </div>
+                    </div>
+                    {students.length === 0 ? (
+                      <EmptyHint>{t("noStudents")}</EmptyHint>
+                    ) : (
+                      <TableShell minWidth={520}>
+                        <thead>
+                          <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
+                            <th className="px-4 py-3 font-bold">{t("student")}</th>
+                            <th className="px-3 py-3 font-bold">{t("studentId")}</th>
+                            <th className="px-4 py-3 font-bold">{t("exportStatus")}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-line">
+                          {students.map((student) => {
+                            const value =
+                              student.statuses[activeDetail.date] ?? "UNRECORDED";
+                            return (
+                              <tr key={student.id}>
+                                <td className="px-4 py-2.5 font-semibold">
+                                  {student.name}
+                                </td>
+                                <td className="px-3 py-2.5 text-mute">
+                                  {student.studentCode ?? "—"}
+                                </td>
+                                <td className="px-4 py-2.5">
+                                  <Badge tone={statusTone(value)}>
+                                    {statusText(value)}
+                                  </Badge>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </TableShell>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        ) : null}
+      </FormModal>
 
       <ReportDownloadModal
         open={exportOpen}
