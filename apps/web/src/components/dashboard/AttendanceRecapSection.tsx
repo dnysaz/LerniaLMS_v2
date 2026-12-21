@@ -239,6 +239,9 @@ export function AttendanceRecapSection({
         [t("absent"), String(day.absent)],
         [t("unrecorded"), String(day.unrecorded)],
         [t("teacherAttendance"), teacherText(day.teachers.map((item) => item.name))],
+        ...(day.notes
+          ? ([[t("activityNote"), day.notes]] as Array<[string, string]>)
+          : []),
       ],
     });
     setExportOpen(true);
@@ -602,6 +605,16 @@ export function AttendanceRecapSection({
                 },
               )}
             </div>
+            {detailDay.notes ? (
+              <div className="rounded-xl border border-line bg-alt/40 p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-mute">
+                  {t("activityNote")}
+                </p>
+                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6">
+                  {detailDay.notes}
+                </p>
+              </div>
+            ) : null}
             <p className="text-xs text-mute">
               {t("teacherAttendance")}: {teacherText(detailDay.teachers.map((item) => item.name))}
             </p>
@@ -614,10 +627,9 @@ export function AttendanceRecapSection({
                   return (
                     <li
                       key={student.id}
-                      className="flex items-center gap-3 px-4 py-3 text-sm"
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
                     >
-                      <span className="shrink-0 font-semibold">{student.name}</span>
-                      <span className="min-w-4 flex-1 border-b border-dashed border-line" />
+                      <span className="min-w-0 truncate font-semibold">{student.name}</span>
                       <Badge tone={statusTone(status)}>{statusText(status)}</Badge>
                     </li>
                   );

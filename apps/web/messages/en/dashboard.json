@@ -724,6 +724,7 @@
   },
   "attendanceRecap": {
     "absent": "Absent",
+    "activityNote": "Classroom activity note",
     "allPresent": "All present",
     "attendanceRate": "Attendance rate",
     "backToClasses": "Back to classes",

@@ -1021,6 +1021,7 @@ export type AttendanceRecapDay = {
   unrecorded: number;
   total: number;
   teachers: AttendanceRecapTeacher[];
+  notes: string | null;
 };
 
 export type AttendanceRecapStudent = {

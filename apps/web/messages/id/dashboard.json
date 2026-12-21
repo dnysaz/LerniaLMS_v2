@@ -724,6 +724,7 @@
   },
   "attendanceRecap": {
     "absent": "Alpa",
+    "activityNote": "Catatan aktivitas kelas",
     "allPresent": "Semua hadir",
     "attendanceRate": "Tingkat kehadiran",
     "backToClasses": "Kembali ke kelas",

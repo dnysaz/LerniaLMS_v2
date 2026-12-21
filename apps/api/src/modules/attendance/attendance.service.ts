@@ -52,6 +52,7 @@ export type AttendanceRecapDay = {
   unrecorded: number;
   total: number;
   teachers: AttendanceRecapTeacher[];
+  notes: string | null;
 };
 
 export type AttendanceRecapStudent = {
@@ -242,7 +243,7 @@ export class AttendanceService {
       ...(schoolIds.length === 1 ? { schoolId: schoolIds[0] } : {}),
     };
 
-    const [students, attendanceRows, teacherRows] = await Promise.all([
+    const [students, attendanceRows, teacherRows, sessionRows] = await Promise.all([
       this.prisma.user.findMany({
         where: { classId: { in: classIds }, role: "STUDENT" },
         select: { id: true, name: true, studentCode: true, classId: true },
@@ -267,7 +268,22 @@ export class AttendanceService {
           teacher: { select: { name: true } },
         },
       }),
+      this.prisma.classSession.findMany({
+        where: {
+          classId: { in: classIds },
+          date: { gte: from, lte: to },
+          deletedAt: null,
+        },
+        select: { classId: true, date: true, notes: true },
+      }),
     ]);
+
+    const notesMap = new Map<string, string>();
+    for (const row of sessionRows) {
+      if (row.notes?.trim()) {
+        notesMap.set(`${row.classId}|${attendanceDateKey(row.date)}`, row.notes.trim());
+      }
+    }
 
     const statusMap = new Map<string, string>();
     for (const row of attendanceRows) {
@@ -322,6 +338,7 @@ export class AttendanceService {
           unrecorded: Math.max(0, classStudents.length - recordedFrom(counts)),
           total: classStudents.length,
           teachers: teacherMap.get(`${classroom.id}|${day}`) ?? [],
+          notes: notesMap.get(`${classroom.id}|${day}`) ?? null,
         };
       });
 

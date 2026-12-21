@@ -30,6 +30,7 @@ function basePrisma() {
       update: vi.fn(),
     },
     teacherAttendance: { findMany: vi.fn(), upsert: vi.fn() },
+    classSession: { findMany: vi.fn().mockResolvedValue([]) },
     $transaction: vi.fn(),
   };
 }
