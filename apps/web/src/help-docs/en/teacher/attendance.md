@@ -21,7 +21,8 @@ This page records student attendance in your classes. These records feed the att
 
 - A saved record can be changed on the same date.
 - You cannot record attendance for a date that has not come yet.
-- The admin attendance summary follows your records. When you record late, the summary is late too.
+- When you save student attendance, your own presence for that class and date is recorded automatically as Present.
+- The admin attendance recap follows your records. When you record late, the recap is late too.
 
 ## When something is wrong
 

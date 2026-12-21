@@ -2,26 +2,28 @@
 
 ## Untuk apa halaman ini
 
-Halaman ini menampilkan rekap kehadiran siswa dari semua kelas. Admin memakai halaman ini untuk melihat pola ketidakhadiran, bukan untuk mencatat kehadiran harian.
+Halaman ini menampilkan rekap kehadiran semua kelas. Admin dapat meninjau 30 hari terakhir (atau mengubah periode), memperbaiki catatan, mengisi kehadiran yang terlewat, dan mengunduh rekap.
 
 ## Sebelum mulai
 
-- Guru harus mencatat kehadiran lebih dulu dari akun guru, halaman Kehadiran. Tanpa catatan guru, rekap ini kosong.
+- Guru mencatat kehadiran dari halaman Kehadiran di akunnya. Saat guru menyimpan, kehadiran guru untuk kelas dan tanggal itu dicatat otomatis.
+- Jika guru terlewat suatu hari, buka [Kelas](/app/classes) dan pakai tampilan harian kelas untuk mengisi kehadiran sebagai admin.
 - Pastikan siswa sudah masuk kelas yang benar di [Siswa](/app/students).
 
 ## Langkah memakai
 
-1. Pilih periode yang ingin diperiksa, misalnya bulan ini.
-2. Bandingkan kehadiran antar kelas untuk menemukan kelas dengan ketidakhadiran tinggi.
-3. Buka detail kelas untuk melihat siswa yang paling sering tidak hadir.
-4. Teruskan temuan ke wali kelas. Wali kelas diatur di [Guru](/app/teachers) dan [Kelas](/app/classes).
-5. Pakai angka ini bersama data nilai di [Analitik](/app/analytics) untuk melihat kelas yang perlu perhatian.
+1. Pilih kelas dan periode yang ingin diperiksa. Awalnya 30 hari terakhir, tetapi tanggal bisa diubah.
+2. Baca ringkasan harian untuk membandingkan hadir, sakit, izin, alpa, dan belum dicatat. Kolom Guru menunjukkan siapa yang menyimpan kehadiran.
+3. Baca matriks siswa untuk melihat status setiap siswa pada setiap tanggal.
+4. Perbaiki status di tabel catatan di bawah, atau perbaiki satu hari penuh dari [Kelas](/app/classes).
+5. Pakai Unduh laporan untuk mengekspor rekap sebagai PDF, Excel, CSV, atau ZIP.
 
 ## Hal yang perlu diperhatikan
 
 - Kehadiran dicatat per pertemuan. Bila guru mencatat terlambat, rekap ikut terlambat.
+- Periode tidak boleh memasukkan tanggal yang belum terjadi.
 - Siswa yang pindah kelas tetap menyimpan catatan kehadiran lamanya di kelas lama.
-- Kehadiran tidak bisa diubah dari halaman ini. Perubahan dilakukan guru pada tanggal yang sama.
+- Perbaikan oleh admin tidak membuat atau mengubah kehadiran guru.
 
 ## Kalau ada masalah
 

@@ -1002,6 +1002,69 @@ export const assignmentsApi = {
   },
 };
 
+export type AttendanceStatus = "PRESENT" | "SICK" | "EXCUSED" | "ABSENT";
+
+export type AttendanceRecapTeacher = {
+  id: string;
+  name: string;
+  status: string;
+  source: string;
+  markedAt: string;
+};
+
+export type AttendanceRecapDay = {
+  date: string;
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  total: number;
+  teachers: AttendanceRecapTeacher[];
+};
+
+export type AttendanceRecapStudent = {
+  id: string;
+  name: string;
+  studentCode: string | null;
+  statuses: Record<string, AttendanceStatus | null>;
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  total: number;
+  rate: number | null;
+};
+
+export type AttendanceRecapTotals = {
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  recorded: number;
+  expected: number;
+  rate: number | null;
+};
+
+export type AttendanceRecapClass = {
+  id: string;
+  name: string;
+  code: string;
+  students: AttendanceRecapStudent[];
+  days: AttendanceRecapDay[];
+  summary: AttendanceRecapTotals;
+};
+
+export type AttendanceRecap = {
+  from: string;
+  to: string;
+  days: string[];
+  classes: AttendanceRecapClass[];
+  summary: AttendanceRecapTotals;
+};
+
 export const attendanceApi = {
   list(token: string | null, query?: { classId?: string; date?: string; page?: number; limit?: number }) {
     const params = new URLSearchParams();
@@ -1011,6 +1074,19 @@ export const attendanceApi = {
     if (query?.limit) params.set("limit", String(query.limit));
     const qs = params.toString();
     return request<{ items: unknown[]; total: number }>(`/attendance${qs ? `?${qs}` : ""}`, { token });
+  },
+  recap(
+    token: string | null,
+    query?: { classId?: string; from?: string; to?: string },
+  ) {
+    const params = new URLSearchParams();
+    if (query?.classId) params.set("classId", query.classId);
+    if (query?.from) params.set("from", query.from);
+    if (query?.to) params.set("to", query.to);
+    const qs = params.toString();
+    return request<AttendanceRecap>(`/attendance/recap${qs ? `?${qs}` : ""}`, {
+      token,
+    });
   },
   create(token: string | null, body: unknown) {
     return request("/attendance", { method: "POST", body, token });

@@ -21,6 +21,7 @@ Halaman ini untuk mencatat kehadiran siswa di kelas Anda. Catatan ini menjadi su
 
 - Catatan yang sudah disimpan bisa diubah pada tanggal yang sama.
 - Kehadiran tidak bisa dicatat untuk tanggal yang belum terjadi.
+- Saat Anda menyimpan kehadiran siswa, kehadiran Anda sendiri untuk kelas dan tanggal itu otomatis tercatat sebagai Hadir.
 - Rekap kehadiran di akun admin mengikuti catatan Anda. Bila Anda terlambat mencatat, rekap juga terlambat.
 
 ## Kalau ada masalah

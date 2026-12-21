@@ -100,6 +100,7 @@ model School {
   classes               Class[]
   courses               Course[]
   attendances           Attendance[]
+  teacherAttendances    TeacherAttendance[]
   announcements         Announcement[]
   subscription          Subscription?
   invoices              Invoice[]
@@ -155,6 +156,7 @@ model User {
   boardNotes        BoardNote[]    @relation("BoardAuthor")
   submissions       Submission[]
   attendances       Attendance[]
+  teacherAttendances TeacherAttendance[] @relation("TeacherAttendanceTeacher")
   announcements     Announcement[] @relation("AnnouncementAuthor")
   refreshTokens     RefreshToken[]
   authTokens        AuthToken[]
@@ -248,6 +250,7 @@ model Class {
   courses         Course[]
   teachers        ClassTeacher[] @relation("ClassTeacherClass")
   attendances     Attendance[]
+  teacherAttendances TeacherAttendance[]
   announcements   Announcement[]
   sessions        ClassSession[]
   boardNotes      BoardNote[]
@@ -496,9 +499,34 @@ model Attendance {
 
   @@unique([classId, studentId, date])
   @@index([schoolId])
+  @@index([schoolId, date])
   @@index([classId])
   @@index([deletedAt])
   @@map("attendances")
+}
+
+// A teacher is automatically marked present when they save student
+// attendance for a class and date. Admin corrections do not mark the teacher.
+model TeacherAttendance {
+  id        String           @id @default(uuid(7))
+  schoolId  String
+  classId   String
+  teacherId String
+  date      DateTime
+  status    AttendanceStatus @default(PRESENT)
+  source    String           @default("STUDENT_ATTENDANCE")
+  markedAt  DateTime         @default(now())
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  school  School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  class   Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher User   @relation("TeacherAttendanceTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, classId, date])
+  @@index([schoolId, date])
+  @@index([classId, date])
+  @@map("teacher_attendances")
 }
 
 model Announcement {

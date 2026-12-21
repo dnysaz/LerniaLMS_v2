@@ -9,9 +9,17 @@ import type { Prisma } from "@prisma/client";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import {
+  addDaysToKey,
+  dateKeyInTimeZone as attendanceDateKey,
+  keysBetween,
+  normalizeAttendanceDate,
+  todayKey,
+} from "../../common/utils/attendance-date.js";
 import { sortNaturallyBy } from "../../common/utils/natural-sort.js";
 import { AuditService } from "../audit/audit.service.js";
 import { NotificationsService } from "../notifications/notifications.service.js";
+import type { AttendanceRecapQueryDto } from "./dto/attendance-recap-query.dto.js";
 import type { BulkAttendanceDto } from "./dto/bulk-attendance.dto.js";
 import type { CreateAttendanceDto } from "./dto/create-attendance.dto.js";
 import type { QueryAttendanceDto } from "./dto/query-attendance.dto.js";
@@ -27,6 +35,67 @@ export type AttendanceSummary = {
   status: string;
 };
 
+export type AttendanceRecapTeacher = {
+  id: string;
+  name: string;
+  status: string;
+  source: string;
+  markedAt: string;
+};
+
+export type AttendanceRecapDay = {
+  date: string;
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  total: number;
+  teachers: AttendanceRecapTeacher[];
+};
+
+export type AttendanceRecapStudent = {
+  id: string;
+  name: string;
+  studentCode: string | null;
+  statuses: Record<string, string | null>;
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  total: number;
+  rate: number | null;
+};
+
+export type AttendanceRecapTotals = {
+  present: number;
+  sick: number;
+  excused: number;
+  absent: number;
+  unrecorded: number;
+  recorded: number;
+  expected: number;
+  rate: number | null;
+};
+
+export type AttendanceRecapClass = {
+  id: string;
+  name: string;
+  code: string;
+  students: AttendanceRecapStudent[];
+  days: AttendanceRecapDay[];
+  summary: AttendanceRecapTotals;
+};
+
+export type AttendanceRecap = {
+  from: string;
+  to: string;
+  days: string[];
+  classes: AttendanceRecapClass[];
+  summary: AttendanceRecapTotals;
+};
+
 const TEACHER_ONLY_TODAY_MESSAGE =
   "Teachers can only take attendance for today. Please contact your school admin to record attendance for another day.";
 
@@ -35,13 +104,27 @@ const TEACHER_ONLY_TODAY_MESSAGE =
 const TEACHER_CLASS_ONLY_MESSAGE =
   "You can only record attendance for classes you teach. Ask your school admin to assign you to this class.";
 
-function attendanceDateKey(value: Date | string): string {
-  const date = value instanceof Date ? value : new Date(value);
-  return date.toISOString().slice(0, 10);
+const DEFAULT_RECAP_DAYS = 30;
+// A generous safety ceiling; the UI opens at 30 days but schools may review
+// older periods. Ten years is well beyond a normal school audit window.
+const MAX_RECAP_DAYS = 3650;
+
+type StatusCounts = Record<"present" | "sick" | "excused" | "absent", number>;
+
+function emptyCounts(): StatusCounts {
+  return { present: 0, sick: 0, excused: 0, absent: 0 };
 }
 
-function todayKey(): string {
-  return new Date().toISOString().slice(0, 10);
+function totalsFrom(counts: StatusCounts, expected: number): AttendanceRecapTotals {
+  const recorded =
+    counts.present + counts.sick + counts.excused + counts.absent;
+  return {
+    ...counts,
+    unrecorded: Math.max(0, expected - recorded),
+    recorded,
+    expected,
+    rate: expected === 0 ? null : Math.round((counts.present / expected) * 100),
+  };
 }
 
 @Injectable()
@@ -60,7 +143,7 @@ export class AttendanceService {
       throw new ForbiddenException("Account not linked to a school");
     }
     const schoolId = actor.schoolId ?? undefined;
-    const where: Prisma.AttendanceWhereInput = {};
+    const where: Prisma.AttendanceWhereInput = { deletedAt: null };
     if (schoolId) where.schoolId = schoolId;
     if (actor.role === "STUDENT") {
       where.studentId = actor.id;
@@ -76,7 +159,7 @@ export class AttendanceService {
     } else if (query.classId) {
       where.classId = query.classId;
     }
-    if (query.date) where.date = new Date(query.date);
+    if (query.date) where.date = normalizeAttendanceDate(query.date);
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.attendance.findMany({
@@ -102,6 +185,195 @@ export class AttendanceService {
       total,
       page: query.page,
       limit: query.limit,
+    };
+  }
+
+  async recap(
+    actor: AuthenticatedUser,
+    query: AttendanceRecapQueryDto,
+  ): Promise<AttendanceRecap> {
+    if (actor.role !== "ADMIN" && actor.role !== "SUPERADMIN") {
+      throw new ForbiddenException("Only school admins can view attendance recaps");
+    }
+    if (actor.role !== "SUPERADMIN" && !actor.schoolId) {
+      throw new ForbiddenException("Account not linked to a school");
+    }
+
+    const classWhere: Prisma.ClassWhereInput = {};
+    if (actor.schoolId) classWhere.schoolId = actor.schoolId;
+    if (query.classId) classWhere.id = query.classId;
+    if (!actor.schoolId && !query.classId) {
+      throw new BadRequestException("Choose a class to build the recap");
+    }
+
+    const classes = sortNaturallyBy(
+      await this.prisma.class.findMany({
+        where: classWhere,
+        select: { id: true, name: true, code: true, schoolId: true },
+      }),
+      (item) => item.name,
+    );
+    const classIds = classes.map((item) => item.id);
+    const schoolIds = Array.from(new Set(classes.map((item) => item.schoolId)));
+
+    const toKey = query.to ? attendanceDateKey(query.to) : todayKey();
+    const fromKey = query.from
+      ? attendanceDateKey(query.from)
+      : addDaysToKey(toKey, -(DEFAULT_RECAP_DAYS - 1));
+    if (fromKey > toKey) {
+      throw new BadRequestException("The start date must be before the end date");
+    }
+    if (toKey > todayKey()) {
+      throw new BadRequestException("The recap cannot include future dates");
+    }
+    const days = keysBetween(fromKey, toKey);
+    if (days.length > MAX_RECAP_DAYS) {
+      throw new BadRequestException(
+        `The recap cannot cover more than ${MAX_RECAP_DAYS} days`,
+      );
+    }
+    const from = new Date(`${fromKey}T00:00:00.000Z`);
+    const to = new Date(`${toKey}T00:00:00.000Z`);
+
+    const attendanceWhere: Prisma.AttendanceWhereInput = {
+      classId: { in: classIds },
+      date: { gte: from, lte: to },
+      deletedAt: null,
+      ...(schoolIds.length === 1 ? { schoolId: schoolIds[0] } : {}),
+    };
+
+    const [students, attendanceRows, teacherRows] = await Promise.all([
+      this.prisma.user.findMany({
+        where: { classId: { in: classIds }, role: "STUDENT" },
+        select: { id: true, name: true, studentCode: true, classId: true },
+      }),
+      this.prisma.attendance.findMany({
+        where: attendanceWhere,
+        select: { classId: true, studentId: true, date: true, status: true },
+      }),
+      this.prisma.teacherAttendance.findMany({
+        where: {
+          classId: { in: classIds },
+          date: { gte: from, lte: to },
+          ...(schoolIds.length === 1 ? { schoolId: schoolIds[0] } : {}),
+        },
+        select: {
+          classId: true,
+          teacherId: true,
+          date: true,
+          status: true,
+          source: true,
+          markedAt: true,
+          teacher: { select: { name: true } },
+        },
+      }),
+    ]);
+
+    const statusMap = new Map<string, string>();
+    for (const row of attendanceRows) {
+      statusMap.set(
+        `${row.classId}|${attendanceDateKey(row.date)}|${row.studentId}`,
+        row.status,
+      );
+    }
+    const teacherMap = new Map<string, AttendanceRecapTeacher[]>();
+    for (const row of teacherRows) {
+      const key = `${row.classId}|${attendanceDateKey(row.date)}`;
+      const list = teacherMap.get(key) ?? [];
+      list.push({
+        id: row.teacherId,
+        name: row.teacher.name,
+        status: row.status,
+        source: row.source,
+        markedAt: row.markedAt.toISOString(),
+      });
+      teacherMap.set(key, list);
+    }
+
+    const increment = (counts: StatusCounts, status?: string | null) => {
+      const key = status?.toLowerCase();
+      if (key === "present" || key === "sick" || key === "excused" || key === "absent") {
+        counts[key] += 1;
+      }
+    };
+    const recordedFrom = (counts: StatusCounts) =>
+      counts.present + counts.sick + counts.excused + counts.absent;
+
+    const overallCounts = emptyCounts();
+    let overallExpected = 0;
+    const resultClasses: AttendanceRecapClass[] = classes.map((classroom) => {
+      const classStudents = sortNaturallyBy(
+        students.filter((student) => student.classId === classroom.id),
+        (student) => student.name,
+      );
+      const classCounts = emptyCounts();
+
+      const dayRows: AttendanceRecapDay[] = days.map((day) => {
+        const counts = emptyCounts();
+        for (const student of classStudents) {
+          increment(counts, statusMap.get(`${classroom.id}|${day}|${student.id}`));
+        }
+        (Object.keys(counts) as Array<keyof typeof counts>).forEach((key) => {
+          classCounts[key] += counts[key];
+        });
+        return {
+          date: day,
+          ...counts,
+          unrecorded: Math.max(0, classStudents.length - recordedFrom(counts)),
+          total: classStudents.length,
+          teachers: teacherMap.get(`${classroom.id}|${day}`) ?? [],
+        };
+      });
+
+      const studentRows: AttendanceRecapStudent[] = classStudents.map((student) => {
+        const statuses: Record<string, string | null> = {};
+        const counts = emptyCounts();
+        for (const day of days) {
+          const status =
+            statusMap.get(`${classroom.id}|${day}|${student.id}`) ?? null;
+          statuses[day] = status;
+          increment(counts, status);
+        }
+        const recorded = recordedFrom(counts);
+        return {
+          id: student.id,
+          name: student.name,
+          studentCode: student.studentCode,
+          statuses,
+          ...counts,
+          unrecorded: Math.max(0, days.length - recorded),
+          total: days.length,
+          rate:
+            days.length === 0
+              ? null
+              : Math.round((counts.present / days.length) * 100),
+        };
+      });
+
+      const expected = classStudents.length * days.length;
+      overallExpected += expected;
+      (Object.keys(classCounts) as Array<keyof typeof classCounts>).forEach(
+        (key) => {
+          overallCounts[key] += classCounts[key];
+        },
+      );
+
+      return {
+        id: classroom.id,
+        name: classroom.name,
+        code: classroom.code,
+        students: studentRows,
+        days: dayRows,
+        summary: totalsFrom(classCounts, expected),
+      };
+    });
+
+    return {
+      from: fromKey,
+      to: toKey,
+      days,
+      classes: resultClasses,
+      summary: totalsFrom(overallCounts, overallExpected),
     };
   }
 
@@ -144,12 +416,13 @@ export class AttendanceService {
       }
     }
 
+    const date = normalizeAttendanceDate(dto.date);
     const created = await this.prisma.attendance.upsert({
       where: {
         classId_studentId_date: {
           classId: dto.classId,
           studentId: dto.studentId,
-          date: new Date(dto.date),
+          date,
         },
       },
       update: { status: dto.status, classId: dto.classId, schoolId: actor.schoolId },
@@ -157,11 +430,19 @@ export class AttendanceService {
         schoolId: actor.schoolId,
         classId: dto.classId,
         studentId: dto.studentId,
-        date: new Date(dto.date),
+        date,
         status: dto.status,
       },
       include: { student: { select: { name: true } } },
     });
+    if (actor.role === "TEACHER") {
+      await this.markTeacherPresent(
+        actor.id,
+        classroom.id,
+        date,
+        actor.schoolId,
+      );
+    }
     await this.notifications.create({
       recipientId: dto.studentId,
       actorId: actor.id,
@@ -234,7 +515,7 @@ export class AttendanceService {
       );
     }
 
-    const date = new Date(dto.date);
+    const date = normalizeAttendanceDate(dto.date);
     const activityNote = dto.activityNote?.trim() || null;
     await this.prisma.$transaction(async (tx) => {
       await Promise.all(
@@ -262,6 +543,9 @@ export class AttendanceService {
           }),
         ),
       );
+      if (actor.role === "TEACHER") {
+        await this.markTeacherPresent(actor.id, classroom.id, date, schoolId, tx);
+      }
       if (activityNote !== null) {
         const existingSession = await tx.classSession.findUnique({
           where: { classId_date: { classId: classroom.id, date } },
@@ -349,6 +633,15 @@ export class AttendanceService {
       include: { student: { select: { name: true } } },
     });
 
+    if (actor.role === "TEACHER") {
+      await this.markTeacherPresent(
+        actor.id,
+        updated.classId,
+        normalizeAttendanceDate(updated.date),
+        updated.schoolId,
+      );
+    }
+
     if (actor.role === "ADMIN") {
       await this.audit.record({ actorId: actor.id, schoolId: existing.schoolId, action: "UPDATE", entity: "attendance", entityId: updated.id, before: { status: existing.status }, after: { status: updated.status }, metadata: { source: "attendance.update" } });
     }
@@ -362,6 +655,29 @@ export class AttendanceService {
       date: updated.date,
       status: updated.status,
     };
+  }
+
+  private async markTeacherPresent(
+    teacherId: string,
+    classId: string,
+    date: Date,
+    schoolId: string,
+    client: Pick<Prisma.TransactionClient, "teacherAttendance"> = this.prisma,
+  ): Promise<void> {
+    const markedAt = new Date();
+    await client.teacherAttendance.upsert({
+      where: { teacherId_classId_date: { teacherId, classId, date } },
+      update: { status: "PRESENT", source: "STUDENT_ATTENDANCE", markedAt, schoolId },
+      create: {
+        schoolId,
+        classId,
+        teacherId,
+        date,
+        status: "PRESENT",
+        source: "STUDENT_ATTENDANCE",
+        markedAt,
+      },
+    });
   }
 
   // Classes this teacher teaches: homeroom, assigned subject classes, or a

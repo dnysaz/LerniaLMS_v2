@@ -54,6 +54,7 @@ import {
 } from "./IdPatternBuilderModal";
 import { useToast } from "@/components/ui/Toast";
 import { PageLoadingSkeleton, Skeleton } from "@/components/ui/Skeleton";
+import { AttendanceRecapSection } from "./AttendanceRecapSection";
 
 const ADMIN_ROLE = "ADMIN" as const;
 
@@ -79,6 +80,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
   const [editRecord, setEditRecord] = useState<any | null>(null);
   const [editStatus, setEditStatus] = useState("PRESENT");
   const [savingEdit, setSavingEdit] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
 
   async function refresh() {
     if (!token) return;
@@ -90,6 +92,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
     setRecords(Array.isArray(a?.items) ? a.items : []);
     setClasses(Array.isArray(c?.items) ? c.items : []);
     setStudents(Array.isArray(s?.items) ? s.items : []);
+    setDataVersion((value) => value + 1);
   }
 
   useEffect(() => {
@@ -111,6 +114,15 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
         <EmptyHint>
           {t("recordedByTeachersReview")}
         </EmptyHint>
+      ) : null}
+      {isAdmin ? (
+        <AttendanceRecapSection
+          token={token}
+          classes={classes}
+          classId={filterClass}
+          onClassIdChange={setFilterClass}
+          refreshKey={dataVersion}
+        />
       ) : null}
       {!isAdmin ? (
       <SectionCard title={t("recordAttendance")} description={t("addAnAttendanceRecordForA")}>
@@ -230,7 +242,7 @@ export function AdminAttendancePage({ role = "ADMIN", title = "Attendance", subt
                       setError(null);
                     }}
                     onDelete
-                    deleteLabel="Delete record"
+                    deleteLabel={t("deleteRecord")}
                     onDeleteClick={async () => {
                       if (!token) return;
                       try {

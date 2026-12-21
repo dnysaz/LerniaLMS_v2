@@ -16,10 +16,12 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { Roles } from "../../common/decorators/roles.decorator.js";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
+import { AttendanceRecapQueryDto } from "./dto/attendance-recap-query.dto.js";
 import { BulkAttendanceDto } from "./dto/bulk-attendance.dto.js";
 import { CreateAttendanceDto } from "./dto/create-attendance.dto.js";
 import { QueryAttendanceDto } from "./dto/query-attendance.dto.js";
@@ -37,6 +39,19 @@ export class AttendanceController {
   @ApiOperation({ summary: "List attendance records" })
   list(@CurrentUser() actor: AuthenticatedUser, @Query() query: QueryAttendanceDto) {
     return this.attendance.list(actor, query);
+  }
+
+  @Get("recap")
+  @Roles("ADMIN", "SUPERADMIN")
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({
+    summary: "Attendance recap per class for a date range (default 30 days)",
+  })
+  recap(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Query() query: AttendanceRecapQueryDto,
+  ) {
+    return this.attendance.recap(actor, query);
   }
 
   @Put("bulk")

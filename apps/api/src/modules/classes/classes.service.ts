@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 
 import type { AuthenticatedUser } from "../../common/types/authenticated-user.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { normalizeAttendanceDate } from "../../common/utils/attendance-date.js";
 import {
   formatIdPattern,
   nextIdSequence,
@@ -732,13 +733,7 @@ export class ClassesService {
   }
 
   private utcDay(value?: string): Date {
-    const parsed = value ? new Date(value) : new Date();
-    if (Number.isNaN(parsed.getTime())) {
-      throw new BadRequestException("Invalid date");
-    }
-    return new Date(
-      Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate()),
-    );
+    return normalizeAttendanceDate(value ?? new Date());
   }
 
   private toDaySession(
