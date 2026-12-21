@@ -19,9 +19,20 @@ import { ReportDownloadModal } from "./ReportDownloadModal";
 type ChipTone = "green" | "sun" | "violet" | "red" | "neutral";
 type FocusStatus = AttendanceStatus | "UNRECORDED";
 
+type ClassCard = {
+  id: string;
+  name: string;
+  code?: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
+  homeroomTeacherName?: string | null;
+  studentCount?: number;
+  isActive?: boolean;
+};
+
 type Props = {
   token: string | null;
-  classes: Array<{ id: string; name: string; code?: string }>;
+  classes: ClassCard[];
   classId: string;
   onClassIdChange: (classId: string) => void;
   refreshKey: number;
@@ -303,34 +314,87 @@ export function AttendanceRecapSection({
       }
     >
       {!classId ? (
-        <div className="space-y-4">
-          <h3 className="text-sm font-bold">{t("chooseClass")}</h3>
-          {classes.length === 0 ? (
-            <EmptyHint>{t("noClasses")}</EmptyHint>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {classes.map((item) => (
+        classes.length === 0 ? (
+          <EmptyHint>{t("noClasses")}</EmptyHint>
+        ) : (
+          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {classes.map((item) => (
+              <li key={item.id}>
                 <button
-                  key={item.id}
                   type="button"
                   onClick={() => onClassIdChange(item.id)}
-                  className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:bg-alt"
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-line bg-bg text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
-                    <Icon name="school" className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">{item.name}</span>
-                    {item.code ? (
-                      <span className="mt-0.5 block text-xs text-mute">{item.code}</span>
-                    ) : null}
-                  </span>
-                  <Icon name="arrow-right" className="h-4 w-4 shrink-0 text-mute" />
+                  <div className="flex flex-1 items-stretch gap-4 px-4 pb-4 pt-4">
+                    <div
+                      aria-hidden="true"
+                      className="relative w-[30%] shrink-0 self-stretch overflow-hidden text-brand"
+                      style={{
+                        WebkitMaskImage:
+                          "linear-gradient(to bottom right, black 30%, transparent 90%)",
+                        maskImage:
+                          "linear-gradient(to bottom right, black 30%, transparent 90%)",
+                      }}
+                    >
+                      {item.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.imageUrl}
+                          alt=""
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <span className="grid h-full w-full place-items-center">
+                          <Icon name="school" className="h-full w-full" />
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="mb-2 flex flex-wrap gap-1.5">
+                        {item.isActive === false ? (
+                          <Badge tone="neutral">{t("inactive")}</Badge>
+                        ) : null}
+                        <Badge tone="brand">{t("class")}</Badge>
+                      </div>
+                      <h2 className="line-clamp-2 text-base font-bold leading-snug transition-colors group-hover:text-brand">
+                        {item.name}
+                      </h2>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-mute">
+                        <Icon name="file" className="h-3.5 w-3.5 shrink-0" />
+                        {item.code ?? "—"}
+                      </p>
+                      {item.homeroomTeacherName ? (
+                        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-mute">
+                          <Icon name="user" className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{item.homeroomTeacherName}</span>
+                        </p>
+                      ) : null}
+                      {item.description ? (
+                        <p className="mt-2 line-clamp-2 text-sm leading-6 text-mute">
+                          {item.description}
+                        </p>
+                      ) : null}
+                      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-mute">
+                          <Icon name="users" className="h-4 w-4 shrink-0" />
+                          {item.studentCount ?? 0} {t("students")}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
+                          {t("openCalendar")}
+                          <Icon
+                            name="arrow"
+                            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
+              </li>
+            ))}
+          </ul>
+        )
       ) : (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -407,7 +471,11 @@ export function AttendanceRecapSection({
               {Array.from({ length: mondayOffset(monthKey) }).map((_, index) => (
                 <div
                   key={`blank-${index}`}
-                  className="min-h-[84px] border-b border-r border-line bg-alt/40 sm:min-h-[104px]"
+                  className={`min-h-[84px] border-b border-r border-line sm:min-h-[104px] ${
+                    (mondayOffset(monthKey) + index) % 7 === 6
+                      ? "bg-red-500/5"
+                      : "bg-alt/40"
+                  }`}
                 />
               ))}
               {Array.from({ length: Number(lastDayOfMonth(monthKey).slice(8, 10)) }).map(
@@ -415,6 +483,7 @@ export function AttendanceRecapSection({
                   const dayNumber = index + 1;
                   const key = `${monthKey}-${String(dayNumber).padStart(2, "0")}`;
                   const inRange = key >= from && key <= to;
+                  const isSunday = (mondayOffset(monthKey) + index) % 7 === 6;
                   const day = inRange ? dayByDate.get(key) : undefined;
                   const counts: Array<{ status: FocusStatus; value: number }> = day
                     ? [
@@ -425,17 +494,36 @@ export function AttendanceRecapSection({
                         { status: "UNRECORDED", value: day.unrecorded },
                       ]
                     : [];
+                  const allPresent = Boolean(
+                    day &&
+                      day.total > 0 &&
+                      day.present === day.total &&
+                      day.sick === 0 &&
+                      day.excused === 0 &&
+                      day.absent === 0 &&
+                      day.unrecorded === 0,
+                  );
                   return (
                     <button
                       key={key}
                       type="button"
                       disabled={!day}
-                      title={day ? t("openDay", { date: formatFullDate(key) }) : undefined}
+                      title={
+                        allPresent
+                          ? t("allPresent")
+                          : day
+                            ? t("openDay", { date: formatFullDate(key) })
+                            : undefined
+                      }
                       onClick={() => setDetailDate(key)}
-                      className={`min-h-[84px] border-b border-r border-line p-2 text-left transition-colors sm:min-h-[104px] ${
+                      className={`relative min-h-[84px] border-b border-r border-line p-2 text-left transition-colors sm:min-h-[104px] ${
                         day
-                          ? "bg-surface hover:bg-alt"
-                          : "cursor-default bg-alt/40 text-mute"
+                          ? isSunday
+                            ? "bg-red-500/5 hover:bg-red-500/10"
+                            : "bg-surface hover:bg-alt"
+                          : isSunday
+                            ? "cursor-default bg-red-500/5 text-mute"
+                            : "cursor-default bg-alt/40 text-mute"
                       }`}
                     >
                       <span
@@ -451,6 +539,11 @@ export function AttendanceRecapSection({
                             .filter((item) => item.value > 0)
                             .map((item) => `${statusShort(item.status)} ${item.value}`)
                             .join(" · ") || t("noRecords")}
+                        </span>
+                      ) : null}
+                      {allPresent ? (
+                        <span className="absolute bottom-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
                         </span>
                       ) : null}
                     </button>
