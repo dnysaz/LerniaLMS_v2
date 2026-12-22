@@ -508,8 +508,6 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
   const t = useTranslations("student.courseDetail");
   const { accessToken: token } = useAuth();
   const [course, setCourse] = useState<ApiCourse | null>(null);
-  const [quizzes, setQuizzes] = useState<ApiQuiz[]>([]);
-  const [assignments, setAssignments] = useState<ApiAssignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewing, setViewing] = useState<ApiMaterial | null>(null);
@@ -518,16 +516,11 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
     if (!token) return;
     let cancelled = false;
     setLoading(true);
-    Promise.all([
-      coursesApi.get(token, courseId),
-      quizzesApi.list(token, courseId),
-      assignmentsApi.list(token, courseId),
-    ])
-      .then(([courseData, quizRes, assignmentRes]) => {
+    coursesApi
+      .get(token, courseId)
+      .then((courseData) => {
         if (cancelled) return;
         setCourse(courseData as unknown as ApiCourse);
-        setQuizzes((quizRes as any).items ?? []);
-        setAssignments((assignmentRes as any).items ?? []);
         setError(null);
       })
       .catch((caught: any) => {
@@ -596,52 +589,6 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
             material={viewing}
             onClose={() => setViewing(null)}
           />
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <SectionCard title={t("quizzes")}>
-              <ul className="space-y-2">
-                {quizzes.length === 0 ? (
-                  <li className="text-sm text-mute">{t("noQuizzesInThisCourse")}</li>
-                ) : null}
-                {quizzes.map((quiz) => (
-                  <li
-                    key={quiz.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"
-                  >
-                    <span className="min-w-0 truncate text-sm font-semibold">
-                      {quiz.title}
-                    </span>
-                    <Link
-                      href={`/student/quizzes/${quiz.id}`}
-                      className="text-xs font-bold text-brand hover:underline"
-                    >{t("open")}</Link>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
-
-            <SectionCard title={t("assignments")}>
-              <ul className="space-y-2">
-                {assignments.length === 0 ? (
-                  <li className="text-sm text-mute">{t("noAssignmentsInThisCourse")}</li>
-                ) : null}
-                {assignments.map((assignment) => (
-                  <li
-                    key={assignment.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"
-                  >
-                    <span className="min-w-0 truncate text-sm font-semibold">
-                      {assignment.title}
-                    </span>
-                    <Link
-                      href="/student/assignments"
-                      className="text-xs font-bold text-brand hover:underline"
-                    >{t("submit")}</Link>
-                  </li>
-                ))}
-              </ul>
-            </SectionCard>
-          </div>
         </>
       ) : null}
     </RoleDashboardPage>
