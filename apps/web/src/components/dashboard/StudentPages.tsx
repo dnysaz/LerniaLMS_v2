@@ -24,7 +24,7 @@ import {
 } from "@/lib/api";
 import { compressImageToWebp, formatBytes, ImageCompressionError } from "@/lib/image";
 import type { ReportData } from "@/lib/reportExport";
-import { safeEmbedUrl, safeExternalUrl } from "@/lib/safe-url";
+import { safeExternalUrl } from "@/lib/safe-url";
 
 import { ReportDownloadModal } from "./ReportDownloadModal";
 import {
@@ -292,12 +292,15 @@ export function StudentCoursesPage() {
 
 /* ---------------- Course detail ---------------- */
 
-/** Browsers block `data:` URLs in iframes, so uploaded files use a blob URL. */
-function useDataUrlObjectUrl(dataUrl: string | null): string | null {
+/**
+ * Load a PDF (data URL or signed URL) into a same-origin blob URL so it opens
+ * in the browser PDF viewer instead of downloading.
+ */
+function useMaterialBlobUrl(source: string | null): string | null {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!dataUrl) {
+    if (!source) {
       setBlobUrl(null);
       return;
     }
@@ -305,7 +308,7 @@ function useDataUrlObjectUrl(dataUrl: string | null): string | null {
     let objectUrl: string | null = null;
     let cancelled = false;
 
-    void fetch(dataUrl)
+    void fetch(source)
       .then((response) => response.blob())
       .then((blob) => {
         if (cancelled) return;
@@ -318,12 +321,18 @@ function useDataUrlObjectUrl(dataUrl: string | null): string | null {
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [dataUrl]);
+  }, [source]);
 
   return blobUrl;
 }
 
-function MaterialPreview({ material }: { material: ApiMaterial }) {
+function MaterialCard({
+  material,
+  index,
+}: {
+  material: ApiMaterial;
+  index: number;
+}) {
   const raw = material.url ?? material.embedUrl ?? "";
   const resolved = raw
     ? resolveMaterialLink({
@@ -331,62 +340,60 @@ function MaterialPreview({ material }: { material: ApiMaterial }) {
         type: material.type as MaterialType,
       })
     : null;
-  const embed = material.embedUrl ?? resolved?.embedUrl ?? null;
-  const isDataPdf = Boolean(embed?.startsWith("data:application/pdf"));
-  const blobUrl = useDataUrlObjectUrl(isDataPdf ? embed : null);
-  const src = isDataPdf ? blobUrl : safeEmbedUrl(embed);
-  const canEmbed =
-    Boolean(src) &&
-    (isDataPdf ||
-      resolved?.provider === "pdf" ||
-      resolved?.provider === "youtube" ||
-      material.type === "VIDEO" ||
-      Boolean(material.embedUrl));
+  const isPdf = raw.startsWith("data:") || resolved?.provider === "pdf";
+  const blobUrl = useMaterialBlobUrl(isPdf && raw ? raw : null);
+  const href = isPdf ? (blobUrl ?? safeExternalUrl(raw)) : safeExternalUrl(raw);
+  const typeLabel = material.type.replace(/_/g, " ").toLowerCase();
 
-  if (!canEmbed || !src) return null;
-
-  return (
-    <iframe
-      src={src}
-      title={`${material.title} preview`}
-      className="mt-3 h-[420px] w-full rounded-xl border border-line bg-white"
-    />
+  const body = (
+    <>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+        <Icon
+          name={isPdf ? "file" : material.type === "YOUTUBE" ? "play" : "eye"}
+          className="h-4 w-4"
+        />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="truncate text-sm font-semibold transition-colors group-hover:text-brand">
+            {index + 1}. {material.title}
+          </span>
+          <span className="shrink-0 rounded-full bg-alt px-2 py-0.5 text-[10px] font-bold uppercase text-mute">
+            {typeLabel}
+          </span>
+        </span>
+        {material.description ? (
+          <span className="mt-1 line-clamp-2 block text-xs text-mute">
+            {material.description}
+          </span>
+        ) : null}
+      </span>
+      {href ? (
+        <Icon
+          name="arrow"
+          className="h-4 w-4 shrink-0 text-mute transition-colors group-hover:text-brand"
+        />
+      ) : null}
+    </>
   );
-}
-
-function MaterialActions({ material }: { material: ApiMaterial }) {
-  const t = useTranslations("student.materialActions");
-  const raw = material.url ?? material.embedUrl ?? "";
-  const isUpload = raw.startsWith("data:");
-  const blobUrl = useDataUrlObjectUrl(isUpload ? raw : null);
-  const href = isUpload ? blobUrl : safeExternalUrl(raw);
-
-  if (!href) return null;
-
-  const isPdf = raw.startsWith("data:application/pdf");
-  const fileName = isPdf
-    ? `${material.title.replace(/\.pdf$/i, "")}.pdf`
-    : material.title;
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2">
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className="btn btn-o inline-flex items-center gap-2 px-3 py-2 text-xs"
-      >
-        {isPdf ? "Open PDF" : t("open")}
-        <Icon name="arrow" className="h-3.5 w-3.5" />
-      </a>
-      {isUpload ? (
+    <li>
+      {href ? (
         <a
           href={href}
-          download={fileName}
-          className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline"
-        >{t("download")}</a>
-      ) : null}
-    </div>
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand/40 hover:bg-brand/5"
+        >
+          {body}
+        </a>
+      ) : (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 opacity-70">
+          {body}
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -459,36 +466,19 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
             </div>
           </SectionCard>
 
-          <SectionCard title={t("courseMaterials")} bodyClassName="p-0">
-            <ul className="divide-y divide-line">
+          <SectionCard title={t("courseMaterials")} bodyClassName="p-4">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {(course.materials ?? []).length === 0 ? (
-                <li className="px-5 py-8 text-center text-sm text-mute">{t("noMaterialsHaveBeenAddedTo")}</li>
+                <li className="col-span-full py-6 text-center text-sm text-mute">
+                  {t("noMaterialsHaveBeenAddedTo")}
+                </li>
               ) : null}
               {(course.materials ?? []).map((material, index) => (
-                <li key={material.id} className="px-5 py-4">
-                  <div className="flex flex-wrap items-start gap-3">
-                    <IconBubble
-                      icon={material.type === "VIDEO" ? "video" : "file"}
-                      tone="brand"
-                      className="h-9 w-9"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold">
-                        {index + 1}. {material.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-mute">
-                        {material.type.replace(/_/g, " ").toLowerCase()}
-                      </p>
-                      {material.description ? (
-                        <p className="mt-2 text-sm text-mute">
-                          {material.description}
-                        </p>
-                      ) : null}
-                      <MaterialPreview material={material} />
-                    </div>
-                    <MaterialActions material={material} />
-                  </div>
-                </li>
+                <MaterialCard
+                  key={material.id}
+                  material={material}
+                  index={index}
+                />
               ))}
             </ul>
           </SectionCard>

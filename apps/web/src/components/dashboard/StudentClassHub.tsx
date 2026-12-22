@@ -625,27 +625,34 @@ export function StudentClassWorkspace({
           ) : null}
 
           {tab === "courses" ? (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {courses.map((course) => (
-                <SectionCard
+                <Link
                   key={course.id}
-                  title={course.title}
-                  description={course.className ?? "School-wide course"}
+                  href={`/student/courses/${course.id}`}
+                  className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand/40 hover:bg-brand/5"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="brand">
-                      {course.lessonCount} material
-                      {course.lessonCount === 1 ? "" : "s"}
-                    </Badge>
-                    <Badge tone={course.status === "PUBLISHED" ? "green" : "neutral"}>
-                      {course.status === "PUBLISHED" ? "Published" : course.status}
-                    </Badge>
-                  </div>
-                  <Link
-                    href={`/student/courses/${course.id}`}
-                    className="btn btn-o mt-4 inline-flex items-center gap-2 px-3 py-2 text-xs"
-                  >{t("openCourse")}</Link>
-                </SectionCard>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                    <Icon name="book" className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold transition-colors group-hover:text-brand">
+                      {course.title}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute">
+                      <span>{course.className ?? "School-wide course"}</span>
+                      <span>·</span>
+                      <span>
+                        {course.lessonCount} material
+                        {course.lessonCount === 1 ? "" : "s"}
+                      </span>
+                    </span>
+                  </span>
+                  <Icon
+                    name="arrow"
+                    className="h-4 w-4 shrink-0 text-mute transition-colors group-hover:text-brand"
+                  />
+                </Link>
               ))}
               {courses.length === 0 ? (
                 <SectionCard title={t("noCoursesYet")}>
