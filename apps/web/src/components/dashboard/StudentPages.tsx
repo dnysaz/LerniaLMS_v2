@@ -24,7 +24,7 @@ import {
 } from "@/lib/api";
 import { compressImageToWebp, formatBytes, ImageCompressionError } from "@/lib/image";
 import type { ReportData } from "@/lib/reportExport";
-import { safeExternalUrl } from "@/lib/safe-url";
+import { safeEmbedUrl, safeExternalUrl } from "@/lib/safe-url";
 
 import { ReportDownloadModal } from "./ReportDownloadModal";
 import {
@@ -329,9 +329,11 @@ function useMaterialBlobUrl(source: string | null): string | null {
 function MaterialCard({
   material,
   index,
+  onOpen,
 }: {
   material: ApiMaterial;
   index: number;
+  onOpen: (material: ApiMaterial) => void;
 }) {
   const raw = material.url ?? material.embedUrl ?? "";
   const resolved = raw
@@ -341,59 +343,164 @@ function MaterialCard({
       })
     : null;
   const isPdf = raw.startsWith("data:") || resolved?.provider === "pdf";
-  const blobUrl = useMaterialBlobUrl(isPdf && raw ? raw : null);
-  const href = isPdf ? (blobUrl ?? safeExternalUrl(raw)) : safeExternalUrl(raw);
   const typeLabel = material.type.replace(/_/g, " ").toLowerCase();
-
-  const body = (
-    <>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-        <Icon
-          name={isPdf ? "file" : material.type === "YOUTUBE" ? "play" : "eye"}
-          className="h-4 w-4"
-        />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate text-sm font-semibold transition-colors group-hover:text-brand">
-            {index + 1}. {material.title}
-          </span>
-          <span className="shrink-0 rounded-full bg-alt px-2 py-0.5 text-[10px] font-bold uppercase text-mute">
-            {typeLabel}
-          </span>
-        </span>
-        {material.description ? (
-          <span className="mt-1 line-clamp-2 block text-xs text-mute">
-            {material.description}
-          </span>
-        ) : null}
-      </span>
-      {href ? (
-        <Icon
-          name="arrow"
-          className="h-4 w-4 shrink-0 text-mute transition-colors group-hover:text-brand"
-        />
-      ) : null}
-    </>
-  );
 
   return (
     <li>
-      {href ? (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand/40 hover:bg-brand/5"
-        >
-          {body}
-        </a>
-      ) : (
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 opacity-70">
-          {body}
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={() => onOpen(material)}
+        disabled={!raw}
+        className="group flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-brand/40 hover:bg-brand/5 disabled:cursor-default disabled:opacity-70"
+      >
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+          <Icon
+            name={isPdf ? "file" : material.type === "YOUTUBE" ? "play" : "eye"}
+            className="h-4 w-4"
+          />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <span className="truncate text-sm font-semibold transition-colors group-hover:text-brand">
+              {index + 1}. {material.title}
+            </span>
+            <span className="shrink-0 rounded-full bg-alt px-2 py-0.5 text-[10px] font-bold uppercase text-mute">
+              {typeLabel}
+            </span>
+          </span>
+          {material.description ? (
+            <span className="mt-1 line-clamp-2 block text-xs text-mute">
+              {material.description}
+            </span>
+          ) : null}
+        </span>
+        {raw ? (
+          <Icon
+            name="arrow"
+            className="h-4 w-4 shrink-0 text-mute transition-colors group-hover:text-brand"
+          />
+        ) : null}
+      </button>
     </li>
+  );
+}
+
+function MaterialViewerModal({
+  material,
+  onClose,
+}: {
+  material: ApiMaterial | null;
+  onClose: () => void;
+}) {
+  const t = useTranslations("student.courseDetail");
+  const tCommon = useTranslations("common");
+
+  if (!material) return null;
+
+  const raw = material.url ?? material.embedUrl ?? "";
+  const resolved = raw
+    ? resolveMaterialLink({
+        url: raw,
+        type: material.type as MaterialType,
+      })
+    : null;
+  const isPdf = raw.startsWith("data:") || resolved?.provider === "pdf";
+
+  return (
+    <FormModal
+      open={Boolean(material)}
+      title={material.title}
+      description={material.description || undefined}
+      onClose={onClose}
+      size="xl"
+      cancelLabel={tCommon("close")}
+    >
+      <MaterialViewerBody
+        raw={raw}
+        resolved={resolved}
+        isPdf={isPdf}
+        title={material.title}
+        isYouTube={
+          material.type === "YOUTUBE" || resolved?.provider === "youtube"
+        }
+        fallbackLabel={t("open")}
+      />
+    </FormModal>
+  );
+}
+
+function MaterialViewerBody({
+  raw,
+  resolved,
+  isPdf,
+  title,
+  isYouTube,
+  fallbackLabel,
+}: {
+  raw: string;
+  resolved: ReturnType<typeof resolveMaterialLink> | null;
+  isPdf: boolean;
+  title: string;
+  isYouTube: boolean;
+  fallbackLabel: string;
+}) {
+  const blobUrl = useMaterialBlobUrl(isPdf && raw ? raw : null);
+  const externalHref = safeExternalUrl(raw);
+  const embedSrc = isPdf
+    ? (blobUrl ?? safeExternalUrl(raw))
+    : safeEmbedUrl(resolved?.embedUrl ?? raw);
+
+  if (!raw) {
+    return <p className="text-sm text-mute">—</p>;
+  }
+
+  if (isPdf) {
+    if (!embedSrc) {
+      return (
+        <div className="grid h-48 place-items-center rounded-xl bg-alt text-sm text-mute" aria-busy="true">
+          …
+        </div>
+      );
+    }
+    return (
+      <iframe
+        src={embedSrc}
+        title={title}
+        className="h-[60vh] w-full rounded-xl border border-line bg-alt sm:h-[65vh]"
+      />
+    );
+  }
+
+  if (embedSrc) {
+    return (
+      <iframe
+        src={embedSrc}
+        title={title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        className={
+          isYouTube
+            ? "aspect-video w-full rounded-xl border border-line bg-black"
+            : "h-[60vh] w-full rounded-xl border border-line bg-alt sm:h-[65vh]"
+        }
+      />
+    );
+  }
+
+  if (!externalHref) {
+    return <p className="text-sm text-mute">—</p>;
+  }
+
+  return (
+    <a
+      href={externalHref}
+      target="_blank"
+      rel="noreferrer"
+      className="btn btn-o inline-flex px-4 py-2.5 text-sm"
+    >
+      {fallbackLabel}
+    </a>
   );
 }
 
@@ -405,6 +512,7 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
   const [assignments, setAssignments] = useState<ApiAssignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<ApiMaterial | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -478,10 +586,16 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
                   key={material.id}
                   material={material}
                   index={index}
+                  onOpen={setViewing}
                 />
               ))}
             </ul>
           </SectionCard>
+
+          <MaterialViewerModal
+            material={viewing}
+            onClose={() => setViewing(null)}
+          />
 
           <div className="grid gap-4 md:grid-cols-2">
             <SectionCard title={t("quizzes")}>
