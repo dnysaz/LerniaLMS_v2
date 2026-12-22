@@ -51,6 +51,7 @@ type ApiCourse = {
   description: string | null;
   imageUrl?: string | null;
   teacherName: string | null;
+  classId?: string | null;
   className: string | null;
   lessonCount: number;
   status: string;
@@ -558,7 +559,11 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
       subtitle={course?.teacherName ?? t("courseMaterials")}
       actions={
         <Link
-          href="/student/classes"
+          href={
+            course?.classId
+              ? `/student/classes/${course.classId}?tab=courses`
+              : "/student/classes"
+          }
           className="btn btn-o inline-flex items-center gap-2 px-4 py-2.5 text-sm"
         >
           <Icon name="chev" className="h-4 w-4 rotate-90" />{t("backToMyClasses")}</Link>
