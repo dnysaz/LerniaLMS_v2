@@ -20,7 +20,7 @@ import {
   formatBytes,
   ImageCompressionError,
 } from "@/lib/image";
-import { safeExternalUrl } from "@/lib/safe-url";
+import { safeEmbedUrl, safeExternalUrl } from "@/lib/safe-url";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { FormModal } from "@/components/ui/FormModal";
@@ -163,6 +163,15 @@ export function AdminCoursesPage({
   const [notice, setNotice] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminCourse | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewCourse, setPreviewCourse] = useState<AdminCourse | null>(null);
+  const [previewDetail, setPreviewDetail] = useState<{
+    description: string | null;
+    className: string | null;
+    status: string;
+    materials: CourseMaterial[];
+  } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
   const syllabusInputRef = useRef<HTMLInputElement>(null);
@@ -294,6 +303,37 @@ export function AdminCoursesPage({
       );
     } catch (loadError: any) {
       setError(loadError?.message ?? t("failedToLoadTheCourse"));
+    }
+  }
+
+  async function openPreview(course: AdminCourse) {
+    if (!token) return;
+    setPreviewCourse(course);
+    setPreviewDetail(null);
+    setPreviewError(null);
+    setPreviewLoading(true);
+    try {
+      const detail: any = await coursesApi.get(token, course.id);
+      setPreviewDetail({
+        description: detail.description ?? course.description ?? null,
+        className: detail.className ?? course.className ?? null,
+        status: detail.status ?? course.status,
+        materials: Array.isArray(detail.materials)
+          ? detail.materials.map((material: any) => ({
+              id: material.id,
+              title: material.title,
+              type: material.type,
+              url: material.url ?? null,
+              embedUrl: material.embedUrl ?? null,
+              description: material.description ?? null,
+              order: material.order ?? 0,
+            }))
+          : [],
+      });
+    } catch (loadError: any) {
+      setPreviewError(loadError?.message ?? t("failedToLoadTheCourse"));
+    } finally {
+      setPreviewLoading(false);
     }
   }
 
@@ -585,7 +625,17 @@ export function AdminCoursesPage({
                       </span>
                     )}
                     <div className="min-w-0">
-                      <p className="font-semibold">{course.title}</p>
+                      {isAdmin ? (
+                        <p className="font-semibold">{course.title}</p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void openPreview(course)}
+                          className="block max-w-full truncate text-left font-semibold text-brand hover:underline"
+                        >
+                          {course.title}
+                        </button>
+                      )}
                       <p className="line-clamp-1 text-[11px] text-mute">
                         {course.description || t("noDescriptionYet")}
                       </p>
@@ -600,10 +650,24 @@ export function AdminCoursesPage({
                 </td>
                 <td className="px-3 py-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={course.lessonCount > 0 ? "brand" : "neutral"}>
-                      {course.lessonCount} material
-                      {course.lessonCount === 1 ? "" : "s"}
-                    </Badge>
+                    {isAdmin ? (
+                      <Badge tone={course.lessonCount > 0 ? "brand" : "neutral"}>
+                        {course.lessonCount} material
+                        {course.lessonCount === 1 ? "" : "s"}
+                      </Badge>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void openPreview(course)}
+                        title="Preview materials"
+                        className="rounded-full transition-opacity hover:opacity-80"
+                      >
+                        <Badge tone={course.lessonCount > 0 ? "brand" : "neutral"}>
+                          {course.lessonCount} material
+                          {course.lessonCount === 1 ? "" : "s"}
+                        </Badge>
+                      </button>
+                    )}
                     {(() => {
                       const href = safeExternalUrl(course.syllabusUrl);
                       return href ? (
@@ -1184,6 +1248,62 @@ export function AdminCoursesPage({
         {error ? <p className="mt-3 text-sm text-red-500">{error}</p> : null}
       </FormModal>
 
+      <FormModal
+        open={previewCourse !== null}
+        title={previewCourse?.title ?? ""}
+        description={t("materials")}
+        onClose={() => {
+          setPreviewCourse(null);
+          setPreviewDetail(null);
+          setPreviewError(null);
+        }}
+        cancelLabel="Close"
+        size="xl"
+      >
+        {previewLoading ? (
+          <p className="text-sm text-mute" aria-busy="true">
+            Loading materials…
+          </p>
+        ) : null}
+        {previewError ? (
+          <p className="text-sm text-red-500">{previewError}</p>
+        ) : null}
+        {previewDetail ? (
+          <div className="grid gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={previewDetail.status === "PUBLISHED" ? "green" : "sun"}>
+                {previewDetail.status === "PUBLISHED" ? "Published" : "Draft"}
+              </Badge>
+              <Badge tone="brand">
+                {previewDetail.materials.length} material
+                {previewDetail.materials.length === 1 ? "" : "s"}
+              </Badge>
+              {previewDetail.className ? (
+                <Badge tone="neutral">{previewDetail.className}</Badge>
+              ) : null}
+            </div>
+            {previewDetail.description ? (
+              <p className="text-sm text-mute">{previewDetail.description}</p>
+            ) : null}
+            {previewDetail.materials.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-line bg-alt/40 px-4 py-6 text-center text-sm text-mute">
+                {t("noMaterialsYetAddAtLeast")}
+              </p>
+            ) : (
+              <ul className="grid gap-3">
+                {previewDetail.materials.map((material, index) => (
+                  <TeacherMaterialReviewItem
+                    key={material.id}
+                    material={material}
+                    index={index}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
+      </FormModal>
+
       <ConfirmModal
         open={deleteTarget !== null}
         variant="danger"
@@ -1226,6 +1346,89 @@ export function AdminCoursesPage({
         }}
       />
     </RoleDashboardPage>
+  );
+}
+
+function TeacherMaterialReviewItem({
+  material,
+  index,
+}: {
+  material: CourseMaterial;
+  index: number;
+}) {
+  const raw = material.url ?? material.embedUrl ?? "";
+  const isUpload = isDataUrl(raw);
+  const blobUrl = usePdfPreviewUrl(isUpload ? raw : null);
+  const resolved = raw
+    ? resolveMaterialLink({ url: raw, type: material.type })
+    : null;
+  const embed = material.embedUrl ?? resolved?.embedUrl ?? null;
+  const isDataEmbed = Boolean(embed?.startsWith("data:"));
+  const embedSrc = isDataEmbed ? blobUrl : safeEmbedUrl(embed);
+  const href = isUpload ? blobUrl : safeExternalUrl(raw);
+  const canEmbed =
+    Boolean(embedSrc) &&
+    (isUpload ||
+      isDataEmbed ||
+      Boolean(material.embedUrl) ||
+      resolved?.provider === "pdf" ||
+      resolved?.provider === "youtube" ||
+      resolved?.provider === "canva" ||
+      resolved?.provider === "google-drive");
+
+  return (
+    <li className="rounded-xl border border-line bg-surface p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
+            <Icon name={MATERIAL_ICON[material.type]} className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="block truncate text-sm font-semibold text-brand hover:underline"
+              >
+                {index + 1}. {material.title}
+              </a>
+            ) : (
+              <p className="truncate text-sm font-semibold">
+                {index + 1}. {material.title}
+              </p>
+            )}
+            <p className="mt-0.5 truncate text-[11px] text-mute">
+              {MATERIAL_TYPE_LABEL[material.type]}
+              {resolved?.provider ? ` · ${PROVIDER_LABEL[resolved.provider]}` : ""}
+            </p>
+          </div>
+        </div>
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-o inline-flex shrink-0 items-center gap-1.5 px-3 py-2 text-xs"
+          >
+            <Icon name="arrow" className="h-3.5 w-3.5" />
+            Open
+          </a>
+        ) : null}
+      </div>
+      {material.description ? (
+        <p className="mt-3 text-sm text-mute">{material.description}</p>
+      ) : null}
+      {canEmbed && embedSrc ? (
+        <iframe
+          src={embedSrc}
+          title={`${material.title} preview`}
+          loading="lazy"
+          allowFullScreen
+          className="mt-3 h-[420px] w-full rounded-xl border border-line bg-white"
+        />
+      ) : null}
+    </li>
   );
 }
 
