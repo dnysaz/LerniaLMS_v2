@@ -31,9 +31,6 @@ import {
   FormSelect,
   FormTextarea,
   Pager,
-  RowActions,
-  TableShell,
-  Toolbar,
 } from "./PageKit";
 import { Badge, SectionCard } from "./Primitives";
 import type { SchoolClass, SchoolUser } from "./adminSchoolUtils";
@@ -142,7 +139,6 @@ export function AdminCoursesPage({
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [teachers, setTeachers] = useState<SchoolUser[]>([]);
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [coverImage, setCoverImage] = useState<string | null>(null);
@@ -215,16 +211,6 @@ export function AdminCoursesPage({
   }, [isFormPage, mode, courseId, token]);
 
   const list = courses ?? [];
-  const filtered = list.filter((course) => {
-    const term = search.trim().toLowerCase();
-    if (!term) return true;
-    return (
-      course.title.toLowerCase().includes(term) ||
-      (course.description ?? "").toLowerCase().includes(term) ||
-      (course.className ?? "").toLowerCase().includes(term) ||
-      (course.teacherName ?? "").toLowerCase().includes(term)
-    );
-  });
 
   const materialPreview = materialUrl.trim()
     ? resolveMaterialLink({ url: materialUrl, type: materialType })
@@ -573,101 +559,87 @@ export function AdminCoursesPage({
         }
         bodyClassName="p-0"
       >
-        <Toolbar
-          placeholder={
-            isAdmin
-              ? t("searchSyllabusClassOrTeacher")
-              : t("searchCourseClassOrTeacher")
-          }
-          value={search}
-          onChange={(event: any) => setSearch(event.target.value)}
-        />
-        <TableShell minWidth={900}>
-          <thead>
-            <tr className="text-left text-[11px] uppercase tracking-wide text-mute">
-              <th className="px-5 py-3 font-bold">
-                {isAdmin ? "Syllabus" : t("course")}
-              </th>
-              <th className="px-3 py-3 font-bold">{t("class")}</th>
-              <th className="px-3 py-3 font-bold">{t("teacher")}</th>
-              <th className="px-3 py-3 font-bold">
-                {isAdmin ? "Reference materials" : t("materials")}
-              </th>
-              <th className="px-3 py-3 font-bold">{t("status")}</th>
-              <th className="px-5 py-3 text-right font-bold">{t("actions")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-5 py-8 text-center text-mute">
-                  {list.length === 0
-                    ? isAdmin
-                      ? t("noSyllabusYetCreateTheFirst")
-                      : t("noSyllabusAssignedYetYourAdmin")
-                    : t("noCoursesMatchYourSearch")}
-                </td>
-              </tr>
-            ) : null}
-            {filtered.map((course) => (
-              <tr key={course.id}>
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    {course.imageUrl ? (
-                      <img
-                        src={course.imageUrl}
-                        alt=""
-                        className="h-11 w-11 rounded-xl object-cover"
-                      />
-                    ) : (
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-                        <Icon name="book" className="h-5 w-5" />
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      {isAdmin ? (
-                        <p className="font-semibold">{course.title}</p>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => void openPreview(course)}
-                          className="block max-w-full truncate text-left font-semibold text-brand hover:underline"
-                        >
-                          {course.title}
-                        </button>
-                      )}
-                      <p className="line-clamp-1 text-[11px] text-mute">
-                        {course.description || t("noDescriptionYet")}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-3 py-3 text-mute">
-                  {course.className ?? t("allClasses")}
-                </td>
-                <td className="px-3 py-3 text-mute">
-                  {course.teacherName ?? t("notAssigned")}
-                </td>
-                <td className="px-3 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
+        <div className="grid gap-3 p-4">
+          {list.length === 0 ? (
+            <p className="py-6 text-center text-sm text-mute">
+              {isAdmin
+                ? t("noSyllabusYetCreateTheFirst")
+                : t("noSyllabusAssignedYetYourAdmin")}
+            </p>
+          ) : null}
+          {list.map((course) => (
+            <article
+              key={course.id}
+              className="rounded-xl border border-line bg-surface p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  {course.imageUrl ? (
+                    <img
+                      src={course.imageUrl}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                      <Icon name="book" className="h-5 w-5" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
                     {isAdmin ? (
-                      <Badge tone={course.lessonCount > 0 ? "brand" : "neutral"}>
-                        {course.lessonCount} material
-                        {course.lessonCount === 1 ? "" : "s"}
-                      </Badge>
+                      <p className="font-semibold">{course.title}</p>
                     ) : (
                       <button
                         type="button"
                         onClick={() => void openPreview(course)}
-                        title="Preview materials"
-                        className="rounded-full transition-opacity hover:opacity-80"
+                        className="text-left font-semibold text-brand hover:underline"
                       >
-                        <Badge tone={course.lessonCount > 0 ? "brand" : "neutral"}>
-                          {course.lessonCount} material
-                          {course.lessonCount === 1 ? "" : "s"}
-                        </Badge>
+                        {course.title}
                       </button>
                     )}
+                    <p className="mt-1 text-sm text-mute">
+                      {course.description || t("noDescriptionYet")}
+                    </p>
+                  </div>
+                </div>
+                <Badge tone={course.status === "PUBLISHED" ? "green" : "sun"}>
+                  {course.status === "PUBLISHED" ? "Published" : "Draft"}
+                </Badge>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                <div>
+                  <span className="text-xs uppercase tracking-wide text-mute">
+                    {t("class")}
+                  </span>
+                  <p className="font-semibold">
+                    {course.className ?? t("allClasses")}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs uppercase tracking-wide text-mute">
+                    {t("teacher")}
+                  </span>
+                  <p className="font-semibold">
+                    {course.teacherName ?? t("notAssigned")}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs uppercase tracking-wide text-mute">
+                    {isAdmin ? "Reference materials" : t("materials")}
+                  </span>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void openPreview(course)}
+                      title="View materials"
+                      className="rounded-full transition-opacity hover:opacity-80"
+                    >
+                      <Badge tone={course.lessonCount > 0 ? "brand" : "neutral"}>
+                        {course.lessonCount} material
+                        {course.lessonCount === 1 ? "" : "s"}
+                      </Badge>
+                    </button>
                     {(() => {
                       const href = safeExternalUrl(course.syllabusUrl);
                       return href ? (
@@ -678,35 +650,53 @@ export function AdminCoursesPage({
                           title={course.syllabusName ?? t("syllabusPdf")}
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-brand hover:underline"
                         >
-                          <Icon name="file" className="h-3.5 w-3.5" />{t("syllabusPdf")}</a>
+                          <Icon name="file" className="h-3.5 w-3.5" />
+                          {t("syllabusPdf")}
+                        </a>
                       ) : null;
                     })()}
                   </div>
-                </td>
-                <td className="px-3 py-3">
-                  <Badge tone={course.status === "PUBLISHED" ? "green" : "sun"}>
-                    {course.status === "PUBLISHED" ? "Published" : "Draft"}
-                  </Badge>
-                </td>
-                <td className="px-5 py-3">
-                  <RowActions
-                    onEditClick={() => {
-                      if (isAdmin) {
-                        router.push(`/app/syllabus/${course.id}/edit`);
-                        return;
-                      }
-                      void openEdit(course);
-                    }}
-                    deleteLabel={`Delete ${course.title}`}
-                    onDeleteClick={() => setDeleteTarget(course)}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </TableShell>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isAdmin) {
+                      router.push(`/app/syllabus/${course.id}/edit`);
+                      return;
+                    }
+                    void openEdit(course);
+                  }}
+                  className="btn btn-o inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+                >
+                  <Icon name="edit" className="h-3.5 w-3.5" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(course)}
+                  aria-label={`Delete ${course.title}`}
+                  className="btn btn-o inline-flex items-center gap-1.5 px-3 py-2 text-xs text-red-500"
+                >
+                  <Icon name="trash" className="h-3.5 w-3.5" />
+                  Delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void openPreview(course)}
+                  className="btn btn-o inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+                >
+                  <Icon name="eye" className="h-3.5 w-3.5" />
+                  View
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
         <Pager
-          range={`${filtered.length} of ${list.length} ${
+          range={`${list.length} of ${list.length} ${
             isAdmin ? "syllabus items" : "courses"
           }`}
         />
@@ -1380,20 +1370,23 @@ function TeacherMaterialReviewItem({
 }) {
   const raw = material.url ?? material.embedUrl ?? "";
   const isUpload = isDataUrl(raw);
-  const blobUrl = usePdfPreviewUrl(isUpload ? raw : null);
   const resolved = raw
     ? resolveMaterialLink({ url: raw, type: material.type })
     : null;
+  const isPdf = isUpload || resolved?.provider === "pdf";
+  // Fetch remote PDFs too, so the iframe uses a same-origin blob URL. The API
+  // sends X-Frame-Options: DENY, which would block framing the signed URL.
+  const pdfBlobUrl = usePdfPreviewUrl(isPdf && raw ? raw : null);
   const embed = material.embedUrl ?? resolved?.embedUrl ?? null;
   const isDataEmbed = Boolean(embed?.startsWith("data:"));
-  const embedSrc = isDataEmbed ? blobUrl : safeEmbedUrl(embed);
-  const href = isUpload ? blobUrl : safeExternalUrl(raw);
+  const embedSrc = isUpload || isPdf ? pdfBlobUrl : safeEmbedUrl(embed);
+  const href = isUpload || isPdf ? (pdfBlobUrl ?? safeExternalUrl(raw)) : safeExternalUrl(raw);
   const canEmbed =
     Boolean(embedSrc) &&
     (isUpload ||
+      isPdf ||
       isDataEmbed ||
       Boolean(material.embedUrl) ||
-      resolved?.provider === "pdf" ||
       resolved?.provider === "youtube" ||
       resolved?.provider === "canva" ||
       resolved?.provider === "google-drive");
