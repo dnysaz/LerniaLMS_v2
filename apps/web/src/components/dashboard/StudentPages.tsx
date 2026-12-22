@@ -258,9 +258,9 @@ export function StudentCoursesPage() {
           <Link
             key={course.id}
             href={`/student/courses/${course.id}`}
-            className="group overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-brand/40"
+            className="group flex items-start gap-3 rounded-2xl border border-line bg-surface p-3 transition-colors hover:border-brand/40 hover:bg-brand/5 sm:gap-4 sm:p-4"
           >
-            <div className="relative h-36 w-full overflow-hidden bg-gradient-to-br from-brand/25 via-brand/10 to-brand/5 sm:h-40">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand/25 via-brand/10 to-brand/5 sm:h-24 sm:w-24">
               {course.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -271,11 +271,11 @@ export function StudentCoursesPage() {
                 />
               ) : (
                 <div className="grid h-full w-full place-items-center text-brand/70">
-                  <Icon name="book" className="h-10 w-10" />
+                  <Icon name="book" className="h-7 w-7" />
                 </div>
               )}
             </div>
-            <div className="p-4">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold transition-colors group-hover:text-brand">
                 {course.title}
               </p>
@@ -570,31 +570,35 @@ export function StudentCourseDetailPage({ courseId }: { courseId: string }) {
       {course ? (
         <>
           <SectionCard title={t("aboutThisCourse")}>
-            <div className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-gradient-to-br from-brand/25 via-brand/10 to-brand/5 sm:h-52">
-              {course.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={course.imageUrl}
-                  alt={course.title}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="grid h-full w-full place-items-center text-brand/70">
-                  <Icon name="book" className="h-12 w-12" />
+            <div className="flex items-start gap-3 sm:gap-4">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand/25 via-brand/10 to-brand/5 sm:h-24 sm:w-24">
+                {course.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={course.imageUrl}
+                    alt={course.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="grid h-full w-full place-items-center text-brand/70">
+                    <Icon name="book" className="h-7 w-7" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-mute">
+                  {course.description || t("noDescriptionAdded")}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  <Badge tone="brand">
+                    {course.materials?.length ?? 0} material
+                    {(course.materials?.length ?? 0) === 1 ? "" : "s"}
+                  </Badge>
+                  {course.className ? (
+                    <Badge tone="violet">{course.className}</Badge>
+                  ) : null}
                 </div>
-              )}
-            </div>
-            <p className="text-sm text-mute">
-              {course.description || t("noDescriptionAdded")}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              <Badge tone="brand">
-                {course.materials?.length ?? 0} material
-                {(course.materials?.length ?? 0) === 1 ? "" : "s"}
-              </Badge>
-              {course.className ? (
-                <Badge tone="violet">{course.className}</Badge>
-              ) : null}
+              </div>
             </div>
           </SectionCard>
 
