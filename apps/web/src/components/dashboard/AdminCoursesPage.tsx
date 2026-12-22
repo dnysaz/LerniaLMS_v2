@@ -1270,21 +1270,43 @@ export function AdminCoursesPage({
         ) : null}
         {previewDetail ? (
           <div className="grid gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={previewDetail.status === "PUBLISHED" ? "green" : "sun"}>
-                {previewDetail.status === "PUBLISHED" ? "Published" : "Draft"}
-              </Badge>
-              <Badge tone="brand">
-                {previewDetail.materials.length} material
-                {previewDetail.materials.length === 1 ? "" : "s"}
-              </Badge>
-              {previewDetail.className ? (
-                <Badge tone="neutral">{previewDetail.className}</Badge>
-              ) : null}
+            <div className="rounded-xl border border-line bg-alt/40 p-4">
+              <div className="flex items-start gap-3">
+                {previewCourse?.imageUrl ? (
+                  <img
+                    src={previewCourse.imageUrl}
+                    alt=""
+                    className="h-14 w-20 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <span className="grid h-14 w-20 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
+                    <Icon name="book" className="h-5 w-5" />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-bold">
+                    {previewCourse?.title ?? previewDetail.className ?? "Course"}
+                  </p>
+                  <p className="mt-1 text-sm text-mute">
+                    {previewDetail.description ||
+                      previewCourse?.description ||
+                      "No description yet."}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge tone={previewDetail.status === "PUBLISHED" ? "green" : "sun"}>
+                      {previewDetail.status === "PUBLISHED" ? "Published" : "Draft"}
+                    </Badge>
+                    <Badge tone="neutral">
+                      {previewDetail.className ?? "All classes"}
+                    </Badge>
+                    <Badge tone="brand">
+                      {previewDetail.materials.length} material
+                      {previewDetail.materials.length === 1 ? "" : "s"}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
             </div>
-            {previewDetail.description ? (
-              <p className="text-sm text-mute">{previewDetail.description}</p>
-            ) : null}
             {previewDetail.materials.length === 0 ? (
               <p className="rounded-xl border border-dashed border-line bg-alt/40 px-4 py-6 text-center text-sm text-mute">
                 {t("noMaterialsYetAddAtLeast")}

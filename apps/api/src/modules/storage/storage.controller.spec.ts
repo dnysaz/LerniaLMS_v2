@@ -46,7 +46,7 @@ describe("StorageController serveFile disposition", () => {
     else process.env.JWT_SECRET = originalJwt;
   });
 
-  it("serves documents as attachments", async () => {
+  it("serves PDF documents inline", async () => {
     const controller = createController();
     const signed = signDocumentUrl(
       `https://api.example/v1/storage/files?key=${encodeURIComponent(DOCUMENT_KEY)}`,
@@ -61,7 +61,7 @@ describe("StorageController serveFile disposition", () => {
       res as never,
     );
 
-    expect(res.headers["content-disposition"]).toMatch(/^attachment;/);
+    expect(res.headers["content-disposition"]).toMatch(/^inline;/);
     expect(res.headers["cache-control"]).toBe("private, no-store");
   });
 

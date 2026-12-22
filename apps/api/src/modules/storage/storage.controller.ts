@@ -211,17 +211,19 @@ export class StorageController {
 
     const file = await this.storage.getObject(key);
 
+    const isPdf = isDocument && file.contentType === "application/pdf";
     response.setHeader("Content-Type", file.contentType);
     response.setHeader("Content-Length", String(file.body.length));
     response.setHeader("X-Content-Type-Options", "nosniff");
-    response.setHeader("Content-Security-Policy", "sandbox");
-    // Images may render inline, but documents (PDFs) are always downloads:
-    // this avoids rendering untrusted PDFs inside the browser and reduces
-    // phishing / PDF-viewer exploit surface. The key was validated above, so
-    // the filename cannot contain quotes or CR/LF (header injection).
+    if (!isPdf) {
+      response.setHeader("Content-Security-Policy", "sandbox");
+    }
+    // PDFs open in the browser viewer. Other documents stay as downloads.
+    // The key was validated above, so the filename cannot contain quotes or
+    // CR/LF (header injection).
     response.setHeader(
       "Content-Disposition",
-      `${isDocument ? "attachment" : "inline"}; filename="${key.split("/").pop() ?? "file"}"`,
+      `${isDocument && !isPdf ? "attachment" : "inline"}; filename="${key.split("/").pop() ?? "file"}"`,
     );
     response.setHeader(
       "Cache-Control",
