@@ -528,6 +528,7 @@ export type ClassDayCourse = {
   status: string;
   classId: string | null;
   className: string | null;
+  imageUrl: string | null;
   lessonCount: number;
 };
 

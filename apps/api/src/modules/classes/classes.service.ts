@@ -604,6 +604,7 @@ export class ClassesService {
         status: course.status,
         classId: course.classId,
         className: course.class?.name ?? null,
+        imageUrl: course.imageUrl,
         lessonCount: course._count.lessons,
       })),
       lessons,

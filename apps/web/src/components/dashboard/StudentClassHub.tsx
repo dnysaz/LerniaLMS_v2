@@ -630,28 +630,42 @@ export function StudentClassWorkspace({
                 <Link
                   key={course.id}
                   href={`/student/courses/${course.id}`}
-                  className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-brand/40 hover:bg-brand/5"
+                  className="group overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-brand/40"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-                    <Icon name="book" className="h-4 w-4" />
+                  <span className="relative block h-32 w-full overflow-hidden bg-gradient-to-br from-brand/25 via-brand/10 to-brand/5 sm:h-36">
+                    {course.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={course.imageUrl}
+                        alt={course.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="grid h-full w-full place-items-center text-brand/70">
+                        <Icon name="book" className="h-10 w-10" />
+                      </span>
+                    )}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold transition-colors group-hover:text-brand">
-                      {course.title}
-                    </span>
-                    <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute">
-                      <span>{course.className ?? "School-wide course"}</span>
-                      <span>·</span>
-                      <span>
-                        {course.lessonCount} material
-                        {course.lessonCount === 1 ? "" : "s"}
+                  <span className="flex items-center gap-3 p-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold transition-colors group-hover:text-brand">
+                        {course.title}
+                      </span>
+                      <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute">
+                        <span>{course.className ?? "School-wide course"}</span>
+                        <span>·</span>
+                        <span>
+                          {course.lessonCount} material
+                          {course.lessonCount === 1 ? "" : "s"}
+                        </span>
                       </span>
                     </span>
+                    <Icon
+                      name="arrow"
+                      className="h-4 w-4 shrink-0 text-mute transition-colors group-hover:text-brand"
+                    />
                   </span>
-                  <Icon
-                    name="arrow"
-                    className="h-4 w-4 shrink-0 text-mute transition-colors group-hover:text-brand"
-                  />
                 </Link>
               ))}
               {courses.length === 0 ? (
